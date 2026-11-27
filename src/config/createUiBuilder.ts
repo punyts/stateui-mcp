@@ -165,7 +165,7 @@ export function createUiBuilderUseCases(ports: UiBuilderPorts, options: UiBuilde
         writeIcons: new WriteIcons(parts, validator, report),
         listParts: new ListParts(parts, report),
         getPart: new GetPart(parts, validator, report),
-        deletePart: new DeletePart(parts, parts, report, { instances: [ports.ownInstances, instances], states: instanceStates, folder: appFolders, ...(ports.removeApp !== undefined && { removeApp: ports.removeApp }) }),
+        deletePart: new DeletePart(parts, parts, validator, report, { instances: [ports.ownInstances, instances], states: instanceStates, folder: appFolders, ...(ports.removeApp !== undefined && { removeApp: ports.removeApp }) }),
         writePart,
         renamePart: new RenamePart(parts, parts, report),
         writeData: new WriteData(parts, validator, newId, report),

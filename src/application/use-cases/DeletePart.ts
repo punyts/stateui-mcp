@@ -2,9 +2,12 @@ import type { PartRef } from '@punyts/stateui-app/core';
 import { nearestNames } from '../../domain/nearestNames.js';
 import type { PartKind } from '../../domain/partName.js';
 import { appWithoutScreen } from '../../domain/renameReferences.js';
+import { isBlockingError } from '../../domain/UiBuildError.js';
 import { deleteRule } from '../deleteRule.js';
+import { checkPartApp } from '../partAppCheck.js';
 import type { AppFolderStore } from '../ports/AppFolderStore.js';
 import type { InstanceStates } from '../ports/InstanceStates.js';
+import type { UiAppValidator } from '../ports/UiAppValidator.js';
 import type { UiInstanceRepository } from '../ports/UiInstanceRepository.js';
 import type { UiPart } from '../../domain/UiPart.js';
 import type { UiPartRepository } from '../ports/UiPartRepository.js';
@@ -43,7 +46,7 @@ export interface AppCleanup {
 }
 
 /**
- * Deletes a part while nothing uses it (`deleteRule`), or any screen of an app, with the revision the caller read:
+ * Deletes a part while nothing uses it (`deleteRule`), or a screen of an app nothing goes to, with the revision the caller read:
  * deleting the start screen makes the screen after it the start (else the one before), and deleting the last leaves
  * the app with no screens and no start. Deleting an app also stops its running instances and removes the owner's own instance and person
  * records, which are keyed by its id, every other person's (`AppCleanup.removeApp`), and its side folder (preview errors and uploaded files)
@@ -52,6 +55,7 @@ export class DeletePart {
     constructor(
         private readonly parts: UiPartRepository,
         private readonly usage: UsageSource,
+        private readonly validator: UiAppValidator,
         private readonly report: UseCaseReport,
         private readonly cleanup?: AppCleanup
     ) {}
@@ -109,6 +113,10 @@ export class DeletePart {
         const body = appWithoutScreen(app.body, input.name);
         if (body === undefined) return { kind: 'not-found', nearest: nearestNames(input.name, Object.keys(app.body.screens ?? {})) };
         if (app.revision !== input.expectedRevision) return { kind: 'conflict', currentRevision: app.revision };
+        const goers = await this.goingTo(input.app, body);
+        if (goers.length > 0) {
+            return { kind: 'in-use', reason: `The screen "${input.name}" is gone to by ${goers.join(', ')}: change or remove them first`, users: [{ kind: 'apps', name: input.app }] };
+        }
         const written = await this.parts.write('apps', input.app, body, input.expectedRevision);
         switch (written.kind) {
             case 'written':
@@ -120,5 +128,17 @@ export class DeletePart {
             case 'invalid':
                 throw new Error(`The app "${input.app}" without the screen "${input.name}" was refused: ${written.reason}`);
         }
+    }
+
+    /**
+     * The places of the app without the screen that still go to a screen it does not have: the paths of its navigate
+     * commands and of its links' and menu items' screen, as the whole-app check finds them (`SUI-ROUTE-SCREEN`). The app
+     * is checked as a node write checks it, so a press of a composed component counts too; other errors are not this
+     * delete's, and do not stop it
+     */
+    private async goingTo(app: string, body: Parameters<typeof checkPartApp>[3]): Promise<string[]> {
+        const check = await checkPartApp(this.parts, this.validator, app, body);
+        if (check.kind !== 'invalid') return [];
+        return [...new Set(check.errors.filter((error) => isBlockingError(error) && error.code === 'SUI-ROUTE-SCREEN').map((error) => error.statePath ?? error.message))];
     }
 }

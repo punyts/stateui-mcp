@@ -24,7 +24,7 @@ function listed(refs: readonly PartRef[]): string {
 
 /**
  * Whether a part may be deleted: while nothing uses it. A refusal names every user, so the caller can change them first.
- * A screen may always be deleted (`appWithoutScreen` moves the app's `start`)
+ * A screen is not ruled here: `DeletePart` deletes it while nothing of its app goes to it (`appWithoutScreen` moves the app's `start`)
  */
 export function deleteRule(index: UsageIndex, target: DeleteTarget): DeleteRuling {
     const users = index.usedBy(target.kind, target.name);

@@ -262,6 +262,30 @@ describe('ui_delete', () => {
         expect(added.isError).not.toBe(true);
         expect(start.body['value']).toBe('again');
     });
+
+    it('should refuse to delete a screen a press or a link still goes to, name where, and delete nothing', async () => {
+        // Arrange: a button on home goes to about, and a link on home shows it
+        const nodes = await call(harness.client, 'ui_nodes_write', {
+            app: 'shop',
+            screen: 'home',
+            expectedRevision: 1,
+            operations: [
+                { op: 'add', path: '$.screens.home', key: 'go', value: { component: 'button', _title: 'Go', on: { press: { command: 'navigate', target: 'about' } } } },
+                { op: 'add', path: '$.screens.home', key: 'more', value: { component: 'link', _text: 'More', screen: 'about' } }
+            ]
+        });
+        expect(nodes.isError, JSON.stringify(nodes.body)).not.toBe(true);
+
+        // Act
+        const refused = await call(harness.client, 'ui_delete', { kind: 'screens', app: 'shop', name: 'about', expectedRevision: 2 });
+        const screens = await call(harness.client, 'ui_list', { kind: 'screens', app: 'shop' });
+
+        // Assert
+        expect(refused.body).toMatchObject({ error: 'in-use', kind: 'screens', name: 'about', users: [{ kind: 'apps', name: 'shop' }] });
+        expect(refused.body['message']).toContain('$.screens.home.children.go.on.press');
+        expect(refused.body['message']).toContain('$.screens.home.children.more.screen');
+        expect(screens.body).toMatchObject({ revision: 2, items: [{ name: 'home' }, { name: 'about' }] });
+    });
 });
 
 describe('ui_rename', () => {

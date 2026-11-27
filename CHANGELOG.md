@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **A screen a press or a link still goes to is not deleted.** Fix: `ui_delete` of a screen checks the app without it as a
+  node write checks it, and when a navigate command, a link's or a menu item's `screen` (also one a composed
+  component brings) names the screen, answers `in-use` with the paths of each and the app as `users`, and deletes
+  nothing. Before, the delete went through and every later write of the app was refused with `SUI-ROUTE-SCREEN`
+  until the place was found. Errors of the app that are not this delete's do not stop it. Magnetic's Screens
+  panel shows the reason. `test/partTools.test.ts` ("should refuse to delete a screen a
+  press or a link still goes to, name where, and delete nothing").
 - **Northwind Ops' logic names its nodes by id.** The rules write nodes of screens other than the one shown (a new
   order counts on the dashboard and in the orders table while the order screen shows), which logic now finds by id
   (`@punyts/stateui-app`, "Find a node of another screen by id in logic"). Thirty-one nodes carry an `@id`, each
