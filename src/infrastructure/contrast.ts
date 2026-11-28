@@ -1,5 +1,5 @@
-import { SHIPPED_OVERLAYS, contrastRatio, mergeOverDefaults, mergeTokenTrees, referencesOf } from '@punyts/stateui-app/core';
-import type { JsonObject as LibraryJsonObject, ThemePart, TokenTree } from '@punyts/stateui-app/core';
+import { SHIPPED_OVERLAYS, contrastRatio, referencesOf, themeTokens } from '@punyts/stateui-app/core';
+import type { ThemePart, TokenTree } from '@punyts/stateui-app/core';
 import type { ContrastPair } from '../application/ports/UiAppValidator.js';
 
 export { contrastRatio };
@@ -51,29 +51,21 @@ function pairsOf(tree: TokenTree): [string, string][] {
     return pairs;
 }
 
-/**
- * The modes a theme has at run time: the shipped ones, then its own `mode` overlays. An own overlay named like a shipped
- * mode refines it, its tokens merged over the shipped ones, as `buildOverlayCatalog` does
- */
-function modesOf(theme: ThemePart): [string, LibraryJsonObject][] {
-    const modes: [string, LibraryJsonObject][] = Object.entries(SHIPPED_OVERLAYS['mode'] ?? {}).map(([name, overlay]) => [name, overlay.tokens]);
-    for (const [name, overlay] of Object.entries(theme.overlays ?? {})) {
-        if (overlay.kind !== 'mode') continue;
-        const at = modes.findIndex(([taken]) => taken === name);
-        if (at === -1) modes.push([name, overlay.tokens]);
-        else modes[at] = [name, mergeTokenTrees(modes[at]![1], overlay.tokens)];
-    }
+/** The modes a theme has at run time: the shipped ones, then its own `mode` overlays */
+function modesOf(theme: ThemePart): string[] {
+    const modes = Object.keys(SHIPPED_OVERLAYS['mode'] ?? {});
+    for (const [name, overlay] of Object.entries(theme.overlays ?? {})) if (overlay.kind === 'mode' && !modes.includes(name)) modes.push(name);
     return modes;
 }
 
 /**
- * The WCAG contrast of each text token on its surface in each mode of the theme: the defaults, the mode overlay and
- * the theme's tokens over both, as the runtime merges them. A pair that does not resolve to two opaque colours is `unresolved`
+ * The WCAG contrast of each text token on its surface in each mode of the theme, its tokens layered by `themeTokens`
+ * as the runtime layers them. A pair that does not resolve to two opaque colours is `unresolved`
  */
 export function themeContrast(theme: ThemePart): ContrastPair[] {
     const report: ContrastPair[] = [];
-    for (const [mode, overlay] of modesOf(theme)) {
-        const tree = mergeOverDefaults(mergeTokenTrees(overlay, theme.tokens));
+    for (const mode of modesOf(theme)) {
+        const tree = themeTokens(theme, { mode });
         for (const [text, surface] of pairsOf(tree)) {
             const a = literal(tree, text);
             const b = literal(tree, surface);

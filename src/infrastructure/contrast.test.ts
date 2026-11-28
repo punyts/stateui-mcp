@@ -51,7 +51,7 @@ describe('themeContrast', () => {
         // Arrange
         const theme = deepFreeze({
             tokens: { color: { text: { base: '#bbbbbb' }, surface: { base: '#ffffff' } } },
-            overlays: { dim: { kind: 'mode', tokens: { color: { text: { muted: 'var(--x)' } } } }, acme: { kind: 'brand', tokens: {} } }
+            overlays: { dim: { kind: 'mode', tokens: { color: { text: { muted: 'transparent' } } } }, acme: { kind: 'brand', tokens: {} } }
         }) as unknown as ThemePart;
 
         // Act
@@ -81,5 +81,22 @@ describe('themeContrast', () => {
         expect([...new Set(report.map((pair) => pair.mode))]).toEqual(['light', 'dark', 'contrast']);
         expect(accent).toMatchObject({ surface: 'color.accent.base', passesAA: false });
         expect(text).toMatchObject({ passesAA: true });
+    });
+
+    it('should check a mode against its own colour over the theme colour for every mode', () => {
+        // Arrange
+        const theme = deepFreeze({
+            tokens: { color: { text: { base: '#000000' } } },
+            overlays: { dark: { kind: 'mode', tokens: { color: { text: { base: '#ffffff' } } } } }
+        }) as unknown as ThemePart;
+
+        // Act
+        const report = themeContrast(theme);
+        const light = report.find((pair) => pair.mode === 'light' && pair.text === 'color.text.base');
+        const dark = report.find((pair) => pair.mode === 'dark' && pair.text === 'color.text.base');
+
+        // Assert
+        expect(light).toMatchObject({ passesAA: true });
+        expect(dark).toMatchObject({ passesAA: true });
     });
 });

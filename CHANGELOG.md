@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **The contrast report reads a theme in each mode as the runtime layers it.** Fix: `themeContrast` laid the theme's
+  tokens over its own mode overlay, so a colour set for one mode was reported against the theme's every-mode colour.
+  It now uses stateui-app's `themeTokens`: the shipped overlay, the theme's tokens, then its own overlay.
+  Test: `src/infrastructure/contrast.test.ts`.
 - **`stateuiHost.snapshot()` says the language the live view shows.** The snapshot carries `locale` when the view
   shows the app in a language it asked for (`view({ locale })`, `?locale=`, `data-locale`) and the runtime did not
   refuse it, so a page over the view, such as Magnetic's editor, can say which language the board shows after each
