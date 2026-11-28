@@ -1,4 +1,5 @@
 import type { PartKind } from '../../domain/partName.js';
+import { APP_TREE } from '../../domain/nodeOperations.js';
 import { appWithRenamedScreen, bodyWithRenamedPart, hasScreen } from '../../domain/renameReferences.js';
 import { partNameProblem } from '../../domain/UiPart.js';
 import type { UiPartRepository, UiPartRewrite, UiPartRewritten } from '../ports/UiPartRepository.js';
@@ -96,6 +97,7 @@ export class RenamePart {
     }
 
     private async renameScreen(input: RenameScreenInput): Promise<RenamePartResult> {
+        if (input.to === APP_TREE) return { kind: 'invalid', reason: `"${APP_TREE}" names the app node in the node tools, so no screen takes it` };
         const app = await this.parts.findByName('apps', input.app);
         if (app === undefined || !hasScreen(app.body, input.name)) return { kind: 'not-found' };
         if (hasScreen(app.body, input.to)) return { kind: 'duplicate-name' };

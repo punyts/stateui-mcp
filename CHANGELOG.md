@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **A screen is not renamed `app`.** Fix: `ui_rename` of a screen to `app` is refused as `invalid-name`, as
+  `ui_screen_create` already refused the name: the node tools and `ui_locale_write` read `screen: "app"` as the app
+  node, so such a screen could not be written or translated, and Magnetic's Locale view filed its texts under the app
+  node. Test: "should refuse to rename a screen to app, which names the app node in the node tools" in
+  `src/application/use-cases/RenamePart.test.ts`.
 - **`loadComponentOverlay` is exported.** A host reads the shipped overlay of one component for one language
   (`<name>.locale.<code>.json`) the way the validator does, for a code the catalog lists: Magnetic's Locale view shows
   a component's own translation of a text left at its default. Test: Magnetic's `src/server/viewRoutes.test.ts`

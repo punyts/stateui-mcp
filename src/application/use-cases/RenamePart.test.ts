@@ -94,4 +94,17 @@ describe('RenamePart', () => {
         // Assert
         expect(results.map((result) => result.kind)).toEqual(['not-found', 'not-found', 'invalid']);
     });
+
+    it('should refuse to rename a screen to app, which names the app node in the node tools', async () => {
+        // Arrange
+        const { parts, rename } = await setUp();
+        await parts.create({ kind: 'apps', name: 'shop', body: { screens: { home: {}, cart: {} } } as never });
+
+        // Act
+        const result = await rename.execute({ kind: 'screens', app: 'shop', name: 'cart', to: 'app', expectedRevision: 1 });
+
+        // Assert
+        expect(result).toMatchObject({ kind: 'invalid' });
+        expect(Object.keys(((await parts.findByName('apps', 'shop'))?.body as { screens: object }).screens)).toEqual(['home', 'cart']);
+    });
 });
