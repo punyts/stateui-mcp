@@ -546,7 +546,7 @@ function saveRecordDocument(options: { then?: string; pages?: boolean } = {}): U
         start: 'home',
         logic: {
             rules: {
-                addBookPressed: { when: { path: '#addBook.pressed' }, do: [{ command: 'save-data', into: '$.data.books', value, as: 'addBookSaved' }] },
+                addBookPressed: { when: { path: '#addBook.pressed' }, do: [{ command: 'save-data', into: '$.data.books', value, as: 'addBookSaved', await: 'applied' }] },
                 addBookSaved: { when: { result: 'addBookSaved', is: 'accepted' }, do: cleared }
             }
         }
