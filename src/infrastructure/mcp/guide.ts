@@ -58,7 +58,7 @@ function startText({ presets }: GuideContext): string {
 function sectionsText({ index, presets }: GuideContext): string {
     return [
         [
-            '6. Sections: for each part a pattern does not cover, ui_components_search with the need in plain words ("pick a date range", "show totals by month"), ui_component_get for the component you choose, then ui_nodes_write into a slot. ui_composed_write makes a reusable component, ui_locale_write another language, ui_icons_write an icon the icon set does not have.',
+            '6. Sections: for each part a pattern does not cover, ui_components_search with the need in plain words ("pick a date range", "show totals by month"), ui_component_get for the component you choose, then ui_nodes_write into a slot. ui_composed_write makes a reusable component, ui_locale_write another language (texts not in English: ui_app_configure locale first), ui_icons_write an icon the icon set does not have.',
             '7. Logic: ui_logic_write for the machines, rules and tables of the app or of a logic module.',
             '8. Check: ui_validate, then ui_preview, ui_screenshot with fullPage: true and again with width: 375 (a phone), and ui_interact to try what the user will do.'
         ].join('\n'),

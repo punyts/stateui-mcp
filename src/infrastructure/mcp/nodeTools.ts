@@ -69,7 +69,7 @@ const LOCALE_WRITE = defineInput({
         type: 'string',
         required: true,
         pattern: { regex: LANGUAGE_CODE, says: 'a code such as "de" or "pt-BR"' },
-        description: 'A language code such as "de" or "pt-BR", never the app\'s default language (SUI-LOCALE-BASE)'
+        description: 'A language code such as "de" or "pt-BR", never the app\'s default language (SUI-LOCALE-BASE): its locale, or "en" for an app with none'
     },
     expectedRevision: EXPECTED,
     operations: {

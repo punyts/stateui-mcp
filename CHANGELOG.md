@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **An app with no `locale` is in English, and the tools say so.** Breaking: `ui_locale_write` with `en` on an app that
+  names no `locale` is `invalid-app` with `SUI-LOCALE-BASE` (stateui-app's validator now takes such an app to be in
+  `en`, as the runtime does, which dropped that overlay silently). The `language` description of `ui_locale_write`
+  and the `locale` description of `ui_app_configure` say an app with none is in `en`, and build step 6 of the
+  instructions and guide says to set `locale` first when the texts are not in English. The README's `ui_locale_write`
+  row names `"app"` (not `"shell"`) as the app node's target. Test: `test/nodeTools.test.ts` ("should refuse an
+  overlay in en in an app that names no default language").
 - **`ui_app_configure` sets an app's default language: `locale`** (docs/design/magnetic-editor-locale.md, stage LC0).
   `locale` alone is a change; the app is checked as a whole, so a code that is not a language code is `invalid-app`
   with `SUI-BLUEPRINT-SHAPE` at `$.locale`, and a language the app has translations in is `invalid-app` with

@@ -260,6 +260,15 @@ describe('ui_locale_write', () => {
         expect(await appBody()).not.toHaveProperty('screens.home.locales');
     });
 
+    it('should refuse an overlay in en in an app that names no default language', async () => {
+        // Act
+        const english = await locale([{ op: 'set', path: 'root.children.title._text', value: 'Welcome' }], 2, 'home', 'en');
+
+        // Assert
+        expect(english.body).toMatchObject({ error: 'invalid-app', errors: [{ code: 'SUI-LOCALE-BASE', statePath: '$.screens.home.locales.en' }] });
+        expect(await appBody()).not.toHaveProperty('screens.home.locales');
+    });
+
     it("should refuse an overlay in the app's default language and a code that is not a language code", async () => {
         // Arrange
         const configured = await call(harness.client, 'ui_app_configure', { name: 'shop', expectedRevision: 2, locale: 'de' });

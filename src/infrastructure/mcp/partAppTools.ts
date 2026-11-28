@@ -54,7 +54,7 @@ const CONFIGURE = defineInput({
     title: { type: 'string', description: 'The new title' },
     uses: { type: 'object', description: 'The new uses, whole: it replaces the old one and is checked with every binding and module together' },
     start: { type: 'string', description: 'The screen the app opens on; it must be one of the app\'s screens' },
-    locale: { type: 'string', description: 'The language the app\'s texts are written in, such as "de" or "pt-BR"; one that has translations is refused' },
+    locale: { type: 'string', description: 'The language the app\'s texts are written in, such as "de" or "pt-BR"; an app with none is in "en". One that has translations is refused' },
     ephemeral: {
         type: 'json',
         schema: { type: 'array', items: { type: 'string' }, maxItems: 50 },
