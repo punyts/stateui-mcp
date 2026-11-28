@@ -44,11 +44,16 @@ export function targetTree(body: UiPartBodies['apps'], target: TreeTarget): Json
 }
 
 /**
- * The app body with the target's tree replaced. A screen's locale overlays follow the write (`carryOverlays`): a
- * moved node keeps its translations, and those of a removed node go with it
+ * The app body with the target's tree replaced. The tree's locale overlays (the app's `locales` for the app node, the
+ * screen's own for a screen) follow the write (`carryOverlays`): a moved node keeps its translations, and those of a
+ * removed node or of a property the write linked go
  */
 function withTree(body: UiPartBodies['apps'], target: TreeTarget, tree: JsonObject | undefined, operations: readonly NodeOperation[]): UiPartBodies['apps'] {
-    if (target.kind === 'app') return { ...body, app: tree } as unknown as UiPartBodies['apps'];
+    if (target.kind === 'app') {
+        const { locales, ...rest } = body as unknown as JsonObject;
+        const carried = isJsonObject(locales) ? carryOverlays(locales, operations, tree ?? null) : {};
+        return { ...rest, app: tree, ...(Object.keys(carried).length > 0 && { locales: carried }) } as unknown as UiPartBodies['apps'];
+    }
     const { locales, ...screen } = body.screens[target.screen] as unknown as JsonObject;
     const carried = isJsonObject(locales) ? carryOverlays(locales, operations, tree ?? null) : {};
     return { ...body, screens: { ...body.screens, [target.screen]: { ...screen, root: tree, ...(Object.keys(carried).length > 0 && { locales: carried }) } } } as unknown as UiPartBodies['apps'];

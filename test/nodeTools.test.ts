@@ -199,6 +199,40 @@ describe('ui_locale_write', () => {
         expect((after['screens'] as Record<string, Record<string, unknown>>)['home']).not.toHaveProperty('locales');
     });
 
+    it('should drop the translations of a property a write links, on a screen and on the app node', async () => {
+        // Arrange
+        await locale([
+            { op: 'set', path: 'root.children.title._text', value: 'Willkommen' },
+            { op: 'set', path: 'root.children.intro._text', value: 'Lampen und mehr' }
+        ]);
+        await locale([{ op: 'set', path: '$.app._title', value: 'Laden' }], 3, 'app');
+
+        // Act
+        const screen = await nodes(
+            [
+                { op: 'remove', path: 'root.children.title._text' },
+                { op: 'set', path: 'root.children.title.<-_text', value: '$.runtime.sync.status' }
+            ],
+            'home',
+            4
+        );
+        const app = await nodes(
+            [
+                { op: 'remove', path: '$.app._title' },
+                { op: 'set', path: '$.app.<-_title', value: '$.runtime.sync.status' }
+            ],
+            'app',
+            5
+        );
+        const body = await appBody();
+
+        // Assert
+        expect(screen.isError).toBe(false);
+        expect(app.isError).toBe(false);
+        expect((body['screens'] as Record<string, Record<string, unknown>>)['home']!['locales']).toEqual({ de: { children: { intro: { _text: 'Lampen und mehr' } } } });
+        expect(body).not.toHaveProperty('locales');
+    });
+
     it('should write the app node overlay into the app locales', async () => {
         // Act
         const result = await locale([{ op: 'set', path: '$.app._title', value: 'Laden' }], 2, 'app');

@@ -33,11 +33,16 @@ function leaves(value: JsonValue, at: string[], into: string[][]): string[][] {
     return into;
 }
 
-/** Drops each entry of an overlay whose node is no longer in the tree, and the objects that leaves empty */
+/**
+ * Drops each entry of an overlay whose node is no longer in the tree or now links that property (`<-_text`: an overlay
+ * may not set a linked property), and the objects that leaves empty
+ */
 function prune(overlay: JsonObject, root: JsonValue): JsonObject {
     let result = overlay;
     for (const path of leaves(overlay, [], [])) {
-        if (path.length === 0 || resolveDocumentPath(root, path.slice(0, -1)).found) continue;
+        if (path.length === 0) continue;
+        const node = resolveDocumentPath(root, path.slice(0, -1));
+        if (node.found && !(isJsonObject(node.value) && Object.hasOwn(node.value, `<-${path[path.length - 1] as string}`))) continue;
         const removed = removePruning(result, path);
         if (removed.ok) result = removed.tree;
     }
@@ -45,9 +50,10 @@ function prune(overlay: JsonObject, root: JsonValue): JsonObject {
 }
 
 /**
- * The locale overlays of a screen after a node write: a moved node's translations move with it, and the translations
- * of a node that is gone go too, so removing or moving a translated node does not leave an overlay naming a path that
- * no longer exists. A language left with no entry is dropped. `root` is the screen's tree after the write
+ * The locale overlays of a tree (a screen, or the app node) after a node write: a moved node's translations move with
+ * it, and the translations of a node that is gone, or of a property the write linked, go too, so removing, moving or
+ * linking a translated node does not leave an overlay naming a path that no longer exists or is linked. A language
+ * left with no entry is dropped. `root` is the tree after the write
  */
 export function carryOverlays(locales: JsonObject, operations: readonly NodeOperation[], root: JsonValue): JsonObject {
     const carried: Record<string, JsonValue> = {};

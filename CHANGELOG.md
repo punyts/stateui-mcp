@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **A node write that links a translated property drops its translations.** Fix: linking `_text` of a text that a
+  locale overlay translated was refused with `SUI-LOCALE-LINKED` (an overlay may not set a linked property), so the
+  editor's Link chooser could never link a translated text. `carryOverlays` now drops an overlay entry whose node
+  links that property, as it drops one whose node is gone, and `ui_nodes_write` on the app node carries the app's
+  `locales` too (a removed or moved app node left them behind). Test: `test/nodeTools.test.ts` ("should drop the
+  translations of a property a write links, on a screen and on the app node").
 - **A screen a press or a link still goes to is not deleted.** Fix: `ui_delete` of a screen checks the app without it as a
   node write checks it, and when a navigate command, a link's or a menu item's `screen` (also one a composed
   component brings) names the screen, answers `in-use` with the paths of each and the app as `users`, and deletes
