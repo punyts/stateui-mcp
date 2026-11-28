@@ -1,14 +1,16 @@
 import { wiredSession } from '../../testing/syncWire.js';
-import { FunctionTable, hostCatalog, libraryFromCatalog } from '@punyts/stateui-app/core';
-import type { CatalogSource, FunctionCatalog, FunctionCode, LogicComputeFunction, LogicEffectFunction } from '@punyts/stateui-app/core';
+import { FunctionTable, hostCatalog, libraryFromCatalog, metadataPaths, readModel } from '@punyts/stateui-app/core';
+import type { AppDocument, CatalogSource, FunctionCatalog, FunctionCode, LogicComputeFunction, LogicEffectFunction, ModelPart } from '@punyts/stateui-app/core';
 import { createAuthority, createMemoryNamespaceStorage } from '@punyts/state-sync/authority';
 import type { Authority } from '@punyts/state-sync/authority';
 import { describe, expect, it, vi } from 'vitest';
-import type { JsonValue } from '../../domain/JsonValue.js';
+import type { JsonObject, JsonValue } from '../../domain/JsonValue.js';
 import type { UiDocument } from '../../domain/UiApp.js';
 import { loadCatalogFile } from '../stateUiLibrary.js';
 import { AppEffects } from './AppEffects.js';
 import { AppLogic } from './AppLogic.js';
+import type { DataGate } from './AppLogic.js';
+import { recordsReason } from './DatasetModels.js';
 
 const NAMESPACE = 'apps.contacts';
 const library = libraryFromCatalog(loadCatalogFile() as unknown as CatalogSource);
@@ -508,6 +510,149 @@ describe('AppLogic navigate', () => {
         expect(authority.get('$.route')).toBeUndefined();
         expect(failures).toEqual(['no screen is named "cart"']);
         expect(events.map(([name]) => name)).toEqual(['logic.failed']);
+    });
+});
+
+/**
+ * What Magnetic's Save a record writes: a button, a text field and a number field named by `@id`, a rule triggered by
+ * the button's transient `pressed` that saves into Books, and a rule on the accepted result that clears the fields
+ * (and, with `then`, goes to another screen). A number source is the field's value as it is (`#pages.value`), given only
+ * for a required number field; an optional one is left out, because an empty number field holds "" and an expression
+ * cannot name a node to turn that into null
+ */
+function saveRecordDocument(options: { then?: string; pages?: boolean } = {}): UiDocument {
+    const value: JsonObject = { title: '#title.value', ...(options.pages === true && { pages: '#pages.value' }) };
+    const cleared = [
+        { command: 'set', target: '#title.value', value: '' },
+        { command: 'set', target: '#pages.value', value: '' },
+        ...(options.then === undefined ? [] : [{ command: 'navigate', target: options.then }])
+    ];
+    return Object.freeze({
+        data: { books: {} },
+        app: { component: 'app' },
+        screens: {
+            home: {
+                root: {
+                    component: 'panel',
+                    children: {
+                        textField: { component: 'textField', '@id': 'title', _label: 'Title' },
+                        numberField: { component: 'numberField', '@id': 'pages', _label: 'Pages' },
+                        button: { component: 'button', '@id': 'addBook', _title: 'Add book' }
+                    }
+                }
+            },
+            about: { root: { component: 'panel' } }
+        },
+        start: 'home',
+        logic: {
+            rules: {
+                addBookPressed: { when: { path: '#addBook.pressed' }, do: [{ command: 'save-data', into: '$.data.books', value, as: 'addBookSaved' }] },
+                addBookSaved: { when: { result: 'addBookSaved', is: 'accepted' }, do: cleared }
+            }
+        }
+    }) as unknown as UiDocument;
+}
+
+/** The Books model: a required text title and a number of pages, optional or required */
+function bookModel(pagesRequired: boolean): ModelPart {
+    return readModel({ fields: { title: { type: 'string', required: true }, pages: { type: 'number', required: pagesRequired } } }).model as ModelPart;
+}
+
+/** An authority with the transient paths an app server gives it, and a data gate that checks Books' records as a shared dataset's are */
+async function saveRecordSetup(document: UiDocument, model: ModelPart = bookModel(false)) {
+    const ephemeral = metadataPaths(document as unknown as AppDocument, library).transient;
+    const authority: Authority = await createAuthority({
+        namespace: NAMESPACE,
+        storage: createMemoryNamespaceStorage(),
+        initial: { data: { books: {} }, app: {} },
+        createParents: true,
+        ephemeral
+    });
+    const failures: string[] = [];
+    const gate: DataGate = {
+        check: (writes) => recordsReason(model, 'books', '$.data.books', (path) => authority.get(path) as JsonValue | undefined, writes),
+        applied: () => undefined
+    };
+    const logic = new AppLogic(authority, library, () => undefined, (_message, failure) => failures.push(failure.reason), undefined, gate);
+    logic.setDocument(document);
+    const received: Message[] = [];
+    const { send } = wiredSession((push) => authority.connect({ send: push, close: () => undefined }), received);
+    send({ type: 'hello', namespace: NAMESPACE, revision: authority.revision(), clientId: 'view-1', protocol: 4 });
+    received.length = 0;
+    return { authority, failures, received, send, ephemeral };
+}
+
+/** Sends a press as the button writes it, then waits for the save's result, which waits until the write is durable */
+async function pressAndSettle(setup: Awaited<ReturnType<typeof saveRecordSetup>>, at = 1): Promise<void> {
+    setup.send(change('$.screens.home.children.button.pressed', { at, device: 'd1' }));
+    await setup.authority.whenDurable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+function pushed(received: readonly Message[]): { path: string; value?: JsonValue }[] {
+    return received.filter((message) => message.type === 'changes').flatMap((message) => message.changes ?? []);
+}
+
+function books(authority: Authority): JsonObject[] {
+    return Object.values(authority.get('$.data.books') as Record<string, JsonObject>);
+}
+
+describe('AppLogic a press that saves a record', () => {
+    it('should run a server rule on a client change of a transient pressed, save the typed title, and push the cleared field', async () => {
+        // Arrange
+        const setup = await saveRecordSetup(saveRecordDocument());
+        setup.send(change('$.screens.home.children.textField.value', 'Persuasion'));
+        setup.received.length = 0;
+
+        // Act
+        await pressAndSettle(setup);
+
+        // Assert
+        expect(setup.ephemeral).toContain('$.screens.home.children.button.pressed');
+        expect(setup.failures).toEqual([]);
+        expect(books(setup.authority)).toEqual([{ title: 'Persuasion' }]);
+        expect(setup.authority.get('$.screens.home.children.textField.value')).toBe('');
+        const changes = pushed(setup.received);
+        const key = Object.keys(setup.authority.get('$.data.books') as JsonObject)[0];
+        expect(changes).toContainEqual(expect.objectContaining({ path: `$.data.books.${key}` }));
+        expect(changes).toContainEqual(expect.objectContaining({ path: '$.screens.home.children.textField.value', value: '' }));
+    });
+
+    it('should save a required number source as the number typed, and refuse the record and keep the fields while it is empty', async () => {
+        // Arrange: an empty number field holds "", which the model's number field refuses
+        const setup = await saveRecordSetup(saveRecordDocument({ pages: true }), bookModel(true));
+        setup.send(change('$.screens.home.children.textField.value', 'Emma'));
+
+        // Act
+        await pressAndSettle(setup, 1);
+        const whileEmpty = books(setup.authority);
+        const kept = setup.authority.get('$.screens.home.children.textField.value');
+        setup.send(change('$.screens.home.children.numberField.value', 474));
+        await pressAndSettle(setup, 2);
+
+        // Assert
+        expect(whileEmpty).toEqual([]);
+        expect(kept).toBe('Emma');
+        expect(books(setup.authority)).toEqual([{ title: 'Emma', pages: 474 }]);
+        expect(setup.authority.get('$.screens.home.children.numberField.value')).toBe('');
+    });
+
+    it('should run the navigate of the result rule on the server and push the route to the view', async () => {
+        // Arrange
+        const setup = await saveRecordSetup(saveRecordDocument({ then: 'about' }));
+        setup.send(change('$.screens.home.children.textField.value', 'Persuasion'));
+        setup.received.length = 0;
+
+        // Act
+        await pressAndSettle(setup);
+
+        // Assert
+        expect(setup.failures).toEqual([]);
+        expect(books(setup.authority)).toEqual([{ title: 'Persuasion' }]);
+        expect(setup.authority.get('$.route')).toMatchObject({ screen: 'about' });
+        const changes = pushed(setup.received);
+        expect(changes).toContainEqual(expect.objectContaining({ path: '$.screens.home.children.textField.value', value: '' }));
+        expect(changes.some((item) => item.path === '$.route' || item.path.startsWith('$.route.'))).toBe(true);
     });
 });
 

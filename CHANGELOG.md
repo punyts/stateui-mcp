@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **A press rule saves on the app server and its clear and navigate reach the view** (docs/design/magnetic-editor-links-and-presses.md,
+  stage L6). Pinned, no code change: a client change of a button's transient `pressed` runs a server rule triggered by
+  `#addBook.pressed` that saves the typed title into a checked dataset; the rule on the accepted result clears the
+  field and navigates, and both reach the view. A required number source given as `#pages.value` is refused while the
+  field is empty and saved as its number once typed. Test: `src/infrastructure/sync/AppLogic.test.ts` ("AppLogic a
+  press that saves a record").
 - **A node write that links a translated property drops its translations.** Fix: linking `_text` of a text that a
   locale overlay translated was refused with `SUI-LOCALE-LINKED` (an overlay may not set a linked property), so the
   editor's Link chooser could never link a translated text. `carryOverlays` now drops an overlay entry whose node
