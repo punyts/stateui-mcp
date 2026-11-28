@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **`loadComponentOverlay` is exported.** A host reads the shipped overlay of one component for one language
+  (`<name>.locale.<code>.json`) the way the validator does, for a code the catalog lists: Magnetic's Locale view shows
+  a component's own translation of a text left at its default. Test: Magnetic's `src/server/viewRoutes.test.ts`
+  ("should list the texts of the app node and two screens …").
 - **A text added under a stale overlay path is refused.** Fix: the validator reports a stale path once, at its first
   missing segment, so when that segment is a node (`children.box.children` after a composed component lost its
   children) a `ui_locale_write` adding a new text anywhere under it gave the same error as the stored stale path and

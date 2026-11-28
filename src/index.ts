@@ -12,7 +12,7 @@ export type { HttpServerOptions, HttpTenant, NetworkListener, PublicOrigins, Run
 export { escapeHtml, PAGE_CSS } from './infrastructure/http/pages.js';
 export { APP_PAGE_CSP, COMMON_HEADERS, hostPageCsp, isSameOrigin, requestHostName } from './infrastructure/http/security.js';
 export { loadChunk3d, loadRuntimeBundle } from './infrastructure/http/runtimeBundle.js';
-export { loadCatalogFile } from './infrastructure/stateUiLibrary.js';
+export { loadCatalogFile, loadComponentOverlay } from './infrastructure/stateUiLibrary.js';
 export { BrowserPreview } from './infrastructure/preview/BrowserPreview.js';
 export type { PreviewBrowser } from './infrastructure/preview/BrowserPreview.js';
 export { SharedChromium } from './infrastructure/preview/SharedChromium.js';
