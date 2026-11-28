@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **`stateuiHost.snapshot()` says the language the live view shows.** The snapshot carries `locale` when the view
+  shows the app in a language it asked for (`view({ locale })`, `?locale=`, `data-locale`) and the runtime did not
+  refuse it, so a page over the view, such as Magnetic's editor, can say which language the board shows after each
+  load. Test: "should keep the language it shows when the runtime refuses one, and record no preview error for it" in
+  `test/browser.integration.test.ts`.
 - **A screen is not renamed `app`.** Fix: `ui_rename` of a screen to `app` is refused as `invalid-name`, as
   `ui_screen_create` already refused the name: the node tools and `ui_locale_write` read `screen: "app"` as the app
   node, so such a screen could not be written or translated, and Magnetic's Locale view filed its texts under the app

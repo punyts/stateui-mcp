@@ -56,8 +56,10 @@
  *   (`isLanguageCode`) is ignored. A code the app and the library lack is refused by the runtime with
  *   `SUI-LOCALE-UNKNOWN`: the view keeps the language it shows (a refused load shows the app's own), and the error is
  *   the view's choice, so it is not reported as the app's.
- * - `snapshot()` is a copy of what the app frame shows: the document and its icons and revision, and the synced
- *   `data` and `route` (undefined before the server sent a document). An editor draws its other screens with it, each
+ * - `snapshot()` is a copy of what the app frame shows: the document and its icons and revision, the synced
+ *   `data` and `route`, and `locale`, the language the view shows the app in when it shows another than the app's
+ *   own (`view({ locale })`, `?locale=`, `data-locale`), absent after the runtime refused it (undefined before the
+ *   server sent a document). An editor draws its other screens with it, each
  *   a panel of its own (`mount`), and keeps their data in step from `stateui:change`.
  * - `mount(element, { document, icons?, keys?, inPage? })` puts a second runtime frame in `element` (with `inPage`, in
  *   the page surface, a runtime on an element of the page instead, whose `embeddedApp` nodes reach `apps`), driven by the page alone: it
@@ -927,8 +929,11 @@ export class LiveView {
         this.onServerMessage({ type: 'locale', locale: change.locale });
     }
 
-    /** A copy of what the frame shows: the document, and the synced data and route; undefined before there is a document */
-    snapshot(): { document: JsonRecord; icons?: Record<string, string>; revision: number; data: JsonRecord; route?: Json } | undefined {
+    /**
+     * A copy of what the frame shows: the document, the synced data and route, and the language the view asked for and
+     * the runtime did not refuse; undefined before there is a document
+     */
+    snapshot(): { document: JsonRecord; icons?: Record<string, string>; revision: number; data: JsonRecord; route?: Json; locale?: string } | undefined {
         const app = this.app;
         if (app === undefined) return undefined;
         const state = this.synced ?? this.shown;
@@ -937,7 +942,8 @@ export class LiveView {
             ...(app.icons !== undefined && { icons: copy(app.icons) }),
             revision: app.revision,
             data: copy(state.data),
-            ...(state.route !== undefined && { route: copy(state.route) })
+            ...(state.route !== undefined && { route: copy(state.route) }),
+            ...(this.locale !== undefined && { locale: this.locale })
         };
     }
 

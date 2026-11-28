@@ -2055,11 +2055,13 @@ describe.skipIf(!installed)('the live app shown in another language (LiveView.vi
         const revision = await loadedAfter(page, await translate(page, 'fr', 'Valider'));
         const state = await eventually(harness, 'ui_state_get', { app: 'speaking' }, (result) => renderedRevision(result) === revision);
         const posts = await postsOf(page);
+        const shown = await page.evaluate(() => (window as unknown as { stateuiHost: { snapshot(): { locale?: string } | undefined } }).stateuiHost.snapshot()?.locale);
 
-        // Assert
+        // Assert: German still shown, and the snapshot says so
         expect(renderedRevision(state)).toBe(revision);
         expect(JSON.stringify((state.body['preview'] as { errors: unknown[] }).errors)).toBe('[]');
         expect(posts.filter((type) => type.startsWith('load:'))).toEqual(['load:', 'load:de']);
+        expect(shown).toBe('de');
         expect(await button(page, 'Speichern').count()).toBe(1);
         await page.close();
     });
