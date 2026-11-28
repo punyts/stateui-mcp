@@ -52,8 +52,10 @@
  * - `navigate(screen, params?)` moves the app frame to a screen, as `?screen=` does (once it is ready, if it is not yet).
  * - `view({ locale })` shows the live app in another language, as the server's `locale` message does: a `locale`
  *   message to the runtime once it is ready, else the language of its next load. It is the view's own: nothing is synced
- *   (the runtime writes an overlay with origin `locale`), and later loads keep it. A code the app and the library lack
- *   is answered by the runtime with `SUI-LOCALE-UNKNOWN` and changes nothing.
+ *   (the runtime writes an overlay with origin `locale`), and later loads keep it. Text that is not a language code
+ *   (`isLanguageCode`) is ignored. A code the app and the library lack is refused by the runtime with
+ *   `SUI-LOCALE-UNKNOWN`: the view keeps the language it shows (a refused load shows the app's own), and the error is
+ *   the view's choice, so it is not reported as the app's.
  * - `snapshot()` is a copy of what the app frame shows: the document and its icons and revision, and the synced
  *   `data` and `route` (undefined before the server sent a document). An editor draws its other screens with it, each
  *   a panel of its own (`mount`), and keeps their data in step from `stateui:change`.
@@ -85,6 +87,7 @@
  */
 
 import { createMemoryLocalStore, createSyncClient, forgetNamespace, openIndexedDbLocalStore, randomId } from '@punyts/state-sync';
+import { isLanguageCode } from '@punyts/stateui-app/protocol';
 import { filesSource } from './filesSource.js';
 import { forgetListed } from './forgetListed.js';
 import { MAX_WRITES, SEGMENT, copy, deepEqual, diffComplete, isJson, isRecord, planDocumentUpdate } from './documentUpdate.js';
@@ -123,6 +126,8 @@ const CHUNK_HASH = /^[0-9a-f]{16}$/;
 /** Keys of a node that belong to the document, never to the synced state */
 const NODE_KEYS: readonly string[] = ['component', 'on', 'layout', 'placement', 'theme'];
 const CONTENT_PREFIX = '_';
+/** The runtime's answer to a language the app and the library lack */
+const LOCALE_UNKNOWN = 'SUI-LOCALE-UNKNOWN';
 /** How long `stateuiHost.inspect` waits for the frame to answer */
 const INSPECT_TIMEOUT_MS = 2000;
 
@@ -411,7 +416,10 @@ export class LiveView {
      * in this view and is not synced as the person's choice. Any other change of that kind clears it
      */
     private readonly viewThemes = new Map<string, string>();
+    /** The language this view shows the app in, sent with each load; always a language code */
     private locale: string | undefined;
+    /** The language before the last `locale` message, which the runtime keeps when it refuses that one */
+    private localeBefore: string | undefined;
     private readonly queuedCommands: Extract<ServerMessage, { type: 'command' }>[] = [];
     private channel!: ViewChannel;
     /** Holds a file release back until the frame's changes have reached the server (`fileRelease.ts`) */
@@ -450,7 +458,8 @@ export class LiveView {
         const query = new URLSearchParams(window.location.search);
         // The address wins over what the page says (`data-mode`, `data-locale`): a page sets the person's choice
         this.mode = query.get('mode') ?? body.dataset['mode'] ?? undefined;
-        this.locale = query.get('locale') ?? body.dataset['locale'] ?? undefined;
+        const locale = query.get('locale') ?? body.dataset['locale'];
+        this.locale = isLanguageCode(locale) ? locale : undefined;
         const screen = query.get('screen');
         if (screen !== null && screen !== '') {
             let params: Json | undefined;
@@ -580,6 +589,8 @@ export class LiveView {
                 this.onCommand(message);
                 break;
             case 'locale':
+                if (!isLanguageCode(message.locale)) break;
+                this.localeBefore = this.locale;
                 this.locale = message.locale;
                 if (this.ready) this.post({ type: 'locale', locale: message.locale });
                 break;
@@ -869,7 +880,7 @@ export class LiveView {
                 if (typeof message['id'] === 'number') this.inspections.get(message['id'])?.({ ...message } as JsonRecord);
                 break;
             case 'error':
-                if (Array.isArray(message['errors'])) this.report({ type: 'errors', errors: message['errors'], revision: this.revision, load: this.load });
+                if (Array.isArray(message['errors'])) this.onRuntimeErrors(message['errors']);
                 break;
             case 'file':
                 this.onFile(message);
@@ -891,6 +902,17 @@ export class LiveView {
         }
     }
 
+    /**
+     * The runtime's errors, reported for this load. `SUI-LOCALE-UNKNOWN` answers this view's own choice of language, not
+     * the app: the view goes back to the language the runtime shows (the one before, after a refused `locale` message;
+     * the app's own, after a refused load) and does not report it
+     */
+    private onRuntimeErrors(errors: readonly unknown[]): void {
+        const appErrors = errors.filter((error) => !(isRecord(error) && error['code'] === LOCALE_UNKNOWN));
+        if (appErrors.length < errors.length) this.locale = this.ready ? this.localeBefore : undefined;
+        if (appErrors.length > 0) this.report({ type: 'errors', errors: appErrors, revision: this.revision, load: this.load });
+    }
+
     /** Moves the frame to a screen: at once when the app is ready, else once it is (as `?screen=` does) */
     navigate(screen: string, params?: Json): void {
         if (this.ready) this.post({ type: 'command', target: screen, command: 'navigate', ...(params !== undefined && { value: params }) });
@@ -899,7 +921,7 @@ export class LiveView {
 
     /**
      * Shows the app in another language, as the server's `locale` message does: posted to the runtime when it is ready,
-     * else held and sent with the next load. Nothing is synced
+     * else held and sent with the next load. Nothing is synced. Text that is not a language code is ignored
      */
     view(change: { readonly locale: string }): void {
         this.onServerMessage({ type: 'locale', locale: change.locale });

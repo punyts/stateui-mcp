@@ -265,6 +265,44 @@ describe('ui_locale_write', () => {
         expect(afterRemove['locales']).toEqual({ de: { toasts: { messages: { saved: { _title: 'Gespeichert' } } } } });
     });
 
+    it('should drop the translations of a part a write removes or replaces, even when its key comes back', async () => {
+        // Arrange
+        const toasts = { component: 'toastRegion', messages: { saved: { tone: 'success', _title: 'Saved' }, failed: { tone: 'danger', _title: 'Failed' } } };
+        await nodes([{ op: 'set', path: '$.app.toasts', value: toasts }], 'app');
+        await locale(
+            [
+                { op: 'set', path: '$.app.toasts.messages.saved._title', value: 'Gespeichert' },
+                { op: 'set', path: '$.app.toasts.messages.failed._title', value: 'Fehlgeschlagen' }
+            ],
+            3,
+            'app'
+        );
+        await locale([{ op: 'set', path: 'root.children.title._text', value: 'Willkommen' }], 4);
+
+        // Act
+        const readded = await nodes(
+            [
+                { op: 'remove', path: '$.app.toasts.messages.saved' },
+                { op: 'set', path: '$.app.toasts.messages.saved', value: { tone: 'danger', _title: 'Payment declined' } }
+            ],
+            'app',
+            5
+        );
+        const afterReadd = await appBody();
+        const replaced = await nodes([{ op: 'set', path: '$.app.toasts.messages', value: { failed: { tone: 'danger', _title: 'Card expired' } } }], 'app', 6);
+        const afterReplace = await appBody();
+        const screen = await nodes([{ op: 'set', path: 'root.children.title', value: { component: 'text', _text: 'Sale' } }], 'home', 7);
+        const afterScreen = await appBody();
+
+        // Assert
+        expect(readded.isError).toBe(false);
+        expect(afterReadd['locales']).toEqual({ de: { toasts: { messages: { failed: { _title: 'Fehlgeschlagen' } } } } });
+        expect(replaced.isError).toBe(false);
+        expect(afterReplace).not.toHaveProperty('locales');
+        expect(screen.isError).toBe(false);
+        expect((afterScreen['screens'] as Record<string, Record<string, unknown>>)['home']).not.toHaveProperty('locales');
+    });
+
     it('should save past stale paths it does not add, remove them per tree and language, and refuse a write that adds one', async () => {
         // Arrange
         const priceLabel = 'root.children.price._label';
@@ -285,8 +323,9 @@ describe('ui_locale_write', () => {
 
         // Act
         const third = await locale([{ op: 'set', path: '$.app._title', value: 'Laden' }], revision, 'app');
-        const cleared = await locale([{ op: 'remove', path: priceLabel }], revision + 1, 'home', 'de');
-        const adding = await locale([{ op: 'set', path: 'root.children.price._hint', value: 'Hinweis' }], revision + 2, 'cart', 'de');
+        const translated = await locale([{ op: 'set', path: 'root.children.title._text', value: 'Bienvenue' }], revision + 1, 'home', 'fr');
+        const cleared = await locale([{ op: 'remove', path: priceLabel }], revision + 2, 'home', 'de');
+        const adding = await locale([{ op: 'set', path: 'root.children.price._hint', value: 'Hinweis' }], revision + 3, 'cart', 'de');
         const body = await appBody();
 
         // Assert
@@ -300,14 +339,40 @@ describe('ui_locale_write', () => {
         expect((third.body['warnings'] as { code: string; message: string }[]).filter((error) => error.code === 'SUI-LOCALE-PATH').map((error) => error.message.slice(0, 13))).toEqual(
             expect.arrayContaining(['Overlay "de" ', 'Overlay "fr" '])
         );
-        expect(cleared.body).toMatchObject({ screen: 'home', revision: revision + 2 });
+        expect(translated.body).toMatchObject({ screen: 'home', revision: revision + 2 });
+        expect(staleOf(translated, 'warnings')).toContain('warning $.screens.home.children.price._label');
+        expect(cleared.body).toMatchObject({ screen: 'home', revision: revision + 3 });
         expect(staleOf(cleared, 'warnings').length).toBeGreaterThan(0);
         expect(adding.body).toMatchObject({ error: 'invalid-app' });
         expect(staleOf(adding, 'errors')).toContain('error $.screens.cart.children.price._hint');
         expect(body['locales']).toEqual({ de: { _title: 'Laden' } });
         const screens = body['screens'] as Record<string, Record<string, unknown>>;
-        expect(screens['home']!['locales']).toEqual({ fr: { children: { price: { _label: 'fr label' } } } });
+        expect(screens['home']!['locales']).toEqual({ fr: { children: { price: { _label: 'fr label' }, title: { _text: 'Bienvenue' } } } });
         expect(screens['cart']!['locales']).toEqual({ de: { children: { price: { _label: 'de label' } } }, fr: { children: { price: { _label: 'fr label' } } } });
+    });
+
+    it('should refuse a write that adds a text under a stale path whose missing part is a node, and save one that changes a stale text', async () => {
+        // Arrange
+        await call(harness.client, 'ui_composed_write', { name: 'box-field', tree: { component: 'panel', children: { a: { component: 'text', _text: 'A' } } }, exposes: [] });
+        await nodes([{ op: 'add', path: 'root', key: 'boxed', value: { component: 'box-field' } }], 'home', 2);
+        await locale([{ op: 'set', path: 'root.children.boxed.children.a._text', value: 'A de' }], 3);
+        // The composed component becomes a text: its instance has no children, so the overlay's `children.boxed.children` goes stale
+        const changed = await call(harness.client, 'ui_composed_write', { name: 'box-field', expectedRevision: 1, tree: { component: 'text', _text: 'Box' }, exposes: [] });
+
+        // Act
+        const adding = await locale([{ op: 'set', path: 'root.children.boxed.children.zzz._text', value: 'Neu' }], 4);
+        const changing = await locale([{ op: 'set', path: 'root.children.boxed.children.a._text', value: 'A neu' }], 4);
+        const body = await appBody();
+
+        // Assert
+        const codes = (result: { body: Record<string, unknown> }, key: string): string[] =>
+            (result.body[key] as { code: string; statePath?: string; severity?: string }[]).map((error) => `${error.code} ${error.severity ?? 'error'} ${error.statePath ?? ''}`);
+        expect(changed.isError).toBe(false);
+        expect(adding.body).toMatchObject({ error: 'invalid-app' });
+        expect(codes(adding, 'errors')).toEqual(['SUI-LOCALE-PATH error $.screens.home.children.boxed.children']);
+        expect(changing.body).toMatchObject({ screen: 'home', revision: 5 });
+        expect(codes(changing, 'warnings')).toContain('SUI-LOCALE-PATH warning $.screens.home.children.boxed.children');
+        expect((body['screens'] as Record<string, Record<string, unknown>>)['home']!['locales']).toEqual({ de: { children: { boxed: { children: { a: { _text: 'A neu' } } } } } });
     });
 
     it('should write the app node overlay into the app locales', async () => {

@@ -1,6 +1,30 @@
 # Changelog
 
 ## Unreleased
+- **A text added under a stale overlay path is refused.** Fix: the validator reports a stale path once, at its first
+  missing segment, so when that segment is a node (`children.box.children` after a composed component lost its
+  children) a `ui_locale_write` adding a new text anywhere under it gave the same error as the stored stale path and
+  saved. `WriteLocale` now compares the overlay's leaves under each stale path of the written tree and language with
+  the stored ones: a write that adds one is `invalid-app` with that `SUI-LOCALE-PATH` error, and one that changes or
+  removes a stale text still saves. Tests: `test/nodeTools.test.ts` ("should refuse a write that adds a text under a
+  stale path whose missing part is a node, and save one that changes a stale text"; "should save past stale paths it
+  does not add …" now also translates in a tree and language that still hold a stale path).
+- **A part removed or replaced and made again at the same key starts untranslated.** Fix: `carryOverlays` followed
+  only `move` operations and kept every overlay entry whose node still existed after the write, so removing a
+  translated toast and adding one at the same key, or setting a new `messages` map, kept the old translations on the
+  new text. It now follows the write's operations in order: a `remove` drops the overlay at its path, and a `set` of a
+  node or part (not of a `_` text) drops the overlay it replaces, for the app node and for screens. Test:
+  `test/nodeTools.test.ts` ("should drop the translations of a part a write removes or replaces, even when its key
+  comes back").
+- **The live view ignores a language that is not a code and keeps the one it shows when the runtime refuses one.**
+  Fix: `stateuiHost.view({ locale: 'German' })` held the text and sent it with every later load, which the runtime
+  drops as invalid, so the view stayed loading after the next edit; and a well-formed code the app lacks (`ja`) was
+  sent again with each load and its `SUI-LOCALE-UNKNOWN` recorded as the app's preview error. The host now takes only
+  a language code (`isLanguageCode` of `@punyts/stateui-app/protocol`, also for `?locale=` and `data-locale`), and
+  on `SUI-LOCALE-UNKNOWN` goes back to the language before (or the app's own, after a refused load) and does not
+  report the error. Tests: `test/browser.integration.test.ts` ("should ignore text that is not a language code, so
+  the next load still shows the app", "should keep the language it shows when the runtime refuses one, and record no
+  preview error for it").
 - **A stale overlay path no longer blocks translating** (docs/design/magnetic-editor-locale.md, stage LC1). Fix: one
   overlay path whose text went (a composed or library component changed under the stored app) refused every write of
   the app, and no single `ui_locale_write` could remove stale paths of two trees or languages. `ui_locale_write` now

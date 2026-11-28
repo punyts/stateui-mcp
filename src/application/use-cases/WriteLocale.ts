@@ -2,11 +2,12 @@ import { LANGUAGE_CODE } from '@punyts/stateui-app/core';
 import type { JsonObject, JsonValue } from '../../domain/JsonValue.js';
 import { isJsonObject } from '../../domain/JsonValue.js';
 import { setCreatingParents } from '../../domain/documentOperations.js';
-import { parseDocumentPath } from '../../domain/DocumentPath.js';
+import { parseDocumentPath, resolveDocumentPath } from '../../domain/DocumentPath.js';
 import { checkOperationLimit } from '../../domain/limits.js';
 import { nearestNames } from '../../domain/nearestNames.js';
 import { partReferences } from '../../domain/partReferences.js';
-import { TREE_ROOT, removePruning, withTreeStatePath } from '../../domain/nodeOperations.js';
+import { TREE_ROOT, removePruning, treeStatePath, withTreeStatePath } from '../../domain/nodeOperations.js';
+import { overlayLeaves } from '../../domain/overlayCarry.js';
 import type { TreeTarget } from '../../domain/nodeOperations.js';
 import { isBlockingError } from '../../domain/UiBuildError.js';
 import type { UiBuildError } from '../../domain/UiBuildError.js';
@@ -51,6 +52,19 @@ function isLocalePath(error: UiBuildError): boolean {
 /** One stale path of one language: its state path and its message, which names the language */
 function staleKey(error: UiBuildError): string {
     return `${error.statePath ?? ''}|${error.message}`;
+}
+
+/**
+ * Whether `written` has an overlay leaf at or under `path` that `stored` does not: a text added under a stale path,
+ * which gives the same error as the stale path itself
+ */
+function addsUnder(stored: JsonObject, written: JsonObject, path: readonly string[]): boolean {
+    const leavesAt = (overlay: JsonObject): string[] => {
+        const found = resolveDocumentPath(overlay, path);
+        return found.found ? overlayLeaves(found.value, [...path]).map((leaf) => leaf.join('.')) : [];
+    };
+    const before = new Set(leavesAt(stored));
+    return leavesAt(written).some((leaf) => !before.has(leaf));
 }
 
 /** The overlays by language of the target: the app's `locales` for the app node, the screen's own for a screen */
@@ -125,13 +139,16 @@ export class WriteLocale {
             if (!result.ok) return { kind: 'invalid-operation', index, error: withTreeStatePath(result.error, target) };
             holder = 'tree' in result ? result.tree : result.document;
         }
-        const overlay = holder[TREE_ROOT];
-        const body = withOverlay(app.body, target, language, isJsonObject(overlay) ? overlay : {});
+        const built = holder[TREE_ROOT];
+        const overlay = isJsonObject(built) ? built : {};
+        const body = withOverlay(app.body, target, language, overlay);
 
         let check = await checkPartApp(this.parts, this.validator, app.name, body);
         let tolerate: ((error: UiBuildError) => boolean) | undefined;
         if (check.kind === 'invalid' && check.errors.some(isLocalePath)) {
-            tolerate = await this.staleOf(app);
+            const stale = await this.staleOf(app, { target, language, overlay: isJsonObject(current) ? current : {} }, overlay);
+            if (stale?.kind === 'adds') return { kind: 'invalid', errors: stale.errors };
+            tolerate = stale?.tolerate;
             if (tolerate !== undefined) check = await checkPartApp(this.parts, this.validator, app.name, body, { tolerate });
         }
         if (check.kind !== 'checked') return check;
@@ -154,13 +171,28 @@ export class WriteLocale {
 
     /**
      * The stale paths the stored app already has, as a test of an error (`SUI-LOCALE-PATH` at the same state path for
-     * the same language), or undefined when it has none
+     * the same language), or undefined when it has none. The validator reports a stale path once, at its first missing
+     * segment, so a text added under it (`written`, the new overlay of the written tree and language, has a leaf there
+     * that the stored one lacks) gives the same error: that write adds a stale path, and `adds` holds those errors
      */
-    private async staleOf(app: UiPart<'apps'>): Promise<((error: UiBuildError) => boolean) | undefined> {
+    private async staleOf(
+        app: UiPart<'apps'>,
+        stored: { readonly target: TreeTarget; readonly language: string; readonly overlay: JsonObject },
+        written: JsonObject
+    ): Promise<{ readonly kind: 'adds'; readonly errors: readonly UiBuildError[] } | { readonly kind: 'stale'; readonly tolerate: (error: UiBuildError) => boolean } | undefined> {
         const source = await loadPartSource(this.parts, partReferences('apps', app.body));
         const errors = [...this.validator.validatePart('apps', app.name, app.body, source), ...this.validator.validateAssembled(app.body, source, app.name, isLocalePath)];
         const stale = new Set(errors.filter(isLocalePath).map(staleKey));
         if (stale.size === 0) return undefined;
-        return (error) => isLocalePath(error) && stale.has(staleKey(error));
+        const { target, language } = stored;
+        const base = treeStatePath(target);
+        const own = this.validator.validateLocale(this.validator.assembleApp(app.body, source), language, target.kind === 'screen' ? target.screen : undefined);
+        const adds = own.filter((error) => {
+            const path = error.statePath;
+            if (!isLocalePath(error) || path === undefined || (path !== base && !path.startsWith(`${base}.`))) return false;
+            return addsUnder(stored.overlay, written, path === base ? [] : path.slice(base.length + 1).split('.'));
+        });
+        if (adds.length > 0) return { kind: 'adds', errors: adds };
+        return { kind: 'stale', tolerate: (error) => isLocalePath(error) && stale.has(staleKey(error)) };
     }
 }

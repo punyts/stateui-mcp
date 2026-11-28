@@ -1943,6 +1943,33 @@ describe.skipIf(!installed)('the live app shown in another language (LiveView.vi
         return page.frameLocator('iframe').getByRole('button', { name, exact: true });
     }
 
+    async function view(page: Page, locale: string): Promise<void> {
+        await page.evaluate((code) => (window as unknown as { stateuiHost: { view(change: { locale: string }): void } }).stateuiHost.view({ locale: code }), locale);
+    }
+
+    /**
+     * Translates the save button into `language` at the app's revision now, a change of locales the view takes as a new
+     * load, and returns the view revision the page showed before it (`data-revision`, the revision of the view message)
+     */
+    async function translate(page: Page, language: string, text: string): Promise<string> {
+        const before = await page.evaluate(() => document.body.dataset['revision'] ?? '');
+        const read = await step(harness, 'ui_get', { kind: 'apps', name: 'speaking' });
+        await step(harness, 'ui_locale_write', {
+            app: 'speaking',
+            screen: 'home',
+            language,
+            expectedRevision: read.body['revision'],
+            operations: [{ op: 'set', path: 'root.children.form.children.save._title', value: text }]
+        });
+        return before;
+    }
+
+    /** Waits until the page shows a view revision other than `before`, loaded and ready, and returns it */
+    async function loadedAfter(page: Page, before: string): Promise<number> {
+        await page.waitForSelector(`body[data-status="ready"]:not([data-revision="${before}"])`);
+        return Number(await page.evaluate(() => document.body.dataset['revision']));
+    }
+
     it('should post one locale message, show the overlay, and show the default again', async () => {
         // Arrange
         const page = await browser.newPage();
@@ -1992,6 +2019,48 @@ describe.skipIf(!installed)('the live app shown in another language (LiveView.vi
         // Assert
         expect(posts.filter((type) => type.startsWith('load:'))).toEqual(['load:de']);
         expect(posts).not.toContain('locale');
+        await page.close();
+    });
+
+    it('should ignore text that is not a language code, so the next load still shows the app', async () => {
+        // Arrange
+        const page = await browser.newPage();
+        await page.addInitScript(recordPosts);
+        await page.goto(`${harness.server.origin}/apps/${appId}`);
+        await page.waitForSelector('body[data-status="ready"]');
+        await view(page, 'German');
+
+        // Act
+        await loadedAfter(page, await translate(page, 'fr', 'Enregistrer'));
+        await button(page, 'Save').waitFor();
+        const posts = await postsOf(page);
+
+        // Assert
+        expect(posts.filter((type) => type.startsWith('load:'))).toEqual(['load:', 'load:']);
+        expect(posts).not.toContain('locale');
+        await page.close();
+    });
+
+    it('should keep the language it shows when the runtime refuses one, and record no preview error for it', async () => {
+        // Arrange
+        const page = await browser.newPage();
+        await page.addInitScript(recordPosts);
+        await page.goto(`${harness.server.origin}/apps/${appId}`);
+        await page.waitForSelector('body[data-status="ready"]');
+        await view(page, 'de');
+        await button(page, 'Speichern').waitFor();
+        await view(page, 'ja');
+
+        // Act
+        const revision = await loadedAfter(page, await translate(page, 'fr', 'Valider'));
+        const state = await eventually(harness, 'ui_state_get', { app: 'speaking' }, (result) => renderedRevision(result) === revision);
+        const posts = await postsOf(page);
+
+        // Assert
+        expect(renderedRevision(state)).toBe(revision);
+        expect(JSON.stringify((state.body['preview'] as { errors: unknown[] }).errors)).toBe('[]');
+        expect(posts.filter((type) => type.startsWith('load:'))).toEqual(['load:', 'load:de']);
+        expect(await button(page, 'Speichern').count()).toBe(1);
         await page.close();
     });
 });
