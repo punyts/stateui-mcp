@@ -1,3 +1,4 @@
+import { LANGUAGE_CODE } from '@punyts/stateui-app/core';
 import type { UiBuilderUseCases } from '../../config/createUiBuilder.js';
 import type { MissingPart } from '../../application/partAppCheck.js';
 import type { IconOperation } from '../../application/use-cases/WriteIcons.js';
@@ -64,7 +65,12 @@ const LOCALE_ITEMS = {
 const LOCALE_WRITE = defineInput({
     app: APP,
     screen: SCREEN,
-    language: { type: 'string', required: true, description: 'A language code such as "de" or "pt-BR"' },
+    language: {
+        type: 'string',
+        required: true,
+        pattern: { regex: LANGUAGE_CODE, says: 'a code such as "de" or "pt-BR"' },
+        description: 'A language code such as "de" or "pt-BR", never the app\'s default language (SUI-LOCALE-BASE)'
+    },
     expectedRevision: EXPECTED,
     operations: {
         type: 'list',

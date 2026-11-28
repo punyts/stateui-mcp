@@ -1,3 +1,4 @@
+import { LANGUAGE_CODE } from '@punyts/stateui-app/core';
 import type { JsonObject, JsonValue } from '../../domain/JsonValue.js';
 import { isJsonObject } from '../../domain/JsonValue.js';
 import { setCreatingParents } from '../../domain/documentOperations.js';
@@ -16,9 +17,6 @@ import type { MissingPart } from '../partAppCheck.js';
 import type { UiAppValidator } from '../ports/UiAppValidator.js';
 import type { UiPartRepository } from '../ports/UiPartRepository.js';
 import type { UseCaseReport } from '../ports/UseCaseReport.js';
-
-/** A language code such as `de` or `pt-BR` */
-const LANGUAGE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
 
 /** Sets the text at a content path of the overlay, or removes it; paths are relative to the tree (`root.children.hero._text`) */
 export type LocaleOperation = { readonly op: 'set'; readonly path: string; readonly value: JsonValue } | { readonly op: 'remove'; readonly path: string };
@@ -62,8 +60,8 @@ function withOverlay(body: UiPartBodies['apps'], target: TreeTarget, language: s
 
 /**
  * Writes the content overlay of one language for one tree of an app (the app node or a screen): texts set or removed at
- * content paths. The app is checked as a whole (the overlay's paths must be content of the tree), then the language is
- * checked with `validateAppLocale`: its untranslated paths come back as warnings
+ * content paths. The language is a `LANGUAGE_CODE`. The app is checked as a whole (the overlay's paths must be content
+ * of the tree, and an overlay in the app's default language is `SUI-LOCALE-BASE`), then the language is checked with `validateAppLocale`: its untranslated paths come back as warnings
  */
 export class WriteLocale {
     constructor(
@@ -85,7 +83,7 @@ export class WriteLocale {
 
     private async write(input: WriteLocaleInput): Promise<WriteLocaleResult> {
         const { target, language, operations } = input;
-        if (!LANGUAGE.test(language)) return { kind: 'invalid-language' };
+        if (!LANGUAGE_CODE.test(language)) return { kind: 'invalid-language' };
         if (operations.length === 0) return { kind: 'invalid', errors: [{ code: 'SUI-DOC-OPERATION', message: 'A write needs at least one operation', statePath: '$' }] };
         const overLimit = checkOperationLimit(operations.length);
         if (overLimit !== undefined) return { kind: 'invalid', errors: [overLimit] };

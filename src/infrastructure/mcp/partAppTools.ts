@@ -54,6 +54,7 @@ const CONFIGURE = defineInput({
     title: { type: 'string', description: 'The new title' },
     uses: { type: 'object', description: 'The new uses, whole: it replaces the old one and is checked with every binding and module together' },
     start: { type: 'string', description: 'The screen the app opens on; it must be one of the app\'s screens' },
+    locale: { type: 'string', description: 'The language the app\'s texts are written in, such as "de" or "pt-BR"; one that has translations is refused' },
     ephemeral: {
         type: 'json',
         schema: { type: 'array', items: { type: 'string' }, maxItems: 50 },
@@ -205,13 +206,13 @@ export function createPartAppTools(useCases: Pick<UiBuilderUseCases, 'configureA
     return [
         {
             name: 'ui_app_configure',
-            description: `Build time: change an app's title, uses, start screen, ephemeral paths, or the order and titles of its screens (state shared but never stored, such as a pointer); every other field stays as it is. ${USES_TEXT}. A new uses replaces the old one whole and is checked with every binding and module together: a part that does not exist comes back with the nearest names, an error (such as a module need left unbound) with its part. Returns { name, revision, warnings }.`,
+            description: `Build time: change an app's title, uses, start screen, default language, ephemeral paths, or the order and titles of its screens (state shared but never stored, such as a pointer); every other field stays as it is. ${USES_TEXT}. A new uses replaces the old one whole and is checked with every binding and module together: a part that does not exist comes back with the nearest names, an error (such as a module need left unbound) with its part. Returns { name, revision, warnings }.`,
             inputSchema: CONFIGURE.schema,
             annotations: WRITES,
             run: async (args) => {
                 const parsed = CONFIGURE.parse(args);
                 if (!parsed.ok) return invalidArgument(parsed);
-                const { name, expectedRevision, title, uses, start, ephemeral, screens } = parsed.value;
+                const { name, expectedRevision, title, uses, start, locale, ephemeral, screens } = parsed.value;
                 if (ephemeral !== undefined && (!Array.isArray(ephemeral) || !ephemeral.every((item) => typeof item === 'string'))) {
                     return fail('invalid-argument', 'ephemeral is a list of state paths', { argument: 'ephemeral' });
                 }
@@ -225,13 +226,14 @@ export function createPartAppTools(useCases: Pick<UiBuilderUseCases, 'configureA
                     expectedRevision,
                     ...(title !== undefined && { title }),
                     ...(uses !== undefined && { uses }),
-                    ...(start !== undefined && { start })
+                    ...(start !== undefined && { start }),
+                    ...(locale !== undefined && { locale })
                 });
                 switch (result.kind) {
                     case 'configured':
                         return succeed({ name, revision: result.revision, warnings: withGuides(result.warnings) });
                     case 'nothing-to-change':
-                        return fail('invalid-argument', 'Give title, uses, start, ephemeral or screens', { argument: 'title' });
+                        return fail('invalid-argument', 'Give title, uses, start, locale, ephemeral or screens', { argument: 'title' });
                     case 'not-found':
                         return sharedOutcome(result, 'name', 'changed');
                     case 'conflict':

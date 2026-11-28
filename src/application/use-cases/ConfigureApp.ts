@@ -18,6 +18,8 @@ export interface ConfigureAppInput {
     readonly uses?: JsonObject;
     /** The screen the app opens on */
     readonly start?: string;
+    /** The language the app's own texts are written in; no overlay may be in it (`SUI-LOCALE-BASE`) */
+    readonly locale?: string;
     /** Replaces the state paths whose changes are shared but never stored (empty: none) */
     readonly ephemeral?: readonly string[];
     /** Every screen of the app once, in the order the app keeps them; a title sets that screen's title ('' removes it) */
@@ -39,9 +41,10 @@ export type ConfigureAppResult =
     | { readonly kind: 'invalid'; readonly errors: readonly UiBuildError[] };
 
 /**
- * Changes an app's title (and the app node's `_title` with it), `uses`, `start`, ephemeral paths, or the order and titles of its screens, and nothing
+ * Changes an app's title (and the app node's `_title` with it), `uses`, `start`, default language `locale`, ephemeral paths, or the order and titles of its screens, and nothing
  * else: the other fields are carried over as read. The changed app
- * is checked as a whole (`checkPartApp`), so a new `uses` is checked with every binding and module together
+ * is checked as a whole (`checkPartApp`), so a new `uses` is checked with every binding and module together, a `locale`
+ * that is not a language code is `SUI-BLUEPRINT-SHAPE` and one that holds translations is `SUI-LOCALE-BASE`
  */
 export class ConfigureApp {
     constructor(
@@ -57,8 +60,10 @@ export class ConfigureApp {
     }
 
     private async configure(input: ConfigureAppInput): Promise<ConfigureAppResult> {
-        const { name, expectedRevision, title, uses, start, ephemeral, screens } = input;
-        if (title === undefined && uses === undefined && start === undefined && ephemeral === undefined && screens === undefined) return { kind: 'nothing-to-change' };
+        const { name, expectedRevision, title, uses, start, locale, ephemeral, screens } = input;
+        if (title === undefined && uses === undefined && start === undefined && locale === undefined && ephemeral === undefined && screens === undefined) {
+            return { kind: 'nothing-to-change' };
+        }
         const app = await this.parts.findByName('apps', name);
         if (app === undefined) return { kind: 'not-found', nearest: nearestNames(name, (await this.parts.list('apps')).map((summary) => summary.name)) };
         if (app.revision !== expectedRevision) return { kind: 'conflict', currentRevision: app.revision };
@@ -72,6 +77,7 @@ export class ConfigureApp {
             ...(title !== undefined && { title, ...(appNode !== undefined && { app: { ...appNode, _title: title } }) }),
             ...(uses !== undefined && { uses }),
             ...(start !== undefined && { start }),
+            ...(locale !== undefined && { locale }),
             ...(ephemeral !== undefined && ephemeral.length > 0 && { ephemeral: [...ephemeral] }),
             ...(ordered !== undefined && { screens: ordered })
         } as unknown as UiPartBodies['apps'];

@@ -21,6 +21,8 @@ export interface StringField extends FieldBase {
     readonly uuid?: boolean;
     /** A required string may be empty (the document root path is `""`) */
     readonly allowEmpty?: boolean;
+    /** The value must match `regex`; `says` completes "{name} must be …" when it does not */
+    readonly pattern?: { readonly regex: RegExp; readonly says: string };
 }
 
 export interface IntegerField extends FieldBase {
@@ -98,7 +100,8 @@ function fieldSchema(field: Field): Readonly<Record<string, unknown>> {
                 type: 'string',
                 description: field.description,
                 ...(field.enum !== undefined && { enum: field.enum }),
-                ...(field.uuid === true && { format: 'uuid' })
+                ...(field.uuid === true && { format: 'uuid' }),
+                ...(field.pattern !== undefined && { pattern: field.pattern.regex.source })
             };
         case 'integer':
             return {
@@ -155,6 +158,7 @@ function checkField(name: string, field: Field, value: unknown): string | TableP
             if (field.required === true && field.allowEmpty !== true && value.trim() === '') return `${name} must not be empty`;
             if (field.enum !== undefined && !field.enum.includes(value)) return `${name} must be one of: ${field.enum.join(', ')}`;
             if (field.uuid === true && !UUID_PATTERN.test(value)) return `${name} must be an id (a UUID)`;
+            if (field.pattern !== undefined && !field.pattern.regex.test(value)) return `${name} must be ${field.pattern.says}`;
             return undefined;
         case 'integer':
             if (typeof value !== 'number' || !Number.isInteger(value)) return `${name} must be a whole number`;

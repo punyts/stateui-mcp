@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- **`ui_app_configure` sets an app's default language: `locale`** (docs/design/magnetic-editor-locale.md, stage LC0).
+  `locale` alone is a change; the app is checked as a whole, so a code that is not a language code is `invalid-app`
+  with `SUI-BLUEPRINT-SHAPE` at `$.locale`, and a language the app has translations in is `invalid-app` with
+  `SUI-LOCALE-BASE`, which `ui_locale_write` also gives for an overlay in the default language. `ui_locale_write`
+  judges `language` by stateui-app's `LANGUAGE_CODE` (its own pattern is gone) and its input schema carries the
+  pattern; a tool string field takes `pattern` for that. The tool list is unchanged. Tests:
+  `test/partAppTools.test.ts` ("should write the default language alone and read it back", "should refuse a default
+  language that has translations, and one that is not a language code"), `test/nodeTools.test.ts` ("should refuse an
+  overlay in the app's default language and a code that is not a language code").
 - **A press rule saves on the app server and its clear and navigate reach the view** (docs/design/magnetic-editor-links-and-presses.md,
   stage L6). Pinned, no code change: a client change of a button's transient `pressed` runs a server rule triggered by
   `#addBook.pressed` that saves the typed title into a checked dataset; the rule on the accepted result (the save waits with `await: 'applied'`) clears the

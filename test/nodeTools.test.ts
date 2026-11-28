@@ -259,4 +259,23 @@ describe('ui_locale_write', () => {
         expect(stale.body).toMatchObject({ error: 'conflict' });
         expect(await appBody()).not.toHaveProperty('screens.home.locales');
     });
+
+    it("should refuse an overlay in the app's default language and a code that is not a language code", async () => {
+        // Arrange
+        const configured = await call(harness.client, 'ui_app_configure', { name: 'shop', expectedRevision: 2, locale: 'de' });
+
+        // Act
+        const base = await locale([{ op: 'set', path: 'root.children.title._text', value: 'Willkommen' }], 3);
+        const baseApp = await locale([{ op: 'set', path: '$.app._title', value: 'Laden' }], 3, 'app');
+        const shouting = await locale([{ op: 'set', path: 'root.children.title._text', value: 'Welcome' }], 3, 'home', 'EN');
+        const brazilian = await locale([{ op: 'set', path: 'root.children.title._text', value: 'Bem-vindo' }], 3, 'home', 'pt-BR');
+
+        // Assert
+        expect(configured.body).toMatchObject({ revision: 3 });
+        expect(base.body).toMatchObject({ error: 'invalid-app', errors: [{ code: 'SUI-LOCALE-BASE', statePath: '$.screens.home.locales.de' }] });
+        expect(baseApp.body).toMatchObject({ error: 'invalid-app', errors: [{ code: 'SUI-LOCALE-BASE', statePath: '$.locales.de' }] });
+        expect(shouting.body).toMatchObject({ error: 'invalid-argument', argument: 'language' });
+        expect(brazilian.body).toMatchObject({ revision: 4 });
+        expect((await appBody())['screens']).toMatchObject({ home: { locales: { 'pt-BR': { children: { title: { _text: 'Bem-vindo' } } } } } });
+    });
 });

@@ -233,6 +233,41 @@ describe('ui_app_configure', () => {
         expect((await appBody('shop'))['title']).toBe('Corner shop');
     });
 
+    it('should write the default language alone and read it back', async () => {
+        // Arrange
+        const before = await appBody('shop');
+
+        // Act
+        const result = await call(harness.client, 'ui_app_configure', { name: 'shop', expectedRevision: 1, locale: 'de' });
+        const after = await appBody('shop');
+
+        // Assert
+        expect(result.body).toEqual({ name: 'shop', revision: 2, warnings: [] });
+        expect(after).toEqual({ ...before, locale: 'de' });
+    });
+
+    it('should refuse a default language that has translations, and one that is not a language code', async () => {
+        // Arrange
+        const translated = await call(harness.client, 'ui_locale_write', {
+            app: 'shop',
+            screen: 'home',
+            language: 'de',
+            expectedRevision: 1,
+            operations: [{ op: 'set', path: 'root.children.header._text', value: 'Laden' }]
+        });
+
+        // Act
+        const base = await call(harness.client, 'ui_app_configure', { name: 'shop', expectedRevision: 2, locale: 'de' });
+        const shape = await call(harness.client, 'ui_app_configure', { name: 'shop', expectedRevision: 2, locale: 'German' });
+
+        // Assert
+        expect(translated.body).toMatchObject({ revision: 2 });
+        expect(base.body).toMatchObject({ error: 'invalid-app', errors: [{ code: 'SUI-LOCALE-BASE', statePath: '$.screens.home.locales.de' }] });
+        expect(shape.body).toMatchObject({ error: 'invalid-app', errors: [{ code: 'SUI-BLUEPRINT-SHAPE' }] });
+        expect(JSON.stringify(shape.body)).toContain('$.locale');
+        expect(await appBody('shop')).not.toHaveProperty('locale');
+    });
+
     it('should reorder and retitle the screens, and refuse a list that does not name each screen once', async () => {
         // Arrange: home, then about
         await call(harness.client, 'ui_screen_create', { app: 'shop', name: 'about', expectedRevision: 1, title: 'About', root: HOME_ROOT });
