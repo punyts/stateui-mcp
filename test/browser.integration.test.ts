@@ -1892,6 +1892,110 @@ describe.skipIf(!installed)('press on a 3D node through its proxy with the agent
     });
 });
 
+describe.skipIf(!installed)('the live app shown in another language (LiveView.view, Chromium through Playwright)', () => {
+    let data: TempData;
+    let harness: HttpHarness;
+    let browser: Browser;
+    let appId = '';
+
+    beforeAll(async () => {
+        data = await tempData();
+        harness = await httpHarness(data.dir);
+        appId = (await createApp(harness.client, 'speaking')).id;
+        await step(harness, 'ui_locale_write', {
+            app: 'speaking',
+            screen: 'home',
+            language: 'de',
+            expectedRevision: 1,
+            operations: [{ op: 'set', path: 'root.children.form.children.save._title', value: 'Speichern' }]
+        });
+        browser = await chromium.launch();
+    });
+
+    afterAll(async () => {
+        await browser.close();
+        await harness.close();
+        await data.cleanup();
+    });
+
+    /** Records, in the runtime frame, each message the host posts it: `load:<locale>` for a load, else its type */
+    function recordPosts(): void {
+        if (window === window.top) return;
+        const posted: string[] = [];
+        (window as unknown as { posted: string[] }).posted = posted;
+        window.addEventListener(
+            'message',
+            (event) => {
+                const message = event.data as { type?: unknown; locale?: unknown } | null;
+                if (message === null || typeof message !== 'object' || typeof message.type !== 'string') return;
+                posted.push(message.type === 'load' ? `load:${typeof message.locale === 'string' ? message.locale : ''}` : message.type);
+            },
+            true
+        );
+    }
+
+    async function postsOf(page: Page): Promise<string[]> {
+        const frame = page.frames().find((candidate) => candidate !== page.mainFrame());
+        return (await frame?.evaluate(() => (window as unknown as { posted?: string[] }).posted ?? [])) ?? [];
+    }
+
+    function button(page: Page, name: string) {
+        return page.frameLocator('iframe').getByRole('button', { name, exact: true });
+    }
+
+    it('should post one locale message, show the overlay, and show the default again', async () => {
+        // Arrange
+        const page = await browser.newPage();
+        await page.addInitScript(recordPosts);
+        await page.goto(`${harness.server.origin}/apps/${appId}`);
+        await page.waitForSelector('body[data-status="ready"]');
+        await button(page, 'Save').waitFor();
+
+        // Act
+        await page.evaluate(() => (window as unknown as { stateuiHost: { view(change: { locale: string }): void } }).stateuiHost.view({ locale: 'de' }));
+        await button(page, 'Speichern').waitFor();
+        const afterGerman = await postsOf(page);
+        await page.evaluate(() => (window as unknown as { stateuiHost: { view(change: { locale: string }): void } }).stateuiHost.view({ locale: 'en' }));
+        await button(page, 'Save').waitFor();
+
+        // Assert
+        expect(afterGerman.filter((type) => type === 'locale')).toHaveLength(1);
+        expect((await postsOf(page)).filter((type) => type === 'locale')).toHaveLength(2);
+        expect(await button(page, 'Speichern').count()).toBe(0);
+        await page.close();
+    });
+
+    it('should hold a language asked for before the runtime is ready and send it once, with the load', async () => {
+        // Arrange
+        const page = await browser.newPage();
+        await page.addInitScript(recordPosts);
+        await page.addInitScript(() => {
+            if (window !== window.top) return;
+            // The host installs stateuiHost before its frame exists: the language is asked for at once
+            let host: { view(change: { locale: string }): void } | undefined;
+            Object.defineProperty(window, 'stateuiHost', {
+                configurable: true,
+                get: () => host,
+                set: (value: { view(change: { locale: string }): void }) => {
+                    host = value;
+                    value.view({ locale: 'de' });
+                }
+            });
+        });
+
+        // Act
+        await page.goto(`${harness.server.origin}/apps/${appId}`);
+        await page.waitForSelector('body[data-status="ready"]');
+        await button(page, 'Speichern').waitFor();
+        const posts = await postsOf(page);
+
+        // Assert
+        expect(posts.filter((type) => type.startsWith('load:'))).toEqual(['load:de']);
+        expect(posts).not.toContain('locale');
+        await page.close();
+    });
+});
+
 describe.skipIf(!installed)('the host script serving an editor over the page (stateuiHost)', () => {
     let data: TempData;
     let harness: HttpHarness;

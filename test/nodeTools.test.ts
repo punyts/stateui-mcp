@@ -233,6 +233,83 @@ describe('ui_locale_write', () => {
         expect(body).not.toHaveProperty('locales');
     });
 
+    it("should move an app node part's translations with it and drop those of a removed part", async () => {
+        // Arrange
+        const toasts = {
+            component: 'toastRegion',
+            messages: { saved: { tone: 'success', _title: 'Saved', action: { component: 'button', _title: 'Undo' } }, failed: { tone: 'danger', _title: 'Failed' } }
+        };
+        await nodes([{ op: 'set', path: '$.app.toasts', value: toasts }], 'app');
+        await locale(
+            [
+                { op: 'set', path: '$.app.toasts.messages.saved._title', value: 'Gespeichert' },
+                { op: 'set', path: '$.app.toasts.messages.saved.action._title', value: 'Rückgängig' },
+                { op: 'set', path: '$.app.toasts.messages.failed._title', value: 'Fehlgeschlagen' }
+            ],
+            3,
+            'app'
+        );
+
+        // Act
+        const moved = await nodes([{ op: 'move', path: '$.app.toasts.messages.saved.action', to: '$.app.toasts.messages.failed' }], 'app', 4);
+        const afterMove = await appBody();
+        const removed = await nodes([{ op: 'remove', path: '$.app.toasts.messages.failed' }], 'app', 5);
+        const afterRemove = await appBody();
+
+        // Assert
+        expect(moved.isError).toBe(false);
+        expect(afterMove['locales']).toEqual({
+            de: { toasts: { messages: { saved: { _title: 'Gespeichert' }, failed: { _title: 'Fehlgeschlagen', action: { _title: 'Rückgängig' } } } } }
+        });
+        expect(removed.body).toMatchObject({ screen: 'app', revision: 6 });
+        expect(afterRemove['locales']).toEqual({ de: { toasts: { messages: { saved: { _title: 'Gespeichert' } } } } });
+    });
+
+    it('should save past stale paths it does not add, remove them per tree and language, and refuse a write that adds one', async () => {
+        // Arrange
+        const priceLabel = 'root.children.price._label';
+        await call(harness.client, 'ui_composed_write', { name: 'price-field', tree: { component: 'textField', _label: 'Price' }, exposes: [{ path: '_label', description: 'The label' }] });
+        await nodes([{ op: 'add', path: 'root', key: 'price', value: { component: 'price-field' } }], 'home', 2);
+        await call(harness.client, 'ui_screen_create', { app: 'shop', name: 'cart', expectedRevision: 3, title: 'Cart', root: { component: 'panel', children: { price: { component: 'price-field' } } } });
+        let revision = 4;
+        for (const screen of ['home', 'cart']) {
+            for (const language of ['de', 'fr']) {
+                const written = await locale([{ op: 'set', path: priceLabel, value: `${language} label` }], revision, screen, language);
+                if (written.isError) throw new Error(JSON.stringify(written.body));
+                revision += 1;
+            }
+        }
+        // The composed component changes under the stored app: its instances lose `_label`, so four overlay paths go stale
+        const changed = await call(harness.client, 'ui_composed_write', { name: 'price-field', expectedRevision: 1, tree: { component: 'text', _text: 'Price' }, exposes: [] });
+        const blocked = await nodes([{ op: 'set', path: 'root.children.title._text', value: 'Hello' }], 'home', revision);
+
+        // Act
+        const third = await locale([{ op: 'set', path: '$.app._title', value: 'Laden' }], revision, 'app');
+        const cleared = await locale([{ op: 'remove', path: priceLabel }], revision + 1, 'home', 'de');
+        const adding = await locale([{ op: 'set', path: 'root.children.price._hint', value: 'Hinweis' }], revision + 2, 'cart', 'de');
+        const body = await appBody();
+
+        // Assert
+        const staleOf = (result: { body: Record<string, unknown> }, key: string): string[] =>
+            (result.body[key] as { code: string; statePath?: string; severity?: string }[]).filter((error) => error.code === 'SUI-LOCALE-PATH').map((error) => `${error.severity ?? 'error'} ${error.statePath ?? ''}`);
+        expect(changed.isError).toBe(false);
+        expect(blocked.body).toMatchObject({ error: 'invalid-app' });
+        expect(staleOf(blocked, 'errors').length).toBeGreaterThan(0);
+        expect(third.body).toMatchObject({ screen: 'app', revision: revision + 1 });
+        expect(new Set(staleOf(third, 'warnings'))).toEqual(new Set(['$.screens.home.children.price._label', '$.screens.cart.children.price._label'].map((path) => `warning ${path}`)));
+        expect((third.body['warnings'] as { code: string; message: string }[]).filter((error) => error.code === 'SUI-LOCALE-PATH').map((error) => error.message.slice(0, 13))).toEqual(
+            expect.arrayContaining(['Overlay "de" ', 'Overlay "fr" '])
+        );
+        expect(cleared.body).toMatchObject({ screen: 'home', revision: revision + 2 });
+        expect(staleOf(cleared, 'warnings').length).toBeGreaterThan(0);
+        expect(adding.body).toMatchObject({ error: 'invalid-app' });
+        expect(staleOf(adding, 'errors')).toContain('error $.screens.cart.children.price._hint');
+        expect(body['locales']).toEqual({ de: { _title: 'Laden' } });
+        const screens = body['screens'] as Record<string, Record<string, unknown>>;
+        expect(screens['home']!['locales']).toEqual({ fr: { children: { price: { _label: 'fr label' } } } });
+        expect(screens['cart']!['locales']).toEqual({ de: { children: { price: { _label: 'de label' } } }, fr: { children: { price: { _label: 'fr label' } } } });
+    });
+
     it('should write the app node overlay into the app locales', async () => {
         // Act
         const result = await locale([{ op: 'set', path: '$.app._title', value: 'Laden' }], 2, 'app');

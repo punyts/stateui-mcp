@@ -5,15 +5,17 @@ import { setCreatingParents } from '../../domain/documentOperations.js';
 import { parseDocumentPath } from '../../domain/DocumentPath.js';
 import { checkOperationLimit } from '../../domain/limits.js';
 import { nearestNames } from '../../domain/nearestNames.js';
+import { partReferences } from '../../domain/partReferences.js';
 import { TREE_ROOT, removePruning, withTreeStatePath } from '../../domain/nodeOperations.js';
 import type { TreeTarget } from '../../domain/nodeOperations.js';
 import { isBlockingError } from '../../domain/UiBuildError.js';
 import type { UiBuildError } from '../../domain/UiBuildError.js';
 import { PART_SHAPE_CODE } from '../../domain/UiPart.js';
-import type { UiPartBodies } from '../../domain/UiPart.js';
+import type { UiPart, UiPartBodies } from '../../domain/UiPart.js';
 import { withoutRepeats } from '../documentChecks.js';
-import { checkPartApp } from '../partAppCheck.js';
+import { checkPartApp, tolerating } from '../partAppCheck.js';
 import type { MissingPart } from '../partAppCheck.js';
+import { loadPartSource } from '../partSource.js';
 import type { UiAppValidator } from '../ports/UiAppValidator.js';
 import type { UiPartRepository } from '../ports/UiPartRepository.js';
 import type { UseCaseReport } from '../ports/UseCaseReport.js';
@@ -39,6 +41,18 @@ export type WriteLocaleResult =
     | { readonly kind: 'missing-parts'; readonly missing: readonly MissingPart[] }
     | { readonly kind: 'invalid'; readonly errors: readonly UiBuildError[] };
 
+/** An overlay path whose text is gone: the error a stale path gives */
+const LOCALE_PATH = 'SUI-LOCALE-PATH';
+
+function isLocalePath(error: UiBuildError): boolean {
+    return error.code === LOCALE_PATH;
+}
+
+/** One stale path of one language: its state path and its message, which names the language */
+function staleKey(error: UiBuildError): string {
+    return `${error.statePath ?? ''}|${error.message}`;
+}
+
 /** The overlays by language of the target: the app's `locales` for the app node, the screen's own for a screen */
 function localesOf(body: UiPartBodies['apps'], target: TreeTarget): JsonObject | undefined {
     const holder = target.kind === 'app' ? (body as unknown as JsonObject) : (body.screens[target.screen] as unknown as JsonObject | undefined);
@@ -61,7 +75,12 @@ function withOverlay(body: UiPartBodies['apps'], target: TreeTarget, language: s
 /**
  * Writes the content overlay of one language for one tree of an app (the app node or a screen): texts set or removed at
  * content paths. The language is a `LANGUAGE_CODE`. The app is checked as a whole (the overlay's paths must be content
- * of the tree, and an overlay in the app's default language is `SUI-LOCALE-BASE`), then the language is checked with `validateAppLocale`: its untranslated paths come back as warnings
+ * of the tree, and an overlay in the app's default language is `SUI-LOCALE-BASE`), then the language is checked with `validateAppLocale`: its untranslated paths come back as warnings.
+ *
+ * A stale path (an overlay path whose text is gone, after a composed component or a library component changed under
+ * the stored app) that the stored app already has comes back as a `SUI-LOCALE-PATH` warning, not a refusal: only one
+ * the write adds refuses it. So a translation saves while stale paths remain, and they are removed one tree and
+ * language at a time. Every other tool still refuses a write while the app has one
  */
 export class WriteLocale {
     constructor(
@@ -109,10 +128,15 @@ export class WriteLocale {
         const overlay = holder[TREE_ROOT];
         const body = withOverlay(app.body, target, language, isJsonObject(overlay) ? overlay : {});
 
-        const check = await checkPartApp(this.parts, this.validator, app.name, body);
+        let check = await checkPartApp(this.parts, this.validator, app.name, body);
+        let tolerate: ((error: UiBuildError) => boolean) | undefined;
+        if (check.kind === 'invalid' && check.errors.some(isLocalePath)) {
+            tolerate = await this.staleOf(app);
+            if (tolerate !== undefined) check = await checkPartApp(this.parts, this.validator, app.name, body, { tolerate });
+        }
         if (check.kind !== 'checked') return check;
         const assembled = this.validator.assembleApp(body, check.source);
-        const localeErrors = this.validator.validateLocale(assembled, language, target.kind === 'screen' ? target.screen : undefined);
+        const localeErrors = tolerating(this.validator.validateLocale(assembled, language, target.kind === 'screen' ? target.screen : undefined), tolerate);
         if (localeErrors.some(isBlockingError)) return { kind: 'invalid', errors: localeErrors };
 
         const written = await this.parts.write('apps', app.name, body, input.expectedRevision);
@@ -126,5 +150,17 @@ export class WriteLocale {
             case 'invalid':
                 return { kind: 'invalid', errors: [{ code: PART_SHAPE_CODE, message: written.reason }] };
         }
+    }
+
+    /**
+     * The stale paths the stored app already has, as a test of an error (`SUI-LOCALE-PATH` at the same state path for
+     * the same language), or undefined when it has none
+     */
+    private async staleOf(app: UiPart<'apps'>): Promise<((error: UiBuildError) => boolean) | undefined> {
+        const source = await loadPartSource(this.parts, partReferences('apps', app.body));
+        const errors = [...this.validator.validatePart('apps', app.name, app.body, source), ...this.validator.validateAssembled(app.body, source, app.name, isLocalePath)];
+        const stale = new Set(errors.filter(isLocalePath).map(staleKey));
+        if (stale.size === 0) return undefined;
+        return (error) => isLocalePath(error) && stale.has(staleKey(error));
     }
 }

@@ -27,12 +27,24 @@ export type PartAppCheck =
     /** The blocking errors (and the warnings) of the app on its own or assembled with the parts it uses, each assembled error naming its part */
     | { readonly kind: 'invalid'; readonly errors: readonly UiBuildError[] };
 
+/** How `checkPartApp` judges: `tolerate` names blocking errors that come back as warnings and do not stop the check */
+export interface PartAppCheckOptions {
+    readonly tolerate?: (error: UiBuildError) => boolean;
+}
+
+/** The errors with each one `tolerate` names turned into a warning */
+export function tolerating<E extends UiBuildError>(errors: readonly E[], tolerate: ((error: UiBuildError) => boolean) | undefined): readonly E[] {
+    if (tolerate === undefined) return errors;
+    return errors.map((error) => (isBlockingError(error) && tolerate(error) ? { ...error, severity: 'warning' as const } : error));
+}
+
 /**
  * Checks an app body before it is stored, as a whole: every theme, dataset, model and logic module it names exists
  * (components are left to the validator, since most are the library's), its blueprint reads, and the app assembled with
- * those parts has no blocking error, wherever the error is: an unbound module need is an error of the module
+ * those parts has no blocking error, wherever the error is: an unbound module need is an error of the module. An error
+ * `options.tolerate` names is a warning (`ui_locale_write` tolerates the stale overlay paths the app already had)
  */
-export async function checkPartApp(parts: UiPartRepository, validator: UiAppValidator, name: string, body: UiPartBodies['apps']): Promise<PartAppCheck> {
+export async function checkPartApp(parts: UiPartRepository, validator: UiAppValidator, name: string, body: UiPartBodies['apps'], options: PartAppCheckOptions = {}): Promise<PartAppCheck> {
     const references = partReferences('apps', body);
     const missing: MissingPart[] = [];
     for (const reference of references) {
@@ -42,9 +54,9 @@ export async function checkPartApp(parts: UiPartRepository, validator: UiAppVali
     }
     if (missing.length > 0) return { kind: 'missing-parts', missing };
     const source = await loadPartSource(parts, references);
-    const own = validator.validatePart('apps', name, body, source);
+    const own = tolerating(validator.validatePart('apps', name, body, source), options.tolerate);
     if (!isValid(own)) return { kind: 'invalid', errors: own };
-    const all = validator.validateAssembled(body, source, name);
+    const all = tolerating(validator.validateAssembled(body, source, name, options.tolerate), options.tolerate);
     if (!isValid(all)) return { kind: 'invalid', errors: all };
     return { kind: 'checked', warnings: all.filter((error) => !isBlockingError(error)), source };
 }

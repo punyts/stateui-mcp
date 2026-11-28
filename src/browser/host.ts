@@ -50,6 +50,10 @@
  * - `inspect({ at: { x, y } } | { paths })` asks the app frame about its nodes (the `inspect` message of the runtime)
  *   and resolves with its `inspected` answer, or undefined when the frame does not answer within `INSPECT_TIMEOUT_MS`.
  * - `navigate(screen, params?)` moves the app frame to a screen, as `?screen=` does (once it is ready, if it is not yet).
+ * - `view({ locale })` shows the live app in another language, as the server's `locale` message does: a `locale`
+ *   message to the runtime once it is ready, else the language of its next load. It is the view's own: nothing is synced
+ *   (the runtime writes an overlay with origin `locale`), and later loads keep it. A code the app and the library lack
+ *   is answered by the runtime with `SUI-LOCALE-UNKNOWN` and changes nothing.
  * - `snapshot()` is a copy of what the app frame shows: the document and its icons and revision, and the synced
  *   `data` and `route` (undefined before the server sent a document). An editor draws its other screens with it, each
  *   a panel of its own (`mount`), and keeps their data in step from `stateui:change`.
@@ -893,6 +897,14 @@ export class LiveView {
         else this.openAt = { screen, ...(params !== undefined && { params }) };
     }
 
+    /**
+     * Shows the app in another language, as the server's `locale` message does: posted to the runtime when it is ready,
+     * else held and sent with the next load. Nothing is synced
+     */
+    view(change: { readonly locale: string }): void {
+        this.onServerMessage({ type: 'locale', locale: change.locale });
+    }
+
     /** A copy of what the frame shows: the document, and the synced data and route; undefined before there is a document */
     snapshot(): { document: JsonRecord; icons?: Record<string, string>; revision: number; data: JsonRecord; route?: Json } | undefined {
         const app = this.app;
@@ -1407,6 +1419,7 @@ export function installHostApi(live: LiveView | undefined): void {
     (window as unknown as { stateuiHost: unknown }).stateuiHost = {
         inspect: (query: { at: { x: number; y: number } } | { paths: string[] }) => (live === undefined ? Promise.resolve(undefined) : live.inspect(query)),
         navigate: (screen: string, params?: Json) => live?.navigate(screen, params),
+        view: (change: { locale: string }) => live?.view(change),
         snapshot: () => live?.snapshot(),
         apps,
         /** The page's own pages, which its embeddedApp nodes open by name */

@@ -123,9 +123,9 @@ export class StateUiAppValidator implements UiAppValidator {
         });
     }
 
-    validateAssembled(blueprint: AppBlueprint, parts: PartSource, name: string): readonly UiPartError[] {
+    validateAssembled(blueprint: AppBlueprint, parts: PartSource, name: string, tolerate?: (error: UiBuildError) => boolean): readonly UiPartError[] {
         const errors = assembledErrors(blueprint, parts, name, this.checkContext());
-        if (errors.some(isBlockingError)) return errors;
+        if (errors.some((error) => isBlockingError(error) && tolerate?.(error) !== true)) return errors;
 
         const document = this.assembleApp(blueprint, parts);
         const own = { kind: 'apps', name } as UiPartError['part'];

@@ -1,6 +1,24 @@
 # Changelog
 
 ## Unreleased
+- **A stale overlay path no longer blocks translating** (docs/design/magnetic-editor-locale.md, stage LC1). Fix: one
+  overlay path whose text went (a composed or library component changed under the stored app) refused every write of
+  the app, and no single `ui_locale_write` could remove stale paths of two trees or languages. `ui_locale_write` now
+  compares the `SUI-LOCALE-PATH` errors after the write with those the stored app had: one it does not add comes back
+  as a warning, so a translation saves while stale paths remain and they are removed one tree and language at a time.
+  A path the write adds is still refused, and every other tool keeps refusing while a stale path remains.
+  `checkPartApp` takes `tolerate` and `UiAppValidator.validateAssembled` goes on past a tolerated error; the
+  warnings of one path in two languages both come back. Test: `test/nodeTools.test.ts` ("should save past stale paths
+  it does not add, remove them per tree and language, and refuse a write that adds one").
+- **The app node's translations move with its parts** (stage LC1). Pinned: `ui_nodes_write` on the app node carries the
+  app's `locales` as a screen write carries the screen's: a moved toast action keeps its translation, and removing a
+  translated part drops it instead of being refused with `SUI-LOCALE-PATH`. Test: `test/nodeTools.test.ts` ("should
+  move an app node part's translations with it and drop those of a removed part").
+- **`LiveView.view({ locale })` shows the live app in another language** (stage LC1), also as `stateuiHost.view`. It
+  does what the server's `locale` message does: posted to the runtime once it is ready, else held and sent with the
+  next load. Nothing is synced. Tests: `test/browser.integration.test.ts` ("should post one locale message, show the
+  overlay, and show the default again", "should hold a language asked for before the runtime is ready and send it
+  once, with the load").
 - **An app with no `locale` is in English, and the tools say so.** Breaking: `ui_locale_write` with `en` on an app that
   names no `locale` is `invalid-app` with `SUI-LOCALE-BASE` (stateui-app's validator now takes such an app to be in
   `en`, as the runtime does, which dropped that overlay silently). The `language` description of `ui_locale_write`

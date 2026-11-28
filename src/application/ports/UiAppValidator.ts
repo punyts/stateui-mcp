@@ -52,9 +52,10 @@ export interface UiAppValidator {
     checkProperty(component: string, property: string, value: JsonValue, nodeStatePath: string, ownIcons?: ReadonlySet<string>): PropertyCheck;
     /**
      * Assembles an app from its blueprint and the parts it uses (`parts`: what the app reaches, loaded by the caller) and
-     * checks the result; each error names the part that holds it. `name` is the app's part name
+     * checks the result; each error names the part that holds it. `name` is the app's part name. A blocking error
+     * `tolerate` names does not stop the later checks (the document limits, the untranslated paths); it comes back as it is
      */
-    validateAssembled(blueprint: AppBlueprint, parts: PartSource, name: string): readonly UiPartError[];
+    validateAssembled(blueprint: AppBlueprint, parts: PartSource, name: string, tolerate?: (error: UiBuildError) => boolean): readonly UiPartError[];
     /** Each function path the assembled app names, once, with what this server runs at it */
     appFunctions(blueprint: AppBlueprint, parts: PartSource): readonly AppFunction[];
     /**
