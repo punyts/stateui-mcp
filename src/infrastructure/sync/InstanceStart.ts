@@ -1,5 +1,5 @@
-import { assembleApp, libraryFromCatalog } from '@punyts/stateui-app/core';
-import type { CatalogSource, ComponentLibrary, JsonValue as LibraryJsonValue } from '@punyts/stateui-app/core';
+import { applyOwnerLocale, assembleApp, libraryFromCatalog } from '@punyts/stateui-app/core';
+import type { CatalogSource, ComponentLibrary, JsonValue as LibraryJsonValue, OwnerLocale } from '@punyts/stateui-app/core';
 import { loadCatalogFile } from '../stateUiLibrary.js';
 import { loadPartSource } from '../../application/partSource.js';
 import type { BindingScope, InstanceShape } from '../../application/ports/InstanceStates.js';
@@ -52,7 +52,8 @@ export function bindingScopes(start: InstanceStart): InstanceShape['bindings'] {
  * Assembles an app part with every owner part it reaches (`assembleApp` of the library). Errors of the assembly are
  * not refused here: they were reported when the parts were written, and the instance runs what assembles. In a test
  * run (`testPersonOf`, docs/design/stateui-test-runs.md) a shared binding is a person binding of its dataset's model:
- * its records start as the dataset's (which the document holds), its writes stay in the instance (checked against the model by the dataset hub), and a reset drops them
+ * its records start as the dataset's (which the document holds), its writes stay in the instance (checked against the model by the dataset hub), and a reset drops them.
+ * With `ownerLocale`, the owner's languages and texts are laid under the app's own translations (`applyOwnerLocale`)
  */
 let library: ComponentLibrary | undefined;
 
@@ -62,9 +63,11 @@ function componentLibrary(): ComponentLibrary {
     return library;
 }
 
-export async function assembleInstance(parts: UiPartRepository, app: UiPart<'apps'>, key: InstanceKey): Promise<InstanceStart> {
+export async function assembleInstance(parts: UiPartRepository, app: UiPart<'apps'>, key: InstanceKey, ownerLocale?: OwnerLocale): Promise<InstanceStart> {
     const source = await loadPartSource(parts, partReferences('apps', app.body));
-    const { document } = assembleApp(app.body, source, { library: componentLibrary() });
+    const assembled = assembleApp(app.body, source, { library: componentLibrary() }).document;
+    // The owner's texts lie under the app's own translations (docs/design/magnetic-boards.md, Locale in layers)
+    const document = ownerLocale === undefined ? assembled : applyOwnerLocale(assembled, ownerLocale, { library: componentLibrary() });
     const bindings: Record<string, InstanceBinding> = {};
     const test = ownerOfTestPerson(key.person) !== undefined;
     for (const [name, binding] of Object.entries(app.body.uses?.data ?? {})) {

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **`createServices` takes an `ownerLocale`.** An option that answers the owner's locale; each instance starts with it
+  laid under the app's translations (`applyOwnerLocale` in `assembleInstance`). Absent, an app runs with its own
+  translations only. Test: Magnetic's `src/magnetic2/locale/locale.test.ts`.
 - **A test run reading an app no longer restarts the other instances over its shared dataset.** Fix: the definition
   an instance started from was compared with its bindings as resolved, and a test run's person bindings never equal a
   person's shared ones, so every read by the test run (each time a part the app shows changed, such as the dataset a

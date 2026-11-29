@@ -17,6 +17,7 @@ import { appNamespace, InstanceNamespaceStorage } from './FileNamespaceStorage.j
 import type { InstanceProblemReport } from './FileNamespaceStorage.js';
 import { assembleInstance, bindingScopes, definitionText } from './InstanceStart.js';
 import type { InstanceStart } from './InstanceStart.js';
+import type { OwnerLocale } from '@punyts/stateui-app/core';
 
 interface Running {
     /** The newest start: the document the views are sent, with the shared records of the last assembly */
@@ -69,7 +70,9 @@ export class AuthorityInstanceStates implements InstanceStates {
         /** Where instances are ordered when several servers share the storage; absent: all of them here */
         private readonly placement?: InstancePlacement,
         /** The names owners go by in addresses; their ids by default */
-        private readonly owners: OwnerNames = OWNER_IDS
+        private readonly owners: OwnerNames = OWNER_IDS,
+        /** The owner's locale, laid under each app's own translations when an instance starts; absent: the app's own only */
+        private readonly ownerLocale?: () => Promise<OwnerLocale | undefined>
     ) {
         this.tester = testPersonOf(ownerId);
     }
@@ -245,7 +248,7 @@ export class AuthorityInstanceStates implements InstanceStates {
         const key = this.key(app, person);
         const text = instanceKeyText(key);
         const running = await this.lock.run(text, async () => {
-            const start = await assembleInstance(this.parts, app, key);
+            const start = await assembleInstance(this.parts, app, key, await this.ownerLocale?.());
             const document = definitionText(start);
             const current = this.running.get(text);
             if (current !== undefined && current.document === document) {

@@ -42,6 +42,7 @@ import { ExternalReads } from '../infrastructure/sync/ExternalReads.js';
 import type { SharedData } from '../infrastructure/sync/ExternalReads.js';
 import { AppAuthorities } from '../infrastructure/sync/AppAuthorities.js';
 import { AuthorityInstanceStates } from '../infrastructure/sync/AuthorityInstanceStates.js';
+import type { OwnerLocale } from '@punyts/stateui-app/core';
 import { DatasetHub } from '../infrastructure/sync/DatasetHub.js';
 import { DatasetModels } from '../infrastructure/sync/DatasetModels.js';
 import { DatasetSessions } from '../infrastructure/sync/DatasetSessions.js';
@@ -114,6 +115,12 @@ export interface ServicesOptions {
      * are not checked
      */
     readonly datasetAccess?: DatasetAccess;
+    /**
+     * The locale of the owner (docs/design/magnetic-boards.md, Locale in layers): its languages and the texts several of
+     * its apps show, laid under each app's own translations when an instance starts (`applyOwnerLocale`). Absent, an
+     * app runs with its own translations only
+     */
+    readonly ownerLocale?: () => Promise<OwnerLocale | undefined>;
 }
 
 /** The access an app server gives its datasets' sessions */
@@ -310,7 +317,7 @@ export function createServices(options: ServicesOptions): Services {
     );
     const external = new ExternalReads(relay, (key, authority, writes) => authorities.receiveInstance(key, authority, writes), { owners, report: (message, fields) => options.report.info(message, fields), ...(options.sharedData !== undefined && { sharedData: options.sharedData }) });
     authorities.onClose(() => external.detachAll());
-    const instanceStates = new AuthorityInstanceStates(parts, instances, authorities, ownerId, (message, fields) => options.report.info(message, fields), datasets, instancesOf, external, options.placement, owners);
+    const instanceStates = new AuthorityInstanceStates(parts, instances, authorities, ownerId, (message, fields) => options.report.info(message, fields), datasets, instancesOf, external, options.placement, owners, options.ownerLocale);
     states = instanceStates;
     const fileRepository = storage.files;
     const fileStore = storage.fileStore;
