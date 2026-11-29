@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **A test run reading an app no longer restarts the other instances over its shared dataset.** Fix: the definition
+  an instance started from was compared with its bindings as resolved, and a test run's person bindings never equal a
+  person's shared ones, so every read by the test run (each time a part the app shows changed, such as the dataset a
+  save wrote) stopped the other instances; their views reconnected and a save waiting for its durable result lost it.
+  `definitionText` now compares each binding as declared (its dataset or its model). Test: "should say Saved when the
+  test run reads the app while the save waits, without restarting the instance" in `src/config/datasetHub.test.ts`.
 - **The view page runs an app in the visitor's browser language.** `GET /apps/:appId` sets `data-locale` to the
   language of the app the `Accept-Language` header asks for first (`matchLanguage`), and none when the app holds
   none of them, so the app shows its default. Test: "should name the language of the visitor's browser the app holds

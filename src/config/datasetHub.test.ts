@@ -473,6 +473,29 @@ describe('DatasetHub', () => {
             expect(a.get('$.data.status')).toBe('Saved');
         });
 
+        it('should say Saved when the test run reads the app while the save waits, without restarting the instance', async () => {
+            // Arrange: the owner's own instance saves; a view of the app's test run asks for its document meanwhile, as
+            // the editor's views do when the dataset the save wrote changes
+            await parts.write('apps', 'shop-a', shop(SAVE_FORM), shopA.revision);
+            const a = await states.authority(await part('shop-a'), OWNER);
+            await hub.settled();
+            let release!: () => void;
+            hold = new Promise<void>((resolve) => (release = resolve));
+
+            // Act
+            view(a).change('$.data.request', true);
+            await new Promise((resolve) => setTimeout(resolve, 10));
+            await states.shape(await part('shop-a'));
+            release();
+            await hub.settled();
+            await new Promise((resolve) => setTimeout(resolve, 0));
+            const again = await states.authority(await part('shop-a'), OWNER);
+
+            // Assert
+            expect(again).toBe(a);
+            expect(a.get('$.data.status')).toBe('Saved');
+        });
+
         it('should give the reason instead of Saved when the dataset refused the shared record', async () => {
             // Arrange
             await parts.write('apps', 'shop-a', shop(SAVE_FORM), shopA.revision);

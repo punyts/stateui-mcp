@@ -29,13 +29,18 @@ export interface InstanceStart {
 
 /**
  * The start as JSON text without the records of its shared bindings and a test run's copies, which the dataset hub
- * keeps in step while the instance runs: two starts with the same text run the same definition
+ * keeps in step while the instance runs: two starts with the same text run the same definition. Each binding is
+ * written as the app declares it (the dataset it shows, or the model of a person binding), so a test run's start and
+ * a person's start of the same app have the same text: a test run's copy of a dataset is a person binding that names
+ * the dataset, and comparing those made every read of the test run restart the other instances, a save waiting for a
+ * durable result among them
  */
 export function definitionText(start: InstanceStart): string {
     const data = start.document['data'];
     const shared = Object.keys(start.bindings).filter((name) => start.bindings[name]?.dataset !== undefined);
     const kept = data !== null && typeof data === 'object' && !Array.isArray(data) ? Object.fromEntries(Object.entries(data).filter(([name]) => !shared.includes(name))) : data;
-    return JSON.stringify([{ ...start.document, data: kept }, start.bindings]);
+    const declared = Object.fromEntries(Object.entries(start.bindings).map(([name, binding]) => [name, binding.dataset !== undefined ? { dataset: binding.dataset } : { model: binding.model }]));
+    return JSON.stringify([{ ...start.document, data: kept }, declared]);
 }
 
 /** The scope of each binding, as the port gives it */
