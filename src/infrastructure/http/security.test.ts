@@ -22,10 +22,11 @@ describe('runtimeCsp', () => {
 });
 
 describe('APP_PAGE_CSP', () => {
-    it('should allow what the runtime frame allows of images and media, its own origin standing for the host origin', () => {
+    it('should allow what the runtime frame allows of images and media, its own origin standing for the host origin, and fonts of its own origin', () => {
         // Assert
         expect(sources(APP_PAGE_CSP, 'img-src')).toEqual(['data:', 'https:', "'self'"]);
         expect(sources(APP_PAGE_CSP, 'media-src')).toEqual(['https:', "'self'"]);
+        expect(sources(APP_PAGE_CSP, 'font-src')).toEqual(['data:', "'self'"]);
     });
 });
 

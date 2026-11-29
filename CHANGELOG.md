@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **An app page may load fonts from its own origin.** `APP_PAGE_CSP` allows `font-src data: 'self'`, so a host serves
+  its own typefaces (Magnetic's Inter and Space Grotesk) with no external host. Test: "should allow what the runtime frame
+  allows of images and media, its own origin standing for the host origin, and fonts of its own origin" in
+  `src/infrastructure/http/security.test.ts`.
 - **`createServices` takes an `ownerLocale`.** An option that answers the owner's locale; each instance starts with it
   laid under the app's translations (`applyOwnerLocale` in `assembleInstance`). Absent, an app runs with its own
   translations only. Test: Magnetic's `src/magnetic2/locale/locale.test.ts`.

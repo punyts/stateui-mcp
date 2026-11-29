@@ -47,8 +47,8 @@ export function hostPageCsp(runtimeOrigin: string): string {
 /**
  * The policy of an app page whose app runs in the page itself (`?surface=page`): its own scripts, the page bundle among
  * them, its own event stream and reports, and no frames. The app shares the page's origin, so the page allows what the
- * runtime frame allows: `'unsafe-eval'` (`@punyts/expression` evaluates literals with `Function`), images and fonts
- * from `data:` and `https:`, `https:` media, and images and media of its own origin (`/paths`). No inline script and no inline style. No other page may frame it
+ * runtime frame allows: `'unsafe-eval'` (`@punyts/expression` evaluates literals with `Function`), images from `data:` and
+ * `https:`, `https:` media, `data:` fonts, and images, media and fonts of its own origin (`/paths`), such as a host's own typefaces. No inline script and no inline style. No other page may frame it
  */
 export const APP_PAGE_CSP = [
     "default-src 'none'",
@@ -57,7 +57,7 @@ export const APP_PAGE_CSP = [
     "connect-src 'self'",
     "img-src data: https: 'self'",
     "media-src https: 'self'",
-    'font-src data:',
+    "font-src data: 'self'",
     "form-action 'none'",
     "base-uri 'none'",
     "frame-ancestors 'none'"
