@@ -23,7 +23,7 @@ const STATE_SET = defineInput({
     ...RUN_APP_FIELDS,
     path: { type: 'string', required: true, description: 'A data path such as "$.data.cart.c1.qty", or a node property a user can change such as "$.app.children.name.value" or "$.screens.home.children.name.value"' },
     value: { type: 'json', description: 'The new value; leave it out with remove' },
-    remove: { type: 'boolean', description: 'true: remove the entry at a "$.data..." path, such as a record, instead of setting a value' },
+    remove: { type: 'boolean', description: 'true: remove the entry at a "$.data..." path, such as a record, instead of setting a value; at a node property, content too, drop what the instance holds so the definition shows' },
     logic: {
         type: 'boolean',
         description: 'false: write the value as it is, with no guard asking and no rule or machine firing, to set up a test. Default true: the write counts as a change by the user'

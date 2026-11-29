@@ -151,6 +151,32 @@ describe('ui_state_set, ui_state_get and ui_state_reset on an instance', () => {
         expect(reset.body['value']).toBe('Lamp');
     });
 
+    it("should drop a rule's write to a content property at a removal, so the definition shows, and refuse setting content", async () => {
+        // Arrange: a rule writes the welcome text when the search changes
+        const welcome = '$.screens.home.children.welcome._text';
+        const logic = await call(harness.client, 'ui_logic_write', {
+            app: 'shop',
+            expectedRevision: 1,
+            operations: [{ op: 'set', unit: 'rules.echo', value: { when: { path: SEARCH }, do: [{ command: 'set', target: welcome, value: 'Searched' }] } }]
+        });
+        await call(harness.client, 'ui_state_set', { app: 'shop', path: SEARCH, value: 'lamp' });
+        const written = await call(harness.client, 'ui_state_get', { app: 'shop', path: welcome });
+
+        // Act
+        const set = await call(harness.client, 'ui_state_set', { app: 'shop', path: welcome, value: 'Hello' });
+        const removed = await call(harness.client, 'ui_state_set', { app: 'shop', path: welcome, remove: true });
+        const read = await call(harness.client, 'ui_state_get', { app: 'shop', path: welcome });
+        const again = await call(harness.client, 'ui_state_set', { app: 'shop', path: welcome, remove: true });
+
+        // Assert
+        expect(logic.isError).toBeFalsy();
+        expect(written.body).toMatchObject({ source: 'instance', value: 'Searched' });
+        expect(set.body).toMatchObject({ error: 'definition-path' });
+        expect(removed.body).toEqual({ app: 'shop', revision: 2, path: welcome });
+        expect(read.body).toMatchObject({ source: 'definition', value: 'Welcome home' });
+        expect(again.body).toEqual({ app: 'shop', revision: 2, path: welcome });
+    });
+
     it('should reset the instance to the definition', async () => {
         // Arrange
         await call(harness.client, 'ui_state_set', { app: 'shop', path: SEARCH, value: 'lamp' });

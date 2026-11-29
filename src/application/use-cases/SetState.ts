@@ -18,7 +18,10 @@ export interface SetStateInput {
     readonly path: string;
     /** The value to write; absent when `remove` is set */
     readonly value?: JsonValue;
-    /** Removes the entry at a `$.data` path, such as a record, instead of writing a value */
+    /**
+     * Removes the entry at a `$.data` path, such as a record, instead of writing a value; at a node property, content
+     * included, it drops what the instance holds there, so the definition's value shows again
+     */
     readonly remove?: boolean;
     /** Absent: the write is checked against the revision that was read */
     readonly expectedRevision?: number;
@@ -50,14 +53,15 @@ type PropertyFound =
 /**
  * Finds the node and the property `path` names below a resolved root, whose state path is `rootPath` (`app`, or
  * `screens` and a screen name), and checks that the property may be written: not linked, not runtime or exposed state,
- * and a value of the property's shape (an icon name may be one of the app's own icons, `ownIcons`)
+ * and a value of the property's shape (an icon name may be one of the app's own icons, `ownIcons`). A removal
+ * (`value` undefined) has no value to check
  */
 function findProperty(
     validator: UiAppValidator,
     root: JsonObject,
     rootPath: readonly string[],
     path: readonly string[],
-    value: JsonValue,
+    value: JsonValue | undefined,
     ownIcons: ReadonlySet<string>
 ): PropertyFound {
     let node: JsonObject = root;
@@ -82,7 +86,7 @@ function findProperty(
         return { kind: 'refused', reason: 'linked', message: `${nodeStatePath}.${property} is linked to data: set the data it links to` };
     }
     const component = node['component'] as string;
-    const check = validator.checkProperty(component, property, value, nodeStatePath, ownIcons);
+    const check = validator.checkProperty(component, property, value ?? null, nodeStatePath, ownIcons);
     switch (check.kind) {
         case 'unknown-component':
         case 'unknown-property':
@@ -92,6 +96,7 @@ function findProperty(
         case 'exposed':
             return { kind: 'refused', reason: 'exposed-property', message: `${nodeStatePath}.${property} is exposed runtime state that only the component writes` };
         case 'invalid':
+            if (value === undefined) return { kind: 'ok', snapshotPath: [...rootPath, ...nodeSegments, property], content: true };
             return { kind: 'invalid', errors: check.errors };
         case 'ok':
             return { kind: 'ok', snapshotPath: [...rootPath, ...nodeSegments, property], content: check.content };
@@ -122,7 +127,8 @@ function valueAt(state: JsonObject, path: readonly string[]): JsonValue | undefi
  * Writes one value into the owner's own running instance of an owner app, never into its definition:
  *
  * - `$.app...` and `$.screens.{screen}...` name an articulation property of a node of the app node or a screen, checked as
- *   `SetState` checks one; content (`_` properties) belongs to the definition and is refused;
+ *   `SetState` checks one; content (`_` properties) belongs to the definition and is refused, except a removal, which
+ *   drops what the instance holds at the property (a rule's write, say) so the definition's value shows;
  * - `$.data.{binding}...` writes the person's own records of a person binding; a shared dataset's records are the
  *   dataset's, written with `ui_data_write`;
  * - `$.theme` and the other roots of the document are the definition's, and `$.route` moves with `navigate`.
@@ -152,17 +158,18 @@ export class SetPartState {
 
         const shape = await this.states.shape(part);
         const value = input.remove === true ? undefined : (input.value ?? null);
-        const target = root === 'data' ? this.dataTarget(app, rest, shape.bindings) : this.nodeTarget(app, root as 'app' | 'screens', rest, value ?? null, shape.document);
+        const target = root === 'data' ? this.dataTarget(app, rest, shape.bindings) : this.nodeTarget(app, root as 'app' | 'screens', rest, input.remove === true ? undefined : (value ?? null), shape.document);
         if (!target.ok) return this.finish(target.result);
         const statePath = `$.${target.snapshotPath.join('.')}`;
 
         if (input.remove === true) {
-            if (root !== 'data' || target.snapshotPath.length < 3) {
-                return this.finish(partRefusal(app, 'unknown-path', 'remove takes a path inside a person binding, such as $.data.bag.l1; set node properties with a value').result);
+            if (root === 'data' && target.snapshotPath.length < 3) {
+                return this.finish(partRefusal(app, 'unknown-path', 'remove takes a path inside a person binding, such as $.data.bag.l1, or a node property').result);
             }
-            if (valueAt(await this.states.state(part), target.snapshotPath) === undefined) {
-                return this.finish(partRefusal(app, 'unknown-path', `Nothing is at ${statePath} to remove`).result);
-            }
+            const held = valueAt(await this.states.state(part), target.snapshotPath) !== undefined;
+            if (root === 'data' && !held) return this.finish(partRefusal(app, 'unknown-path', `Nothing is at ${statePath} to remove`).result);
+            // A node property the instance holds nothing at already shows the definition's value
+            if (!held) return this.finish({ kind: 'written', app, revision: part.revision, path: input.path, statePath });
         } else {
             const placed = setCreatingParents({}, target.snapshotPath, value ?? null);
             const orderErrors = placed.ok
@@ -211,7 +218,7 @@ export class SetPartState {
         return { ok: true, snapshotPath: ['data', ...path] };
     }
 
-    private nodeTarget(app: string, root: 'app' | 'screens', path: readonly string[], value: JsonValue, document: UiDocument): PartTarget {
+    private nodeTarget(app: string, root: 'app' | 'screens', path: readonly string[], value: JsonValue | undefined, document: UiDocument): PartTarget {
         let rootPath: readonly string[] = ['app'];
         let documentPath: readonly string[] = ['app'];
         let below = path;
@@ -234,7 +241,7 @@ export class SetPartState {
             case 'invalid':
                 return { ok: false, result: { kind: 'invalid', app, errors: found.errors } };
             case 'ok':
-                if (found.content) {
+                if (found.content && value !== undefined) {
                     const at = `$.${found.snapshotPath.join('.')}`;
                     return partRefusal(app, 'definition-path', `${at} is content, part of the app's definition: change it in the app part`);
                 }

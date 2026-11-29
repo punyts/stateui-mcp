@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **`ui_state_set` with `remove: true` drops an instance's value at a node property.** At `$.app…` or
+  `$.screens.<screen>…` and a property, content included, a removal takes out what the running instance holds there
+  (a rule's write to `#name._text`, say), so the definition's value shows again and stays after a reload; a property
+  the instance holds nothing at answers as written. Setting content is still refused (`definition-path`). Test:
+  "should drop a rule's write to a content property at a removal, …" in `test/runTools.test.ts`.
 - **The contrast report reads a theme in each mode as the runtime layers it.** Fix: `themeContrast` laid the theme's
   tokens over its own mode overlay, so a colour set for one mode was reported against the theme's every-mode colour.
   It now uses stateui-app's `themeTokens`: the shipped overlay, the theme's tokens, then its own overlay.
