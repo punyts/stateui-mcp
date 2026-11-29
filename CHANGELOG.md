@@ -2,12 +2,12 @@
 
 ## Unreleased
 - **An app page may load fonts from its own origin.** `APP_PAGE_CSP` allows `font-src data: 'self'`, so a host serves
-  its own typefaces (Magnetic's Inter and Space Grotesk) with no external host. Test: "should allow what the runtime frame
+  its own typefaces with no external host. Test: "should allow what the runtime frame
   allows of images and media, its own origin standing for the host origin, and fonts of its own origin" in
   `src/infrastructure/http/security.test.ts`.
 - **`createServices` takes an `ownerLocale`.** An option that answers the owner's locale; each instance starts with it
   laid under the app's translations (`applyOwnerLocale` in `assembleInstance`). Absent, an app runs with its own
-  translations only. Test: Magnetic's `src/magnetic2/locale/locale.test.ts`.
+  translations only. No test covers it yet.
 - **A test run reading an app no longer restarts the other instances over its shared dataset.** Fix: the definition
   an instance started from was compared with its bindings as resolved, and a test run's person bindings never equal a
   person's shared ones, so every read by the test run (each time a part the app shows changed, such as the dataset a
