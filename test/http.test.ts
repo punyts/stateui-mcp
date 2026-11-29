@@ -177,6 +177,19 @@ describe('GET /apps/:appId', () => {
         expect(css).toContain('min-height: 100%');
     });
 
+    it("should name the language of the visitor's browser the app holds in data-locale, and none it lacks", async () => {
+        // Arrange
+        const asking = (header: string): Promise<string> => fetch(`${origin}/apps/${appId}`, { headers: { 'Accept-Language': header } }).then((response) => response.text());
+
+        // Act
+        const held = await asking('de-DE, en-GB;q=0.8');
+        const lacked = await asking('fr, it;q=0.5');
+
+        // Assert
+        expect(held).toContain('data-locale="en"');
+        expect(lacked).not.toContain('data-locale');
+    });
+
     it('should answer 404 for an unknown app and 400 for an id that is not a UUID', async () => {
         const unknown = await fetch(`${origin}/apps/11111111-1111-4111-8111-111111111111`);
         const malformed = await fetch(`${origin}/apps/not-a-uuid`);

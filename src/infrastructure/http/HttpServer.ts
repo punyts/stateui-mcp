@@ -20,6 +20,7 @@ import { isAppId } from '../storage/PartFolders.js';
 import type { InstanceViews } from '../preview/InstanceViews.js';
 import type { LiveViews } from '../preview/LiveViews.js';
 import type { AuthoritySession } from '@punyts/state-sync/authority';
+import { appLanguages, matchLanguage } from '@punyts/stateui-app/core';
 import { createSyncWire, REVOKED_CODE, wireTypeOf } from '@punyts/state-sync';
 import type { SyncWire } from '@punyts/state-sync';
 import type { PreviewHub, ViewConnection, ViewMessage } from '../preview/PreviewHub.js';
@@ -441,6 +442,7 @@ export async function startHttpServer(options: HttpServerOptions): Promise<Runni
         const runtimeOrigin = runtimeOriginOf(request);
         // `?surface=page`: the app runs in the page itself, with the page bundle, when the build made one
         const inPage = new URL(request.url ?? '/', 'http://localhost').searchParams.get('surface') === 'page' ? runtime.page : undefined;
+        const locale = matchLanguage(request.headers['accept-language'], appLanguages(part.body));
         reportArea(PREVIEW_CATEGORY, 'View page served', { appId, viewKind: headless ? 'headless' : 'browser', surface: inPage === undefined ? 'frame' : 'page' });
         send(
             response,
@@ -452,6 +454,7 @@ export async function startHttpServer(options: HttpServerOptions): Promise<Runni
                 runtimeUrl: `${runtimeOrigin}${runtimeBase}/${runtime.hash}.html`,
                 ...(chunk3d !== undefined && { chunk3d: chunk3d.hash }),
                 ...(inPage !== undefined && { pageBundle: inPage.hash }),
+                ...(locale !== undefined && { locale }),
                 viewKind: headless ? 'headless' : 'browser',
                 namespace: instances.namespace(part, person),
                 ...(forget !== undefined && forget.length > 0 && { forget }),

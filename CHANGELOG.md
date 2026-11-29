@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **The view page runs an app in the visitor's browser language.** `GET /apps/:appId` sets `data-locale` to the
+  language of the app the `Accept-Language` header asks for first (`matchLanguage`), and none when the app holds
+  none of them, so the app shows its default. Test: "should name the language of the visitor's browser the app holds
+  in data-locale, and none it lacks" in `test/http.test.ts`.
 - **`ui_state_set` with `remove: true` drops an instance's value at a node property.** At `$.app…` or
   `$.screens.<screen>…` and a property, content included, a removal takes out what the running instance holds there
   (a rule's write to `#name._text`, say), so the definition's value shows again and stays after a reload; a property
