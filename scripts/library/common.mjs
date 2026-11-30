@@ -96,7 +96,9 @@ const party_ = bundle('party', {
         ben: { subtype: 'person', givenName: 'Ben', familyName: 'Okafor', displayName: 'Ben Okafor',
             jobTitle: 'Account manager', parent: 'sales' },
         chen: { subtype: 'person', givenName: 'Chen', familyName: 'Li', displayName: 'Chen Li', jobTitle: 'Plant lead',
-            parent: 'ops' }
+            parent: 'ops' },
+        raj: { subtype: 'person', givenName: 'Raj', familyName: 'Patel', displayName: 'Raj Patel' },
+        dee: { subtype: 'person', givenName: 'Dee', familyName: 'Walsh', displayName: 'Dee Walsh' }
     } }],
     logic: [{ name: n('party', 'logic'), needs: { parties: { model: party } }, units: rules({
         nameFromGiven: { when: { path: '$.data.parties.{id}.givenName' },

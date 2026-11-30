@@ -1,14 +1,20 @@
 // Writes the library's bundles (docs/design/statenet-library.md) through a server's tools, as an agent would: each
 // bundle's reference sets, models, lenses, sample datasets, logic modules, composed components and screen patterns.
 // Every bundle's parts are written before any is released, since a release refuses a part whose models, reference
-// sets or datasets are missing, and a universal bundle names common models. The bundles are defined in universal.mjs
-// and common.mjs (helpers in lib.mjs); part names are `<scope>--<subject>--<name>`, the address
-// `library.<kind>.<scope>.<subject>.<name>` (lib.mjs `addressOf`). buildLibrarySeed.mjs releases them.
+// sets or datasets are missing, and a universal bundle names common models. The bundles are defined in universal.mjs,
+// common.mjs, business.mjs, science.mjs and personal.mjs (helpers in lib.mjs and kit.mjs); part names are
+// `<scope>--<subject>--<name>`, the address `library.<kind>.<scope>.<subject>.<name>` (lib.mjs `addressOf`).
+// buildLibrarySeed.mjs releases them.
 import { bundles as universal } from './universal.mjs';
 import { bundles as common } from './common.mjs';
+import { bundles as business } from './business.mjs';
+import { bundles as science } from './science.mjs';
+import { bundles as personal } from './personal.mjs';
+import { labelCodes } from './kit.mjs';
 
 /** Every bundle of the library, in the order they are written */
-export const BUNDLES = Object.freeze([...universal, ...common]);
+export const BUNDLES = Object.freeze([...universal, ...common,
+    ...labelCodes([...business, ...science, ...personal], [...universal, ...common, ...business, ...science, ...personal])]);
 
 /** How many operations one write takes at most */
 const CHUNK = 50;

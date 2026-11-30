@@ -86,9 +86,16 @@ export function columns(spec) {
 
 /**
  * A titled list screen: a search box and an add button over a table. The controls sit in a wrapping toolbar above the
- * table, not in the panel's header actions, which overlap the title at phone width
+ * table, not in the panel's header actions, which overlap the title at phone width. With `phone`, columns from that
+ * index on are hidden below `sm` and the first gets a minimum width, so a phone shows the first columns whole instead
+ * of every column cut to two letters
  */
-export function tableScreen({ id, title, records, cols, add = 'Add', description, filter = true, extra = {} }) {
+export function tableScreen({ id, title, records, cols, add = 'Add', description, filter = true, phone, extra = {} }) {
+    const spec = phone === undefined ? cols : Object.fromEntries(Object.entries(cols).map(([key, v], i) => {
+        const [colTitle, field, more] = Array.isArray(v) ? v : [v, key];
+        const fit = i === 0 ? { minWidth: 140 } : i >= phone ? { hideBelow: 'sm' } : {};
+        return [key, [colTitle, field ?? key, { ...fit, ...(more ?? {}) }]];
+    }));
     const tools = {
         ...(filter ? { search: { component: 'searchBox', '@id': `${id}Search`, _label: 'Search',
             _placeholder: 'Search' } } : {}),
@@ -100,7 +107,7 @@ export function tableScreen({ id, title, records, cols, add = 'Add', description
             children: {
                 ...(Object.keys(tools).length ? { tools: { component: 'toolbar', align: 'end', wrap: true,
                     children: tools } } : {}),
-                table: { component: 'table', '<-items': records, columns: columns(cols),
+                table: { component: 'table', '<-items': records, columns: columns(spec),
                     ...(filter ? { '<-filter': `#${id}Search.value` } : {}), _empty: 'Nothing here yet', ...extra }
             }
         },

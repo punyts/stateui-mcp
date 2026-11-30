@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { report as coreReport } from '@punyts/core';
 import { readSeed, SEED_OWNERS, seedDirOf, writeSeed } from '@punyts/statenet';
 import type { Seed } from '@punyts/statenet';
-import { partHash } from '@punyts/stateui-app/core';
-import type { JsonObject as LibraryJsonObject } from '@punyts/stateui-app/core';
+import { applyLens, checkRecord, partHash, resolveModel } from '@punyts/stateui-app/core';
+import type { JsonObject as LibraryJsonObject, LensPart, ModelPart, ReferencePart } from '@punyts/stateui-app/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LIBRARY_SEED_DIR, recordedDigest, seedFolderDigest, sourcesDigest } from '../scripts/library/digest.mjs';
 import { createServices } from '../src/config/createServices.js';
@@ -104,6 +104,56 @@ describe('the library seed', () => {
             const now = namespace.state['@version'] as { version: string; hash: string };
             if (was !== undefined && was.hash !== now.hash) expect(now.version, namespace.path).not.toBe(was.version);
         }
+    });
+});
+
+/** A bundle of the library, as scripts/library/author.mjs defines it: the parts the lens check reads */
+interface LibraryBundle {
+    scope: string;
+    models?: Array<ModelPart & { name: string }>;
+    references?: Array<ReferencePart & { name: string }>;
+    lenses?: Array<LensPart & { name: string }>;
+    data?: Array<{ dataset: string; model: string; records: Record<string, LibraryJsonObject> }>;
+}
+
+describe('the library lenses', () => {
+    it("should turn every sample record of a business, science or personal lens's source into a valid record of its target", async () => {
+        // Arrange
+        const author = '../scripts/library/author.mjs';
+        const { BUNDLES } = (await import(author)) as { BUNDLES: readonly LibraryBundle[] };
+        const models = new Map(BUNDLES.flatMap((bundle) => bundle.models ?? []).map((model) => [model.name, model]));
+        const references = Object.fromEntries(BUNDLES.flatMap((bundle) => bundle.references ?? [])
+            .map((reference) => [reference.name, reference]));
+        const datasets = BUNDLES.flatMap((bundle) => bundle.data ?? []);
+        const resolved = (name: string): ModelPart | undefined => {
+            const model = models.get(name);
+            return model && resolveModel(model, (target) => models.get(target.split('@')[0] ?? '')).model;
+        };
+
+        // Act
+        const problems: string[] = [];
+        let checked = 0;
+        for (const bundle of BUNDLES.filter((each) => ['business', 'science', 'personal'].includes(each.scope))) {
+            for (const lens of bundle.lenses ?? []) {
+                const target = resolved(lens.to);
+                if (target === undefined) {
+                    problems.push(`${lens.name}: no model ${lens.to}`);
+                    continue;
+                }
+                for (const dataset of datasets.filter((each) => each.model === lens.from)) {
+                    for (const [key, record] of Object.entries(dataset.records)) {
+                        checked += 1;
+                        const out = applyLens(lens, record, key, { references });
+                        const errors = out.record ? checkRecord(target, out.record, key, { references }) : out.errors;
+                        for (const error of errors) problems.push(`${lens.name} ${dataset.dataset}/${key}: ${error.message}`);
+                    }
+                }
+            }
+        }
+
+        // Assert
+        expect(checked).toBeGreaterThan(50);
+        expect(problems).toEqual([]);
     });
 });
 
