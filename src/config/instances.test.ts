@@ -12,7 +12,8 @@ import { WritePersonData } from '../application/use-cases/WritePersonData.js';
 import type { JsonObject } from '../domain/JsonValue.js';
 import { partReferences } from '../domain/partReferences.js';
 import type { UiPartBodies } from '../domain/UiPart.js';
-import { FilePartRepository } from '../infrastructure/storage/FilePartRepository.js';
+import { createStatenetParts } from './statenetParts.js';
+import type { StatenetParts } from './statenetParts.js';
 import { FileUiInstanceRepository } from '../infrastructure/storage/FileUiInstanceRepository.js';
 import { KeyedLock } from '../infrastructure/storage/KeyedLock.js';
 import { PartFolders } from '../infrastructure/storage/PartFolders.js';
@@ -69,11 +70,14 @@ async function view(): Promise<ReturnType<typeof layInstance>> {
     return layInstance({ app: document.app as unknown as LibraryJsonObject, screens, data: {} }, { ...instance, app: instance.app ?? {}, screens: instance.screens ?? {} }, document);
 }
 
+let statenetParts: StatenetParts | undefined;
+
 beforeEach(async () => {
     dir = await mkdtemp(join(tmpdir(), 'stateui-instance-use-'));
     const folders = new PartFolders(dir);
     lock = new KeyedLock();
-    parts = new IndexedUiPartRepository(new FilePartRepository(folders, lock));
+    statenetParts = createStatenetParts({ ownerId: LOCAL_OWNER_ID });
+    parts = new IndexedUiPartRepository(statenetParts.parts);
     instances = new FileUiInstanceRepository(folders, lock, LOCAL_OWNER_ID);
     writePart = new WritePart(parts, parts, validator, REPORT);
     for (const [kind, name, body] of [
@@ -87,6 +91,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    await statenetParts?.close();
     await rm(dir, { recursive: true, force: true });
 });
 
@@ -125,7 +130,7 @@ describe('instances beside owner parts', () => {
     it('should keep person records that fit the model and refuse ones that do not, writing no part', async () => {
         // Arrange
         const writeData = new WritePersonData(parts, instances, validator, REPORT);
-        const before = await files(join(dir, 'models'));
+        const before = await parts.list('models');
 
         // Act
         const good = await writeData.execute({ app: 'notebook', binding: 'notes', records: { n1: { text: 'Call Ann' } } });
@@ -138,7 +143,7 @@ describe('instances beside owner parts', () => {
         expect(bad.kind === 'invalid' && bad.errors.map((error) => [error.code, error.statePath])).toEqual([['SUI-MODEL-FIELD', '$.records.n2']]);
         expect([shared.kind, missing.kind]).toEqual(['not-person', 'not-found']);
         expect(await instances.getData(appId, 'notes')).toEqual({ value: { model: 'note', records: { n1: { text: 'Call Ann' } } } });
-        expect(await files(join(dir, 'models'))).toEqual(before);
+        expect(await parts.list('models')).toEqual(before);
     });
 
     it('should reset the instance and the person records to the definition', async () => {

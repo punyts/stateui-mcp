@@ -166,6 +166,10 @@ const SCENE3D_MODELING = [
     '- Save a finished model as a GLB with the exportRequest of the scene3d (topic scene3d-models). Try it with ui_interact: press the mesh to pick, press the operation buttons, then ui_state_get reads the geometry.'
 ].join('\n');
 
+const REQUESTS = 'A request effect (logic.effects.<name>: { request, method?, route, status, error?, value?, records?, window?, cache? }) calls a route of the browser edge instead of a function: route is a path relative to the origin of the page ("/apps/{app}/screens"), never a host, scheme or query; each {name} step is the field of the request of that name, and the other fields go as the query (GET, DELETE) or the JSON body (POST, PUT, PATCH). method is GET by default. A 2xx answer is written to value, or merged as records ({ first?, records, total? }) with records or window; any other status writes { reason, status } at error, which is removed when an answer comes, and status holds the state as for any effect. It calls as the person, so it runs in the browser only: runs: "server" and a $.server path in it are SUI-LOGIC-RUNS. Only same-origin calls are made. An app embedded in another (embeddedApp, appFrame) calls nothing unless its host gives it a request adapter: the effect fails with a reason.';
+
+const FRAMES = 'An appFrame shows another app by its statenet address (address, appScreen for its first screen) and reads its live state into its own state, as reads lists: data, route, app, screens, theme (data and route by default); link to it with "<-state" paths or read it in expressions. Its commands are grant (value: a grant the framed app may use, such as a file grant) and message (value: { name, payload? }), which raises the app event message.<name> in the framed app, where a rule with trigger $.raised.app.message.<name> takes it. Navigation stays inside the frame; its events are press, menu, navigated and raised. A framed or embedded app makes no request calls unless its host gives it an adapter. A screen with keep: true keeps the params a person last had on it in $.route.kept (their instance): a navigate that names no params returns to them while they still fit, else to the defaults.';
+
 const SAFETY = 'ui_delete cannot be undone, and ui_rename rewrites every part that names the part it renames. Ask the user before you call them, and pass the revision you read as expectedRevision; a conflict means it changed and nothing was deleted or renamed.';
 
 const FUNCTIONS_INTRO = 'The functions this server runs, by path. An expression calls one ({{ $.functions.host.tax($.data.total) }}), a compute or an effect names one in run, by its kind. The operator installs them: a function that is not listed is one to ask the operator for, and an app that names it gets SUI-LOGIC-FUNCTION. A function a component brings sits at $.components.<component>.functions.<name>.';
@@ -239,6 +243,8 @@ export const GUIDE_TOPICS: readonly GuideTopic[] = Object.freeze([
     { name: 'scene3d-behavior', when: 'a pressable 3D node, keys over a scene, a label3d, 3D motion or the check of a scene', text: fixed(SCENE3D_BEHAVIOR), alwaysOn: false },
     { name: 'scene3d-play', when: 'a real-time game in a scene3d (play, body, velocity, contact)', text: fixed(SCENE3D_PLAY), alwaysOn: false },
     { name: 'scene3d-modeling', when: 'a custom 3D shape a person or you model (vertices, faces, edit mode, extrude and the other operations)', text: fixed(SCENE3D_MODELING), alwaysOn: false },
+    { name: 'requests', when: 'a request effect that calls a route of the server', text: fixed(REQUESTS), alwaysOn: false },
+    { name: 'frames', when: 'an appFrame, a message or grant sent into an app, or a screen with keep', text: fixed(FRAMES), alwaysOn: false },
     { name: 'safety', when: 'you delete or rename a part', text: fixed(SAFETY), alwaysOn: false }
 ] satisfies GuideTopic[]);
 

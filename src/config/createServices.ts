@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { createAuthorityUpstream, createRelay } from '@punyts/state-sync/authority';
-import type { Access, Authority, GrantContext, RequestOptions, Upstream } from '@punyts/state-sync/authority';
+import { join } from 'node:path';
+import { createAuthorityUpstream, createMemoryOwnershipStore, createRelay } from '@punyts/state-sync/authority';
+import type { Access, Authority, EpochStorage, GrantContext, OwnerNode, RequestOptions, Upstream } from '@punyts/state-sync/authority';
+import type { TokenDevice } from '@punyts/state-sync';
+import { createFileEpochStorage, createLocalNode, createLocalOwnershipStore } from '@punyts/statenet';
+import type { LocalNode } from '@punyts/statenet';
 import type { InstancePlacement } from '../application/ports/InstancePlacement.js';
 import type { CatalogMeanings } from '../application/ports/CatalogMeanings.js';
 import { COMPONENT_FUNCTIONS, CORE_ICON_NAMES } from '@punyts/stateui-components';
@@ -11,7 +15,6 @@ import type { CategoryIndexEntry } from '../application/ports/ComponentCatalog.j
 import type { ThemePresetSummary } from '../application/ports/PatternCatalog.js';
 import type { UseCaseReport } from '../application/ports/UseCaseReport.js';
 import type { UiPartRepository } from '../application/ports/UiPartRepository.js';
-import type { UiPart } from '../domain/UiPart.js';
 import type { PartKind } from '../domain/partName.js';
 import { createStateUiAdapters } from './createStateUiAdapters.js';
 import { createUiBuilderUseCases } from './createUiBuilder.js';
@@ -23,15 +26,15 @@ import { InstanceViews } from '../infrastructure/preview/InstanceViews.js';
 import { LivePreviewLog } from '../infrastructure/preview/LivePreviewLog.js';
 import { LiveViews } from '../infrastructure/preview/LiveViews.js';
 import { PreviewHub } from '../infrastructure/preview/PreviewHub.js';
-import { FilePartRepository } from '../infrastructure/storage/FilePartRepository.js';
 import { FileUiInstanceRepository } from '../infrastructure/storage/FileUiInstanceRepository.js';
-import { DatasetParts } from '../infrastructure/storage/DatasetParts.js';
-import { FileNamespaceStore } from '../infrastructure/storage/FileNamespaceStore.js';
-import type { InstanceNamespaceStore } from '../infrastructure/storage/NamespaceUiInstanceRepository.js';
 import { DatasetNamespaces } from '../infrastructure/sync/DatasetNamespaces.js';
+import { PartNamespaces } from '../infrastructure/statenet/PartNamespaces.js';
+import { partNodeOf } from '../infrastructure/statenet/partNode.js';
+import { StatenetPartRepository } from '../infrastructure/statenet/StatenetPartRepository.js';
 import { PartFolders } from '../infrastructure/storage/PartFolders.js';
 import { FileUiErrorLog } from '../infrastructure/storage/FileUiErrorLog.js';
 import { FileUiFileRepository } from '../infrastructure/storage/FileUiFileRepository.js';
+import type { AppStored } from '../infrastructure/storage/FileUiFileRepository.js';
 import { FsAppFolderStore } from '../infrastructure/storage/FsAppFolderStore.js';
 import { FsUiFileStore } from '../infrastructure/storage/FsUiFileStore.js';
 import { KeyedLock } from '../infrastructure/storage/KeyedLock.js';
@@ -61,8 +64,14 @@ import type { UiInstanceRepository } from '../application/ports/UiInstanceReposi
 export interface ServicesOptions {
     /** Where the parts, instances and app files live, as files; give this or `storage` */
     readonly dataDir?: string;
-    /** The storage of the owner's parts, instances and files, such as a database's, in place of the files in `dataDir` */
+    /** The storage of the owner's namespaces, instances and files, such as a database's, in place of the files in `dataDir` */
     readonly storage?: ServicesStorage;
+    /**
+     * The owner node the parts and datasets are ordered by, with token devices connected to its write tokens (a server
+     * on the statenet mesh). Absent, the services run a node of their own in this process over `storage.namespaces`, so
+     * a part write goes the same way
+     */
+    readonly statenet?: ServicesNode;
     readonly report: UseCaseReport;
     /**
      * The origin of the server that serves the view pages at `/apps/<id>` (`startHttpServer`). A function, because
@@ -123,6 +132,13 @@ export interface ServicesOptions {
     readonly ownerLocale?: () => Promise<OwnerLocale | undefined>;
 }
 
+/** An owner node as the services use it, and the way its write tokens are taken */
+export interface ServicesNode {
+    readonly node: Pick<OwnerNode, 'claim' | 'authorityOf' | 'write'>;
+    /** A token device of `subject` (an owner's name) connected to the node's write tokens */
+    device(subject: string): Promise<TokenDevice>;
+}
+
 /** The access an app server gives its datasets' sessions */
 export interface DatasetAccess {
     /** The grants' keys, the clock and revocations, read at each change */
@@ -151,13 +167,16 @@ export interface Services {
     readonly liveViews: LiveViews;
     /** The views of the owner's apps (parts): the assembled app and its instance's authority */
     readonly instanceViews: InstanceViews;
+    /** The files of the owner's apps, for a server that installs or copies them */
+    readonly files: UiFileRepository;
+    readonly fileStore: UiFileStore;
     /**
-     * The authority of the instance or dataset at an address of this owner (`<owner>/apps/<appId>`,
-     * `<owner>/data/<dataset>`), started here: for the owner node of a placement when this server takes the namespace.
-     * Undefined when it is not one of this owner's apps or datasets
+     * The authority of the namespace at an address of this owner (an instance at `<person>/instance/<appId>`, a part at
+     * `<owner>/<key>/<name>`, the part index), started here under `epoch`: for the owner node when this server takes the
+     * namespace. Undefined when it is none of this owner's
      */
-    hostInstance(address: string): Promise<Authority | undefined>;
-    /** Stops the instance or dataset at an address here: the owner node of a placement let its namespace go */
+    hostInstance(address: string, epoch: number): Promise<Authority | undefined>;
+    /** Stops the namespace at an address here: the owner node let it go */
     releaseInstance(address: string): Promise<void>;
     /**
      * A part another server on the same storage changed: the usage index, the open views, the running instances and the
@@ -171,8 +190,6 @@ export interface Services {
     readonly presets: readonly ThemePresetSummary[];
     /** The operator's functions, which the guide lists */
     readonly functions: readonly FunctionEntry[];
-    /** Finishes a part rename that a crash stopped halfway (`rename.pending.json`); true when there was one */
-    readonly recoverParts: () => Promise<boolean>;
     readonly browser: PreviewBrowser;
     readonly report: UseCaseReport;
     readonly viewUrl: (appId: string) => string;
@@ -189,11 +206,20 @@ export interface Services {
  * owner's only, so none of them takes an owner from its caller
  */
 export interface ServicesStorage {
-    readonly parts: UiPartRepository;
+    /**
+     * Where the owner's namespaces are saved under their epochs: each part at `<owner>/<key>/<name>` (a dataset with its
+     * records) and the part index. A token's batch over several of them is saved with `saveBatch`
+     */
+    readonly namespaces: EpochStorage & {
+        remove?(address: string, epoch?: number): Promise<void>;
+        epochOf?(address: string): Promise<number>;
+        /** The addresses saved under a prefix: the part index is rebuilt from them */
+        addresses?(prefix: string): Promise<readonly string[]>;
+        /** Lets the storage go once the services closed, such as the data folder's lock */
+        close?(): void;
+    };
     /** The instances and person datasets of one person of the owner's apps */
     instances(person: string): UiInstanceRepository;
-    /** Where the records of the owner's datasets are kept: a stored namespace each, at `<owner>/data/<dataset>` */
-    readonly datasets: InstanceNamespaceStore;
     readonly files: UiFileRepository;
     readonly fileStore: UiFileStore;
     readonly errorLog: UiErrorLog;
@@ -203,26 +229,20 @@ export interface ServicesStorage {
      * the app's instances are stopped as it is deleted. File storage keeps no other person's instance by app, so it has none
      */
     removeApp?(appId: string): Promise<void>;
-    /** Stores a part exactly as given (id, name, revision and dates), for importing parts made elsewhere; nothing when it is there */
-    importPart?(part: UiPart): Promise<void>;
-    /** Finishes what a crash left halfway; true when there was something. Storage with transactions has nothing to finish */
-    recover?(): Promise<boolean>;
 }
 
 /** The files of `dataDir` as storage */
-function fileStorage(dataDir: string, ownerId: string, now: () => Date): ServicesStorage & { readonly recover: () => Promise<boolean> } {
+function fileStorage(dataDir: string, ownerId: string, now: () => Date, appStored: AppStored): ServicesStorage {
     const folders = new PartFolders(dataDir);
     const lock = new KeyedLock();
-    const partFiles = new FilePartRepository(folders, lock, { now, newId: randomUUID });
     return {
-        parts: partFiles,
+        // one process orders a data folder: a second server on it is refused at start
+        namespaces: createFileEpochStorage({ dataDir: join(dataDir, 'state'), lock: true }),
         instances: (person) => new FileUiInstanceRepository(folders, lock, ownerId, person),
-        datasets: new FileNamespaceStore(dataDir),
-        files: new FileUiFileRepository(folders, lock, now),
+        files: new FileUiFileRepository(folders, lock, appStored, now),
         fileStore: new FsUiFileStore(folders),
-        errorLog: new FileUiErrorLog(folders, lock),
-        appFolders: new FsAppFolderStore(folders, lock),
-        recover: () => partFiles.recover()
+        errorLog: new FileUiErrorLog(folders, lock, appStored),
+        appFolders: new FsAppFolderStore(folders, lock)
     };
 }
 
@@ -231,7 +251,8 @@ export function createServices(options: ServicesOptions): Services {
     const now = (): Date => new Date();
     const ownerId = options.ownerId ?? LOCAL_OWNER_ID;
     if (options.storage === undefined && options.dataDir === undefined) throw new Error('createServices needs a dataDir or a storage');
-    const storage = options.storage ?? fileStorage(options.dataDir as string, ownerId, now);
+    let partStore: StatenetPartRepository | undefined;
+    const storage = options.storage ?? fileStorage(options.dataDir as string, ownerId, now, async (appId) => (await partStore?.findById('apps', appId)) !== undefined);
     const instancesOf = (person: string): UiInstanceRepository => storage.instances(person);
     const hub = new PreviewHub(now);
     // A component's functions go with the component: they are installed whenever the components are
@@ -243,33 +264,65 @@ export function createServices(options: ServicesOptions): Services {
     });
     const owners = options.owners ?? OWNER_IDS;
     /**
-     * Each dataset's records, in its namespace, checked against its model by its authority; the parts serve them with
-     * the dataset (docs/design/statenet-requests.md, R3a, R3b)
+     * The owner's parts are state (docs/design/statenet-patterns.md, "Where parts are kept"): a namespace each, ordered
+     * by the owner's node, and the index the node derives from them. A dataset is the part with its records, checked
+     * against its model by its authority (docs/design/statenet-requests.md, R3a, R3b)
      */
-    const models = new DatasetModels(storage.parts);
+    const partNamespaces = new PartNamespaces(storage.namespaces, ownerId, owners, now);
+    const models = new DatasetModels({ findByName: (kind, name) => (partStore as StatenetPartRepository).findByName(kind, name) });
     const access = options.datasetAccess;
-    const datasetNamespaces = new DatasetNamespaces(storage.datasets, ownerId, {
+    const datasetNamespaces = new DatasetNamespaces(storage.namespaces, ownerId, {
         owners,
         models,
-        ...(options.placement !== undefined && { placement: options.placement }),
+        parts: partNamespaces,
         ...(access !== undefined && { context: () => access.context() }),
         ...(access?.requests !== undefined && { requests: access.requests })
     });
-    const parts = new IndexedUiPartRepository(new DatasetParts(storage.parts, datasetNamespaces), storage.parts);
+    let instanceHost: ((address: string) => Promise<Authority | undefined>) | undefined;
+    let instanceRelease: ((address: string) => Promise<void>) | undefined;
+    const hostNamespace = async (address: string, epoch: number): Promise<Authority | undefined> => {
+        if (datasetNamespaces.datasetAt(address) !== undefined) return datasetNamespaces.hosted(address, epoch);
+        if (partNamespaces.holds(address)) return partNamespaces.hosted(address, epoch);
+        return instanceHost?.(address);
+    };
+    const releaseNamespace = async (address: string): Promise<void> => {
+        if (datasetNamespaces.datasetAt(address) !== undefined) return datasetNamespaces.release(address);
+        if (partNamespaces.holds(address)) return partNamespaces.release(address);
+        return instanceRelease?.(address);
+    };
+    // Without a node of the statenet, the services order the owner's namespaces with one of their own
+    const namespaceEpochs = storage.namespaces.epochOf?.bind(storage.namespaces);
+    const local: LocalNode | undefined = options.statenet === undefined
+        ? createLocalNode({
+              storage: storage.namespaces,
+              host: {
+                  authority: async (address, epoch) => {
+                      const authority = await hostNamespace(address, epoch);
+                      if (authority === undefined) throw new Error('No such namespace here');
+                      return authority;
+                  },
+                  release: releaseNamespace
+              },
+              ownership: namespaceEpochs === undefined ? createMemoryOwnershipStore() : createLocalOwnershipStore(namespaceEpochs)
+          })
+        : undefined;
+    const statenet: ServicesNode = options.statenet ?? { node: (local as LocalNode).node, device: (subject) => (local as LocalNode).device(subject) };
+    const ownerName = owners.of(ownerId);
+    const partNode = partNodeOf(statenet.node, () => statenet.device(ownerName), ownerName);
+    partNamespaces.use(partNode);
+    datasetNamespaces.use(partNode);
+    partStore = new StatenetPartRepository(partNode, partNamespaces, ownerId, { newId: randomUUID, now, owners });
+    const parts = new IndexedUiPartRepository(partStore, partStore);
     models.watch((listener) => parts.onChange(listener));
     /** A session with a dataset's namespace, here or tunnelled to the server that holds it */
     const connectDataset: NamespaceConnect = async (address, connection, as) => {
-        const here = async (): Promise<Authority> => {
-            const authority = await datasetNamespaces.hosted(address);
-            if (authority === undefined) throw new Error('No such dataset');
-            return authority;
-        };
+        const here = (): Promise<Authority> => partNode.authority(address);
         return options.placement === undefined ? (await here()).connect(connection, as) : options.placement.connect(address, ownerId, connection, as, here);
     };
     // Instances bound to one shared dataset see each other's changes (Full mode), each as the person it acts for
     const datasets = new DatasetHub(
         models,
-        async (name) => (await storage.parts.findByName('data', name)) !== undefined,
+        async (name) => (await parts.findByName('data', name)) !== undefined,
         async (person, name, handlers) =>
             new DatasetSession({
                 address: datasetNamespaces.address(name),
@@ -296,18 +349,24 @@ export function createServices(options: ServicesOptions): Services {
         datasets
     );
     authorities.onClose(() => datasets.close());
-    authorities.onClosed(() => datasetNamespaces.close());
+    authorities.onClosed(async () => {
+        await partNamespaces.settled();
+        await local?.stop();
+        await datasetNamespaces.close();
+        await partNamespaces.close();
+        storage.namespaces.close?.();
+    });
     const instances = instancesOf(ownerId);
     /**
      * The in-process relay (docs/design/statenet-relays.md, S3): it serves the namespaces of this workspace's running
-     * instances by address, a person's state of an app at `<owner>/apps/<appId>`, and caches each subscribed path
+     * instances by address, a person's state of an app at `<person>/instance/<appId>`, and caches each subscribed path
      * once for every instance that reads it (`uses.external`)
      */
     let states: AuthorityInstanceStates | undefined;
     const relay: Upstream = options.placement?.upstream ?? createRelay(
         createAuthorityUpstream(async (address) => {
             const dataset = datasetNamespaces.datasetAt(address);
-            if (dataset !== undefined) return (await storage.parts.findByName('data', dataset)) === undefined ? undefined : datasetNamespaces.hosted(address);
+            if (dataset !== undefined) return (await parts.findByName('data', dataset)) === undefined ? undefined : datasetNamespaces.authority(dataset);
             const found = instanceOfAddress(address, owners);
             if (found === undefined || states === undefined) return undefined;
             const app = await parts.findById('apps', found.appId);
@@ -319,6 +378,8 @@ export function createServices(options: ServicesOptions): Services {
     authorities.onClose(() => external.detachAll());
     const instanceStates = new AuthorityInstanceStates(parts, instances, authorities, ownerId, (message, fields) => options.report.info(message, fields), datasets, instancesOf, external, options.placement, owners, options.ownerLocale);
     states = instanceStates;
+    instanceHost = (address) => instanceStates.hosted(address);
+    instanceRelease = (address) => instanceStates.release(address);
     const fileRepository = storage.files;
     const fileStore = storage.fileStore;
     const previewLog = new LivePreviewLog(hub, storage.errorLog, fileRepository);
@@ -352,21 +413,22 @@ export function createServices(options: ServicesOptions): Services {
         effects: authorities.effects,
         liveViews,
         instanceViews,
-        hostInstance: async (address) => (datasetNamespaces.datasetAt(address) === undefined ? instanceStates.hosted(address) : datasetNamespaces.hosted(address)),
-        releaseInstance: (address) => (datasetNamespaces.datasetAt(address) === undefined ? instanceStates.release(address) : datasetNamespaces.release(address)),
+        files: storage.files,
+        fileStore: storage.fileStore,
+        hostInstance: hostNamespace,
+        releaseInstance: releaseNamespace,
         partChangedElsewhere: (kind, name) => parts.changedElsewhere(kind, name),
         resyncParts: () => parts.resync(),
         categoryIndex: catalog.categoryIndex(),
         presets: patterns.presets().map((name) => ({ name, summary: patterns.preset(name)?.summary ?? '' })),
         functions: functions.entries(),
-        recoverParts: () => storage.recover?.() ?? Promise.resolve(false),
         browser,
         report: options.report,
         viewUrl: viewPage,
         onPartChange: (listener) => parts.onChange(listener),
         datasetSessions: new DatasetSessions(
             (name) => datasetNamespaces.address(name),
-            async (name) => (await storage.parts.findByName('data', name)) !== undefined,
+            async (name) => (await parts.findByName('data', name)) !== undefined,
             connectDataset
         ),
         ...(toolCallLog !== undefined && { toolCallLog })

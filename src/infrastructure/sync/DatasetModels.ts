@@ -77,6 +77,8 @@ interface Entry {
  */
 export class DatasetModels {
     private readonly entries = new Map<string, Entry>();
+    /** The fields of each model read so far, by model name: what records are checked with when a write names another model */
+    private readonly models = new Map<string, ModelPart | undefined>();
 
     constructor(private readonly parts: Pick<UiPartRepository, 'findByName'>) {}
 
@@ -84,7 +86,10 @@ export class DatasetModels {
     watch(onChange: (listener: PartChangeListener) => () => void): () => void {
         return onChange((kind, name) => {
             if (kind === 'data' && this.entries.has(name)) this.reload(name);
-            if (kind === 'models') for (const [dataset, entry] of this.entries) if (entry.model === name) this.reload(dataset);
+            if (kind === 'models') {
+                this.models.delete(name);
+                for (const [dataset, entry] of this.entries) if (entry.model === name) this.reload(dataset);
+            }
         });
     }
 
@@ -100,6 +105,28 @@ export class DatasetModels {
         return this.entries.get(dataset)?.fields;
     }
 
+    /** The model a dataset currently names; undefined before `load`, or when it names none */
+    modelOf(dataset: string): string | undefined {
+        return this.entries.get(dataset)?.model;
+    }
+
+    /**
+     * The fields of the model named `model`, for a write that changes a dataset's model with its records: 'unread' when it
+     * was not read yet, and then it is read, so a write tried again finds it
+     */
+    fieldsOfModel(model: string): ModelPart | undefined | 'unread' {
+        if (this.models.has(model)) return this.models.get(model);
+        void this.readModel(model).catch(() => undefined);
+        return 'unread';
+    }
+
+    private async readModel(name: string): Promise<ModelPart | undefined> {
+        const model = await this.parts.findByName('models', name);
+        const fields = model === undefined ? undefined : readModel(model.body as unknown as LibraryJsonValue).model;
+        this.models.set(name, fields);
+        return fields;
+    }
+
     private reload(dataset: string): Promise<void> {
         const entry: Entry = this.entries.get(dataset) ?? { model: undefined, fields: undefined, loading: Promise.resolve() };
         this.entries.set(dataset, entry);
@@ -107,8 +134,7 @@ export class DatasetModels {
             .then(async () => {
                 const part = await this.parts.findByName('data', dataset);
                 entry.model = part?.body.model;
-                const model = entry.model === undefined ? undefined : await this.parts.findByName('models', entry.model);
-                entry.fields = model === undefined ? undefined : readModel(model.body as unknown as LibraryJsonValue).model;
+                entry.fields = entry.model === undefined ? undefined : await this.readModel(entry.model);
             })
             .catch(() => {
                 entry.fields = undefined;

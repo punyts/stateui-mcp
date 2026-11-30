@@ -45,7 +45,7 @@ export type WriteLibraryPartResult = WritePartResult | { readonly kind: 'invalid
 
 /**
  * Writes a reference set or a lens whole. The library's reader checks it (`readReference`, `readLens`) through
- * `WritePart`; a body without `@version` keeps the stored part's, so a release is not lost by an edit
+ * `WritePart`, which keeps the stored `@version` for a body without one, so a release is not lost by an edit
  */
 export class WriteLibraryPart {
     constructor(
@@ -57,12 +57,7 @@ export class WriteLibraryPart {
     async execute(input: WriteLibraryPartInput): Promise<WriteLibraryPartResult> {
         const problem = partNameProblem(input.name);
         if (problem !== undefined) return { kind: 'invalid-name', reason: problem };
-        let body: JsonObject = input.body;
-        if (input.expectedRevision !== undefined && body[VERSION_KEY] === undefined) {
-            const stored = await this.parts.findByName(input.kind, input.name);
-            const version = stored === undefined ? undefined : (stored.body as unknown as JsonObject)[VERSION_KEY];
-            if (version !== undefined) body = { ...body, [VERSION_KEY]: version };
-        }
+        const body: JsonObject = input.body;
         const result = await this.writePart.execute({
             kind: input.kind,
             name: input.name,
@@ -148,8 +143,9 @@ const RELEASE_TARGET_KINDS: readonly PartKind[] = ['models', 'references', 'data
  * Plans or publishes a release of a part of any kind (`planRelease`): its content hash, the version it gets and the
  * changes since the last release, by what each does to data written against it. Publishing writes the part with the new
  * `@version` through `WritePart`; an unchanged part is not written, and a part that names a model, reference set or
- * dataset the owner lacks is not released (writing it only warns). The release keeps a copy of the released body in
- * `@version.released`; once parts are state, that copy becomes the namespace revision the release was made at
+ * dataset the owner lacks is not released (writing it only warns). The release records the revision of the part's
+ * namespace it released (`@version.revision`), and the next release diffs against the body at that revision in the
+ * namespace's history; one the history no longer has makes the next release a major one
  */
 export class ReleasePart {
     constructor(
@@ -164,7 +160,12 @@ export class ReleasePart {
         if (input.expectedRevision !== undefined && part.revision !== input.expectedRevision) return { kind: 'conflict', currentRevision: part.revision };
         let plan: ReleasePlan;
         try {
+            const last = (part.body as unknown as JsonObject)[VERSION_KEY];
+            const releasedAt = isJsonObject(last) && typeof last['revision'] === 'number' ? last['revision'] : undefined;
+            const released = releasedAt === undefined ? undefined : await this.parts.bodyAt(input.kind, input.name, releasedAt);
             plan = planRelease(input.kind, part.body as unknown as LibraryJsonObject, {
+                revision: part.revision,
+                ...(released !== undefined && { released: released as unknown as LibraryJsonObject }),
                 ...(input.base !== undefined && { base: input.base }),
                 ...(input.owner !== undefined && { owner: input.owner })
             });
@@ -194,7 +195,7 @@ export class ReleasePart {
             return { kind: 'missing-targets', missing };
         }
         const body = { ...(part.body as unknown as JsonObject), [VERSION_KEY]: plan.next as unknown as JsonValue };
-        const written = await this.writePart.execute({ kind: input.kind, name: input.name, body: body as unknown as UiPartBodies[PartKind], expectedRevision: part.revision });
+        const written = await this.writePart.execute({ kind: input.kind, name: input.name, body: body as unknown as UiPartBodies[PartKind], expectedRevision: part.revision, release: true });
         this.log.info('Release published', { kind: input.kind, bump: plan.bump, outcome: written.kind });
         switch (written.kind) {
             case 'written':

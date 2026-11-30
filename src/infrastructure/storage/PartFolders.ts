@@ -14,17 +14,14 @@ export function isAppId(value: string): boolean {
 export const isPartId = isAppId;
 
 /**
- * The layout of the data directory. The owner's parts are one file per part in a folder per kind, named by the part's
- * UUID, so a rename moves no file; `names.json` maps the names of each kind to ids:
+ * The layout of the data directory. The owner's parts are namespaces, kept by the statenet's file storage in
+ * `<dataDir>/state/` (`createFileEpochStorage`), each at `<owner>/<key>/<name>`. The folder per kind is the layout of
+ * the built showcase (`showcase/parts`), which `installShowcase` reads:
  *
- *     <dataDir>/<kind>/<id>.json     id, kind, name, revision, createdAt, updatedAt and the body (kinds: `PART_KINDS`)
- *     <dataDir>/names.json           { <kind>: { <name>: <id> } }, an index rebuilt from the part files
- *     <dataDir>/rename.pending.json  only while a rename writes several parts: every part file it writes (O2.5)
+ *     <dataDir>/<kind>/<id>.json     id, kind, name and the body of one part (kinds: `PART_KINDS`)
  *
- * Each app also has a side folder named by its UUID (the app's part id once apps are parts):
+ * Each app also has a side folder named by its part id:
  *
- *     <dataDir>/<appId>/app.json     id, name, revision, createdAt, updatedAt and the document (the old store, which only `convert` reads)
- *     <dataDir>/<appId>/state.json   the revision and the state snapshot (the old store, which only `convert` reads)
  *     <dataDir>/<appId>/errors.json  the bounded preview error log
  *     <dataDir>/<appId>/files.json   metadata of the uploaded files
  *     <dataDir>/<appId>/files/<id>   the bytes of one uploaded file
@@ -52,15 +49,6 @@ export class PartFolders {
     partFile(kind: PartKind, partId: string): string {
         if (!UUID.test(partId)) throw new Error('A part id is a UUID');
         return join(this.kindDir(kind), `${partId.toLowerCase()}.json`);
-    }
-
-    namesFile(): string {
-        return join(this.root, 'names.json');
-    }
-
-    /** The journal of a rename that writes several part files */
-    renameJournal(): string {
-        return join(this.root, 'rename.pending.json');
     }
 
     /** A person's diff of one app of one owner; the owner's own when no person is named */
@@ -96,14 +84,6 @@ export class PartFolders {
     dir(appId: string): string {
         if (!UUID.test(appId)) throw new Error('An app id is a UUID');
         return join(this.root, appId.toLowerCase());
-    }
-
-    appFile(appId: string): string {
-        return join(this.dir(appId), 'app.json');
-    }
-
-    stateFile(appId: string): string {
-        return join(this.dir(appId), 'state.json');
     }
 
     errorsFile(appId: string): string {

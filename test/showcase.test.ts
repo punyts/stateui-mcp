@@ -2,9 +2,26 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildShowcase, CATEGORY_ORDER, EXCLUDED, PARTS_DIR, SHOWCASE_APP as BUILT_APP, STARTER_APPS, loadCatalog, starterParts } from '../scripts/buildShowcase.mjs';
-import { holdsParts, installShowcase, SHOWCASE_APP } from '../src/config/showcase.js';
+import { installShowcase, SHOWCASE_APP } from '../src/config/showcase.js';
+import type { UseCaseReport } from '../src/application/ports/UseCaseReport.js';
 import { call, createApp, httpHarness, inMemoryHarness, noBrowser, silentReport, tempData } from './helpers.js';
 import type { TempData } from './helpers.js';
+
+/** Installs the showcase into the workspace of a data directory, as the server does when it starts */
+async function install(dataDir: string, report: UseCaseReport = silentReport): Promise<boolean> {
+    const harness = await inMemoryHarness(dataDir);
+    try {
+        return await installShowcase({ parts: harness.services.parts, files: harness.services.files, fileStore: harness.services.fileStore, report });
+    } finally {
+        await harness.close();
+    }
+}
+
+/** The names of the parts of a kind the tools list */
+async function listedNames(client: Parameters<typeof call>[0], kind: string): Promise<string[]> {
+    const listed = await call(client, 'ui_list', { kind });
+    return ((listed.body['items'] ?? []) as Array<{ name: string }>).map((part) => part.name);
+}
 
 interface Node {
     readonly component?: string;
@@ -120,7 +137,7 @@ describe('the showcase build', () => {
     it('should have a home screen and a screen per category, each with a menu item', () => {
         // Act
         const app = builtApp();
-        const menu = builtComposed()['showcaseMenu'] as { children: object } & Node;
+        const menu = builtComposed()['showcase-menu'] as { children: object } & Node;
 
         // Assert
         expect(Object.keys(app.screens)).toEqual(['home', ...CATEGORY_ORDER]);
@@ -136,8 +153,8 @@ describe('the showcase build', () => {
         expect(app.app).toMatchObject({ component: 'app', _title: 'Component showcase', toasts: { component: 'toastRegion' } });
         for (const [name, screen] of Object.entries(app.screens)) {
             expect(screen.root['children'], name).toMatchObject({
-                header: { component: 'showcaseHeader', placement: { region: 'n' } },
-                menu: { component: 'showcaseMenu', placement: { region: 'w' } },
+                header: { component: 'showcase-header', placement: { region: 'n' } },
+                menu: { component: 'showcase-menu', placement: { region: 'w' } },
                 content: { component: 'panel', placement: { region: 'center' } }
             });
         }
@@ -179,7 +196,7 @@ describe('the starter apps', () => {
 
     it('should install every starter app beside the showcase, each valid with no warnings', async () => {
         // Arrange
-        await installShowcase({ dataDir: data.dir, report: silentReport });
+        await install(data.dir);
         const harness = await inMemoryHarness(data.dir);
         try {
             for (const app of Object.keys(STARTER_APPS)) {
@@ -209,20 +226,19 @@ describe('installing the showcase', () => {
         await data.cleanup();
     });
 
-    it('should install the parts and names.json on an empty data directory, and validate with no errors or warnings', async () => {
+    it('should install the parts in an empty workspace, and validate with no errors or warnings', async () => {
         // Act
-        const installed = await installShowcase({ dataDir: data.dir, report: silentReport });
+        const installed = await install(data.dir);
         const harness = await inMemoryHarness(data.dir);
         try {
-            const listed = await call(harness.client, 'ui_list', { kind: 'apps' });
+            const apps = await listedNames(harness.client, 'apps');
+            const themes = await listedNames(harness.client, 'themes');
             const validated = await call(harness.client, 'ui_validate', { app: SHOWCASE_APP });
-            const names = JSON.parse(await readFile(join(data.dir, 'names.json'), 'utf8')) as Record<string, Record<string, string>>;
 
             // Assert
             expect(installed).toBe(true);
-            expect(JSON.stringify(listed.body)).toContain(SHOWCASE_APP);
-            expect(Object.keys(names['apps'] ?? {})).toEqual([SHOWCASE_APP, ...Object.keys(STARTER_APPS)].sort());
-            expect(Object.keys(names['themes'] ?? {}).filter((name) => name.startsWith('showcase-'))).toHaveLength(4);
+            expect(apps).toEqual([SHOWCASE_APP, ...Object.keys(STARTER_APPS)].sort());
+            expect(themes.filter((name) => name.startsWith('showcase-'))).toHaveLength(4);
             expect(validated.isError, JSON.stringify(validated.body)).toBe(false);
             expect(validated.body['errors']).toEqual([]);
             expect(validated.body['warnings']).toEqual([]);
@@ -234,11 +250,14 @@ describe('installing the showcase', () => {
 
     it('should install on a data directory that does not exist yet', async () => {
         // Act
-        const installed = await installShowcase({ dataDir: join(data.dir, 'new'), report: silentReport });
+        const installed = await install(join(data.dir, 'new'));
+        const harness = await inMemoryHarness(join(data.dir, 'new'));
+        const apps = await listedNames(harness.client, 'apps');
+        await harness.close();
 
         // Assert
         expect(installed).toBe(true);
-        expect(await holdsParts(join(data.dir, 'new'))).toBe(true);
+        expect(apps).toContain(SHOWCASE_APP);
     });
 
     it('should log one line when it installs', async () => {
@@ -246,10 +265,10 @@ describe('installing the showcase', () => {
         const lines: string[] = [];
 
         // Act
-        await installShowcase({ dataDir: data.dir, report: { info: (message: string) => lines.push(message) } });
+        await install(data.dir, { info: (message: string) => lines.push(message) });
 
         // Assert
-        expect(lines).toEqual(['Installed the component showcase on the new data directory']);
+        expect(lines).toEqual(['Installed the component showcase in the new workspace']);
     });
 
     it('should leave a data directory that holds a part alone, and never install twice', async () => {
@@ -259,7 +278,7 @@ describe('installing the showcase', () => {
         await harness.close();
 
         // Act
-        const installed = await installShowcase({ dataDir: data.dir, report: silentReport });
+        const installed = await install(data.dir);
         const again = await inMemoryHarness(data.dir);
         const listed = await call(again.client, 'ui_list', { kind: 'apps' });
         await again.close();
@@ -272,28 +291,15 @@ describe('installing the showcase', () => {
 
     it('should not install again once the showcase is there, or after it was deleted while other parts remain', async () => {
         // Arrange
-        await installShowcase({ dataDir: data.dir, report: silentReport });
+        await install(data.dir);
         const before = await filesUnder(data.dir);
 
         // Act
-        const second = await installShowcase({ dataDir: data.dir, report: silentReport });
+        const second = await install(data.dir);
 
         // Assert
         expect(second).toBe(false);
         expect([...(await filesUnder(data.dir)).keys()].sort()).toEqual([...before.keys()].sort());
-    });
-
-    it('should count an app of the old store as a part', async () => {
-        // Arrange
-        const appId = '11111111-2222-4333-8444-555555555555';
-        await mkdir(join(data.dir, appId), { recursive: true });
-        await writeFile(join(data.dir, appId, 'app.json'), '{}');
-
-        // Act
-        const installed = await installShowcase({ dataDir: data.dir, report: silentReport });
-
-        // Assert
-        expect(installed).toBe(false);
     });
 
     it('should install when the server starts on an empty data directory with showcase on, and not with it off', async () => {

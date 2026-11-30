@@ -259,8 +259,8 @@ function homeScreen(sources, counts, total) {
 }
 
 /** The names of the composed parts every screen places: the header and the menu */
-const HEADER = 'showcaseHeader';
-const MENU = 'showcaseMenu';
+const HEADER = 'showcase-header';
+const MENU = 'showcase-menu';
 
 /**
  * A screen root: the shared header on top, the menu down the side (a menu button on a phone) and the content of the

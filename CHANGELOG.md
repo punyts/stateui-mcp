@@ -1,6 +1,20 @@
 # Changelog
 
 ## Unreleased
+- **The owner's parts are statenet namespaces** (docs/design/statenet-seed.md, stage 1). Breaking:
+  `StatenetPartRepository` keeps each part at `<owner>/<key>/<name>` over `createFileEpochStorage` (locked, so a
+  second server on one data folder is refused); the file part repository, the per-kind folders and the convert command
+  are gone. A save that failed, or a part held elsewhere past the claim's wait, throws `PartsUnavailableError`, which
+  the tools answer as `unavailable`, instead of reporting success. `createAll` lands several parts as one batch under
+  one write token; `rename` checks every namespace again once the token is held, lands the new name first and the
+  emptied old name last, and keeps `@version` without its release revision. The index `<owner>/system/parts` is
+  derived from each part's `@part`, retried on failure, rebuilt from the stored namespaces at a node's first read,
+  and refuses every change but its own derives; a change of `@part` is refused. `WritePart` keeps the stored
+  `@version` on a write without one and refuses one that differs. A dataset replace that names another model checks
+  its records against that model once it was read. The showcase installs its parts only into an empty owner, in one
+  batch. Tests: `src/infrastructure/statenet/StatenetPartRepository.test.ts`,
+  `src/application/use-cases/WritePart.test.ts`, `src/config/partRename.test.ts`,
+  `src/infrastructure/storage/partRepository.contract.test.ts`, `test/showcase.test.ts`.
 - **An app page may load fonts from its own origin.** `APP_PAGE_CSP` allows `font-src data: 'self'`, so a host serves
   its own typefaces with no external host. Test: "should allow what the runtime frame
   allows of images and media, its own origin standing for the host origin, and fonts of its own origin" in

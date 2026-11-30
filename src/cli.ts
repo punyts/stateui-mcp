@@ -1,34 +1,12 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
 import { createStderrReporter, listenToLibraries } from './config/reporter.js';
-import { convertDataDir, formatConvertReport } from './config/convertDataDir.js';
-import { CONVERT_HELP_TEXT, HELP_TEXT, isNodeUrl, parseConvertOptions, parseOptions, UsageError } from './config/options.js';
+import { HELP_TEXT, isNodeUrl, parseOptions, UsageError } from './config/options.js';
 import type { CliOptions } from './config/options.js';
 import { startNodeServer } from './config/startNodeServer.js';
 import { startServer } from './config/startServer.js';
 import { NodeClient } from './infrastructure/statenet/NodeClient.js';
 import { loadSecretKey } from './infrastructure/sync/secretKey.js';
-
-/** `stateui-mcp convert`: converts the data directory's old apps and prints the report */
-async function convert(argv: readonly string[]): Promise<void> {
-    let options;
-    try {
-        options = parseConvertOptions(argv, process.env);
-    } catch (error) {
-        if (error instanceof UsageError) {
-            process.stderr.write(`${error.message}\n\n${CONVERT_HELP_TEXT}`);
-            process.exitCode = 2;
-            return;
-        }
-        throw error;
-    }
-    if (options.help) {
-        process.stdout.write(CONVERT_HELP_TEXT);
-        return;
-    }
-    const report = await convertDataDir({ dataDir: options.dataDir, dryRun: options.dryRun, purge: options.purge });
-    process.stdout.write(formatConvertReport(report));
-}
 
 /** Stops on Ctrl+C, SIGTERM or the MCP client closing stdin */
 function stopOn(stop: () => Promise<void>): void {
@@ -54,10 +32,6 @@ async function signIn(options: CliOptions): Promise<void> {
 }
 
 async function main(): Promise<void> {
-    if (process.argv[2] === 'convert') {
-        await convert(process.argv.slice(3));
-        return;
-    }
     const command = process.argv[2] === 'sign-in' ? 'sign-in' : 'serve';
     let options;
     try {

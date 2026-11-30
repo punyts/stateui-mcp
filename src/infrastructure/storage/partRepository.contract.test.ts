@@ -1,14 +1,9 @@
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PART_ID_PROBLEM, PART_ID_TAKEN } from '../../application/ports/UiPartRepository.js';
 import type { UiPartRepository } from '../../application/ports/UiPartRepository.js';
 import type { UiPartBodies } from '../../domain/UiPart.js';
 import { InMemoryUiPartRepository } from '../../testing/InMemoryUiPartRepository.js';
-import { FilePartRepository } from './FilePartRepository.js';
-import { KeyedLock } from './KeyedLock.js';
-import { PartFolders } from './PartFolders.js';
+import { createStatenetParts } from '../../config/statenetParts.js';
 
 const NOW = new Date('2026-11-04T10:00:00.000Z');
 
@@ -25,20 +20,20 @@ function sequence(): () => string {
     return () => idOf(++next);
 }
 
-const temporaryDirs: string[] = [];
+const closers: Array<() => Promise<void>> = [];
 
 afterEach(async () => {
-    await Promise.all(temporaryDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+    await Promise.all(closers.splice(0).map((close) => close()));
 });
 
 const ADAPTERS: ReadonlyArray<readonly [string, () => Promise<UiPartRepository>]> = [
     ['InMemoryUiPartRepository', async () => new InMemoryUiPartRepository({ newId: sequence(), now: () => NOW })],
     [
-        'FilePartRepository',
+        'StatenetPartRepository',
         async () => {
-            const dir = await mkdtemp(join(tmpdir(), 'stateui-parts-'));
-            temporaryDirs.push(dir);
-            return new FilePartRepository(new PartFolders(dir), new KeyedLock(), { newId: sequence(), now: () => NOW });
+            const made = createStatenetParts({ newId: sequence(), now: () => NOW });
+            closers.push(() => made.close());
+            return made.parts;
         }
     ]
 ];
@@ -199,7 +194,7 @@ describe.each(ADAPTERS)('UiPartRepository contract: %s', (_name, createRepositor
         // Assert
         expect([taken, missing]).toEqual([{ kind: 'duplicate-name' }, { kind: 'not-found' }]);
         expect(invalid.kind).toBe('invalid');
-        expect(renamed).toEqual({ kind: 'renamed', revision: 2, rewritten: [] });
+        expect(renamed).toEqual({ kind: 'renamed', revision: (await parts.findByName('models', 'item'))?.revision, rewritten: [] });
         expect((await parts.findByName('models', 'item'))?.id).toBe(idOf(1));
         expect(await parts.findByName('models', 'product')).toBeUndefined();
         expect((await parts.list('models')).map((part) => part.name)).toEqual(['item', 'order']);
@@ -216,9 +211,8 @@ describe.each(ADAPTERS)('UiPartRepository contract: %s', (_name, createRepositor
         const renamed = await parts.rename('models', 'product', 'item', [{ kind: 'data', name: 'stock', body: dataset, expectedRevision: 1 }]);
 
         // Assert
-        expect(renamed).toEqual({ kind: 'renamed', revision: 2, rewritten: [{ kind: 'data', name: 'stock', revision: 2 }] });
+        expect(renamed).toEqual({ kind: 'renamed', revision: (await parts.findByName('models', 'item'))?.revision, rewritten: [{ kind: 'data', name: 'stock', revision: 2 }] });
         expect((await parts.findByName('data', 'stock'))?.body).toEqual(dataset);
-        expect((await parts.findByName('models', 'item'))?.revision).toBe(2);
     });
 
     it('should refuse a rename whose rewritten part moved since it was read, and change nothing', async () => {

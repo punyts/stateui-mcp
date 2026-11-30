@@ -127,6 +127,15 @@
                 "_label": "An app, shown here by its name"
             }
         },
+        "appFrame": {
+            "example": {
+                "component": "appFrame",
+                "width": 320,
+                "height": 200,
+                "reads": ["data", "route"],
+                "_label": "Another app, framed by its statenet address"
+            }
+        },
         "window": {
             "example": {
                 "component": "window",

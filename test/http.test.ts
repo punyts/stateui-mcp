@@ -831,6 +831,45 @@ describe('the embedded endpoint', () => {
     });
 });
 
+describe('upgrades of the embedding server', () => {
+    /** An upgrade request to a path, answered with its status */
+    function rawUpgrade(at: string, path: string): Promise<number> {
+        return new Promise((resolve, reject) => {
+            const url = new URL(at);
+            const req = httpRequest({ host: url.hostname, port: url.port, path, headers: { Connection: 'Upgrade', Upgrade: 'websocket' } });
+            req.on('response', (response) => resolve(response.statusCode ?? 0));
+            req.on('upgrade', (response) => resolve(response.statusCode ?? 0));
+            req.on('error', reject);
+            req.end();
+        });
+    }
+
+    it('should hand an upgrade to the embedding server when it takes it, and keep its own paths otherwise', async () => {
+        // Arrange
+        const other = await tempData();
+        const taken: string[] = [];
+        const embedded = await httpHarness(other.dir, noBrowser, {
+            upgrades: (request, socket) => {
+                if (request.url !== '/tokens') return false;
+                taken.push(request.url);
+                socket.end('HTTP/1.1 418 Teapot\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
+                return true;
+            }
+        });
+
+        // Act
+        const tokens = await rawUpgrade(embedded.server.origin, '/tokens');
+        const unknown = await rawUpgrade(embedded.server.origin, '/elsewhere');
+        await embedded.close();
+        await other.cleanup();
+
+        // Assert
+        expect(tokens).toBe(418);
+        expect(taken).toEqual(['/tokens']);
+        expect(unknown).toBe(404);
+    });
+});
+
 describe('POST /apps/:appId/export', () => {
     const exportBody = (overrides: Record<string, unknown> = {}) => ({
         source: '$.data.people',

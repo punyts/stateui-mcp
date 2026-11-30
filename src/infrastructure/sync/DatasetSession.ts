@@ -224,6 +224,11 @@ export class DatasetSession {
     }
 
     private apply(path: string, value: JsonValue | undefined): void {
+        // a replace of the whole dataset (a write of its part)
+        if (path === '$') {
+            this.state = (isJsonObject(value) ? JSON.parse(JSON.stringify(value)) : {}) as SyncState;
+            return;
+        }
         const next = applyAt(this.state as JsonObject, path.slice(2).split('.'), value === undefined ? 'delete' : 'set', value);
         this.state = (isJsonObject(next) ? next : {}) as SyncState;
     }

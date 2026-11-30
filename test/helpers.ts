@@ -116,6 +116,7 @@ export interface HttpHarnessOptions {
     readonly showcase?: boolean;
     readonly routes?: HttpServerOptions['routes'];
     readonly crossOriginPost?: HttpServerOptions['crossOriginPost'];
+    readonly upgrades?: HttpServerOptions['upgrades'];
     readonly publicOrigins?: HttpServerOptions['publicOrigins'];
     /** What the one tenant may do with the apps: the owner's by default */
     readonly access?: 'owner' | 'use' | 'view';
@@ -128,7 +129,6 @@ export interface HttpHarnessOptions {
  * run here, since the view behaves the same over either channel
  */
 export async function httpHarness(dataDir: string, browser?: PreviewBrowser, extra: HttpHarnessOptions = {}): Promise<HttpHarness> {
-    if (extra.showcase === true) await installShowcase({ dataDir, report: silentReport });
     let origin = '';
     const services = createServices({
         dataDir,
@@ -138,7 +138,7 @@ export async function httpHarness(dataDir: string, browser?: PreviewBrowser, ext
         ...(extra.browserArgs !== undefined && { browserArgs: extra.browserArgs }),
         ...(extra.serverKey !== undefined && { serverKey: extra.serverKey })
     });
-    await services.recoverParts();
+    if (extra.showcase === true) await installShowcase({ parts: services.parts, files: services.files, fileStore: services.fileStore, report: silentReport });
     const chunk3d = loadChunk3d(extra.chunk3dDir);
     const http = await startHttpServer({
         host: '127.0.0.1',
@@ -151,6 +151,7 @@ export async function httpHarness(dataDir: string, browser?: PreviewBrowser, ext
         report: silentReport,
         ...(extra.routes !== undefined && { routes: extra.routes }),
         ...(extra.crossOriginPost !== undefined && { crossOriginPost: extra.crossOriginPost }),
+        ...(extra.upgrades !== undefined && { upgrades: extra.upgrades }),
         ...(extra.publicOrigins !== undefined && { publicOrigins: extra.publicOrigins })
     });
     origin = http.origin;

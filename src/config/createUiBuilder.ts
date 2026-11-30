@@ -56,7 +56,7 @@ import { msSince } from '../infrastructure/msSince.js';
 
 /** The adapters the use cases run on */
 export interface UiBuilderPorts {
-    /** The owner's parts with their usage index (`IndexedUiPartRepository` over `FilePartRepository` in the server) */
+    /** The owner's parts with their usage index (`IndexedUiPartRepository` over `StatenetPartRepository` in the server) */
     readonly parts: UiPartRepository & UsageSource;
     /**
      * The instances of the owner's test runs (docs/design/stateui-test-runs.md), which the tools reset and write person

@@ -6,7 +6,7 @@ import type { UiBuildError } from '../../domain/UiBuildError.js';
 import type { PartFolders } from './PartFolders.js';
 import { isAppId } from './PartFolders.js';
 import { readJson, writeJsonAtomic } from './atomicFile.js';
-import { appStored } from './appStored.js';
+import type { AppStored } from './FileUiFileRepository.js';
 import type { KeyedLock } from './KeyedLock.js';
 
 /** One stored error with the view load it came from, when it is known */
@@ -37,7 +37,8 @@ function toEntry(value: unknown): LoggedError | undefined {
 export class FileUiErrorLog implements UiErrorLog {
     constructor(
         private readonly folders: PartFolders,
-        private readonly lock: KeyedLock
+        private readonly lock: KeyedLock,
+        private readonly appStored: AppStored
     ) {}
 
     /** False when the app has no folder, so nothing is created for an app that does not exist */
@@ -72,7 +73,7 @@ export class FileUiErrorLog implements UiErrorLog {
     }
 
     private exists(appId: string): Promise<boolean> {
-        return appStored(this.folders, appId);
+        return isAppId(appId) ? this.appStored(appId) : Promise.resolve(false);
     }
 
     private async entries(appId: string): Promise<readonly LoggedError[]> {

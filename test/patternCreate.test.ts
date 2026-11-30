@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { PatternCatalog, PatternEntry } from '../src/application/ports/PatternCatalog.js';
 import { CreateScreen } from '../src/application/use-cases/CreateScreen.js';
@@ -6,9 +5,7 @@ import { createStateUiAdapters } from '../src/config/createStateUiAdapters.js';
 import type { PartKind } from '../src/domain/partName.js';
 import type { UiPartBodies } from '../src/domain/UiPart.js';
 import { loadCatalogFile } from '../src/infrastructure/stateUiLibrary.js';
-import { FilePartRepository } from '../src/infrastructure/storage/FilePartRepository.js';
-import { KeyedLock } from '../src/infrastructure/storage/KeyedLock.js';
-import { PartFolders } from '../src/infrastructure/storage/PartFolders.js';
+import { createStatenetParts } from '../src/config/statenetParts.js';
 import { call, inMemoryHarness, silentReport, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
 
@@ -225,7 +222,8 @@ describe('pattern params and errors', () => {
 describe('a copied pattern is ordinary nodes', () => {
     it('should leave the stored screen unchanged when the pattern changes after the write', async () => {
         // Arrange
-        const parts = new FilePartRepository(new PartFolders(data.dir), new KeyedLock(), { now: () => new Date(), newId: randomUUID });
+        const made = createStatenetParts();
+        const parts = made.parts;
         const { validator } = createStateUiAdapters();
         let tree: object = { component: 'panel', _title: 'First' };
         const patterns: PatternCatalog = {
@@ -243,6 +241,7 @@ describe('a copied pattern is ordinary nodes', () => {
         const created = await createScreen.execute({ app: 'notes', name: 'note', expectedRevision: 1, root: { pattern: 'note' } });
         tree = { component: 'panel', _title: 'Second' };
         const stored = await parts.findByName('apps', 'notes');
+        await made.close();
 
         // Assert
         expect(created.kind).toBe('created');

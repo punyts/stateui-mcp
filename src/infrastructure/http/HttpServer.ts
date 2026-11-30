@@ -125,6 +125,12 @@ export interface HttpServerOptions {
      * another host is refused. The route itself must check what it is sent
      */
     readonly crossOriginPost?: (path: string) => boolean;
+    /**
+     * WebSocket upgrades of the embedding server, such as the statenet's write-token socket, tried after the host check
+     * and before the endpoint's own: true when it took the socket. It checks the origin itself: Magnetic's token socket
+     * takes only its own pages' origins, so a device reaches it from a browser page of the server
+     */
+    readonly upgrades?: (request: IncomingMessage, socket: Duplex, head: Buffer) => boolean | Promise<boolean>;
     /** The text frames one view's socket may send per second, with a burst of twice as many; absent: no limit */
     readonly socketMessagesPerSecond?: number;
     readonly runtime: RuntimeBundle;
@@ -687,6 +693,7 @@ export async function startHttpServer(options: HttpServerOptions): Promise<Runni
      */
     async function syncUpgrade(request: IncomingMessage, socket: Duplex, head: Buffer): Promise<void> {
         if (!hostAllowed(request)) return refuseUpgrade(socket, 403, 'Forbidden');
+        if (options.upgrades !== undefined && (await options.upgrades(request, socket, head))) return;
         // A browser always sends Origin with a WebSocket, so a page of another origin cannot open one
         if (!isSameOrigin(request)) return refuseUpgrade(socket, 403, 'Forbidden');
         const url = new URL(request.url ?? '/', 'http://localhost');

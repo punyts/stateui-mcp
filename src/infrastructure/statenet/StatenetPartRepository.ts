@@ -1,0 +1,352 @@
+import { randomUUID } from 'node:crypto';
+import { isReported, report } from '@punyts/core';
+import type { Change, JsonValue as SyncValue } from '@punyts/state-sync';
+import type { Authority, WriteOutcome } from '@punyts/state-sync/authority';
+import type { PartNode } from '../../application/ports/PartNode.js';
+import { PART_ID_PROBLEM, PART_ID_TAKEN, PartsUnavailableError } from '../../application/ports/UiPartRepository.js';
+import type {
+    CreateUiPartInput,
+    CreateUiPartResult,
+    CreateUiPartsResult,
+    UiPartDeleteResult,
+    UiPartRenameResult,
+    UiPartRepository,
+    UiPartRewrite,
+    UiPartRewritten,
+    UiPartSummary,
+    UiPartWriteResult
+} from '../../application/ports/UiPartRepository.js';
+import type { JsonObject } from '../../domain/JsonValue.js';
+import { PART_KEY, PART_KEY_PROBLEM, partBodyOf, partHeaderOf, partState } from '../../domain/PartNamespace.js';
+import type { PartHeader, PartIndexEntry } from '../../domain/PartNamespace.js';
+import type { PartKind } from '../../domain/partName.js';
+import { OWNER_IDS, partStateAddress } from '../../domain/StateAddress.js';
+import type { OwnerNames } from '../../domain/StateAddress.js';
+import { partInputProblem } from '../../domain/UiPart.js';
+import type { UiPart, UiPartBodies } from '../../domain/UiPart.js';
+import type { PartNamespaces } from './PartNamespaces.js';
+import { STALE_PART } from './PartNamespaces.js';
+
+/** The category of the part store's reports: a part read, created, written, deleted or renamed, by kind, id and revision */
+const STORAGE_CATEGORY = 'stateui-mcp.storage';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** What a part change refused as held elsewhere tells the caller: no address, since an address names an owner */
+const HELD_ELSEWHERE = 'The part is held elsewhere (by a device or another server); try again';
+
+export interface StatenetPartRepositoryOptions {
+    readonly newId: () => string;
+    readonly now: () => Date;
+    readonly owners?: OwnerNames;
+}
+
+/** One namespace of a step over several: the revision it was read at, and the state it is replaced with */
+interface BatchStep {
+    readonly address: string;
+    readonly read: number;
+    /** The namespace must still hold no part: a part is made there */
+    readonly empty?: boolean;
+    readonly state: JsonObject;
+}
+
+/**
+ * The owner's parts as state (docs/design/statenet-patterns.md, "Where parts are kept"; statenet-write-token.md): each
+ * part is the namespace at `<owner>/<key>/<name>`, whose state is `@part` and the body, and its revision is the
+ * namespace's. A create, write or delete is one change to the owner's authority, a replace of the namespace's state
+ * made from the revision the caller read (a delete replaces it with nothing), saved before it returns, so what reads
+ * the stored parts (a read model) sees it; a change applied but not saved throws `PartsUnavailableError`. A rename, and
+ * parts made together (`createAll`), take a write token over the owner's namespaces the step touches, check each is
+ * still at the revision it was read at, order a replace of each and return the token, so the step lands as one batch.
+ * Lists and ids are read from the index the node derives (`<owner>/system/parts`)
+ */
+export class StatenetPartRepository implements UiPartRepository {
+    private readonly owners: OwnerNames;
+
+    constructor(
+        private readonly node: PartNode,
+        private readonly namespaces: PartNamespaces,
+        private readonly ownerId: string,
+        private readonly options: StatenetPartRepositoryOptions
+    ) {
+        this.owners = options.owners ?? OWNER_IDS;
+    }
+
+    async create<K extends PartKind>(input: CreateUiPartInput<K>): Promise<CreateUiPartResult<K>> {
+        const problem = partInputProblem(input.kind, input.name, input.body) ?? keyProblem(input.body);
+        if (problem !== undefined) return { kind: 'invalid', reason: problem };
+        if (input.id !== undefined) {
+            if (!UUID.test(input.id)) return { kind: 'invalid', reason: PART_ID_PROBLEM };
+            if ((await this.index()).has(input.id)) return { kind: 'invalid', reason: PART_ID_TAKEN };
+        }
+        const address = this.address(input.kind, input.name);
+        const authority = await this.node.authority(address);
+        if (partHeaderOf(authority.state()) !== undefined) return { kind: 'duplicate-name' };
+        const now = this.options.now();
+        const header: PartHeader = { id: input.id ?? this.options.newId(), kind: input.kind, createdAt: now.toISOString() };
+        const outcome = await this.replace(address, partState(header, input.body), authority.revision());
+        if (outcome.result === 'rejected') return outcome.reason === STALE_PART ? { kind: 'duplicate-name' } : { kind: 'invalid', reason: outcome.reason };
+        const revision = revisionOf(outcome, authority);
+        await this.saved(authority, revision);
+        report(STORAGE_CATEGORY, 'Part created', { kind: input.kind, id: header.id, revision });
+        return { kind: 'created', part: { id: header.id, kind: input.kind, name: input.name, revision, body: input.body, createdAt: now, updatedAt: now } };
+    }
+
+    async createAll(inputs: readonly CreateUiPartInput<PartKind>[]): Promise<CreateUiPartsResult> {
+        const index = await this.index();
+        const ids = new Set<string>();
+        const addresses = new Set<string>();
+        for (const input of inputs) {
+            const problem = partInputProblem(input.kind, input.name, input.body) ?? keyProblem(input.body);
+            if (problem !== undefined) return { kind: 'invalid', reason: problem };
+            if (input.id !== undefined && !UUID.test(input.id)) return { kind: 'invalid', reason: PART_ID_PROBLEM };
+            if (input.id !== undefined && (index.has(input.id) || ids.has(input.id))) return { kind: 'invalid', reason: PART_ID_TAKEN };
+            if (input.id !== undefined) ids.add(input.id);
+            const address = this.address(input.kind, input.name);
+            if (addresses.has(address)) return { kind: 'duplicate-name', part: { kind: input.kind, name: input.name } };
+            addresses.add(address);
+        }
+        if (inputs.length === 0) return { kind: 'created', parts: [] };
+        const now = this.options.now();
+        const steps: BatchStep[] = [];
+        const made: Array<{ input: CreateUiPartInput<PartKind>; header: PartHeader; address: string }> = [];
+        for (const input of inputs) {
+            const address = this.address(input.kind, input.name);
+            const authority = await this.node.authority(address);
+            if (partHeaderOf(authority.state()) !== undefined) return { kind: 'duplicate-name', part: { kind: input.kind, name: input.name } };
+            const header: PartHeader = { id: input.id ?? this.options.newId(), kind: input.kind, createdAt: now.toISOString() };
+            steps.push({ address, read: authority.revision(), empty: true, state: partState(header, input.body) });
+            made.push({ input, header, address });
+        }
+        const moved = await this.batch(steps);
+        if (moved !== undefined) {
+            const input = (made.find((entry) => entry.address === moved.address) as (typeof made)[number]).input;
+            return { kind: 'duplicate-name', part: { kind: input.kind, name: input.name } };
+        }
+        const parts: UiPart[] = [];
+        for (const { input, header, address } of made) {
+            const revision = (await this.node.authority(address)).revision();
+            parts.push({ id: header.id, kind: input.kind, name: input.name, revision, body: input.body, createdAt: now, updatedAt: now } as UiPart);
+        }
+        report(STORAGE_CATEGORY, 'Parts created together', { count: parts.length });
+        return { kind: 'created', parts };
+    }
+
+    async findByName<K extends PartKind>(kind: K, name: string): Promise<UiPart<K> | undefined> {
+        if (partInputProblem(kind, name, {}) !== undefined) return undefined;
+        const authority = await this.node.authority(this.address(kind, name));
+        return this.partOf(kind, name, authority);
+    }
+
+    async bodyAt<K extends PartKind>(kind: K, name: string, revision: number): Promise<UiPartBodies[K] | undefined> {
+        if (partInputProblem(kind, name, {}) !== undefined) return undefined;
+        const authority = await this.node.authority(this.address(kind, name));
+        if (authority.revision() === revision) return (await this.partOf(kind, name, authority))?.body;
+        // each write of a part replaces its namespace's state, so the change at a revision is the whole part then
+        const change = authority.changesSince(revision - 1)?.find((entry) => entry.revision === revision);
+        if (change === undefined || change.path !== '$' || change.op !== 'replace' || typeof change.value !== 'object' || change.value === null) return undefined;
+        const header = partHeaderOf(change.value);
+        return header === undefined || header.kind !== kind ? undefined : (partBodyOf(kind, change.value as JsonObject) as unknown as UiPartBodies[K]);
+    }
+
+    async findById<K extends PartKind>(kind: K, id: string): Promise<UiPart<K> | undefined> {
+        const entry = (await this.index()).get(id);
+        if (entry === undefined || entry.kind !== kind) return undefined;
+        const part = await this.findByName(kind, entry.name);
+        return part?.id === id ? part : undefined;
+    }
+
+    async list(kind: PartKind): Promise<readonly UiPartSummary[]> {
+        const summaries: UiPartSummary[] = [];
+        for (const [id, entry] of await this.index()) {
+            if (entry.kind === kind) summaries.push({ id, kind, name: entry.name, revision: entry.revision, updatedAt: new Date(entry.updatedAt) });
+        }
+        return summaries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    }
+
+    async write<K extends PartKind>(kind: K, name: string, body: UiPartBodies[K], expectedRevision: number): Promise<UiPartWriteResult> {
+        const problem = partInputProblem(kind, name, body) ?? keyProblem(body);
+        if (problem !== undefined) return { kind: 'invalid', reason: problem };
+        const address = this.address(kind, name);
+        const authority = await this.node.authority(address);
+        const header = partHeaderOf(authority.state());
+        if (header === undefined || header.kind !== kind) return { kind: 'not-found' };
+        if (authority.revision() !== expectedRevision) {
+            report(STORAGE_CATEGORY, 'Part write refused: an older revision', { kind, id: header.id, revision: authority.revision(), expectedRevision });
+            return { kind: 'conflict', currentRevision: authority.revision() };
+        }
+        const outcome = await this.replace(address, partState(header, body), expectedRevision);
+        if (outcome.result === 'rejected') {
+            return outcome.reason === STALE_PART ? { kind: 'conflict', currentRevision: authority.revision() } : { kind: 'invalid', reason: outcome.reason };
+        }
+        const revision = revisionOf(outcome, authority);
+        await this.saved(authority, revision);
+        report(STORAGE_CATEGORY, 'Part written', { kind, id: header.id, revision });
+        return { kind: 'written', revision };
+    }
+
+    async delete(kind: PartKind, name: string, expectedRevision: number): Promise<UiPartDeleteResult> {
+        if (partInputProblem(kind, name, {}) !== undefined) return { kind: 'not-found' };
+        const address = this.address(kind, name);
+        const authority = await this.node.authority(address);
+        const header = partHeaderOf(authority.state());
+        if (header === undefined || header.kind !== kind) return { kind: 'not-found' };
+        if (authority.revision() !== expectedRevision) return { kind: 'conflict', currentRevision: authority.revision() };
+        const outcome = await this.replace(address, {}, expectedRevision);
+        if (outcome.result === 'rejected') return { kind: 'conflict', currentRevision: authority.revision() };
+        await this.saved(authority, revisionOf(outcome, authority));
+        report(STORAGE_CATEGORY, 'Part deleted', { kind, id: header.id, revision: expectedRevision });
+        return { kind: 'deleted' };
+    }
+
+    async rename(kind: PartKind, from: string, to: string, rewrites: readonly UiPartRewrite[] = []): Promise<UiPartRenameResult> {
+        const problem = partInputProblem(kind, to, {});
+        if (problem !== undefined) return { kind: 'invalid', reason: problem };
+        for (const rewrite of rewrites) {
+            const invalid = partInputProblem(rewrite.kind, rewrite.name, rewrite.body) ?? keyProblem(rewrite.body);
+            if (invalid !== undefined) return { kind: 'invalid', reason: invalid };
+        }
+        const source = this.address(kind, from);
+        const target = this.address(kind, to);
+        const renamed = await this.node.authority(source);
+        const header = partHeaderOf(renamed.state());
+        if (header === undefined || header.kind !== kind) return { kind: 'not-found' };
+        const targetAuthority = source === target ? renamed : await this.node.authority(target);
+        if (source !== target && partHeaderOf(targetAuthority.state()) !== undefined) return { kind: 'duplicate-name' };
+        // each rewritten part as read now; one that moved since the rename read it is a conflict, and nothing is written
+        const read: Array<{ rewrite: UiPartRewrite; address: string; header: PartHeader; revision: number }> = [];
+        for (const rewrite of rewrites) {
+            const address = this.address(rewrite.kind, rewrite.name);
+            const authority = await this.node.authority(address);
+            const found = partHeaderOf(authority.state());
+            if (found === undefined || found.kind !== rewrite.kind) return { kind: 'conflict', part: { kind: rewrite.kind, name: rewrite.name }, currentRevision: 0 };
+            if (authority.revision() !== rewrite.expectedRevision) return { kind: 'conflict', part: { kind: rewrite.kind, name: rewrite.name }, currentRevision: authority.revision() };
+            read.push({ rewrite, address, header: found, revision: authority.revision() });
+        }
+        const own = read.find((entry) => entry.address === source);
+        // the body keeps its `@version` but the revision it was released at, which names the old namespace's history
+        const moved = withoutReleaseRevision(own === undefined ? partBodyOf(kind, renamed.state() as JsonObject) : (own.rewrite.body as JsonObject));
+        // every change is built before any is ordered: the target first and the emptied source last
+        const steps: BatchStep[] = [{ address: target, read: targetAuthority.revision(), empty: source !== target, state: partState(header, moved) }];
+        for (const entry of read) {
+            if (entry.address !== source) steps.push({ address: entry.address, read: entry.revision, state: partState(entry.header, entry.rewrite.body) });
+        }
+        if (source !== target) steps.push({ address: source, read: renamed.revision(), state: {} });
+        const changed = await this.batch(steps);
+        if (changed !== undefined) {
+            if (changed.address === target && source !== target) return { kind: 'duplicate-name' };
+            const entry = read.find((candidate) => candidate.address === changed.address);
+            return { kind: 'conflict', part: entry === undefined ? { kind, name: from } : { kind: entry.rewrite.kind, name: entry.rewrite.name }, currentRevision: changed.revision };
+        }
+        const rewritten: UiPartRewritten[] = [];
+        for (const entry of read) {
+            if (entry.address === source) continue;
+            rewritten.push({ kind: entry.rewrite.kind, name: entry.rewrite.name, revision: (await this.node.authority(entry.address)).revision() });
+        }
+        const revision = (await this.node.authority(target)).revision();
+        report(STORAGE_CATEGORY, 'Part renamed', { kind, id: header.id, revision, rewritten: rewritten.length });
+        return { kind: 'renamed', revision, rewritten };
+    }
+
+    private address(kind: PartKind, name: string): string {
+        return partStateAddress(this.ownerId, kind, name, this.owners);
+    }
+
+    private async index(): Promise<Map<string, PartIndexEntry>> {
+        await this.namespaces.settled();
+        return this.namespaces.index();
+    }
+
+    private async replace(address: string, state: JsonObject, base: number): Promise<WriteOutcome> {
+        const change: Change = { id: randomUUID(), path: '$', op: 'replace', value: state as SyncValue, base };
+        const outcome = await this.node.write(address, change);
+        if (outcome.result === 'rejected' && outcome.code === 'unavailable') {
+            report(STORAGE_CATEGORY, 'Part change refused: held elsewhere', {});
+            throw new PartsUnavailableError(HELD_ELSEWHERE);
+        }
+        return outcome;
+    }
+
+    /**
+     * Lands replaces of several of the owner's namespaces as one batch: takes a write token over them, checks each is at
+     * the revision it was read at (and still holds no part where one is made), orders each in turn, and returns the
+     * token. The first namespace that moved since it was read is returned, with the token given back and nothing
+     * ordered; a change that throws while they are ordered is undone in the same token, so nothing lands
+     */
+    private async batch(steps: readonly BatchStep[]): Promise<{ readonly address: string; readonly revision: number } | undefined> {
+        const owner = this.owners.of(this.ownerId);
+        const held = await this.node.take([{ prefix: `${owner}/`, pattern: '$', addresses: steps.map((step) => step.address) }]);
+        const giveBack = async (): Promise<void> => {
+            const end = await held.return();
+            if (end.result !== 'returned') {
+                report(STORAGE_CATEGORY, 'Part step not saved', { result: end.result, count: steps.length });
+                throw new PartsUnavailableError('The part change was not saved; read the parts again and retry');
+            }
+        };
+        for (const step of steps) {
+            const revision = held.revision(step.address) ?? -1;
+            if (revision !== step.read || (step.empty === true && partHeaderOf(held.state(step.address)) !== undefined)) {
+                report(STORAGE_CATEGORY, 'Part step refused: a part moved since it was read', { read: step.read, revision });
+                await giveBack();
+                return { address: step.address, revision };
+            }
+        }
+        const undo: Array<{ address: string; before: JsonObject }> = [];
+        try {
+            for (const step of steps) {
+                const before = (held.state(step.address) ?? {}) as JsonObject;
+                held.order(step.address, { id: randomUUID(), path: '$', op: 'replace', value: step.state as SyncValue });
+                undo.unshift({ address: step.address, before });
+            }
+        } catch (error) {
+            for (const { address, before } of undo) held.order(address, { id: randomUUID(), path: '$', op: 'replace', value: before as SyncValue });
+            await giveBack();
+            throw error;
+        }
+        await giveBack();
+        await this.namespaces.settled();
+        return undefined;
+    }
+
+    /**
+     * Waits for the authority's save of a change at `revision`. A failed save is tried again with the next change, so a
+     * change whose save failed is applied but not durable: the caller is told so rather than that it was saved
+     */
+    private async saved(authority: Authority, revision: number): Promise<void> {
+        await authority.flush();
+        if (authority.durable() < revision) {
+            report(STORAGE_CATEGORY, 'Part change not saved', { revision, durable: authority.durable() });
+            throw new PartsUnavailableError('The part change was applied but not saved; read the part again before you retry');
+        }
+        await this.namespaces.settled();
+    }
+
+    private async partOf<K extends PartKind>(kind: K, name: string, authority: Authority): Promise<UiPart<K> | undefined> {
+        const state = authority.state() as JsonObject;
+        const header = partHeaderOf(state);
+        if (header === undefined || header.kind !== kind) return undefined;
+        const createdAt = new Date(header.createdAt);
+        const entry = (await this.namespaces.index()).get(header.id);
+        const updatedAt = entry === undefined ? createdAt : new Date(entry.updatedAt);
+        if (isReported(STORAGE_CATEGORY)) report(STORAGE_CATEGORY, 'Part read', { kind, id: header.id, revision: authority.revision() });
+        return { id: header.id, kind, name, revision: authority.revision(), body: partBodyOf(kind, state) as unknown as UiPartBodies[K], createdAt, updatedAt };
+    }
+}
+
+/** The revision a write landed at: the outcome's, or the authority's for one kept as a request */
+function revisionOf(outcome: WriteOutcome, authority: Authority): number {
+    return outcome.result === 'applied' || outcome.result === 'adjusted' ? outcome.revision : authority.revision();
+}
+
+/** The reserved key in a body, which only the namespace's own header may use */
+function keyProblem(body: unknown): string | undefined {
+    return typeof body === 'object' && body !== null && PART_KEY in body ? PART_KEY_PROBLEM : undefined;
+}
+
+/** A body with the `revision` of its `@version` dropped: a renamed part's namespace starts a history of its own */
+function withoutReleaseRevision(body: JsonObject): JsonObject {
+    const version = body['@version'];
+    if (typeof version !== 'object' || version === null || Array.isArray(version) || !('revision' in version)) return body;
+    const { revision: _revision, ...kept } = version;
+    return { ...body, '@version': kept };
+}

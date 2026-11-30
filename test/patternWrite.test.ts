@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { PatternCatalog, PatternEntry } from '../src/application/ports/PatternCatalog.js';
 import { WritePattern } from '../src/application/use-cases/WritePattern.js';
-import { FilePartRepository } from '../src/infrastructure/storage/FilePartRepository.js';
-import { KeyedLock } from '../src/infrastructure/storage/KeyedLock.js';
-import { PartFolders } from '../src/infrastructure/storage/PartFolders.js';
 import { call, inMemoryHarness, silentReport, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
 
@@ -196,7 +193,7 @@ describe('WritePattern and the library names', () => {
     it('should refuse the name of a library pattern, naming it, and write nothing', async () => {
         // Arrange
         const library: Pick<PatternCatalog, 'get'> = { get: (name) => (name === 'opening-hours' ? ({ name } as unknown as PatternEntry) : undefined) };
-        const parts = new FilePartRepository(new PartFolders(data.dir), new KeyedLock(), { now: () => new Date(), newId: () => 'unused' });
+        const parts = harness.services.parts;
         const writePattern = new WritePattern(parts, harness.services.useCases.writePart!, library, silentReport);
 
         // Act

@@ -11,7 +11,8 @@ import { SetPartState } from '../application/use-cases/SetState.js';
 import { WritePart } from '../application/use-cases/WritePart.js';
 import type { JsonObject } from '../domain/JsonValue.js';
 import type { UiPart, UiPartBodies } from '../domain/UiPart.js';
-import { FilePartRepository } from '../infrastructure/storage/FilePartRepository.js';
+import { createStatenetParts } from './statenetParts.js';
+import type { StatenetParts } from './statenetParts.js';
 import { FileUiInstanceRepository } from '../infrastructure/storage/FileUiInstanceRepository.js';
 import { KeyedLock } from '../infrastructure/storage/KeyedLock.js';
 import { NamespaceUiInstanceRepository } from '../infrastructure/storage/NamespaceUiInstanceRepository.js';
@@ -107,11 +108,14 @@ async function app(): Promise<UiPart<'apps'>> {
     return part;
 }
 
+let statenetParts: StatenetParts | undefined;
+
 beforeEach(async () => {
     dir = await mkdtemp(join(tmpdir(), 'stateui-instance-states-'));
     folders = new PartFolders(dir);
     lock = new KeyedLock();
-    parts = new IndexedUiPartRepository(new FilePartRepository(folders, lock));
+    statenetParts = createStatenetParts({ ownerId: OWNER });
+    parts = new IndexedUiPartRepository(statenetParts.parts);
     instances = new FileUiInstanceRepository(folders, lock, OWNER, TESTER);
     writePart = new WritePart(parts, parts, validator, QUIET);
     for (const [kind, name, body] of [...PARTS, ['apps', 'store', store(0.2)]] as const) {
@@ -122,6 +126,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    await statenetParts?.close();
     await rm(dir, { recursive: true, force: true });
 });
 

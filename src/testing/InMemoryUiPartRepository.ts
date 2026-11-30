@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type {
     CreateUiPartInput,
     CreateUiPartResult,
+    CreateUiPartsResult,
     UiPartDeleteResult,
     UiPartRenameResult,
     UiPartRepository,
@@ -29,6 +30,8 @@ export interface InMemoryUiPartRepositoryOptions {
 export class InMemoryUiPartRepository implements UiPartRepository {
     private readonly parts = new Map<string, UiPart>();
     private readonly names = new Map<PartKind, Map<string, string>>();
+    /** Every body a part had, by id and revision */
+    private readonly history = new Map<string, Map<number, unknown>>();
     private readonly newId: () => string;
     private readonly now: () => Date;
 
@@ -45,14 +48,37 @@ export class InMemoryUiPartRepository implements UiPartRepository {
         if (input.id !== undefined && !UUID.test(input.id)) return { kind: 'invalid', reason: PART_ID_PROBLEM };
         if (input.id !== undefined && this.parts.has(input.id.toLowerCase())) return { kind: 'invalid', reason: PART_ID_TAKEN };
         const part = createUiPart({ id: input.id?.toLowerCase() ?? this.newId(), kind: input.kind, name: input.name, body: structuredClone(input.body), now: this.now() });
-        this.parts.set(part.id, part as UiPart);
+        this.keep(part as UiPart);
         names.set(part.name, part.id);
         return { kind: 'created', part: structuredClone(part) };
+    }
+
+    async createAll(inputs: readonly CreateUiPartInput<PartKind>[]): Promise<CreateUiPartsResult> {
+        const names = new Set<string>();
+        for (const input of inputs) {
+            const problem = partInputProblem(input.kind, input.name, input.body);
+            if (problem !== undefined) return { kind: 'invalid', reason: problem };
+            if (this.namesOf(input.kind).has(input.name) || names.has(`${input.kind}/${input.name}`)) return { kind: 'duplicate-name', part: { kind: input.kind, name: input.name } };
+            if (input.id !== undefined && (!UUID.test(input.id) || this.parts.has(input.id.toLowerCase()))) return { kind: 'invalid', reason: UUID.test(input.id) ? PART_ID_TAKEN : PART_ID_PROBLEM };
+            names.add(`${input.kind}/${input.name}`);
+        }
+        const parts: UiPart[] = [];
+        for (const input of inputs) {
+            const created = await this.create(input);
+            if (created.kind === 'created') parts.push(created.part);
+        }
+        return { kind: 'created', parts };
     }
 
     async findByName<K extends PartKind>(kind: K, name: string): Promise<UiPart<K> | undefined> {
         const part = this.byName(kind, name);
         return part === undefined ? undefined : (structuredClone(part) as UiPart<K>);
+    }
+
+    async bodyAt<K extends PartKind>(kind: K, name: string, revision: number): Promise<UiPartBodies[K] | undefined> {
+        const part = this.byName(kind, name);
+        const body = part === undefined ? undefined : this.history.get(part.id)?.get(revision);
+        return body === undefined ? undefined : (structuredClone(body) as UiPartBodies[K]);
     }
 
     async findById<K extends PartKind>(kind: K, id: string): Promise<UiPart<K> | undefined> {
@@ -73,7 +99,7 @@ export class InMemoryUiPartRepository implements UiPartRepository {
         if (part === undefined) return { kind: 'not-found' };
         if (!isRevisionCurrent(part.revision, expectedRevision)) return { kind: 'conflict', currentRevision: part.revision };
         const written = reviseUiPart(part, structuredClone(body), this.now());
-        this.parts.set(written.id, written as UiPart);
+        this.keep(written as UiPart);
         return { kind: 'written', revision: written.revision };
     }
 
@@ -107,7 +133,7 @@ export class InMemoryUiPartRepository implements UiPartRepository {
             else revised.push(reviseUiPart(current, structuredClone(rewrite.body) as UiPart['body'], now));
         }
         const renamed = renameUiPart({ ...part, body }, to, now);
-        for (const written of [renamed, ...revised]) this.parts.set(written.id, written);
+        for (const written of [renamed, ...revised]) this.keep(written);
         names.delete(from);
         names.set(to, renamed.id);
         return { kind: 'renamed', revision: renamed.revision, rewritten: revised.map(({ kind: of, name, revision }) => ({ kind: of, name, revision })) };
@@ -125,5 +151,12 @@ export class InMemoryUiPartRepository implements UiPartRepository {
     private byName(kind: PartKind, name: string): UiPart | undefined {
         const id = this.namesOf(kind).get(name);
         return id === undefined ? undefined : this.parts.get(id);
+    }
+
+    private keep(part: UiPart): void {
+        this.parts.set(part.id, part);
+        const bodies = this.history.get(part.id) ?? new Map<number, unknown>();
+        bodies.set(part.revision, structuredClone(part.body));
+        this.history.set(part.id, bodies);
     }
 }

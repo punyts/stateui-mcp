@@ -4,7 +4,7 @@ import { partReferences } from '../domain/partReferences.js';
 import { bodyWithRenamedPart } from '../domain/renameReferences.js';
 import type { PartKind } from '../domain/partName.js';
 import type { UiPart, UiPartBodies } from '../domain/UiPart.js';
-import type { UiPartRepository } from './ports/UiPartRepository.js';
+import type { CreateUiPartInput, UiPartRepository } from './ports/UiPartRepository.js';
 
 /** A part the copy made in the target, and the name it had in the source when it got another one */
 export interface CopiedPart {
@@ -56,11 +56,11 @@ function freeName(name: string, taken: (candidate: string) => boolean): string {
  *
  * A reached part the target already has under its name with the same body is reused. One whose name the target uses for
  * something else is copied under a free name (`theme-2`), and every copied body that names it is rewritten to match.
- * The parts are made before the app, so a failure leaves the target without the app (parts made before it stay)
+ * The parts and the app are made together (`createAll`): all of them, or none
  */
 export async function copyAppParts(
     from: Pick<UiPartRepository, 'findById' | 'findByName'>,
-    to: Pick<UiPartRepository, 'findByName' | 'create'>,
+    to: Pick<UiPartRepository, 'findByName' | 'createAll'>,
     appId: string,
     options: CopyAppOptions = {}
 ): Promise<CopyAppResult> {
@@ -113,10 +113,10 @@ export async function copyAppParts(
 
     // What a part needs is found after it, so the last found is made first
     const made: CopiedPart[] = [];
+    const inputs: CreateUiPartInput<PartKind>[] = [];
     for (const part of [...toMake].reverse()) {
         const name = nameIn(part);
-        const created = await to.create({ kind: part.kind, name, body: renamed(part.kind, part.body) });
-        if (created.kind !== 'created') return { kind: 'failed', reason: created.kind === 'invalid' ? created.reason : `The ${part.kind} part "${name}" could not be made` };
+        inputs.push({ kind: part.kind, name, body: renamed(part.kind, part.body) });
         made.push({ kind: part.kind, name, ...(name !== part.name && { from: part.name }) });
     }
 
@@ -127,10 +127,12 @@ export async function copyAppParts(
         if ((await to.findByName('apps', name)) === undefined) break;
         appNames.push(name);
     }
-    const created = await to.create({ kind: 'apps', name, body: renamed('apps', app.body), ...(options.keepId === true && { id: app.id }) });
-    if (created.kind !== 'created') return { kind: 'failed', reason: created.kind === 'invalid' ? created.reason : `The app "${name}" could not be made` };
+    inputs.push({ kind: 'apps', name, body: renamed('apps', app.body), ...(options.keepId === true && { id: app.id }) });
+    const created = await to.createAll(inputs);
+    if (created.kind !== 'created') return { kind: 'failed', reason: created.kind === 'invalid' ? created.reason : `The ${created.part.kind} part "${created.part.name}" could not be made` };
+    const copy = created.parts[created.parts.length - 1] as UiPart<'apps'>;
     const { functions } = options;
     const runs = functions === undefined ? undefined : new Set(functions.map((entry) => entry.path));
     const missingFunctions = runs === undefined ? undefined : functionPaths([app.body, ...reached.map((part) => part.body)]).filter((path) => !runs.has(path));
-    return { kind: 'copied', app: created.part, parts: made.reverse(), ...(missingFunctions !== undefined && { missingFunctions }) };
+    return { kind: 'copied', app: copy, parts: made.reverse(), ...(missingFunctions !== undefined && { missingFunctions }) };
 }

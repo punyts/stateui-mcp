@@ -69,7 +69,7 @@ function toWrite(alias: string, path: string, change: RevisedChange): ServerWrit
 /**
  * Logic that reads another app's paths (docs/design/statenet-relays.md, S3). For each alias of an app's
  * `uses.external`, the running instance subscribes through the relay to the person's own state of the other app
- * (`<owner>/apps/<appId>`) under the path, and what it reads is written into the instance at `$.external.<alias>`,
+ * (`<person>/instance/<appId>`) under the path, and what it reads is written into the instance at `$.external.<alias>`,
  * so the instance's logic runs on it as on any change. `$.external` is read only (a client's write there is refused)
  * and ephemeral (never stored: the subscription gives it again when the instance starts). The leases are renewed while
  * the instance runs, and the subscriptions closed when it stops.

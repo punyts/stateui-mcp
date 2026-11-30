@@ -3,6 +3,7 @@ import type { UiPart, UiPartBodies } from '../domain/UiPart.js';
 import type {
     CreateUiPartInput,
     CreateUiPartResult,
+    CreateUiPartsResult,
     UiPartDeleteResult,
     UiPartRenameResult,
     UiPartRepository,
@@ -84,6 +85,16 @@ export class IndexedUiPartRepository implements UiPartRepository {
         return result;
     }
 
+    async createAll(inputs: readonly CreateUiPartInput<PartKind>[]): Promise<CreateUiPartsResult> {
+        const index = await this.usage();
+        const result = await this.inner.createAll(inputs);
+        if (result.kind === 'created') {
+            for (const part of result.parts) index.set(part.kind, part.name, part.body);
+            for (const part of result.parts) this.changed(part.kind, part.name);
+        }
+        return result;
+    }
+
     findByName<K extends PartKind>(kind: K, name: string): Promise<UiPart<K> | undefined> {
         return this.inner.findByName(kind, name);
     }
@@ -94,6 +105,10 @@ export class IndexedUiPartRepository implements UiPartRepository {
 
     list(kind: PartKind): Promise<readonly UiPartSummary[]> {
         return this.inner.list(kind);
+    }
+
+    bodyAt<K extends PartKind>(kind: K, name: string, revision: number): Promise<UiPartBodies[K] | undefined> {
+        return this.inner.bodyAt(kind, name, revision);
     }
 
     async write<K extends PartKind>(kind: K, name: string, body: UiPartBodies[K], expectedRevision: number): Promise<UiPartWriteResult> {

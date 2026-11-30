@@ -3,7 +3,6 @@ import { isJsonObject } from '../../domain/JsonValue.js';
 import { MAX_BYTES_PER_APP, MAX_FILES_PER_APP } from '../../domain/UiFile.js';
 import type { UiFile } from '../../domain/UiFile.js';
 import type { PartFolders } from './PartFolders.js';
-import { appStored } from './appStored.js';
 import { isAppId } from './PartFolders.js';
 import { readJson, writeJsonAtomic } from './atomicFile.js';
 import type { KeyedLock } from './KeyedLock.js';
@@ -30,17 +29,21 @@ function isFileEntry(value: unknown): value is FileEntry {
     );
 }
 
+/** True when the owner has an app part with this id: its files and preview errors are kept in its side folder */
+export type AppStored = (appId: string) => Promise<boolean>;
+
 /** The metadata of the files of an app part, in `files.json` of the app's side folder */
 export class FileUiFileRepository implements UiFileRepository {
     constructor(
         private readonly folders: PartFolders,
         private readonly lock: KeyedLock,
+        private readonly appStored: AppStored,
         private readonly now: () => Date = () => new Date()
     ) {}
 
     /** True when an app part with this id is stored; its files live in the app's side folder */
     appExists(appId: string): Promise<boolean> {
-        return appStored(this.folders, appId);
+        return isAppId(appId) ? this.appStored(appId) : Promise.resolve(false);
     }
 
     async usage(appId: string): Promise<UiFileUsage> {

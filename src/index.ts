@@ -19,6 +19,8 @@ export { SharedChromium } from './infrastructure/preview/SharedChromium.js';
 export type { PageSource, PrepareContext, SharedChromiumOptions, Viewport } from './infrastructure/preview/SharedChromium.js';
 export type { RunningServer, ServerOptions } from './config/startServer.js';
 export { createServices, LOCAL_OWNER_ID } from './config/createServices.js';
+export { createStatenetParts } from './config/statenetParts.js';
+export type { StatenetParts, StatenetPartsOptions } from './config/statenetParts.js';
 export type { AppLogicLimits } from './infrastructure/sync/AppLogic.js';
 export type { Services, ServicesOptions } from './config/createServices.js';
 export { createStateUiMcpServer, createStateUiTools, STATEUI_MCP_SERVER_NAME } from './infrastructure/mcp/StateUiMcpServer.js';
@@ -43,9 +45,9 @@ export type { DirectoryEntry } from './domain/viewRelay.js';
 export { logicRunOrder } from '@punyts/stateui-app/core';
 export type { LogicDocument, LogicUnitPlace } from '@punyts/stateui-app/core';
 /** Storage other than files (a database): the ports a workspace's storage implements and the rules it shares with the files */
-export { installShowcaseInto } from './config/showcase.js';
-export type { InstallShowcaseIntoOptions } from './config/showcase.js';
-export type { ServicesStorage } from './config/createServices.js';
+
+export type { InstallShowcaseOptions } from './config/showcase.js';
+export type { ServicesNode, ServicesStorage } from './config/createServices.js';
 /** A server procedure Full-mode logic calls by name, and where the call comes from */
 export type { AppProcedure, AppProcedureContext } from './infrastructure/sync/AppCalls.js';
 export { catalogFor } from './infrastructure/sync/AppAuthorities.js';
@@ -53,10 +55,11 @@ export type { InstanceCatalog, LogicInstance } from './infrastructure/sync/AppAu
 export type { SharedData, SharedDataListener } from './infrastructure/sync/ExternalReads.js';
 /** Search the component catalog by meaning: the port a server with embeddings implements */
 export type { CatalogKind, CatalogMeaning, CatalogMeanings, CatalogText } from './application/ports/CatalogMeanings.js';
-export { PART_ID_PROBLEM, PART_ID_TAKEN } from './application/ports/UiPartRepository.js';
+export { PART_ID_PROBLEM, PART_ID_TAKEN, PartsUnavailableError } from './application/ports/UiPartRepository.js';
 export type {
     CreateUiPartInput,
     CreateUiPartResult,
+    CreateUiPartsResult,
     UiPartDeleteResult,
     UiPartInvalid,
     UiPartRenameResult,
@@ -87,7 +90,7 @@ export { NamespaceUiInstanceRepository } from './infrastructure/storage/Namespac
 export type { InstanceNamespaceStore } from './infrastructure/storage/NamespaceUiInstanceRepository.js';
 export { diffInstance } from '@punyts/stateui-app/core';
 /** Statenet addresses: `<ownerId>/<appId>/<scope>` */
-export { datasetOfAddress, datasetStateAddress, definitionOfAddress, definitionStateAddress, formatAddress, instanceOfAddress, OWNER_IDS, parseAddress, userStateAddress } from './domain/StateAddress.js';
-export { RECORDS_PATH, seededDataset } from './infrastructure/sync/DatasetNamespaces.js';
+export { datasetOfAddress, datasetStateAddress, formatAddress, instanceOfAddress, isPartAddress, OWNER_IDS, PART_KEYS, parseAddress, partIndexAddress, partStateAddress, STATE_KEYS, userStateAddress } from './domain/StateAddress.js';
+export { RECORDS_PATH } from './infrastructure/sync/DatasetNamespaces.js';
 export type { DatasetRecordsListener, DatasetRequestList, DatasetSessions } from './infrastructure/sync/DatasetSessions.js';
 export type { OwnerNames, StateAddress, StateBranch } from './domain/StateAddress.js';

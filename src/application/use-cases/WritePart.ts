@@ -1,3 +1,4 @@
+import { buildError, VERSION_KEY } from '@punyts/stateui-app/core';
 import type { PartKind } from '../../domain/partName.js';
 import { partReferences } from '../../domain/partReferences.js';
 import type { UiBuildError } from '../../domain/UiBuildError.js';
@@ -21,6 +22,8 @@ export interface WritePartInput<K extends PartKind> {
     readonly body: UiPartBodies[K];
     /** Absent: the first write, which creates the part. Present: the revision the caller read */
     readonly expectedRevision?: number;
+    /** Set by a release only (`ReleasePart`): the body's `@version` is written as given */
+    readonly release?: boolean;
 }
 
 /** A dependent app that the write leaves with errors */
@@ -74,7 +77,13 @@ export class WritePart {
         private readonly report: UseCaseReport
     ) {}
 
-    async execute<K extends PartKind>(input: WritePartInput<K>): Promise<WritePartResult> {
+    async execute<K extends PartKind>(given: WritePartInput<K>): Promise<WritePartResult> {
+        const versioned = given.release === true ? given : await this.withStoredVersion(given);
+        if ('errors' in versioned) {
+            this.report.info('Part write', { kind: given.kind, name: given.name, outcome: 'invalid', errorCount: 1 });
+            return versioned;
+        }
+        const input = versioned as WritePartInput<K>;
         const { kind, name, body } = input;
         // an extension's check looks for a lens from it to its base, which its body cannot name
         const lenses = kind === 'models' && (body as UiPartBodies['models']).extends !== undefined ? (await this.parts.list('lenses')).map((lens) => ({ kind: 'lenses' as const, name: lens.name })) : [];
@@ -109,6 +118,19 @@ export class WritePart {
         });
         const partWarnings = errors.filter((error) => !isBlockingError(error));
         return { kind: 'written', revision: written.revision, warnings, moreApps: broken.length - warnings.length, datasetWarnings, partWarnings };
+    }
+
+    /**
+     * The input with the stored part's `@version`: only a release sets it, so a body without one keeps the stored one,
+     * and a body whose `@version` differs from it (a forged version or hash) is refused
+     */
+    private async withStoredVersion<K extends PartKind>(input: WritePartInput<K>): Promise<WritePartInput<K> | { readonly kind: 'invalid'; readonly errors: readonly UiBuildError[] }> {
+        const body = input.body as unknown as Record<string, unknown>;
+        const stored = input.expectedRevision === undefined ? undefined : await this.parts.findByName(input.kind, input.name);
+        const kept = stored === undefined ? undefined : (stored.body as unknown as Record<string, unknown>)[VERSION_KEY];
+        if (body[VERSION_KEY] === undefined) return kept === undefined ? input : { ...input, body: { ...body, [VERSION_KEY]: kept } as unknown as UiPartBodies[K] };
+        if (JSON.stringify(body[VERSION_KEY]) === JSON.stringify(kept)) return input;
+        return { kind: 'invalid', errors: [buildError('SUI-VERSION-SHAPE', { path: `$.${VERSION_KEY}`, reason: 'only a release sets it (ui_version with publish); leave it out to keep the stored one' }) as UiBuildError] };
     }
 
     private async store<K extends PartKind>(input: WritePartInput<K>): Promise<WritePartResult | { readonly kind: 'written'; readonly revision: number }> {

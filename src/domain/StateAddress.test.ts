@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { definitionOfAddress, definitionStateAddress, formatAddress, instanceOfAddress, parseAddress, userStateAddress } from './StateAddress.js';
+import { formatAddress, instanceOfAddress, isPartAddress, parseAddress, partIndexAddress, partStateAddress, userStateAddress } from './StateAddress.js';
 import type { OwnerNames } from './StateAddress.js';
 
 const APP = '0F8FAD5B-D9CB-469F-A165-70867728950E';
@@ -12,12 +12,12 @@ const NUMBERS: OwnerNames = {
 };
 
 describe('StateAddress', () => {
-    it("should put a person's state of an app under apps in that person's tree", () => {
+    it("should put a person's state of an app under instance in that person's tree", () => {
         // Act
         const address = userStateAddress('u7', APP);
 
         // Assert
-        expect(address).toBe(`u7/apps/${app}`);
+        expect(address).toBe(`u7/instance/${app}`);
     });
 
     it("should put the owner's own state of their app in the owner's tree", () => {
@@ -25,7 +25,7 @@ describe('StateAddress', () => {
         const address = userStateAddress('w1', APP);
 
         // Assert
-        expect(address).toBe(`w1/apps/${app}`);
+        expect(address).toBe(`w1/instance/${app}`);
     });
 
     it('should name owners by their numbers where they have them, and find the person and app of an address again', () => {
@@ -34,22 +34,23 @@ describe('StateAddress', () => {
         const theirs = userStateAddress('u7', APP, NUMBERS);
 
         // Assert
-        expect([mine, theirs]).toEqual([`7/apps/${app}`, `12/apps/${app}`]);
+        expect([mine, theirs]).toEqual([`7/instance/${app}`, `12/instance/${app}`]);
         expect(instanceOfAddress(mine, NUMBERS)).toEqual({ appId: app, person: 'w1' });
         expect(instanceOfAddress(theirs, NUMBERS)).toEqual({ appId: app, person: 'u7' });
-        expect(instanceOfAddress(`99/apps/${app}`, NUMBERS)).toBeUndefined();
+        expect(instanceOfAddress(`99/instance/${app}`, NUMBERS)).toBeUndefined();
         expect(instanceOfAddress('7/data/orders', NUMBERS)).toBeUndefined();
     });
 
-    it("should put an app's definition under components in its owner's tree, and find the owner and app again", () => {
+    it("should put a part under the key of its kind in its owner's tree, apps, components and patterns under component", () => {
         // Act
-        const address = definitionStateAddress('w1', 'Shop', NUMBERS);
+        const app = partStateAddress('w1', 'apps', 'shop', NUMBERS);
+        const model = partStateAddress('w1', 'models', 'task', NUMBERS);
 
         // Assert
-        expect(address).toBe('7/components/shop');
-        expect(definitionOfAddress(address, NUMBERS)).toEqual({ appId: 'shop', owner: 'w1' });
-        expect(definitionOfAddress('7/apps/shop', NUMBERS)).toBeUndefined();
-        expect(instanceOfAddress(address, NUMBERS)).toBeUndefined();
+        expect([app, model, partIndexAddress('w1', NUMBERS)]).toEqual(['7/component/shop', '7/model/task', '7/system/parts']);
+        expect(isPartAddress(model, 'w1', NUMBERS)).toBe(true);
+        expect(isPartAddress('7/system/parts', 'w1', NUMBERS)).toBe(false);
+        expect(instanceOfAddress(app, NUMBERS)).toBeUndefined();
     });
 
     it('should read back what it writes, and nothing else', () => {
@@ -58,7 +59,7 @@ describe('StateAddress', () => {
 
         // Assert
         expect(parsed).toEqual({ owner: '7', branch: 'data', key: 'Orders' });
-        for (const text of ['o/apps', 'o/other/a', 'o/apps/a/x', '/apps/a', 'o b/apps/a', 'o/a/user']) expect(parseAddress(text), text).toBeUndefined();
-        expect(() => formatAddress({ owner: 'a/b', branch: 'apps', key: 'x' })).toThrow();
+        for (const text of ['o/apps', 'o/other/a', 'o/instance/a/x', '/instance/a', 'o b/instance/a', 'o/a/user']) expect(parseAddress(text), text).toBeUndefined();
+        expect(() => formatAddress({ owner: 'a/b', branch: 'instance', key: 'x' })).toThrow();
     });
 });

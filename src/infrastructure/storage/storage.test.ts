@@ -1,12 +1,11 @@
+import { randomUUID } from 'node:crypto';
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MAX_PREVIEW_ERRORS } from '../../domain/limits.js';
-import type { UiPartBodies } from '../../domain/UiPart.js';
 import { PartFolders } from './PartFolders.js';
 import { writeFileAtomic } from './atomicFile.js';
-import { FilePartRepository } from './FilePartRepository.js';
 import { FileUiErrorLog } from './FileUiErrorLog.js';
 import { FileUiFileRepository } from './FileUiFileRepository.js';
 import { FsUiFileStore } from './FsUiFileStore.js';
@@ -15,22 +14,22 @@ import { KeyedLock } from './KeyedLock.js';
 let dir: string;
 let folders: PartFolders;
 let lock: KeyedLock;
-let parts: FilePartRepository;
+/** The ids of the apps the owner has */
+let apps: Set<string>;
+const appStored = async (appId: string): Promise<boolean> => apps.has(appId);
 
-const APP_BODY = Object.freeze({ shell: { component: 'page' }, start: 'home', screens: { home: { root: { component: 'panel' } } } }) as unknown as UiPartBodies['apps'];
-
-/** Stores an app part and returns its id, which names the side folder of its files and errors */
-async function createApp(name = 'one'): Promise<string> {
-    const created = await parts.create({ kind: 'apps', name, body: APP_BODY });
-    if (created.kind !== 'created') throw new Error('not created');
-    return created.part.id;
+/** Makes an app of the owner and returns its id, which names the side folder of its files and errors */
+async function createApp(): Promise<string> {
+    const id = randomUUID();
+    apps.add(id);
+    return id;
 }
 
 beforeEach(async () => {
     dir = await mkdtemp(join(tmpdir(), 'stateui-mcp-'));
     folders = new PartFolders(dir);
     lock = new KeyedLock();
-    parts = new FilePartRepository(folders, lock);
+    apps = new Set();
 });
 
 afterEach(async () => {
@@ -73,7 +72,7 @@ describe('PartFolders', () => {
 describe('FileUiErrorLog', () => {
     it('should keep the newest errors up to the cap, oldest first', async () => {
         const id = await createApp();
-        const log = new FileUiErrorLog(folders, lock);
+        const log = new FileUiErrorLog(folders, lock, appStored);
 
         for (let n = 0; n < MAX_PREVIEW_ERRORS + 5; n++) await log.append(id, { code: 'SUI-RUN-BINDING', message: `e${n}` });
 
@@ -86,7 +85,7 @@ describe('FileUiErrorLog', () => {
     it('should keep only the errors of the view load a view rendered from', async () => {
         // Arrange
         const id = await createApp();
-        const log = new FileUiErrorLog(folders, lock);
+        const log = new FileUiErrorLog(folders, lock, appStored);
         await log.append(id, { code: 'A', message: 'no source' });
         await log.append(id, { code: 'B', message: 'other view' }, { viewId: 'v2', load: 5 });
         await log.append(id, { code: 'C', message: 'first load' }, { viewId: 'v1', load: 1 });
@@ -103,7 +102,7 @@ describe('FileUiErrorLog', () => {
     it('should read a log written before errors kept their source', async () => {
         const id = await createApp();
         await writeFileAtomic(folders.errorsFile(id), JSON.stringify([{ code: 'OLD', message: 'm' }]));
-        const log = new FileUiErrorLog(folders, lock);
+        const log = new FileUiErrorLog(folders, lock, appStored);
 
         expect(await log.list(id)).toEqual([{ code: 'OLD', message: 'm' }]);
         await log.keepFrom(id, { viewId: 'v1', load: 1 });
@@ -111,7 +110,7 @@ describe('FileUiErrorLog', () => {
     });
 
     it('should not create a folder for an app that does not exist', async () => {
-        const log = new FileUiErrorLog(folders, lock);
+        const log = new FileUiErrorLog(folders, lock, appStored);
 
         expect(await log.append('11111111-1111-4111-8111-111111111111', { code: 'X', message: 'm' })).toBe(false);
         expect(await readdir(dir)).toEqual([]);
@@ -153,7 +152,7 @@ describe('files', () => {
 
     it('should enforce the file count and add entries newest first', async () => {
         const id = await createApp();
-        const files = new FileUiFileRepository(folders, lock);
+        const files = new FileUiFileRepository(folders, lock, appStored);
 
         const added = await files.add({ id: '33333333-3333-4333-8333-333333333333', appId: id, name: 'a.txt', size: 3, type: 'text/plain', sha256: 'h' });
 
@@ -167,7 +166,7 @@ describe('files', () => {
 
     it('should list the files uploaded before a time, referenced or not', async () => {
         const id = await createApp();
-        const files = new FileUiFileRepository(folders, lock);
+        const files = new FileUiFileRepository(folders, lock, appStored);
         const first = '55555555-5555-4555-8555-555555555555';
         const second = '66666666-6666-4666-8666-666666666666';
         await files.add({ id: first, appId: id, name: 'k', size: 1, type: 'text/plain', sha256: 'h' });
@@ -182,7 +181,7 @@ describe('files', () => {
 
     it('should delete one file unless the check says it is referenced, and run the check under the per-app lock', async () => {
         const id = await createApp();
-        const files = new FileUiFileRepository(folders, lock);
+        const files = new FileUiFileRepository(folders, lock, appStored);
         const kept = '77777777-7777-4777-8777-777777777777';
         const released = '88888888-8888-4888-8888-888888888888';
         await files.add({ id: kept, appId: id, name: 'k', size: 1, type: 'text/plain', sha256: 'h' });

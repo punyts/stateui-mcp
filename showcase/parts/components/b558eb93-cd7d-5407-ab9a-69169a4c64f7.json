@@ -1,7 +1,7 @@
 {
-  "id": "a6b5c1af-54b7-580a-bc50-97d23dd22eac",
+  "id": "b558eb93-cd7d-5407-ab9a-69169a4c64f7",
   "kind": "components",
-  "name": "showcaseMenu",
+  "name": "showcase-menu",
   "revision": 1,
   "createdAt": "2026-11-06T00:00:00.000Z",
   "updatedAt": "2026-11-06T00:00:00.000Z",
@@ -81,7 +81,7 @@
       "footer": {
         "component": "text",
         "textRole": "caption",
-        "_text": "131 components of @punyts/stateui-components"
+        "_text": "132 components of @punyts/stateui-components"
       }
     },
     "exposes": [

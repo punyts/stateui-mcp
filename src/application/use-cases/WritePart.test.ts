@@ -130,4 +130,20 @@ describe('WritePart', () => {
         // Assert
         expect(report.info).toHaveBeenLastCalledWith('Part write', { kind: 'themes', name: 'store', outcome: 'written', revision: 2, brokenApps: 2, brokenDatasets: 0 });
     });
+
+    it('should keep the stored @version on a write without one and refuse one that differs outside a release', async () => {
+        // Arrange
+        const { parts, writePart } = await setUp(0);
+        const version = { version: '1.0.0', revision: 1 };
+        await writePart.execute({ kind: 'themes', name: 'store', body: { ...STORE, '@version': version } as never, expectedRevision: 1, release: true });
+
+        // Act
+        const kept = await writePart.execute({ kind: 'themes', name: 'store', body: STORE, expectedRevision: 2 });
+        const forged = await writePart.execute({ kind: 'themes', name: 'store', body: { ...STORE, '@version': { version: '9.0.0', revision: 1 } } as never, expectedRevision: 3 });
+
+        // Assert
+        expect(kept.kind).toBe('written');
+        expect(forged).toMatchObject({ kind: 'invalid', errors: [{ code: 'SUI-VERSION-SHAPE' }] });
+        expect(((await parts.findByName('themes', 'store'))?.body as unknown as Record<string, unknown>)['@version']).toEqual(version);
+    });
 });

@@ -1,29 +1,39 @@
 import { createAuthority } from '@punyts/state-sync/authority';
-import type { Authority, GrantContext, RequestOptions, ServerWrite, StoredNamespace } from '@punyts/state-sync/authority';
-import type { InstancePlacement } from '../../application/ports/InstancePlacement.js';
+import type { Authority, EpochStorage, GrantContext, RequestOptions, ServerWrite } from '@punyts/state-sync/authority';
+import type { PartNode } from '../../application/ports/PartNode.js';
 import { datasetOfAddress, datasetStateAddress, OWNER_IDS } from '../../domain/StateAddress.js';
 import type { OwnerNames } from '../../domain/StateAddress.js';
 import type { JsonValue } from '../../domain/JsonValue.js';
-import type { InstanceNamespaceStore } from '../storage/NamespaceUiInstanceRepository.js';
+import type { PartNamespaces } from '../statenet/PartNamespaces.js';
 import { recordsReason } from './DatasetModels.js';
+import { PART_LOG_LENGTH } from '../statenet/PartNamespaces.js';
 import type { DatasetModels } from './DatasetModels.js';
 
 /** Where a dataset's namespace holds its records: `$.data.records.<key>` */
 export const RECORDS_PATH = '$.data.records';
+
+/** The records of a dataset's whole state */
+function recordsOf(state: unknown): JsonValue {
+    const data = typeof state === 'object' && state !== null ? (state as { data?: unknown }).data : undefined;
+    const records = typeof data === 'object' && data !== null ? (data as { records?: unknown }).records : undefined;
+    return (typeof records === 'object' && records !== null ? records : {}) as JsonValue;
+}
+
+/** The model a dataset's whole state names, if any */
+function modelNamed(state: unknown): string | undefined {
+    const model = typeof state === 'object' && state !== null ? (state as { model?: unknown }).model : undefined;
+    return typeof model === 'string' ? model : undefined;
+}
 
 /** The sync namespace of a dataset's authority, its address with dots (`<owner>.data.<dataset>`), as a hello names it */
 export function syncNamespaceOf(address: string): string {
     return address.replaceAll('/', '.');
 }
 
-/** A dataset's namespace as stored when it is made outside a running authority (an import): `records` at revision 1 */
-export function seededDataset(records: object): StoredNamespace {
-    return { state: { data: { records } } as StoredNamespace['state'], revision: 1, log: [], applied: [] };
-}
-
 export interface DatasetNamespacesOptions {
     readonly owners?: OwnerNames;
-    readonly placement?: InstancePlacement;
+    /** The part namespaces: each dataset is a part, with the same stale check and its entry in the index */
+    readonly parts?: PartNamespaces;
     /** The models records are checked with, by the authority's change handler, whoever writes */
     readonly models?: DatasetModels;
     /**
@@ -36,12 +46,11 @@ export interface DatasetNamespacesOptions {
 }
 
 /**
- * The namespaces of an owner's datasets (docs/design/statenet-requests.md, "how R3a is built"): one authority per
- * dataset at `<owner>/data/<dataset>`, made when it is first needed, saving through the owner's namespace store. With
- * a placement (several servers on one database) a dataset's authority runs only on the server that owns its address:
- * `authority` claims it first, as the tools claim an instance, and the owner node starts and releases it by address
- * (`hosted`, `release`). Each authority checks records against the dataset's model, and, given a context, each
- * session's access (R3b)
+ * The namespaces of an owner's datasets (docs/design/statenet-patterns.md, "Where parts are kept"): each dataset is the
+ * part at `<owner>/data/<dataset>`, its `@part` and `model` beside its records at `$.data.records`. The owner's
+ * node orders it: `authority` reaches it through the node (claimed here when another server orders it), and the node
+ * starts and releases it by address (`hosted`, `release`). Each authority checks records against the dataset's
+ * model, and, given a context, each session's access (R3b)
  */
 export class DatasetNamespaces {
     /** By address */
@@ -49,15 +58,19 @@ export class DatasetNamespaces {
     private closed = false;
 
     private readonly owners: OwnerNames;
-    private readonly placement: InstancePlacement | undefined;
+    private node: PartNode | undefined;
 
     constructor(
-        private readonly store: InstanceNamespaceStore,
+        private readonly store: EpochStorage,
         private readonly ownerId: string,
         private readonly options: DatasetNamespacesOptions = {}
     ) {
         this.owners = options.owners ?? OWNER_IDS;
-        this.placement = options.placement;
+    }
+
+    /** The node datasets are reached through; set once it exists, as it is made with this host */
+    use(node: PartNode): void {
+        this.node = node;
     }
 
     /** The address of a dataset of this owner */
@@ -70,16 +83,15 @@ export class DatasetNamespaces {
         return datasetOfAddress(address, this.ownerId, this.owners);
     }
 
-    /** The dataset's authority, here: with a placement this server claims its namespace first */
+    /** The dataset's authority, through the owner's node */
     async authority(name: string): Promise<Authority> {
-        const address = this.address(name);
-        if (this.placement !== undefined && !(await this.placement.claim(address, this.ownerId))) throw new Error('The dataset is busy on another server; try again');
-        return this.opened(address);
+        if (this.node === undefined) throw new Error('The datasets have no node');
+        return this.node.authority(this.address(name));
     }
 
-    /** The authority of a dataset at an address of this owner, for the owner node when this server takes the namespace */
-    hosted(address: string): Promise<Authority | undefined> {
-        return this.datasetAt(address) === undefined ? Promise.resolve(undefined) : this.opened(address);
+    /** The authority of a dataset at an address of this owner, saving under `epoch`, for the owner's node */
+    hosted(address: string, epoch: number): Promise<Authority | undefined> {
+        return this.datasetAt(address) === undefined ? Promise.resolve(undefined) : this.opened(address, epoch);
     }
 
     /** The owner node let a dataset's namespace go: its authority closes here once its saves are done */
@@ -88,29 +100,6 @@ export class DatasetNamespaces {
         if (authority === undefined) return;
         this.authorities.delete(address);
         await this.closeOne(authority);
-    }
-
-    /** Removes a dataset's namespace whole: its authority closes and its stored state is removed */
-    async remove(name: string): Promise<void> {
-        const address = this.address(name);
-        await this.authority(name);
-        await this.release(address);
-        await this.store.remove(address, this.epochOf(address));
-    }
-
-    /**
-     * Moves a dataset's namespace to the address of its new name, one revision up and without its log (its clients
-     * start again from a snapshot); the old namespace is removed
-     */
-    async move(from: string, to: string): Promise<void> {
-        const [source, target] = [this.address(from), this.address(to)];
-        await this.authority(from);
-        await this.authority(to);
-        await this.release(source);
-        await this.release(target);
-        const stored = (await this.store.load(source)) ?? seededDataset({});
-        await this.store.save(target, { ...stored, revision: stored.revision + 1, log: [] }, this.epochOf(target));
-        await this.store.remove(source, this.epochOf(source));
     }
 
     /** Closes every dataset's authority once its saves are done */
@@ -128,31 +117,38 @@ export class DatasetNamespaces {
         authority.close();
     }
 
-    /** The epoch this server saves an address under: the placement's, or 0 where nothing orders namespaces */
-    private epochOf(address: string): number {
-        return this.placement?.epochOf(address) ?? 0;
-    }
-
-    private opened(address: string): Promise<Authority> {
+    private opened(address: string, epoch: number): Promise<Authority> {
         let authority = this.authorities.get(address);
         if (authority === undefined) {
             if (this.closed) return Promise.reject(new Error('The datasets are closed'));
-            if (this.placement !== undefined && this.placement.epochOf(address) === undefined) return Promise.reject(new Error('The dataset runs on another server'));
-            const epoch = this.epochOf(address);
             const name = this.datasetAt(address) ?? '';
             const { models, context, requests } = this.options;
             authority = (async () => {
-                await models?.load(name);
                 const made = await createAuthority({
                     namespace: syncNamespaceOf(address),
                     createParents: true,
+                    logLength: PART_LOG_LENGTH,
                     storage: { load: () => this.store.load(address), save: (_namespace, stored) => this.store.save(address, stored, epoch) },
                     ...(context === undefined ? {} : { access: { address, context }, ...(requests === undefined ? {} : { requests }) })
                 });
                 made.onChange(RECORDS_PATH, ({ change, get }) => {
-                    const reason = recordsReason(models?.fields(name), name, RECORDS_PATH, (path) => get(path) as JsonValue | undefined, [change as ServerWrite]);
+                    // a replace of the whole dataset writes its records too, and may name another model they are checked with
+                    const write = change.path === '$' ? { path: RECORDS_PATH, op: 'set', value: recordsOf(change.value) } : change;
+                    const named = change.path === '$' ? modelNamed(change.value) : undefined;
+                    let model = models?.fields(name);
+                    if (models !== undefined && named !== undefined && named !== models.modelOf(name)) {
+                        // checked against the model it names; one not read yet (it is being read now) checks nothing, as a
+                        // first write before the dataset's own model was read does: a handler cannot wait, and a refusal
+                        // would fail a rename's batch
+                        const fields = models.fieldsOfModel(named);
+                        model = fields === 'unread' ? undefined : fields;
+                    }
+                    const reason = recordsReason(model, name, RECORDS_PATH, (path) => get(path) as JsonValue | undefined, [write as ServerWrite]);
                     return reason === undefined ? undefined : { result: 'reject', reason };
                 });
+                this.options.parts?.attach(address, made);
+                // the model is read once the authority is there: it is read through this dataset's own part
+                void models?.load(name);
                 return made;
             })();
             const made = authority;

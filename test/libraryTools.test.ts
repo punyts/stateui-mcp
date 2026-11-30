@@ -186,7 +186,7 @@ describe('ui_version', () => {
         expect([refused.body['error'], refused.body['missing']]).toEqual(['missing-parts', [{ kind: 'models', name: 'client' }]]);
     });
 
-    it("should refuse an extension whose range the base's release is not in, and a @version whose hash does not name its body", async () => {
+    it("should refuse an extension whose range the base's release is not in, and a @version that is not one", async () => {
         // Arrange
         await ok('ui_model_write', { model: 'party', operations: [{ op: 'set', field: 'name', type: 'string' }] });
         await ok('ui_version', { kind: 'models', name: 'party', publish: true });
@@ -204,7 +204,7 @@ describe('ui_version', () => {
         // Assert
         expect(JSON.stringify(outOfRange.body)).toContain("the base's released version is not in the range");
         expect(inRange.isError).toBeFalsy();
-        expect(JSON.stringify(tampered.body)).toContain('does not name the released body');
+        expect(JSON.stringify(tampered.body)).toContain('SUI-VERSION-SHAPE');
     });
 });
 
@@ -293,7 +293,7 @@ describe('ui_rename over the library parts', () => {
 
         // Act
         await ok('ui_rename', { kind: 'models', name: 'party', to: 'person', expectedRevision: 1 });
-        await ok('ui_rename', { kind: 'data', name: 'parties', to: 'people', expectedRevision: 1 });
+        await ok('ui_rename', { kind: 'data', name: 'parties', to: 'people', expectedRevision: 2 });
 
         // Assert
         expect((await value('models', 'customer'))['extends']).toBe('person');

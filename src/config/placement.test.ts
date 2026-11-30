@@ -11,7 +11,8 @@ import { WritePart } from '../application/use-cases/WritePart.js';
 import type { JsonObject } from '../domain/JsonValue.js';
 import { userStateAddress } from '../domain/StateAddress.js';
 import type { UiPart, UiPartBodies } from '../domain/UiPart.js';
-import { FilePartRepository } from '../infrastructure/storage/FilePartRepository.js';
+import { createStatenetParts } from './statenetParts.js';
+import type { StatenetParts } from './statenetParts.js';
 import { FileUiInstanceRepository } from '../infrastructure/storage/FileUiInstanceRepository.js';
 import { KeyedLock } from '../infrastructure/storage/KeyedLock.js';
 import { PartFolders } from '../infrastructure/storage/PartFolders.js';
@@ -72,11 +73,14 @@ let app: UiPart<'apps'>;
 let folders: PartFolders;
 let lock: KeyedLock;
 
+let statenetParts: StatenetParts | undefined;
+
 beforeEach(async () => {
     dir = await mkdtemp(join(tmpdir(), 'stateui-placement-'));
     folders = new PartFolders(dir);
     lock = new KeyedLock();
-    parts = new IndexedUiPartRepository(new FilePartRepository(folders, lock));
+    statenetParts = createStatenetParts({ ownerId: OWNER });
+    parts = new IndexedUiPartRepository(statenetParts.parts);
     instances = new FencedInstances(folders, lock, OWNER, testPersonOf(OWNER));
     const written = await new WritePart(parts, parts, validator, QUIET).execute({ kind: 'apps', name: 'notes', body: APP } as never);
     if (written.kind !== 'written') throw new Error(JSON.stringify(written));
@@ -84,6 +88,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    await statenetParts?.close();
     await rm(dir, { recursive: true, force: true });
 });
 

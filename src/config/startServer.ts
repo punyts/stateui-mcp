@@ -86,8 +86,6 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     const statenetUrl = options.statenetUrl ?? DEFAULT_STATENET_URL;
     const viewUrl = options.viewUrl ?? DEFAULT_VIEW_URL;
     const viewOf = (appId: string): string => statenetViewPage(viewUrl, statenetUrl, appId);
-    // Before anything reads a part: a new data directory gets the showcase app
-    if (options.showcase === true) await installShowcase({ dataDir: options.dataDir, report: options.report });
     const services = createServices({
         dataDir: options.dataDir,
         report: options.report,
@@ -100,8 +98,8 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
         ...(options.functions !== undefined && { functions: options.functions }),
         ...(options.toolLog !== undefined && { toolLog: options.toolLog })
     });
-    // A rename stopped halfway by a crash is finished before anything reads a part
-    if (await services.recoverParts()) options.report.info('Finished a part rename that was stopped halfway', {});
+    // An owner with no part yet gets the showcase app
+    if (options.showcase === true) await installShowcase({ parts: services.parts, files: services.files, fileStore: services.fileStore, report: options.report });
     const views = new StatenetViews(services, { url: statenetUrl, report: options.report });
     views.start();
 

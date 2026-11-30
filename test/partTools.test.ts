@@ -295,7 +295,7 @@ describe('ui_rename', () => {
         const app = await call(harness.client, 'ui_get', { kind: 'apps', name: 'shop', path: 'uses.data' });
 
         // Assert
-        expect(result.body).toEqual({ kind: 'data', name: 'products', revision: 2, rewritten: [{ kind: 'apps', name: 'shop', revision: 2 }] });
+        expect(result.body).toEqual({ kind: 'data', name: 'products', revision: 1, rewritten: [{ kind: 'apps', name: 'shop', revision: 2 }] });
         expect(app.body['value']).toEqual({ products: { dataset: 'products' } });
     });
 

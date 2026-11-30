@@ -2,7 +2,7 @@ import { wiredSession } from '../testing/syncWire.js';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { generateGrantKey, RevocationList, signGrant } from '@punyts/state-sync/authority';
+import { createMemoryEpochStorage, generateGrantKey, RevocationList, signGrant } from '@punyts/state-sync/authority';
 import type { Access, Authority, GrantKey, GrantRight, StoredNamespace } from '@punyts/state-sync/authority';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IndexedUiPartRepository } from '../application/IndexedUiPartRepository.js';
@@ -10,18 +10,16 @@ import { WriteData } from '../application/use-cases/WriteData.js';
 import { WritePart } from '../application/use-cases/WritePart.js';
 import type { JsonValue } from '../domain/JsonValue.js';
 import type { UiPart, UiPartBodies } from '../domain/UiPart.js';
-import { DatasetParts } from '../infrastructure/storage/DatasetParts.js';
-import { FileNamespaceStore } from '../infrastructure/storage/FileNamespaceStore.js';
-import { FilePartRepository } from '../infrastructure/storage/FilePartRepository.js';
 import { FileUiInstanceRepository } from '../infrastructure/storage/FileUiInstanceRepository.js';
 import { KeyedLock } from '../infrastructure/storage/KeyedLock.js';
 import { PartFolders } from '../infrastructure/storage/PartFolders.js';
 import { AppAuthorities } from '../infrastructure/sync/AppAuthorities.js';
 import { AuthorityInstanceStates } from '../infrastructure/sync/AuthorityInstanceStates.js';
 import { DatasetHub, DECIDE_EMIT, REQUESTS_EMIT } from '../infrastructure/sync/DatasetHub.js';
-import { DatasetModels } from '../infrastructure/sync/DatasetModels.js';
 import { DatasetNamespaces } from '../infrastructure/sync/DatasetNamespaces.js';
 import { DatasetSession } from '../infrastructure/sync/DatasetSession.js';
+import { createStatenetParts } from './statenetParts.js';
+import type { StatenetParts } from './statenetParts.js';
 import { createStateUiAdapters } from './createStateUiAdapters.js';
 
 function deepFreeze<T>(value: T): T {
@@ -108,6 +106,7 @@ let grants: Map<string, string>;
 let report: ReturnType<typeof vi.fn<(message: string, details?: unknown) => void>>;
 let hub: DatasetHub;
 let authorities: AppAuthorities;
+let made: StatenetParts;
 let states: AuthorityInstanceStates;
 let shopA: UiPart<'apps'>;
 let shopB: UiPart<'apps'>;
@@ -121,7 +120,7 @@ async function part(name: string): Promise<UiPart<'apps'>> {
 
 /** The catalog as its namespace stored it on disk, read by a store of its own */
 async function stored(): Promise<{ revision: number; records: JsonValue }> {
-    const found = await new FileNamespaceStore(dir).load(namespaces.address('catalog'));
+    const found = await made.storage.load(namespaces.address('catalog'));
     if (found === undefined) throw new Error('no catalog');
     return { revision: found.revision, records: (found.state as { data: { records: JsonValue } }).data.records };
 }
@@ -151,20 +150,20 @@ beforeEach(async () => {
     dir = await mkdtemp(join(tmpdir(), 'stateui-dataset-hub-'));
     const folders = new PartFolders(dir);
     const lock = new KeyedLock();
-    const files = new FilePartRepository(folders, lock);
-    const store = new FileNamespaceStore(dir);
+    const store = createMemoryEpochStorage();
     const held = {
         load: (address: string) => store.load(address),
-        save: async (address: string, namespace: StoredNamespace) => {
+        save: async (address: string, namespace: StoredNamespace, epoch: number) => {
             await hold;
-            await store.save(address, namespace);
-        },
-        remove: (address: string) => store.remove(address)
+            await store.save(address, namespace, epoch);
+        }
     };
-    const models = new DatasetModels(files);
     const revocations = new RevocationList();
-    namespaces = new DatasetNamespaces(held, OWNER, { models, context: () => ({ keyOf: (kid) => KEYS.get(kid), now: NOW, revoked: (entry) => revocations.has(entry) }) });
-    parts = new IndexedUiPartRepository(new DatasetParts(files, namespaces), files);
+    made = createStatenetParts({ ownerId: OWNER, storage: held, context: () => ({ keyOf: (kid) => KEYS.get(kid), now: NOW, revoked: (entry) => revocations.has(entry) }) });
+    namespaces = made.datasets;
+    const models = made.models;
+    const files = made.parts;
+    parts = new IndexedUiPartRepository(made.parts, made.parts);
     models.watch((listener) => parts.onChange(listener));
     grants = new Map();
     const writePart = new WritePart(parts, parts, validator, QUIET);
@@ -188,8 +187,7 @@ beforeEach(async () => {
                 address: namespaces.address(name),
                 access: async () => accessOf(person),
                 connect: async (address, connection, access) => {
-                    const authority = await namespaces.hosted(address);
-                    if (authority === undefined) throw new Error('no dataset');
+                    const authority = await made.node.authority(address);
                     return authority.connect(connection, access);
                 },
                 ...handlers
@@ -203,7 +201,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     await authorities?.close();
-    await namespaces?.close();
+    await made?.close();
     await rm(dir, { recursive: true, force: true });
 });
 
@@ -488,7 +486,7 @@ describe('DatasetHub', () => {
             await states.shape(await part('shop-a'));
             release();
             await hub.settled();
-            await new Promise((resolve) => setTimeout(resolve, 0));
+            await vi.waitFor(() => expect(a.get('$.data.status')).toBe('Saved'));
             const again = await states.authority(await part('shop-a'), OWNER);
 
             // Assert

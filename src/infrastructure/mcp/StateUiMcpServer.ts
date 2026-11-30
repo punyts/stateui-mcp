@@ -35,6 +35,7 @@ import { createPartTools } from './partTools.js';
 import { createStateTools } from './stateTools.js';
 import { fail } from './toolKit.js';
 import type { ToolOutcome, UiToolDefinition } from './toolKit.js';
+import { PartsUnavailableError } from '../../application/ports/UiPartRepository.js';
 
 export const STATEUI_MCP_SERVER_NAME = 'stateui-mcp';
 export const STATEUI_MCP_VERSION = '0.1.0';
@@ -210,6 +211,8 @@ export function createStateUiMcpServer(dependencies: StateUiToolDependencies): S
         try {
             return await tool.run(args);
         } catch (error) {
+            // a part held elsewhere or not saved: the message names no address, and a later call may succeed
+            if (error instanceof PartsUnavailableError) return fail('unavailable', error.message);
             const message = error instanceof Error ? error.message : String(error);
             dependencies.report.info('Tool failed', { tool: name, error: message });
             return fail('internal-error', message);

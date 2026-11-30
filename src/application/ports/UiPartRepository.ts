@@ -32,9 +32,29 @@ export interface UiPartInvalid {
     readonly reason: string;
 }
 
+/**
+ * A part change the storage could not make durable, or a part another server holds past the wait: nothing tells whether
+ * a retry would succeed at once, so the tools answer `unavailable` with this message, which names no address or value
+ */
+export class PartsUnavailableError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = 'PartsUnavailableError';
+    }
+}
+
 export type CreateUiPartResult<K extends PartKind> =
     | { readonly kind: 'created'; readonly part: UiPart<K> }
     | { readonly kind: 'duplicate-name' }
+    | UiPartInvalid;
+
+/**
+ * The outcome of creating several parts together: all of them, or none. `duplicate-name` names the first part whose name
+ * is taken
+ */
+export type CreateUiPartsResult =
+    | { readonly kind: 'created'; readonly parts: readonly UiPart[] }
+    | { readonly kind: 'duplicate-name'; readonly part: { readonly kind: PartKind; readonly name: string } }
     | UiPartInvalid;
 
 /** The outcome of a write. Only `written` changed anything */
@@ -84,8 +104,15 @@ export type UiPartRenameResult =
  */
 export interface UiPartRepository {
     create<K extends PartKind>(input: CreateUiPartInput<K>): Promise<CreateUiPartResult<K>>;
+    /** Creates several parts at once, all or none (a copy of an app and the parts it reaches, moved to an org) */
+    createAll(inputs: readonly CreateUiPartInput<PartKind>[]): Promise<CreateUiPartsResult>;
     findByName<K extends PartKind>(kind: K, name: string): Promise<UiPart<K> | undefined>;
     findById<K extends PartKind>(kind: K, id: string): Promise<UiPart<K> | undefined>;
+    /**
+     * The body the part had at a revision, read from its history (a release diffs against the body it released);
+     * undefined when the history no longer has that revision
+     */
+    bodyAt<K extends PartKind>(kind: K, name: string, revision: number): Promise<UiPartBodies[K] | undefined>;
     /** The parts of a kind by name, in name order */
     list(kind: PartKind): Promise<readonly UiPartSummary[]>;
     write<K extends PartKind>(kind: K, name: string, body: UiPartBodies[K], expectedRevision: number): Promise<UiPartWriteResult>;

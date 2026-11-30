@@ -1195,7 +1195,7 @@ describe.skipIf(!installed)('paintField saving through the live view (G2.8 of th
 
     /** The PNG files the app stores, as the test server's file repository lists them */
     async function storedPngs(appId: string): Promise<readonly string[]> {
-        const files = await new FileUiFileRepository(new PartFolders(data.dir), new KeyedLock()).list(appId);
+        const files = await new FileUiFileRepository(new PartFolders(data.dir), new KeyedLock(), async () => true).list(appId);
         return files.filter((file) => file.type === 'image/png').map((file) => file.id);
     }
 
