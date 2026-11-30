@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { PartsUnavailableError } from '../../application/ports/UiPartRepository.js';
 import type { UiPartBodies } from '../../domain/UiPart.js';
 import { createStatenetParts } from '../../config/statenetParts.js';
+import type { PartNode } from '../../application/ports/PartNode.js';
 import { INDEX_DERIVED, PART_HEADER_FIXED } from './PartNamespaces.js';
+import { StatenetPartRepository } from './StatenetPartRepository.js';
 
 const MODEL: UiPartBodies['models'] = { fields: { title: { type: 'string' } } } as UiPartBodies['models'];
 
@@ -96,5 +98,90 @@ describe('StatenetPartRepository', () => {
         expect(created.kind).toBe('created');
         expect((await made.parts.list('models')).map((part) => part.name)).toEqual(['order', 'price', 'product']);
         expect(((await made.parts.findByName('themes', 'morning'))?.body as unknown as Record<string, unknown>)['@version']).toEqual({ version: '1.0.0' });
+    });
+
+    it("should check a new dataset's records against the model it names, read before the write and not loaded before", async () => {
+        // Arrange
+        const made = parts();
+        await made.parts.create({ kind: 'models', name: 'product', body: MODEL });
+
+        // Act
+        const wrong = await made.parts.create({ kind: 'data', name: 'products', body: { model: 'product', records: { p1: { title: 5 } } } as never });
+        const right = await made.parts.create({ kind: 'data', name: 'products', body: { model: 'product', records: { p1: { title: 'Lamp' } } } as never });
+
+        // Assert
+        expect(wrong.kind).toBe('invalid');
+        expect(right.kind).toBe('created');
+    });
+
+    it('should check a dataset made together with its model against that model, before either is stored', async () => {
+        // Arrange
+        const made = parts();
+
+        // Act
+        const wrong = await made.parts.createAll([
+            { kind: 'models', name: 'product', body: MODEL },
+            { kind: 'data', name: 'products', body: { model: 'product', records: { p1: { title: 5 } } } as never }
+        ]);
+        const right = await made.parts.createAll([
+            { kind: 'models', name: 'product', body: MODEL },
+            { kind: 'data', name: 'products', body: { model: 'product', records: { p1: { title: 'Lamp' } } } as never }
+        ]);
+
+        // Assert
+        expect(wrong.kind).not.toBe('created');
+        expect(await made.parts.findByName('data', 'products')).toMatchObject({ body: { model: 'product', records: { p1: { title: 'Lamp' } } } });
+        expect(right.kind).toBe('created');
+    });
+
+    it('should answer conflict to a rename that a record write overtook, and keep the record and the old name', async () => {
+        // Arrange
+        const made = parts();
+        await made.parts.create({ kind: 'models', name: 'product', body: MODEL });
+        await made.parts.create({ kind: 'data', name: 'products', body: { model: 'product', records: { p1: { title: 'Lamp' } } } as never });
+        // the write lands after the rename read the dataset, before it takes the token
+        const racing: PartNode = {
+            ...made.node,
+            take: async (scope) => {
+                const outcome = await made.node.write('owner/data/products', { id: 'racing-write', base: 1, path: '$.data.records.p2', op: 'set', value: { title: 'Desk' } });
+                expect(outcome.result).toBe('applied');
+                return made.node.take(scope);
+            }
+        };
+        const renaming = new StatenetPartRepository(racing, made.namespaces, 'owner', { newId: () => 'unused', now: () => new Date() });
+
+        // Act
+        const renamed = await renaming.rename('data', 'products', 'goods');
+        const again = await made.parts.rename('data', 'products', 'goods');
+
+        // Assert: the overtaken rename wrote nothing; the next one carries the record
+        expect(renamed).toEqual({ kind: 'conflict', part: { kind: 'data', name: 'products' }, currentRevision: 2 });
+        expect(again.kind).toBe('renamed');
+        expect(await made.parts.findByName('data', 'products')).toBeUndefined();
+        expect((await made.parts.findByName('data', 'goods'))?.body).toEqual({ model: 'product', records: { p1: { title: 'Lamp' }, p2: { title: 'Desk' } } });
+    });
+
+    it('should answer conflict to a rename whose rewritten part a write overtook, and keep that write', async () => {
+        // Arrange
+        const made = parts();
+        await made.parts.create({ kind: 'models', name: 'product', body: MODEL });
+        await made.parts.create({ kind: 'data', name: 'products', body: { model: 'product', records: {} } as never });
+        const racing: PartNode = {
+            ...made.node,
+            take: async (scope) => {
+                await made.parts.write('data', 'products', { model: 'product', records: { p1: { title: 'Lamp' } } } as never, 1);
+                return made.node.take(scope);
+            }
+        };
+        const renaming = new StatenetPartRepository(racing, made.namespaces, 'owner', { newId: () => 'unused', now: () => new Date() });
+
+        // Act
+        const renamed = await renaming.rename('models', 'product', 'item', [{ kind: 'data', name: 'products', body: { model: 'item', records: {} } as never, expectedRevision: 1 }]);
+
+        // Assert
+        expect(renamed).toEqual({ kind: 'conflict', part: { kind: 'data', name: 'products' }, currentRevision: 2 });
+        expect(await made.parts.findByName('models', 'item')).toBeUndefined();
+        expect(await made.parts.findByName('models', 'product')).toMatchObject({ revision: 1 });
+        expect((await made.parts.findByName('data', 'products'))?.body).toEqual({ model: 'product', records: { p1: { title: 'Lamp' } } });
     });
 });

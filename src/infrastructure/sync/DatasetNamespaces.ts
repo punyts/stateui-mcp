@@ -25,6 +25,14 @@ function modelNamed(state: unknown): string | undefined {
     return typeof model === 'string' ? model : undefined;
 }
 
+/** The reason a dataset refuses a write before its model was read (a read that failed); it is read again meanwhile */
+export const MODEL_NOT_READ = "the dataset's model is being read; try again";
+
+/** The reason a dataset refuses a replace naming a model that was not read first */
+export function modelUnread(model: string): string {
+    return `the model "${model}" was not read before the write that names it; try again`;
+}
+
 /** The sync namespace of a dataset's authority, its address with dots (`<owner>.data.<dataset>`), as a hello names it */
 export function syncNamespaceOf(address: string): string {
     return address.replaceAll('/', '.');
@@ -137,18 +145,22 @@ export class DatasetNamespaces {
                     const named = change.path === '$' ? modelNamed(change.value) : undefined;
                     let model = models?.fields(name);
                     if (models !== undefined && named !== undefined && named !== models.modelOf(name)) {
-                        // checked against the model it names; one not read yet (it is being read now) checks nothing, as a
-                        // first write before the dataset's own model was read does: a handler cannot wait, and a refusal
-                        // would fail a rename's batch
+                        // a handler cannot wait for a read: the part store reads the model before it writes (`prepare`),
+                        // so a model not read yet is a writer that did not, refused rather than left unchecked
                         const fields = models.fieldsOfModel(named);
-                        model = fields === 'unread' ? undefined : fields;
+                        if (fields === 'unread') return { result: 'reject', reason: modelUnread(named) };
+                        model = fields;
+                    } else if (models !== undefined && !models.loaded(name)) {
+                        void models.load(name);
+                        return { result: 'reject', reason: MODEL_NOT_READ };
                     }
                     const reason = recordsReason(model, name, RECORDS_PATH, (path) => get(path) as JsonValue | undefined, [write as ServerWrite]);
                     return reason === undefined ? undefined : { result: 'reject', reason };
                 });
                 this.options.parts?.attach(address, made);
-                // the model is read once the authority is there: it is read through this dataset's own part
-                void models?.load(name);
+                // the model its state names is read before any write is ordered; the dataset's own part is not read here,
+                // since that read would wait for this authority
+                await models?.prime(name, modelNamed(made.state()));
                 return made;
             })();
             const made = authority;

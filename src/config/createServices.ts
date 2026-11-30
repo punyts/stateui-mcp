@@ -311,7 +311,7 @@ export function createServices(options: ServicesOptions): Services {
     const partNode = partNodeOf(statenet.node, () => statenet.device(ownerName), ownerName);
     partNamespaces.use(partNode);
     datasetNamespaces.use(partNode);
-    partStore = new StatenetPartRepository(partNode, partNamespaces, ownerId, { newId: randomUUID, now, owners });
+    partStore = new StatenetPartRepository(partNode, partNamespaces, ownerId, { newId: randomUUID, now, owners, models });
     const parts = new IndexedUiPartRepository(partStore, partStore);
     models.watch((listener) => parts.onChange(listener));
     /** A session with a dataset's namespace, here or tunnelled to the server that holds it */

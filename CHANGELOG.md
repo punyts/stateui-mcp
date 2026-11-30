@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+- **A dataset's records are checked against the model it names, read first** (docs/design/statenet-seed.md,
+  "Proposed, not yet decided"). Fix: a data write, `createAll` or rename that named a model not read yet left its
+  records unchecked, and a renamed model stayed cached under its old name. `StatenetPartRepository` takes `models`
+  (`ModelReads`) and reads every model a step names before ordering it, taking a model written in the same step from
+  its body; a bad record answers `invalid`. A model is checked with its bases applied (`extends`). `DatasetModels` gains `prime`, `loaded`, `prepare`,
+  `recordsProblem` and `forget`, and empties its model cache on any model change; the dataset handler refuses a
+  write while the dataset's model is unread (`MODEL_NOT_READ`, `modelUnread`). Tests:
+  `src/infrastructure/statenet/StatenetPartRepository.test.ts`.
+- **A rename overtaken by a write answers conflict and loses nothing.** Tests in
+  `src/infrastructure/statenet/StatenetPartRepository.test.ts`: a record written to the dataset between the rename's
+  read and its token, and a write to a dataset a model rename rewrites; both renames answer `conflict`, and the
+  written records are kept.
 - **The owner's parts are statenet namespaces** (docs/design/statenet-seed.md, stage 1). Breaking:
   `StatenetPartRepository` keeps each part at `<owner>/<key>/<name>` over `createFileEpochStorage` (locked, so a
   second server on one data folder is refused); the file part repository, the per-kind folders and the convert command

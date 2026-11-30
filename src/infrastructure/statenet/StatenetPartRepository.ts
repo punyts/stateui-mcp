@@ -39,6 +39,28 @@ export interface StatenetPartRepositoryOptions {
     readonly newId: () => string;
     readonly now: () => Date;
     readonly owners?: OwnerNames;
+    /**
+     * The models datasets are checked with (`DatasetModels`): each model a dataset write names is read before the write
+     * is ordered, since the dataset's authority checks synchronously and refuses a model it has not read
+     */
+    readonly models?: ModelReads;
+}
+
+/** What the part store needs of the datasets' models */
+export interface ModelReads {
+    /** Reads a model, or takes `body` as it, when the same step writes it */
+    prepare(model: string, body?: unknown): Promise<void>;
+    /** Drops a model taken from a step that did not land */
+    forget(model: string): void;
+    /** Why a dataset's body leaves its records invalid against its model, read by `prepare` */
+    recordsProblem(dataset: string, body: unknown): string | undefined;
+}
+
+/** A part a step writes, for the models its datasets name */
+interface Written {
+    readonly kind: PartKind;
+    readonly name: string;
+    readonly body: unknown;
 }
 
 /** One namespace of a step over several: the revision it was read at, and the state it is replaced with */
@@ -84,6 +106,8 @@ export class StatenetPartRepository implements UiPartRepository {
         if (partHeaderOf(authority.state()) !== undefined) return { kind: 'duplicate-name' };
         const now = this.options.now();
         const header: PartHeader = { id: input.id ?? this.options.newId(), kind: input.kind, createdAt: now.toISOString() };
+        const prepared = await this.prepareModels([input]);
+        if (prepared.problem !== undefined) return { kind: 'invalid', reason: prepared.problem };
         const outcome = await this.replace(address, partState(header, input.body), authority.revision());
         if (outcome.result === 'rejected') return outcome.reason === STALE_PART ? { kind: 'duplicate-name' } : { kind: 'invalid', reason: outcome.reason };
         const revision = revisionOf(outcome, authority);
@@ -118,8 +142,17 @@ export class StatenetPartRepository implements UiPartRepository {
             steps.push({ address, read: authority.revision(), empty: true, state: partState(header, input.body) });
             made.push({ input, header, address });
         }
-        const moved = await this.batch(steps);
+        const { forget, problem: invalid } = await this.prepareModels(inputs);
+        if (invalid !== undefined) {
+            forget();
+            return { kind: 'invalid', reason: invalid };
+        }
+        const moved = await this.batch(steps).catch((error: unknown) => {
+            forget();
+            throw error;
+        });
         if (moved !== undefined) {
+            forget();
             const input = (made.find((entry) => entry.address === moved.address) as (typeof made)[number]).input;
             return { kind: 'duplicate-name', part: { kind: input.kind, name: input.name } };
         }
@@ -175,6 +208,8 @@ export class StatenetPartRepository implements UiPartRepository {
             report(STORAGE_CATEGORY, 'Part write refused: an older revision', { kind, id: header.id, revision: authority.revision(), expectedRevision });
             return { kind: 'conflict', currentRevision: authority.revision() };
         }
+        const prepared = await this.prepareModels([{ kind, name, body }]);
+        if (prepared.problem !== undefined) return { kind: 'invalid', reason: prepared.problem };
         const outcome = await this.replace(address, partState(header, body), expectedRevision);
         if (outcome.result === 'rejected') {
             return outcome.reason === STALE_PART ? { kind: 'conflict', currentRevision: authority.revision() } : { kind: 'invalid', reason: outcome.reason };
@@ -232,8 +267,17 @@ export class StatenetPartRepository implements UiPartRepository {
             if (entry.address !== source) steps.push({ address: entry.address, read: entry.revision, state: partState(entry.header, entry.rewrite.body) });
         }
         if (source !== target) steps.push({ address: source, read: renamed.revision(), state: {} });
-        const changed = await this.batch(steps);
+        const { forget, problem: invalid } = await this.prepareModels([{ kind, name: to, body: moved }, ...read.filter((entry) => entry.address !== source).map((entry) => entry.rewrite)]);
+        if (invalid !== undefined) {
+            forget();
+            return { kind: 'invalid', reason: invalid };
+        }
+        const changed = await this.batch(steps).catch((error: unknown) => {
+            forget();
+            throw error;
+        });
         if (changed !== undefined) {
+            forget();
             if (changed.address === target && source !== target) return { kind: 'duplicate-name' };
             const entry = read.find((candidate) => candidate.address === changed.address);
             return { kind: 'conflict', part: entry === undefined ? { kind, name: from } : { kind: entry.rewrite.kind, name: entry.rewrite.name }, currentRevision: changed.revision };
@@ -246,6 +290,38 @@ export class StatenetPartRepository implements UiPartRepository {
         const revision = (await this.node.authority(target)).revision();
         report(STORAGE_CATEGORY, 'Part renamed', { kind, id: header.id, revision, rewritten: rewritten.length });
         return { kind: 'renamed', revision, rewritten };
+    }
+
+    /**
+     * Reads each model the datasets of a step name before the step is ordered, taking a model the step itself writes
+     * from its body; answers what drops those taken from the step, for a step that does not land, and the first dataset
+     * whose records the models refuse
+     */
+    private async prepareModels(parts: readonly Written[]): Promise<{ readonly forget: () => void; readonly problem?: string }> {
+        const models = this.options.models;
+        if (models === undefined) return { forget: () => undefined };
+        const written = new Map(parts.filter((part) => part.kind === 'models').map((part) => [part.name, part.body]));
+        const named = new Set(parts.filter((part) => part.kind === 'data').flatMap((part) => {
+            const model = typeof part.body === 'object' && part.body !== null ? (part.body as { model?: unknown }).model : undefined;
+            return typeof model === 'string' ? [model] : [];
+        }));
+        const taken: string[] = [];
+        for (const model of named) {
+            if (written.has(model)) {
+                await models.prepare(model, written.get(model));
+                taken.push(model);
+            } else {
+                await models.prepare(model);
+            }
+        }
+        const forget = (): void => {
+            for (const model of taken) models.forget(model);
+        };
+        for (const part of parts) {
+            const problem = part.kind === 'data' ? models.recordsProblem(part.name, part.body) : undefined;
+            if (problem !== undefined) return { forget, problem };
+        }
+        return { forget };
     }
 
     private address(kind: PartKind, name: string): string {

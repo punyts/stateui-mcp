@@ -1,5 +1,5 @@
 import type { ServerWrite } from '@punyts/state-sync/authority';
-import { checkRecord, readModel } from '@punyts/stateui-app/core';
+import { checkRecord, localPartName, readModel, resolveModel } from '@punyts/stateui-app/core';
 import type { JsonValue as LibraryJsonValue, ModelPart } from '@punyts/stateui-app/core';
 import type { PartChangeListener } from '../../application/IndexedUiPartRepository.js';
 import type { UiPartRepository } from '../../application/ports/UiPartRepository.js';
@@ -67,13 +67,17 @@ export function recordsReason(model: ModelPart | undefined, dataset: string, bas
 interface Entry {
     model: string | undefined;
     fields: ModelPart | undefined;
+    /** Whether the dataset's model was read: a write is checked only once it is */
+    ready: boolean;
     loading: Promise<void>;
 }
 
 /**
  * The models of the owner's datasets, read from the stored parts and kept for synchronous checks: the dataset
  * authority's change handler and the instance's data gate check records with them (docs/design/statenet-requests.md,
- * R3b). A dataset is read the first time it is loaded, and again when its part or its model changes
+ * R3b). A dataset is read the first time it is loaded (or primed from its namespace's state when its authority starts),
+ * and again when its part or its model changes. A write that names another model is checked against it once it is read:
+ * the part store reads it first (`prepare`), from the parts written in the same step when it is one of them
  */
 export class DatasetModels {
     private readonly entries = new Map<string, Entry>();
@@ -87,8 +91,10 @@ export class DatasetModels {
         return onChange((kind, name) => {
             if (kind === 'data' && this.entries.has(name)) this.reload(name);
             if (kind === 'models') {
-                this.models.delete(name);
-                for (const [dataset, entry] of this.entries) if (entry.model === name) this.reload(dataset);
+                // a rename tells only the new name, and a base's change changes the models extending it: no model read
+                // before is kept, and every dataset with a model is read again
+                this.models.clear();
+                for (const [dataset, entry] of this.entries) if (entry.model !== undefined) this.reload(dataset);
             }
         });
     }
@@ -98,6 +104,31 @@ export class DatasetModels {
         const entry = this.entries.get(dataset);
         if (entry !== undefined) return entry.loading;
         return this.reload(dataset);
+    }
+
+    /**
+     * Reads the model a dataset names, known from its namespace's state as its authority starts: the dataset's own part
+     * is not read, since that read would wait for the authority being started. A failed read leaves the dataset unread,
+     * so a later `load` reads it again
+     */
+    prime(dataset: string, model: string | undefined): Promise<void> {
+        if (this.entries.has(dataset)) return this.load(dataset);
+        const entry: Entry = { model, fields: undefined, ready: false, loading: Promise.resolve() };
+        this.entries.set(dataset, entry);
+        entry.loading = (async () => {
+            try {
+                entry.fields = model === undefined ? undefined : await this.readModel(model);
+                entry.ready = true;
+            } catch {
+                if (this.entries.get(dataset) === entry) this.entries.delete(dataset);
+            }
+        })();
+        return entry.loading;
+    }
+
+    /** True once the dataset's model was read */
+    loaded(dataset: string): boolean {
+        return this.entries.get(dataset)?.ready === true;
     }
 
     /** The model a dataset's records are checked with now; undefined before `load`, or when there is none */
@@ -112,7 +143,7 @@ export class DatasetModels {
 
     /**
      * The fields of the model named `model`, for a write that changes a dataset's model with its records: 'unread' when it
-     * was not read yet, and then it is read, so a write tried again finds it
+     * was not read yet (the write is refused, and the model is read, so a write tried again finds it)
      */
     fieldsOfModel(model: string): ModelPart | undefined | 'unread' {
         if (this.models.has(model)) return this.models.get(model);
@@ -120,24 +151,79 @@ export class DatasetModels {
         return 'unread';
     }
 
+    /**
+     * Reads a model before a write that names it is ordered, so the dataset's authority checks the records against it.
+     * `body` is the model as the same step writes it (a model made or renamed together with the dataset), which is not
+     * stored yet
+     */
+    async prepare(model: string, body?: unknown): Promise<void> {
+        if (body !== undefined) {
+            this.models.set(model, await this.resolve(model, readModel(body as LibraryJsonValue).model));
+            return;
+        }
+        if (!this.models.has(model)) await this.readModel(model);
+    }
+
+    /**
+     * Why a dataset's body leaves its records invalid against the model it names, as `prepare` read it, or undefined: a
+     * step over several parts is checked before it is ordered, so a refusal is the part store's answer, not a token the
+     * node fenced
+     */
+    recordsProblem(dataset: string, body: unknown): string | undefined {
+        const { model, records } = (typeof body === 'object' && body !== null ? body : {}) as { model?: unknown; records?: unknown };
+        if (typeof model !== 'string' || records === undefined) return undefined;
+        const fields = this.models.get(model);
+        return recordsReason(fields, dataset, '$', () => records as JsonValue, [{ path: '$', op: 'set', value: records as ServerWrite['value'] }]);
+    }
+
+    /** Drops a model read for a step that did not land */
+    forget(model: string): void {
+        this.models.delete(model);
+    }
+
     private async readModel(name: string): Promise<ModelPart | undefined> {
         const model = await this.parts.findByName('models', name);
-        const fields = model === undefined ? undefined : readModel(model.body as unknown as LibraryJsonValue).model;
+        const fields = model === undefined ? undefined : await this.resolve(name, readModel(model.body as unknown as LibraryJsonValue).model);
         this.models.set(name, fields);
         return fields;
     }
 
+    /**
+     * A model with its bases applied (`extends`), each base read from the stored parts; undefined when the chain does
+     * not resolve (a missing base, a cycle), so its records are left to the part checks
+     */
+    private async resolve(name: string, own: ModelPart | undefined): Promise<ModelPart | undefined> {
+        if (own?.extends === undefined) return own;
+        const found: Record<string, ModelPart> = { [name]: own };
+        const load = async (reference: string | undefined): Promise<void> => {
+            const local = localPartName(reference);
+            if (local === undefined || Object.hasOwn(found, local)) return;
+            const part = await this.parts.findByName('models', local);
+            if (part === undefined) return;
+            const base = readModel(part.body as unknown as LibraryJsonValue).model;
+            if (base === undefined) return;
+            found[local] = base;
+            await load(base.extends);
+        };
+        await load(own.extends);
+        return resolveModel(own, (reference) => found[localPartName(reference) ?? '']).model;
+    }
+
     private reload(dataset: string): Promise<void> {
-        const entry: Entry = this.entries.get(dataset) ?? { model: undefined, fields: undefined, loading: Promise.resolve() };
+        const entry: Entry = this.entries.get(dataset) ?? { model: undefined, fields: undefined, ready: false, loading: Promise.resolve() };
         this.entries.set(dataset, entry);
         entry.loading = entry.loading
             .then(async () => {
                 const part = await this.parts.findByName('data', dataset);
                 entry.model = part?.body.model;
                 entry.fields = entry.model === undefined ? undefined : await this.readModel(entry.model);
+                entry.ready = true;
             })
             .catch(() => {
+                // read again by the next `load`
                 entry.fields = undefined;
+                entry.ready = false;
+                if (this.entries.get(dataset) === entry) this.entries.delete(dataset);
             });
         return entry.loading;
     }

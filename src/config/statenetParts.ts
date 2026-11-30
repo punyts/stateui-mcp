@@ -65,7 +65,7 @@ export function createStatenetParts(options: StatenetPartsOptions = {}): Statene
     const node = partNodeOf(local.node, () => local.device(owner), owner);
     namespaces.use(node);
     datasets.use(node);
-    parts = new StatenetPartRepository(node, namespaces, ownerId, { newId: options.newId ?? randomUUID, now, owners });
+    parts = new StatenetPartRepository(node, namespaces, ownerId, { newId: options.newId ?? randomUUID, now, owners, models });
     return {
         parts,
         namespaces,
