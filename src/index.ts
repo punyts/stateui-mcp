@@ -1,7 +1,9 @@
 export { parseOptions, HELP_TEXT } from './config/options.js';
 export type { CliOptions } from './config/options.js';
 export { DEFAULT_STATENET_URL, DEFAULT_VIEW_URL, loadHostScript, startServer, statenetViewPage } from './config/startServer.js';
-export { installShowcase, SHOWCASE_APP } from './config/showcase.js';
+export { installStarters, SHOWCASE_APP, seedsOf, showcaseFileId, STARTER_SEEDS } from './config/seeds.js';
+export { SeedPartError, starterId } from './domain/starterId.js';
+export { DEMO_PROCEDURES, PAYMENT_PROCEDURE } from './config/demoProcedures.js';
 export { appPaths, HttpError, isNetworkRequest, startHttpServer } from './infrastructure/http/HttpServer.js';
 export { appFilesPattern, MemoryGrantKeys, PATH_TOKEN_LIFE_MS, PATH_TOKEN_RENEW_MS, PathTokens } from './infrastructure/http/PathTokens.js';
 export type { GrantKeys, PathReader, SigningKey } from './infrastructure/http/PathTokens.js';
@@ -20,6 +22,7 @@ export type { PageSource, PrepareContext, SharedChromiumOptions, Viewport } from
 export type { RunningServer, ServerOptions } from './config/startServer.js';
 export { createServices, LOCAL_OWNER_ID } from './config/createServices.js';
 export { createStatenetParts } from './config/statenetParts.js';
+export { partsSeed } from './config/partsSeed.js';
 export type { StatenetParts, StatenetPartsOptions } from './config/statenetParts.js';
 export type { AppLogicLimits } from './infrastructure/sync/AppLogic.js';
 export type { Services, ServicesOptions } from './config/createServices.js';
@@ -46,7 +49,7 @@ export { logicRunOrder } from '@punyts/stateui-app/core';
 export type { LogicDocument, LogicUnitPlace } from '@punyts/stateui-app/core';
 /** Storage other than files (a database): the ports a workspace's storage implements and the rules it shares with the files */
 
-export type { InstallShowcaseOptions } from './config/showcase.js';
+export type { InstallStartersOptions, SeedParts } from './config/seeds.js';
 export type { ServicesNode, ServicesStorage } from './config/createServices.js';
 /** A server procedure Full-mode logic calls by name, and where the call comes from */
 export type { AppProcedure, AppProcedureContext } from './infrastructure/sync/AppCalls.js';

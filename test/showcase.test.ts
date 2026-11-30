@@ -1,17 +1,24 @@
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { buildShowcase, CATEGORY_ORDER, EXCLUDED, PARTS_DIR, SHOWCASE_APP as BUILT_APP, STARTER_APPS, loadCatalog, starterParts } from '../scripts/buildShowcase.mjs';
-import { installShowcase, SHOWCASE_APP } from '../src/config/showcase.js';
+import { report as coreReport } from '@punyts/core';
+import { readSeed, SEED_OWNERS, seedDirOf, writeSeed } from '@punyts/statenet';
+import type { Seed } from '@punyts/statenet';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildShowcase, BUILT_AT, CATEGORY_ORDER, EXCLUDED, FILES_DIR, landscapePng, SHOWCASE_APP as BUILT_APP, loadCatalog, showcaseInputs } from '../scripts/buildShowcase.mjs';
+import { isTide, tideSeed } from '../scripts/buildDemoSeed.mjs';
+import { DEMO_PROCEDURES, PAYMENT_PROCEDURE } from '../src/config/demoProcedures.js';
+import { starterId } from '../src/domain/starterId.js';
+import { partsSeed } from '../src/config/partsSeed.js';
+import { installStarters, SHOWCASE_APP, showcaseFileId } from '../src/config/seeds.js';
 import type { UseCaseReport } from '../src/application/ports/UseCaseReport.js';
 import { call, createApp, httpHarness, inMemoryHarness, noBrowser, silentReport, tempData } from './helpers.js';
 import type { TempData } from './helpers.js';
 
-/** Installs the showcase into the workspace of a data directory, as the server does when it starts */
+/** Installs the starter seeds into the workspace of a data directory, as the server does when it starts */
 async function install(dataDir: string, report: UseCaseReport = silentReport): Promise<boolean> {
     const harness = await inMemoryHarness(dataDir);
     try {
-        return await installShowcase({ parts: harness.services.parts, files: harness.services.files, fileStore: harness.services.fileStore, report });
+        return await installStarters({ parts: harness.services.parts, files: harness.services.files, fileStore: harness.services.fileStore, report });
     } finally {
         await harness.close();
     }
@@ -44,10 +51,6 @@ async function filesUnder(dir: string): Promise<Map<string, Buffer>> {
     return files;
 }
 
-/** The text of a JSON file without carriage returns, so a checkout that turned line ends into CRLF still compares */
-function comparable(path: string, content: Buffer | string): Buffer | string {
-    return path.endsWith('.json') ? content.toString().replace(/\r\n/g, '\n') : Buffer.from(content);
-}
 
 /** The component name of every node in a tree, under any key */
 function componentsIn(value: unknown, found: Set<string> = new Set()): Set<string> {
@@ -87,17 +90,28 @@ function cardsOf(app: ShowcaseApp, category: string): Record<string, Node> | und
     return content?.['children'] as Record<string, Node> | undefined;
 }
 
+/** The demo apps of the demo seed (owner 2) */
+const DEMO_APPS: readonly string[] = ['lumen-desktop', 'northwind-ops', 'tide-admin', 'tide-store'];
+
 describe('the showcase build', () => {
-    it('should match the committed parts (run npm run showcase:build after changing the catalog or an example)', async () => {
+    it('should match the committed showcase seed (run npm run showcase:build after changing the catalog or an example)', async () => {
         // Arrange
-        const built = buildShowcase();
+        const built = await partsSeed(showcaseInputs(), BUILT_AT);
 
         // Act
-        const committed = await filesUnder(PARTS_DIR);
+        const committed = await readSeed(seedDirOf(SEED_OWNERS.showcase));
 
         // Assert
-        expect([...committed.keys()].sort()).toEqual([...built.keys()].sort());
-        for (const [path, content] of built) expect(comparable(path, committed.get(path) ?? ''), path).toEqual(comparable(path, content));
+        expect(committed.map((namespace) => namespace.path)).toEqual(built.map((namespace) => namespace.path));
+        for (const [index, namespace] of built.entries()) expect(committed[index]?.state, namespace.path).toEqual(namespace.state);
+    });
+
+    it('should hold the landscape picture the build draws (run npm run showcase:build after changing it)', async () => {
+        // Act
+        const committed = await readFile(join(FILES_DIR, 'landscape.png'));
+
+        // Assert
+        expect(committed.equals(landscapePng())).toBe(true);
     });
 
     it('should give every catalog component a card on the screen of its category, apart from the exclusions', () => {
@@ -160,8 +174,7 @@ describe('the showcase build', () => {
         }
     });
 });
-
-describe('the starter apps', () => {
+describe('installing the starter seeds', () => {
     let data: TempData;
 
     beforeEach(async () => {
@@ -172,61 +185,7 @@ describe('the starter apps', () => {
         await data.cleanup();
     });
 
-    it('should build every starter into the showcase parts, each with its app part', () => {
-        // Act
-        const apps = [...buildShowcase()].filter(([path]) => path.startsWith('apps/')).map(([, content]) => (JSON.parse(content.toString()) as { name: string }).name);
-
-        // Assert
-        expect(apps.sort()).toEqual([BUILT_APP, ...Object.keys(STARTER_APPS)].sort());
-    });
-
-    it('should refuse a starter part that is not named with its prefix', async () => {
-        // Arrange
-        for (const app of Object.keys(STARTER_APPS)) await mkdir(join(data.dir, app, 'apps'), { recursive: true });
-        for (const app of Object.keys(STARTER_APPS)) await writeFile(join(data.dir, app, 'apps', `${app}.json`), '{}');
-        await mkdir(join(data.dir, 'lumen-desktop', 'themes'), { recursive: true });
-        await writeFile(join(data.dir, 'lumen-desktop', 'themes', 'dusk.json'), '{}');
-
-        // Act
-        const build = (): unknown => starterParts(data.dir);
-
-        // Assert
-        expect(build).toThrow('The starter part themes/dusk of lumen-desktop is not named with lumen-');
-    });
-
-    it('should install every starter app beside the showcase, each valid with no warnings', async () => {
-        // Arrange
-        await install(data.dir);
-        const harness = await inMemoryHarness(data.dir);
-        try {
-            for (const app of Object.keys(STARTER_APPS)) {
-                // Act
-                const validated = await call(harness.client, 'ui_validate', { app });
-
-                // Assert
-                expect(validated.isError, JSON.stringify(validated.body)).toBe(false);
-                expect(validated.body['errors'], app).toEqual([]);
-                expect(validated.body['warnings'], app).toEqual([]);
-                expect(validated.body['valid'], app).toBe(true);
-            }
-        } finally {
-            await harness.close();
-        }
-    });
-});
-
-describe('installing the showcase', () => {
-    let data: TempData;
-
-    beforeEach(async () => {
-        data = await tempData();
-    });
-
-    afterEach(async () => {
-        await data.cleanup();
-    });
-
-    it('should install the parts in an empty workspace, and validate with no errors or warnings', async () => {
+    it('should install the showcase and the demo apps in an empty workspace, the showcase valid with no errors or warnings', async () => {
         // Act
         const installed = await install(data.dir);
         const harness = await inMemoryHarness(data.dir);
@@ -237,12 +196,31 @@ describe('installing the showcase', () => {
 
             // Assert
             expect(installed).toBe(true);
-            expect(apps).toEqual([SHOWCASE_APP, ...Object.keys(STARTER_APPS)].sort());
+            expect(apps.sort()).toEqual([SHOWCASE_APP, ...DEMO_APPS].sort());
             expect(themes.filter((name) => name.startsWith('showcase-'))).toHaveLength(4);
             expect(validated.isError, JSON.stringify(validated.body)).toBe(false);
             expect(validated.body['errors']).toEqual([]);
             expect(validated.body['warnings']).toEqual([]);
             expect(validated.body['valid']).toBe(true);
+        } finally {
+            await harness.close();
+        }
+    });
+
+    it('should install every demo app valid, with no errors', async () => {
+        // Arrange
+        await install(data.dir);
+        const harness = await inMemoryHarness(data.dir);
+        try {
+            for (const app of DEMO_APPS) {
+                // Act
+                const validated = await call(harness.client, 'ui_validate', { app });
+
+                // Assert
+                expect(validated.isError, JSON.stringify(validated.body)).toBe(false);
+                expect(validated.body['errors'], app).toEqual([]);
+                expect(validated.body['valid'], app).toBe(true);
+            }
         } finally {
             await harness.close();
         }
@@ -268,7 +246,7 @@ describe('installing the showcase', () => {
         await install(data.dir, { info: (message: string) => lines.push(message) });
 
         // Assert
-        expect(lines).toEqual(['Installed the component showcase in the new workspace']);
+        expect(lines).toEqual(['Installed the starter apps in the new workspace']);
     });
 
     it('should leave a data directory that holds a part alone, and never install twice', async () => {
@@ -289,7 +267,7 @@ describe('installing the showcase', () => {
         expect(JSON.stringify(listed.body)).not.toContain(SHOWCASE_APP);
     });
 
-    it('should not install again once the showcase is there, or after it was deleted while other parts remain', async () => {
+    it('should not install again once the starters are there', async () => {
         // Arrange
         await install(data.dir);
         const before = await filesUnder(data.dir);
@@ -317,6 +295,163 @@ describe('installing the showcase', () => {
 
         // Assert
         expect(JSON.stringify(listedOn.body)).toContain(SHOWCASE_APP);
+        expect(JSON.stringify(listedOn.body)).toContain('tide-store');
         expect(JSON.stringify(listedOff.body)).not.toContain(SHOWCASE_APP);
+    });
+});
+
+/** A seed of the showcase's first theme alone, changed by `change`, written to a folder of its own */
+async function oneThemeSeed(dir: string, change: (namespace: Seed[number]) => Seed[number] = (namespace) => namespace): Promise<string> {
+    const theme = (await readSeed(seedDirOf(SEED_OWNERS.showcase))).find((namespace) => namespace.path.startsWith('theme/'));
+    if (theme === undefined) throw new Error('The showcase seed has no theme');
+    const seedDir = join(dir, 'seed');
+    await writeSeed(seedDir, [change(theme)]);
+    return seedDir;
+}
+
+describe('checking a seed before it is installed', () => {
+    let data: TempData;
+
+    beforeEach(async () => {
+        data = await tempData();
+    });
+
+    afterEach(async () => {
+        vi.restoreAllMocks();
+        await data.cleanup();
+    });
+
+    it('should report a part without the starter id of its kind and name as an error, install nothing, and let the owner open', async () => {
+        // Arrange
+        const seedDir = await oneThemeSeed(data.dir, (namespace) => ({ path: namespace.path, state: { ...namespace.state, '@part': { ...(namespace.state['@part'] as object), id: '0b1c3a5e-8f2d-4c1b-9a7e-2d4f6b8c0e1a' } } }));
+        const errors = vi.spyOn(coreReport, 'error').mockImplementation(() => undefined);
+        const harness = await inMemoryHarness(data.dir);
+        try {
+            // Act
+            const installed = await installStarters({ parts: harness.services.parts, files: harness.services.files, fileStore: harness.services.fileStore, report: silentReport, seedDirs: [seedDir] });
+            const themes = await listedNames(harness.client, 'themes');
+
+            // Assert
+            expect(installed).toBe(false);
+            expect(themes).toEqual([]);
+            expect(errors).toHaveBeenCalledTimes(1);
+            expect(String(errors.mock.calls[0]?.[1])).toContain('starter id');
+        } finally {
+            await harness.close();
+        }
+    });
+
+    it('should report a part the part rules refuse (a name that is not a slug), and install nothing', async () => {
+        // Arrange
+        const seedDir = await oneThemeSeed(data.dir, (namespace) => ({ path: 'theme/Not_A_Slug', state: { ...namespace.state, '@part': { ...(namespace.state['@part'] as object), id: starterId('themes/Not_A_Slug') } } }));
+        const errors = vi.spyOn(coreReport, 'error').mockImplementation(() => undefined);
+        const harness = await inMemoryHarness(data.dir);
+        try {
+            // Act
+            const installed = await installStarters({ parts: harness.services.parts, files: harness.services.files, fileStore: harness.services.fileStore, report: silentReport, seedDirs: [seedDir] });
+
+            // Assert
+            expect(installed).toBe(false);
+            expect(await listedNames(harness.client, 'themes')).toEqual([]);
+            expect(errors).toHaveBeenCalledTimes(1);
+        } finally {
+            await harness.close();
+        }
+    });
+
+    it('should install a seed whose parts have their starter ids', async () => {
+        // Arrange
+        const seedDir = await oneThemeSeed(data.dir);
+        const harness = await inMemoryHarness(data.dir);
+        try {
+            // Act
+            const installed = await installStarters({ parts: harness.services.parts, files: harness.services.files, fileStore: harness.services.fileStore, report: silentReport, seedDirs: [seedDir] });
+
+            // Assert
+            expect(installed).toBe(true);
+            expect(await listedNames(harness.client, 'themes')).toHaveLength(1);
+        } finally {
+            await harness.close();
+        }
+    });
+
+    it('should not read the seed of an owner that holds a part', async () => {
+        // Arrange
+        const harness = await inMemoryHarness(data.dir);
+        try {
+            await createApp(harness.client, 'mine');
+            const load = vi.fn(async (): Promise<Seed> => []);
+
+            // Act
+            const installed = await harness.services.parts.installSeed(load);
+
+            // Assert
+            expect(installed.result).toBe('present');
+            expect(load).not.toHaveBeenCalled();
+        } finally {
+            await harness.close();
+        }
+    });
+
+    it('should add the showcase files only when the seed was just installed', async () => {
+        // Arrange
+        const file = showcaseFileId('landscape.png');
+        await install(data.dir);
+        const harness = await inMemoryHarness(data.dir);
+        try {
+            const app = await harness.services.parts.findByName('apps', SHOWCASE_APP);
+            if (app === undefined) throw new Error('The showcase was not installed');
+            const added = await harness.services.files.findById(app.id, file);
+            await harness.services.files.deleteByIds(app.id, [file]);
+
+            // Act
+            const again = await installStarters({ parts: harness.services.parts, files: harness.services.files, fileStore: harness.services.fileStore, report: silentReport });
+
+            // Assert
+            expect(added?.name).toBe('landscape.png');
+            expect(again).toBe(false);
+            expect(await harness.services.files.findById(app.id, file)).toBeUndefined();
+        } finally {
+            await harness.close();
+        }
+    });
+});
+
+describe('the demo seed', () => {
+    it('should match the Tide & Timber the store sources build (run npm run demo:build after changing them)', async () => {
+        // Arrange
+        const built = (await tideSeed()) as Seed;
+
+        // Act
+        const committed = (await readSeed(seedDirOf(SEED_OWNERS.demo))).filter((namespace) => isTide(namespace.path));
+
+        // Assert
+        expect(committed.map((namespace) => namespace.path)).toEqual(built.map((namespace) => namespace.path).sort());
+        for (const namespace of built) expect(committed.find((candidate) => candidate.path === namespace.path)?.state, namespace.path).toEqual(namespace.state);
+    }, 60_000);
+
+    it('should give every part of the demo seed the starter id of its kind and name', async () => {
+        // Act
+        const seed = await readSeed(seedDirOf(SEED_OWNERS.demo));
+
+        // Assert
+        for (const namespace of seed) {
+            const header = namespace.state['@part'] as { id: string; kind: string };
+            expect(header.id, namespace.path).toBe(starterId(`${header.kind}/${namespace.path.split('/')[1]}`));
+        }
+    });
+
+    it('should answer the payment the store calls with a mock that keeps nothing of the person, and refuse nothing to pay', async () => {
+        // Arrange
+        const charge = DEMO_PROCEDURES[PAYMENT_PROCEDURE];
+        if (charge === undefined) throw new Error('No payment procedure');
+
+        // Act
+        const paid = await charge({ amount: 42.5, currency: 'USD', orderNumber: 'T-1001' }, { appId: starterId('apps/tide-store') });
+        const nothing = await charge({ amount: 0 }, { appId: starterId('apps/tide-store') });
+
+        // Assert
+        expect(paid).toMatchObject({ status: 'accepted', value: { mode: 'mock', ref: expect.stringMatching(/^demo-/) } });
+        expect(nothing.status).toBe('rejected');
     });
 });

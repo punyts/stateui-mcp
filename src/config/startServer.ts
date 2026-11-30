@@ -8,7 +8,7 @@ import { createStateUiMcpServer } from '../infrastructure/mcp/StateUiMcpServer.j
 import type { PreviewBrowser } from '../infrastructure/preview/BrowserPreview.js';
 import { StatenetViews } from '../infrastructure/statenet/StatenetViews.js';
 import { createServices } from './createServices.js';
-import { installShowcase } from './showcase.js';
+import { installStarters } from './seeds.js';
 import type { ServicesOptions } from './createServices.js';
 import type { Services } from './createServices.js';
 
@@ -47,7 +47,7 @@ export interface ServerOptions {
     readonly functions?: ServicesOptions['functions'];
     /** A file that gets one JSON line per tool call */
     readonly toolLog?: string;
-    /** Install the component showcase when the data directory holds no parts at all (the CLI does, unless --no-showcase); default false */
+    /** Install the starter seeds (the showcase and the demo apps) when the owner holds no part at all (the CLI does, unless --no-showcase); default false */
     readonly showcase?: boolean;
 }
 
@@ -98,8 +98,8 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
         ...(options.functions !== undefined && { functions: options.functions }),
         ...(options.toolLog !== undefined && { toolLog: options.toolLog })
     });
-    // An owner with no part yet gets the showcase app
-    if (options.showcase === true) await installShowcase({ parts: services.parts, files: services.files, fileStore: services.fileStore, report: options.report });
+    // An owner with no part yet gets the starter apps
+    if (options.showcase === true) await installStarters({ parts: services.parts, files: services.files, fileStore: services.fileStore, report: options.report });
     const views = new StatenetViews(services, { url: statenetUrl, report: options.report });
     views.start();
 

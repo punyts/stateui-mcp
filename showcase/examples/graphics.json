@@ -41,7 +41,7 @@
                         }
                     },
                     "title": { "component": "drawText", "x": 12, "y": 22, "fontSize": 12, "fill": "#ffffff", "_text": "A night in the valley" },
-                    "postcard": { "component": "drawImage", "src": "@image:landscape", "x": 14, "y": 34, "width": 56, "height": 32, "fit": "cover", "rotate": -6, "stroke": "#ffffff", "strokeWidth": 2 }
+                    "postcard": { "component": "drawImage", "src": "@file:landscape.png", "x": 14, "y": 34, "width": 56, "height": 32, "fit": "cover", "rotate": -6, "stroke": "#ffffff", "strokeWidth": 2 }
                 }
             }
         },
@@ -176,7 +176,7 @@
                 "viewBox": { "x": 0, "y": 0, "width": 240, "height": 80 },
                 "children": {
                     "frame": { "component": "rect", "x": 66, "y": 4, "width": 108, "height": 72, "radius": 6, "fill": "{color.surface.sunken}" },
-                    "photo": { "component": "drawImage", "src": "@image:landscape", "x": 72, "y": 10, "width": 96, "height": 60, "fit": "cover" }
+                    "photo": { "component": "drawImage", "src": "@file:landscape.png", "x": 72, "y": 10, "width": 96, "height": 60, "fit": "cover" }
                 }
             }
         },

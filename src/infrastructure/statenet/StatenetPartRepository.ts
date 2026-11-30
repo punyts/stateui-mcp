@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { isReported, report } from '@punyts/core';
 import type { Change, JsonValue as SyncValue } from '@punyts/state-sync';
 import type { Authority, WriteOutcome } from '@punyts/state-sync/authority';
+import { installSeed, seedNamespaceProblem } from '@punyts/statenet';
+import type { Seed, SeedInstall } from '@punyts/statenet';
 import type { PartNode } from '../../application/ports/PartNode.js';
 import { PART_ID_PROBLEM, PART_ID_TAKEN, PartsUnavailableError } from '../../application/ports/UiPartRepository.js';
 import type {
@@ -20,8 +22,9 @@ import type { JsonObject } from '../../domain/JsonValue.js';
 import { PART_KEY, PART_KEY_PROBLEM, partBodyOf, partHeaderOf, partState } from '../../domain/PartNamespace.js';
 import type { PartHeader, PartIndexEntry } from '../../domain/PartNamespace.js';
 import type { PartKind } from '../../domain/partName.js';
-import { OWNER_IDS, partStateAddress } from '../../domain/StateAddress.js';
+import { OWNER_IDS, PART_KEYS, partStateAddress } from '../../domain/StateAddress.js';
 import type { OwnerNames } from '../../domain/StateAddress.js';
+import { SeedPartError, starterId } from '../../domain/starterId.js';
 import { partInputProblem } from '../../domain/UiPart.js';
 import type { UiPart, UiPartBodies } from '../../domain/UiPart.js';
 import type { PartNamespaces } from './PartNamespaces.js';
@@ -218,6 +221,45 @@ export class StatenetPartRepository implements UiPartRepository {
         await this.saved(authority, revision);
         report(STORAGE_CATEGORY, 'Part written', { kind, id: header.id, revision });
         return { kind: 'written', revision };
+    }
+
+    /**
+     * Installs a seed (docs/design/statenet-seed.md, "Seeds") when the owner has no part at all. An owner that holds a
+     * part is answered `present` before the seed is read (`load`), so a seed costs nothing once installed. Otherwise
+     * every namespace must be a part whose `@part` names the kind its key keeps, with the starter id of its kind and
+     * name (`starterId`) and a body the part rules take; the models of its datasets are read first and their records
+     * checked; then statenet's install orders it through the owner's node as one batch. The index is derived from what
+     * lands. A seed that is not valid throws `SeedPartError` and installs nothing
+     */
+    async installSeed(load: () => Promise<Seed>): Promise<SeedInstall> {
+        if ((await this.index()).size > 0) return { result: 'present' };
+        const seed = await load();
+        const written: Written[] = [];
+        for (const namespace of seed) {
+            const seedProblem = seedNamespaceProblem(namespace);
+            if (seedProblem !== undefined) throw new SeedPartError(`The seed namespace ${seedProblem}`);
+            const [key, name, ...rest] = namespace.path.split('/');
+            const header = partHeaderOf(namespace.state);
+            if (header === undefined || rest.length > 0 || name === undefined || PART_KEYS[header.kind] !== key) throw new SeedPartError(`The seed namespace ${namespace.path} is not a part`);
+            if (header.id !== starterId(`${header.kind}/${name}`)) throw new SeedPartError(`The seed part ${namespace.path} does not have the starter id of its kind and name`);
+            const body = partBodyOf(header.kind, namespace.state as JsonObject);
+            const problem = partInputProblem(header.kind, name, body);
+            if (problem !== undefined) throw new SeedPartError(`The seed part ${namespace.path} is not valid: ${problem}`);
+            written.push({ kind: header.kind, name, body });
+        }
+        const { forget, problem } = await this.prepareModels(written);
+        if (problem !== undefined) {
+            forget();
+            throw new SeedPartError(`The seed holds records its models refuse: ${problem}`);
+        }
+        // statenet's install checks again, under its write token, that none of the seed's namespaces was ever written
+        const installed = await installSeed(seed, { owner: this.owners.of(this.ownerId), take: (scope) => this.node.take(scope) }).catch((error: unknown) => {
+            forget();
+            throw error;
+        });
+        if (installed.result !== 'installed') forget();
+        await this.namespaces.settled();
+        return installed;
     }
 
     async delete(kind: PartKind, name: string, expectedRevision: number): Promise<UiPartDeleteResult> {

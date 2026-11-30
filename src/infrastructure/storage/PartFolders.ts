@@ -16,7 +16,7 @@ export const isPartId = isAppId;
 /**
  * The layout of the data directory. The owner's parts are namespaces, kept by the statenet's file storage in
  * `<dataDir>/state/` (`createFileEpochStorage`), each at `<owner>/<key>/<name>`. The folder per kind is the layout of
- * the built showcase (`showcase/parts`), which `installShowcase` reads:
+ * part files outside the statenet:
  *
  *     <dataDir>/<kind>/<id>.json     id, kind, name and the body of one part (kinds: `PART_KINDS`)
  *

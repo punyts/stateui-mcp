@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CATEGORY_ORDER } from '../scripts/buildShowcase.mjs';
-import { SHOWCASE_APP } from '../src/config/showcase.js';
+import { SHOWCASE_APP } from '../src/config/seeds.js';
 import { BrowserPreview } from '../src/infrastructure/preview/BrowserPreview.js';
 import { call, httpHarness, tempData } from './helpers.js';
 import type { HttpHarness, TempData } from './helpers.js';

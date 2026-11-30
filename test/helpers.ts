@@ -5,7 +5,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServices } from '../src/config/createServices.js';
 import type { Services } from '../src/config/createServices.js';
-import { installShowcase } from '../src/config/showcase.js';
+import { installStarters } from '../src/config/seeds.js';
 import { loadHostScript } from '../src/config/startServer.js';
 import { startHttpServer } from '../src/infrastructure/http/HttpServer.js';
 import type { HttpServerOptions } from '../src/infrastructure/http/HttpServer.js';
@@ -138,7 +138,7 @@ export async function httpHarness(dataDir: string, browser?: PreviewBrowser, ext
         ...(extra.browserArgs !== undefined && { browserArgs: extra.browserArgs }),
         ...(extra.serverKey !== undefined && { serverKey: extra.serverKey })
     });
-    if (extra.showcase === true) await installShowcase({ parts: services.parts, files: services.files, fileStore: services.fileStore, report: silentReport });
+    if (extra.showcase === true) await installStarters({ parts: services.parts, files: services.files, fileStore: services.fileStore, report: silentReport });
     const chunk3d = loadChunk3d(extra.chunk3dDir);
     const http = await startHttpServer({
         host: '127.0.0.1',

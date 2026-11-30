@@ -38,6 +38,7 @@ import type { AppStored } from '../infrastructure/storage/FileUiFileRepository.j
 import { FsAppFolderStore } from '../infrastructure/storage/FsAppFolderStore.js';
 import { FsUiFileStore } from '../infrastructure/storage/FsUiFileStore.js';
 import { KeyedLock } from '../infrastructure/storage/KeyedLock.js';
+import { DEMO_PROCEDURES } from './demoProcedures.js';
 import { instanceOfAddress, OWNER_IDS } from '../domain/StateAddress.js';
 import { testPersonOf } from '../domain/InstanceKey.js';
 import type { OwnerNames } from '../domain/StateAddress.js';
@@ -88,7 +89,7 @@ export interface ServicesOptions {
     readonly pages?: PageSource;
     /** The key that encrypts `$.server` at rest */
     readonly serverKey?: Uint8Array;
-    /** The server procedures Full-mode logic `call`s by name; other names wait for the agent */
+    /** The server procedures Full-mode logic `call`s by name, beside the demo seed's (`DEMO_PROCEDURES`); other names wait for the agent */
     readonly procedures?: Readonly<Record<string, AppProcedure>>;
     /**
      * The catalogs of the functions logic and expressions run by path. The operator chooses them: the host's own under
@@ -155,8 +156,8 @@ export const LOCAL_OWNER_ID = '00000000-0000-4000-8000-000000000001';
 /** Everything the transports need: the use cases, the live views and the browser */
 export interface Services {
     readonly useCases: UiBuilderUseCases;
-    /** The owner's parts, for a server that copies an app between owners (`copyAppParts`) */
-    readonly parts: UiPartRepository;
+    /** The owner's parts, for a server that copies an app between owners (`copyAppParts`) or installs seeds */
+    readonly parts: UiPartRepository & Pick<IndexedUiPartRepository, 'installSeed'>;
     readonly hub: PreviewHub;
     /** The sync authority of each running instance: the views connect to it, the tools write through it */
     readonly authorities: AppAuthorities;
@@ -341,7 +342,8 @@ export function createServices(options: ServicesOptions): Services {
         {
             library,
             report: options.report,
-            ...(options.procedures !== undefined && { procedures: options.procedures }),
+            // the demo seed's procedures under the host's own, which win on a name both have
+            procedures: { ...DEMO_PROCEDURES, ...options.procedures },
             functions: catalogs,
             ...(options.agentAnswers !== undefined && { agentAnswers: options.agentAnswers }),
             ...(options.logicLimits !== undefined && { limits: options.logicLimits })

@@ -1,6 +1,28 @@
 # Changelog
 
 ## Unreleased
+- **Every server answers the demo seed's `payment.charge` with a mock** (docs/design/statenet-seed.md, stage 2).
+  `DEMO_PROCEDURES` (exported, with `PAYMENT_PROCEDURE`) is registered under a server's own procedures: it accepts any
+  amount above zero with a made-up reference and reads nothing else. Tide & Timber's checkout sends only the amount,
+  currency and order number, and its `paying` state gives up after 20 seconds. Covered by `test/showcase.test.ts`.
+- **paintField's browser test follows the raster contract.** Fix: it expected a PNG file; it now checks the raster in
+  state, the blocks a later stroke writes, and that no file is stored. Covered by `test/browser.integration.test.ts`
+  (browser suite).
+- **The starters are installed from statenet's seeds** (docs/design/statenet-seed.md, stage 2). Breaking.
+  `installStarters` replaces `installShowcase`: it installs the showcase seed (`statenet/seed/3`) and the demo seed
+  (`statenet/seed/2`: Tide & Timber, Northwind Ops, the Lumen desktop) as one batch through the owner's node, in an
+  owner with no part, then the showcase's files, only when the seed was just installed. An owner whose index lists a
+  part is answered before the seed is read. Each seeded part must have its starter id (`starterId`, exported) and a
+  valid body; a seed that is not valid throws `SeedPartError`, which `installStarters` reports as an error before the
+  owner opens without it. `npm run showcase:build` writes `statenet/seed/3` (`partsSeed`), and `npm run demo:build`
+  builds Tide & Timber through the tools into `statenet/seed/2` (`scripts/buildDemoSeed.mjs`); `showcase/parts` and
+  `showcase/starters` are gone. Covered by `test/showcase.test.ts` (both seeds up to date, `landscape.png`, refused
+  seeds, no read once installed, files only on install).
+- **The showcase uses the new image sources.** `image`, `card` media and `lightbox` show an SVG data URL, and
+  `drawImage` draws `showcase/files/landscape.png` by its file reference. Covered by `test/showcase.test.ts`.
+- **The drawing guide says what `drawImage` takes.** Fix: it still said a `data:` URL; it now names a linked
+  `raster` or a file reference `src`, and `vector` on `image` and `avatar`. Covered by
+  `src/infrastructure/mcp/instructions.test.ts`.
 - **A dataset's records are checked against the model it names, read first** (docs/design/statenet-seed.md,
   "Proposed, not yet decided"). Fix: a data write, `createAll` or rename that named a model not read yet left its
   records unchecked, and a renamed model stayed cached under its old name. `StatenetPartRepository` takes `models`

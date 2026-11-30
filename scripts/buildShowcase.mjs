@@ -1,16 +1,17 @@
-// Builds the component showcase: the parts of the app `component-showcase` that the server installs on a new data
-// directory. It reads the component catalog of @punyts/stateui-components and the hand-written examples under
-// showcase/examples, adds the starter apps under showcase/starters (Northwind Ops and the Lumen desktop, part bodies
-// as the agent's tools made them), and writes showcase/parts in the layout of a data directory (see PartFolders). Ids
-// and timestamps are fixed, so the same catalog, examples and starters always give the same files. Run it with
-// `npm run showcase:build` after a component is added to the library or an example or starter changes; a test checks
-// that the committed parts are up to date.
+// Builds the component showcase as the showcase seed (docs/design/statenet-seed.md, owner 3): the parts of the app
+// `component-showcase`, made through the tools' own storage and written to @punyts/statenet's seed/3 (`partsSeed`,
+// `writeSeed`). It reads the component catalog of @punyts/stateui-components and the hand-written examples under
+// showcase/examples. Ids and timestamps are fixed, so the same catalog and examples always give the same seed. Run it
+// with `npm run showcase:build` (after `npm run build`) when a component is added to the library or an example
+// changes; a test checks that the committed seed is up to date. The files the examples use (showcase/files) stay with
+// this package and are installed beside the seed.
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
+import { starterId } from '../dist/domain/starterId.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -20,17 +21,6 @@ export const SHOWCASE_APP = 'component-showcase';
 /** The folders of the example sources and of the files the app ships, and the output */
 export const EXAMPLES_DIR = join(root, 'showcase', 'examples');
 export const FILES_DIR = join(root, 'showcase', 'files');
-export const PARTS_DIR = join(root, 'showcase', 'parts');
-
-/**
- * The starter apps that ship beside the showcase, each a folder of part bodies under showcase/starters/<app>/<kind>/
- * <name>.json. Every part of a starter is named with its prefix, so starters and the showcase never share a part
- */
-export const STARTERS_DIR = join(root, 'showcase', 'starters');
-export const STARTER_APPS = Object.freeze({ 'northwind-ops': 'northwind-', 'lumen-desktop': 'lumen-' });
-
-/** The part kinds, as the folders of a data directory name them (PART_KINDS of @punyts/stateui-app) */
-const PART_KINDS = Object.freeze(['apps', 'themes', 'logic', 'models', 'data', 'components', 'patterns']);
 
 /**
  * Catalog components the showcase leaves out, each with the reason. Every other component has a card on the screen
@@ -45,7 +35,7 @@ export const CATEGORY_ORDER = Object.freeze(['layout', 'navigation', 'forms', 'd
 const PRESET_ORDER = Object.freeze(['clean', 'professional', 'playful', 'moody']);
 
 /** The time every part and file was made, so a rebuild writes the same bytes */
-const BUILT_AT = '2026-11-06T00:00:00.000Z';
+export const BUILT_AT = '2026-11-06T00:00:00.000Z';
 
 /** The badge of a card by the tier of its component; a root component has none */
 const TIER_BADGES = Object.freeze({ composed: 'Composed', shape: 'Shape' });
@@ -58,13 +48,9 @@ export function loadCatalog() {
     return createRequire(import.meta.url)('@punyts/stateui-components/catalog.json');
 }
 
-/** A stable UUID (version 5 layout) for a name, so ids do not move when parts are added */
+/** A stable UUID (version 5 layout) for a name, so ids do not move when parts are added: the starter id of the package */
 export function stableId(name) {
-    const hash = createHash('sha1').update(`stateui-mcp-showcase:${name}`).digest();
-    hash[6] = (hash[6] & 0x0f) | 0x50;
-    hash[8] = (hash[8] & 0x3f) | 0x80;
-    const hex = hash.subarray(0, 16).toString('hex');
-    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+    return starterId(name);
 }
 
 function readJson(path) {
@@ -90,8 +76,8 @@ function pngChunk(type, data) {
     return Buffer.concat([length, body, crc]);
 }
 
-/** A small landscape picture as a PNG data URL: a dusk sky over two rolling hills, drawn pixel by pixel */
-function landscapeDataUrl() {
+/** A small landscape picture as PNG bytes: a dusk sky over two rolling hills, drawn pixel by pixel (showcase/files/landscape.png, for drawImage) */
+export function landscapePng() {
     const width = 160;
     const height = 90;
     const rows = [];
@@ -121,7 +107,13 @@ function landscapeDataUrl() {
         pngChunk('IDAT', deflateSync(Buffer.concat(rows), { level: 9 })),
         pngChunk('IEND', Buffer.alloc(0))
     ]);
-    return `data:image/png;base64,${png.toString('base64')}`;
+    return png;
+}
+
+/** The same landscape as an SVG data URL, for the components whose src is a URL (image, card media, lightbox) */
+function landscapeSvgUrl() {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#465aaa"/><stop offset="1" stop-color="#f0aa82"/></linearGradient></defs><rect width="160" height="90" fill="url(#s)"/><circle cx="112" cy="40" r="10.5" fill="#ffd678"/><path d="M0 58 Q40 50 80 62 T160 56 V90 H0 Z" fill="#40785c"/><path d="M0 72 Q30 64 70 72 T160 68 V90 H0 Z" fill="#285c40"/></svg>';
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
 /** A part file as the data directory holds it */
@@ -160,7 +152,7 @@ function expand(value, markers) {
 
 /** The files of showcase/files with their file-store reference, by file name */
 function shippedFiles(appId, filesDir) {
-    const types = { '.glb': 'model/gltf-binary' };
+    const types = { '.glb': 'model/gltf-binary', '.png': 'image/png' };
     const files = new Map();
     for (const name of readdirSync(filesDir).sort()) {
         const type = types[name.slice(name.lastIndexOf('.'))];
@@ -366,14 +358,14 @@ function appNode() {
 }
 
 /**
- * Builds every file of showcase/parts from the catalog and the examples: a map from the path under showcase/parts
- * (forward slashes) to its content, a string for JSON and a Buffer for a shipped file
+ * Builds every part of the showcase from the catalog and the examples: a map from `<kind>/<id>.json` to the part file
+ * (`{ id, kind, name, revision, createdAt, updatedAt, body }`) as JSON text
  */
-export function buildShowcase(catalog = loadCatalog(), examplesDir = EXAMPLES_DIR, filesDir = FILES_DIR, startersDir = STARTERS_DIR) {
+export function buildShowcase(catalog = loadCatalog(), examplesDir = EXAMPLES_DIR, filesDir = FILES_DIR) {
     const output = new Map();
     const appId = stableId(`apps/${SHOWCASE_APP}`);
     const shipped = shippedFiles(appId, filesDir);
-    const markers = { files: shipped.files, image: landscapeDataUrl() };
+    const markers = { files: shipped.files, image: landscapeSvgUrl() };
 
     const sources = {};
     for (const category of CATEGORY_ORDER) sources[category] = readJson(join(examplesDir, `${category}.json`));
@@ -452,56 +444,22 @@ export function buildShowcase(catalog = loadCatalog(), examplesDir = EXAMPLES_DI
     if (app.id !== appId) throw new Error('The app id is not the one its files are stored under');
     output.set(`apps/${app.id}.json`, json(app));
 
-    // The files the examples use, in the app's side folder
-    if (shipped.files.size > 0) {
-        output.set(`${appId}/files.json`, json([...shipped.files.values()].map((file) => file.entry)));
-        for (const file of shipped.files.values()) output.set(`${appId}/files/${file.entry.id}`, file.bytes);
-    }
-
-    for (const [path, content] of starterParts(startersDir)) {
-        if (output.has(path)) throw new Error(`The starter part ${path} has the id of a showcase part`);
-        output.set(path, content);
-    }
     return output;
 }
 
-/**
- * The parts of every starter app, by their path under showcase/parts: each body file becomes a part with a stable id.
- * Fails when a starter is missing its app part, a folder is not a part kind, or a part is not named with the starter's
- * prefix
- */
-export function starterParts(startersDir = STARTERS_DIR) {
-    const output = new Map();
-    for (const [app, prefix] of Object.entries(STARTER_APPS)) {
-        const dir = join(startersDir, app);
-        const kinds = readdirSync(dir).sort();
-        const unknown = kinds.filter((kind) => !PART_KINDS.includes(kind));
-        if (unknown.length > 0) throw new Error(`The starter ${app} has folders that are no part kind: ${unknown.join(', ')}`);
-        for (const kind of kinds) {
-            for (const file of readdirSync(join(dir, kind)).filter((name) => name.endsWith('.json')).sort()) {
-                const name = file.slice(0, -'.json'.length);
-                if (!(kind === 'apps' ? name === app : name.startsWith(prefix))) throw new Error(`The starter part ${kind}/${name} of ${app} is not named with ${kind === 'apps' ? app : prefix}`);
-                const part = partFile(kind, name, readJson(join(dir, kind, file)));
-                output.set(`${kind}/${part.id}.json`, json(part));
-            }
-        }
-        if (!output.has(`apps/${stableId(`apps/${app}`)}.json`)) throw new Error(`The starter ${app} has no app part apps/${app}.json`);
-    }
-    return output;
-}
-
-/** Writes the built files to `dir`, removing what was there */
-export function writeShowcase(files, dir = PARTS_DIR) {
-    rmSync(dir, { recursive: true, force: true });
-    for (const [path, content] of files) {
-        const target = join(dir, ...path.split('/'));
-        mkdirSync(dirname(target), { recursive: true });
-        writeFileSync(target, content);
-    }
+/** The built parts as the inputs that make them, each with its id */
+export function showcaseInputs(files = buildShowcase()) {
+    return [...files.values()].map((content) => {
+        const part = JSON.parse(content.toString());
+        return { kind: part.kind, name: part.name, body: part.body, id: part.id };
+    });
 }
 
 if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-    const files = buildShowcase();
-    writeShowcase(files);
-    process.stdout.write(`Wrote ${files.size} files to showcase/parts\n`);
+    const { partsSeed } = await import('../dist/index.js');
+    const { SEED_OWNERS, seedDirOf, writeSeed } = await import('@punyts/statenet');
+    const seed = await partsSeed(showcaseInputs(), BUILT_AT);
+    await writeSeed(seedDirOf(SEED_OWNERS.showcase), seed);
+    process.stdout.write(`Wrote the showcase seed: ${seed.length} namespaces in ${seedDirOf(SEED_OWNERS.showcase)}
+`);
 }

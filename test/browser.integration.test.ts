@@ -1,14 +1,16 @@
+import { deflateSync, inflateSync } from 'node:zlib';
+import { decodeImage, isRasterImage } from '@punyts/stateui-app/core';
+import type { BlockCompressor, RasterImage } from '@punyts/stateui-app/core';
 import { chromium } from 'playwright';
 import type { Browser, Page, WebSocketRoute } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BrowserPreview } from '../src/infrastructure/preview/BrowserPreview.js';
-import { call, createApp, filePathOf, FORM_ROOT, httpHarness, rootOf, tempData } from './helpers.js';
+import { call, createApp, FORM_ROOT, httpHarness, rootOf, tempData } from './helpers.js';
 import type { HttpHarness, TempData, ToolResult } from './helpers.js';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
-import { UNREFERENCED_FILE_GRACE_MS } from '../src/domain/UiFile.js';
 import { FileUiFileRepository } from '../src/infrastructure/storage/FileUiFileRepository.js';
 import { KeyedLock } from '../src/infrastructure/storage/KeyedLock.js';
 import { PartFolders } from '../src/infrastructure/storage/PartFolders.js';
@@ -1136,11 +1138,16 @@ describe.skipIf(!installed)('live sync between pages and the server (Chromium th
     });
 });
 
-describe.skipIf(!installed)('paintField saving through the live view (G2.8 of the graphics epic 2, Chromium through Playwright)', () => {
+describe.skipIf(!installed)('paintField painting into raster state through the live view (stage 1 of docs/design/statenet-media.md, Chromium through Playwright)', () => {
     let data: TempData;
     let harness: HttpHarness;
     let browser: Browser;
     const SIGN = { component: 'paintField', _label: 'Signature', width: 200, height: 100, colors: ['#ff0000'], sizes: [8] };
+    /** zlib's deflate in Node, the format the browser's `CompressionStream('deflate')` writes */
+    const nodeCompressor: BlockCompressor = {
+        deflate: async (bytes) => new Uint8Array(deflateSync(bytes)),
+        inflate: async (bytes, maxBytes) => new Uint8Array(inflateSync(bytes, { maxOutputLength: Math.max(1, maxBytes) }))
+    };
 
     beforeAll(async () => {
         data = await tempData();
@@ -1154,14 +1161,13 @@ describe.skipIf(!installed)('paintField saving through the live view (G2.8 of th
         await data.cleanup();
     });
 
-    /** The file reference the field holds in the server's state of the app, or undefined */
-    async function savedRef(app: string): Promise<{ id: string; name: string; size: number; type: string } | undefined> {
+    /** The raster image the field holds in the server's state of the app, or undefined */
+    async function heldRaster(app: string): Promise<RasterImage | undefined> {
         const state = await call(harness.client, 'ui_state_get', { app });
-        const find = (value: unknown): { id: string; name: string; size: number; type: string } | undefined => {
+        const find = (value: unknown): RasterImage | undefined => {
             if (typeof value !== 'object' || value === null) return undefined;
-            const entry = value as Record<string, unknown>;
-            if (entry['type'] === 'image/png' && typeof entry['id'] === 'string') return entry as { id: string; name: string; size: number; type: string };
-            for (const child of Object.values(entry)) {
+            if (isRasterImage(value)) return value;
+            for (const child of Object.values(value)) {
                 const found = find(child);
                 if (found) return found;
             }
@@ -1170,13 +1176,13 @@ describe.skipIf(!installed)('paintField saving through the live view (G2.8 of th
         return find(state.body['state']);
     }
 
-    /** Waits until the server's state holds a saved painting other than `previous` and gives its reference */
-    async function nextSave(app: string, previous: string | undefined): Promise<{ id: string; name: string; size: number; type: string }> {
+    /** Waits until the server's state holds a raster whose blocks differ from `previous`, and gives it */
+    async function nextRaster(app: string, previous: RasterImage | undefined): Promise<RasterImage> {
         const deadline = Date.now() + 15_000;
         for (;;) {
-            const found = await savedRef(app);
-            if (found && found.id !== previous) return found;
-            if (Date.now() > deadline) throw new Error(`No new save; the state holds ${JSON.stringify(found)}`);
+            const found = await heldRaster(app);
+            if (found && JSON.stringify(found.pixels) !== JSON.stringify(previous?.pixels)) return found;
+            if (Date.now() > deadline) throw new Error('No new blocks reached the server');
             await new Promise((resolve) => setTimeout(resolve, 100));
         }
     }
@@ -1193,13 +1199,13 @@ describe.skipIf(!installed)('paintField saving through the live view (G2.8 of th
         await page.mouse.up();
     }
 
-    /** The PNG files the app stores, as the test server's file repository lists them */
-    async function storedPngs(appId: string): Promise<readonly string[]> {
-        const files = await new FileUiFileRepository(new PartFolders(data.dir), new KeyedLock(), async () => true).list(appId);
-        return files.filter((file) => file.type === 'image/png').map((file) => file.id);
+    /** The RGBA of one pixel of a decoded image */
+    function pixelAt(pixels: Uint8ClampedArray, width: number, x: number, y: number): number[] {
+        const at = (y * width + x) * 4;
+        return [...pixels.subarray(at, at + 4)];
     }
 
-    it('should save a painting the server serves back as a PNG, keep one file over ten saves and keep it past the sweep', { timeout: 120_000 }, async () => {
+    it('should hold a stroke as a 200 by 100 raster in state, write only the blocks later strokes change, and store no file', { timeout: 120_000 }, async () => {
         // Arrange
         const app = await createApp(harness.client, 'paint', rootOf({ sign: SIGN }));
         const page = await browser.newPage();
@@ -1207,51 +1213,27 @@ describe.skipIf(!installed)('paintField saving through the live view (G2.8 of th
         await page.waitForSelector('body[data-status="ready"][data-sync="online"]');
         await page.frameLocator('iframe').locator('canvas.canvas').waitFor();
 
-        // Act: one stroke, then the pause
+        // Act: one stroke across the middle
         await drawStroke(page, 0.5);
-        const first = await nextSave(app.name, undefined);
-        const response = await fetch(filePathOf(harness.server, app.id, first.id));
-        const bytes = Buffer.from(await response.arrayBuffer());
-        const pixels = await page.evaluate(async (base64: string) => {
-            const image = new Image();
-            image.src = `data:image/png;base64,${base64}`;
-            await image.decode();
-            const canvas = document.createElement('canvas');
-            canvas.width = image.width;
-            canvas.height = image.height;
-            const context = canvas.getContext('2d') as CanvasRenderingContext2D;
-            context.drawImage(image, 0, 0);
-            return { centre: [...context.getImageData(100, 50, 1, 1).data], corner: [...context.getImageData(2, 2, 1, 1).data] };
-        }, bytes.toString('base64'));
+        const first = await nextRaster(app.name, undefined);
+        const decoded = await decodeImage(first, nodeCompressor);
 
-        // Act: nine more saves
-        let last = first;
-        for (let index = 1; index < 10; index += 1) {
-            await drawStroke(page, 0.1 + index * 0.08);
-            last = await nextSave(app.name, last.id);
-        }
-        await expect.poll(() => storedPngs(app.id), { timeout: 10_000 }).toEqual([last.id]);
-
-        // Act: a day passes and another upload runs the sweep
-        const index = new PartFolders(data.dir).filesIndex(app.id);
-        const entries = JSON.parse(await readFile(index, 'utf8')) as { createdAt: string }[];
-        const old = new Date(Date.now() - UNREFERENCED_FILE_GRACE_MS - 60_000).toISOString();
-        await writeFile(index, JSON.stringify(entries.map((entry) => ({ ...entry, createdAt: old }))));
-        const trigger = new FormData();
-        trigger.append('file', new Blob([new Uint8Array(Buffer.from('trigger'))]), 'trigger.txt');
-        const uploaded = await fetch(`${harness.server.origin}/apps/${app.id}/files`, { method: 'POST', body: trigger });
-        const kept = await fetch(filePathOf(harness.server, app.id, last.id));
+        // Act: a stroke near the bottom, in the lower row of blocks only
+        await drawStroke(page, 0.9);
+        const second = await nextRaster(app.name, first);
 
         // Assert
-        expect(response.status).toBe(200);
-        expect(response.headers.get('content-type')).toContain('image/png');
-        expect(first).toMatchObject({ name: 'Signature.png', type: 'image/png', size: bytes.length });
-        expect(bytes.subarray(1, 4).toString()).toBe('PNG');
-        expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([200, 100]);
-        expect(pixels.centre).toEqual([255, 0, 0, 255]);
-        expect(pixels.corner[3]).toBe(0);
-        expect(uploaded.status).toBe(201);
-        expect(kept.status).toBe(200);
+        expect([first.width, first.height]).toEqual([200, 100]);
+        expect(pixelAt(decoded, first.width, 100, 50)).toEqual([255, 0, 0, 255]);
+        expect(pixelAt(decoded, first.width, 2, 2)[3]).toBe(0);
+        const rows = Object.keys(second.pixels);
+        expect(rows.length).toBeGreaterThan(1);
+        const top = rows[0] as string;
+        const bottom = rows[rows.length - 1] as string;
+        expect(second.pixels[top]).toEqual(first.pixels[top]);
+        expect(second.pixels[bottom]).not.toEqual(first.pixels[bottom]);
+        const files = await new FileUiFileRepository(new PartFolders(data.dir), new KeyedLock(), async () => true).list(app.id);
+        expect(files).toEqual([]);
         await page.close();
     });
 });

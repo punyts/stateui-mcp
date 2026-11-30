@@ -131,7 +131,9 @@ describe('graphicsSection', () => {
         const text = graphicsSection();
 
         // Assert
-        expect(text).toContain('src is a data: URL of a png, jpeg, gif or webp picture, or the reference { id, name, size, type }');
+        expect(text).toContain('"<-raster" links a raster image in state');
+        expect(text).toContain('src is the reference { id, name, size, type } of a png, jpeg, gif or webp file');
+        expect(text).toContain('image and avatar draw a linked vector image');
         expect(text).toContain('an SVG is refused');
         expect(text).toContain('SUI-RUN-FILE');
     });

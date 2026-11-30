@@ -12,6 +12,7 @@ import type {
     UiPartWriteResult
 } from './ports/UiPartRepository.js';
 import { UsageIndex } from './UsageIndex.js';
+import type { Seed, SeedInstall } from '@punyts/statenet';
 
 /** A part that was created, written, renamed (its new name) or deleted, after the usage index took the change */
 export type PartChangeListener = (kind: PartKind, name: string) => void;
@@ -58,6 +59,18 @@ export class IndexedUiPartRepository implements UiPartRepository {
             else index.set(kind, name, part.body);
         }
         this.changed(kind, name);
+    }
+
+    /**
+     * Installs a seed through the inner storage, which must install seeds (`StatenetPartRepository`); the usage index is
+     * built again from what landed
+     */
+    async installSeed(load: () => Promise<Seed>): Promise<SeedInstall> {
+        const inner = this.inner as UiPartRepository & { installSeed?: (load: () => Promise<Seed>) => Promise<SeedInstall> };
+        if (inner.installSeed === undefined) throw new Error('This part storage installs no seeds');
+        const installed = await inner.installSeed(load);
+        if (installed.result === 'installed') this.resync();
+        return installed;
     }
 
     /** Changes made elsewhere may have been missed: the index is built again from storage on its next use */
