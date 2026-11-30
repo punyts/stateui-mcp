@@ -103,7 +103,7 @@ describe('ui_model_write', () => {
 
     it('should refuse an unknown type or validator with the allowed list', async () => {
         // Act
-        const type = await call(harness.client, 'ui_model_write', { model: 'product', expectedRevision: 1, operations: [{ op: 'set', field: 'when', type: 'date' }] });
+        const type = await call(harness.client, 'ui_model_write', { model: 'product', expectedRevision: 1, operations: [{ op: 'set', field: 'when', type: 'time' }] });
         const validator = await call(harness.client, 'ui_model_write', {
             model: 'product',
             expectedRevision: 1,
@@ -113,7 +113,7 @@ describe('ui_model_write', () => {
 
         // Assert
         expect(type.body).toMatchObject({ error: 'invalid-argument', argument: 'operations[0].type' });
-        expect(type.body['message']).toContain('string, number, integer, boolean, array, object, any, url');
+        expect(type.body['message']).toContain('string, number, integer, boolean, array, object, any, url, date, dateTime, reference, code, quantity');
         expect(validator.body).toMatchObject({ error: 'invalid-argument', argument: 'operations[0].validators' });
         expect(validator.body['allowed']).toContain('range');
         expect(noType.body).toMatchObject({ error: 'invalid-argument', argument: 'operations[0].type' });

@@ -62,7 +62,7 @@ describe('WritePart', () => {
         const result = await writePart.execute({ kind: 'themes', name: 'dark', body: STORE });
 
         // Assert
-        expect(result).toEqual({ kind: 'written', revision: 1, warnings: [], moreApps: 0, datasetWarnings: [] });
+        expect(result).toEqual({ kind: 'written', revision: 1, warnings: [], moreApps: 0, datasetWarnings: [], partWarnings: [] });
         expect((await parts.findByName('themes', 'dark'))?.revision).toBe(1);
     });
 

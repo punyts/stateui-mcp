@@ -68,7 +68,7 @@ describe('FilePartRepository', () => {
         expect(await readdir(join(dir, 'data'))).toEqual([`${PRODUCT_ID}.json`]);
         expect(Object.keys(file)).toEqual(['id', 'kind', 'name', 'revision', 'createdAt', 'updatedAt', 'body']);
         expect(file['name']).toBe('product');
-        expect(await namesJson()).toEqual({ apps: {}, themes: {}, logic: {}, models: {}, data: { product: PRODUCT_ID }, components: {}, patterns: {} });
+        expect(await namesJson()).toEqual({ apps: {}, themes: {}, logic: {}, models: {}, references: {}, lenses: {}, data: { product: PRODUCT_ID }, components: {}, patterns: {} });
     });
 
     it('should keep the order of keyed maps through a write and a read, against sorted keys', async () => {

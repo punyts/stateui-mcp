@@ -1,4 +1,4 @@
-import type { AppBlueprint, ComposedPart, DatasetPart, LogicModule, ModelPart, PatternPart, ThemePart } from '@punyts/stateui-app/core';
+import type { AppBlueprint, ComposedPart, DatasetPart, LensPart, LogicModule, ModelPart, PatternPart, ReferencePart, ThemePart } from '@punyts/stateui-app/core';
 import { PART_KINDS, isPartName } from './partName.js';
 import type { PartKind } from './partName.js';
 import { INITIAL_REVISION, nextRevision } from './revision.js';
@@ -9,6 +9,8 @@ export interface UiPartBodies {
     themes: ThemePart;
     logic: LogicModule;
     models: ModelPart;
+    references: ReferencePart;
+    lenses: LensPart;
     data: DatasetPart;
     components: ComposedPart;
     patterns: PatternPart;

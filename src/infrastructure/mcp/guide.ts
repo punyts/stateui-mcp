@@ -47,7 +47,7 @@ function startText({ presets }: GuideContext): string {
         [
             '1. Plan: ui_list to see what the owner already has, then decide the screens, the sections of each, the mood of the theme (colors, type and shape that suit the subject), the data and how it behaves. Make no catalog call yet. A large app (more than three screens, or one that writes to an owner dataset other apps use): show the plan to the user and wait for their OK before you build. A small app: go straight on.',
             `2. Theme: ui_theme_create (from another theme${presets.length > 0 ? ', or from a preset' : ''}) or ui_theme_write without expectedRevision (a first theme); token names come from ui_tokens_list.`,
-            '3. Data: ui_model_write for the fields of a record, ui_data_write for a dataset of that model with seed records.',
+            '3. Data: ui_parts_search for a model the owner has, else ui_model_write for the fields of a record (ui_reference_write for its code and unit sets), ui_data_write for a dataset of that model with seed records.',
             '4. App: ui_patterns_search with the first screen in plain words ("app with a side menu", "store front with a top menu"), then ui_app_create with home { pattern, params } and the themes, data bindings and logic it uses. An app is its screens, with no frame around them: a header or menu shared by several screens is a node each screen places, best one composed component (ui_composed_write) placed in every screen. The result lists the slots of home: the node paths to fill.',
             '5. Screens: ui_patterns_search with kind screen and each screen of the plan ("finance dashboard with totals and a trend"), then ui_screen_create with pattern and patternParams (the path params of a pattern name the datasets bound in uses.data). The result lists the slots of the screen. With no pattern that fits, give the screen a root node.'
         ].join('\n')
@@ -201,6 +201,9 @@ function functionsText({ functions = [] }: GuideContext): string {
     return `${FUNCTIONS_INTRO}\n\n${lines.join('\n')}`;
 }
 
+const SPACING =
+    'Leave spacing to the components. Put content in a padded panel and it gets one inset; plain panels, forms, toolbars and navs inside it sit flush on its edge, so do not set padding on nested panels. Use padding: none only on a panel that just arranges others. Give a group its own inset by making it a surface: bordered: true, a card, or elevation: raised. Use the layout gap for space between children: md (the default) inside a section, lg between the sections of a screen. Do not add spacer nodes or empty texts. Check every screen at full width and at 375 px: text should start on one vertical line down the screen, and nothing should touch the screen edge.';
+
 /** A topic whose text depends on nothing */
 function fixed(text: string): (context: GuideContext) => string {
     return () => text;
@@ -218,6 +221,7 @@ export const GUIDE_TOPICS: readonly GuideTopic[] = Object.freeze([
     { name: 'parts', when: 'you plan the parts of an app (what a part is, how apps share them, build time and run time)', text: fixed(PARTS), alwaysOn: false },
     { name: 'paths', when: 'you write a node, screen or route path, or look at a running app with ui_tree', text: fixed(PATHS), alwaysOn: false },
     { name: 'revisions', when: 'you change a part that exists', text: fixed(REVISIONS), alwaysOn: false },
+    { name: 'spacing', when: 'you lay out a screen (padding, gaps and insets)', text: fixed(SPACING), alwaysOn: false },
     { name: 'keys', when: 'you name an icon or token, give a record key or set a value under a path', text: fixed(KEYS), alwaysOn: true },
     { name: 'modules', when: 'a logic module or the params of a screen', text: fixed(MODULES), alwaysOn: false },
     { name: 'logic', when: 'a machine or rule', text: fixed(LOGIC), alwaysOn: false },

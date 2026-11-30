@@ -1,5 +1,5 @@
-import { APP_COMPONENT, checkPattern, checkRecord, nearestNames, readBlueprint, readModel, readModule, readPattern, validateApp } from '@punyts/stateui-app/core';
-import type { AppBlueprint, ComponentLibrary, FunctionLookup, JsonValue as LibraryJsonValue, LibraryEntry, Node, PartSource, PatternKind } from '@punyts/stateui-app/core';
+import { APP_COMPONENT, buildError, checkPattern, checkRecord, composedSourceProblems, lensTargets, sensitiveFields, localPartName, modelTargets, nearestNames, readBlueprint, readLens, readModel, readModule, readPattern, readReference, isSubstitute, resolveModel, validateApp, versionProblems } from '@punyts/stateui-app/core';
+import type { AppBlueprint, ComponentLibrary, JsonObject as LibraryJsonObject, FunctionLookup, JsonValue as LibraryJsonValue, LibraryEntry, Node, PartSource, PatternKind } from '@punyts/stateui-app/core';
 import type { UiPartError } from '../application/ports/UiAppValidator.js';
 import { isJsonObject } from '../domain/JsonValue.js';
 import type { PartKind } from '../domain/partName.js';
@@ -50,6 +50,8 @@ function appErrors(name: string, body: UiPartBodies['apps'], parts: PartSource, 
 }
 
 function themeErrors(name: string, body: UiPartBodies['themes'], parts: PartSource, context: PartCheckContext): UiBuildError[] {
+    const version = versionProblems(body as unknown as LibraryJsonObject, 'themes');
+    if (version.length > 0) return version;
     if (!isJsonObject(body.tokens)) return [shapeError('themes', name, '$.tokens', 'needs an object of tokens')];
     if (body.overlays !== undefined && !isJsonObject(body.overlays)) return [shapeError('themes', name, '$.overlays', 'must be an object of overlays by name')];
     const themes = { ...parts.themes, [name]: body };
@@ -57,6 +59,8 @@ function themeErrors(name: string, body: UiPartBodies['themes'], parts: PartSour
 }
 
 function componentErrors(name: string, body: UiPartBodies['components'], parts: PartSource, context: PartCheckContext): UiBuildError[] {
+    const version = versionProblems(body as unknown as LibraryJsonObject, 'components');
+    if (version.length > 0) return version;
     if (!isNode(body.tree)) return [shapeError('components', name, '$.tree', 'must be a node with a "component" name')];
     if (!Array.isArray(body.exposes)) return [shapeError('components', name, '$.exposes', 'must be a list of { path, description }')];
     const components = { ...parts.components, [name]: body };
@@ -64,6 +68,8 @@ function componentErrors(name: string, body: UiPartBodies['components'], parts: 
 }
 
 function datasetErrors(name: string, body: UiPartBodies['data'], parts: PartSource): UiBuildError[] {
+    const version = versionProblems(body as unknown as LibraryJsonObject, 'data');
+    if (version.length > 0) return version;
     if (!isJsonObject(body.records)) return [shapeError('data', name, '$.records', 'must be an object of records by key')];
     if (body.model === undefined) {
         const notRecords = Object.keys(body.records).filter((key) => !isJsonObject(body.records[key]));
@@ -75,9 +81,96 @@ function datasetErrors(name: string, body: UiPartBodies['data'], parts: PartSour
         const near = nearestNames(body.model, Object.keys(parts.models ?? {}));
         return [shapeError('data', name, '$.model', `the owner has no model "${body.model}"; nearest names: ${near.length > 0 ? near.join(', ') : '(none)'}`)];
     }
-    return Object.entries(body.records).flatMap(([key, record]) =>
-        checkRecord(model, record as LibraryJsonValue, key).map((error) => ({ ...error, statePath: `$.records.${key}` }))
-    );
+    if (model.composes !== undefined) return [shapeError('data', name, '$.model', `"${body.model}" is a composed model, whose records are computed on read and never stored`)];
+    const resolved = resolveModel(model, (target) => (localPartName(target) === undefined ? undefined : parts.models?.[localPartName(target) as string]));
+    if (resolved.model === undefined) return resolved.errors.map((error) => ({ ...error, statePath: '$.model' }));
+    const fit = resolved.model;
+    const sensitive = sensitiveFields(fit);
+    return Object.entries(body.records).flatMap(([key, record]) => [
+        ...checkRecord(fit, record as LibraryJsonValue, key, { references: parts.references ?? {} }).map((error) => ({ ...error, statePath: `$.records.${key}` })),
+        // a dataset's records are synced to every reader, so a sensitive value never sits in them
+        ...sensitive
+            .filter((field) => isJsonObject(record) && Object.hasOwn(record, field) && record[field] !== null)
+            .map((field) => ({ ...buildError('SUI-MODEL-SENSITIVE', { path: `$.records.${key}.${field}`, key, name: field }), statePath: `$.records.${key}.${field}` }))
+    ]);
+}
+
+/**
+ * Warnings for the parts a model or a lens names that the owner has none of (`SUI-MODEL-REFERENCE`,
+ * `SUI-LENS-REFERENCE`), with the nearest names. They never block a write: a bundle's parts are written one at a time,
+ * in any order
+ */
+function targetWarnings(kind: 'models' | 'lenses', targets: { models: string[]; references: string[] }, parts: PartSource): UiBuildError[] {
+    const code = kind === 'models' ? 'SUI-MODEL-REFERENCE' : 'SUI-LENS-REFERENCE';
+    const warnings: UiBuildError[] = [];
+    for (const [other, names, available] of [
+        ['model', targets.models, parts.models ?? {}],
+        ['reference set', targets.references, parts.references ?? {}]
+    ] as const) {
+        for (const name of names) {
+            if (Object.hasOwn(available, name)) continue;
+            const near = nearestNames(name, Object.keys(available));
+            warnings.push(buildError(code, { path: '$', target: `"${name}"${near.length > 0 ? ` (nearest: ${near.join(', ')})` : ''}`, other }));
+        }
+    }
+    return warnings;
+}
+
+/** A quantity field or a conversion that names a set without a dimension: a warning, since its units do not convert */
+function unitSetWarnings(names: readonly string[], parts: PartSource, kind: 'models' | 'lenses'): UiBuildError[] {
+    const code = kind === 'models' ? 'SUI-MODEL-REFERENCE' : 'SUI-LENS-REFERENCE';
+    return names
+        .filter((name) => parts.references?.[name] !== undefined && parts.references[name]?.dimension === undefined)
+        .map((name) => buildError(code, { path: '$', target: `"${name}" as a unit set`, other: 'unit set with a dimension' }));
+}
+
+function modelErrors(name: string, body: UiPartBodies['models'], parts: PartSource): UiBuildError[] {
+    const read = readModel(body as unknown as LibraryJsonValue);
+    if (read.model === undefined) return read.errors;
+    const units = [read.model.fields, ...Object.values(read.model.subtypes ?? {}).map((subtype) => subtype.fields)]
+        .flatMap((fields) => Object.values(fields))
+        .flatMap((field) => (field.type === 'quantity' ? [localPartName(field.units)] : []))
+        .filter((name): name is string => name !== undefined);
+    const warnings = [...targetWarnings('models', modelTargets(read.model), parts), ...unitSetWarnings(units, parts, 'models')];
+    for (const source of Object.values(read.model.composes ?? {})) {
+        if (parts.datasets?.[source.dataset] === undefined) warnings.push(buildError('SUI-MODEL-REFERENCE', { path: '$.composes', target: `"${source.dataset}"`, other: 'dataset' }));
+    }
+    if (read.model.composes !== undefined) {
+        const own = (local: string | undefined) => (local !== undefined && Object.hasOwn(parts.models ?? {}, local) ? parts.models?.[local] : undefined);
+        const sourceErrors = composedSourceProblems(read.model, {
+            model: (target) => {
+                const found = own(localPartName(target));
+                return found === undefined ? undefined : resolveModel(found, (next) => own(localPartName(next))).model;
+            },
+            datasetModel: (dataset) => (Object.hasOwn(parts.datasets ?? {}, dataset) ? (parts.datasets?.[dataset]?.model ?? null) : undefined)
+        });
+        if (sourceErrors.length > 0) return [...sourceErrors, ...warnings];
+    }
+    if (read.model.extends === undefined || localPartName(read.model.extends) === undefined) return warnings;
+    // a base the owner has: the chain must end; one it has not is a warning above
+    const own = read.model;
+    const resolved = resolveModel(own, (target) => {
+        const local = localPartName(target);
+        if (local === undefined) return undefined;
+        return local === name ? own : parts.models?.[local];
+    });
+    // a missing base is a warning above; any other failure blocks the write
+    if (resolved.failure !== undefined && resolved.failure !== 'missing') return [...resolved.errors, ...warnings];
+    const baseName = localPartName(own.extends) as string;
+    const base = parts.models?.[baseName];
+    const baseModel = base === undefined ? undefined : resolveModel(base, (target) => parts.models?.[localPartName(target) ?? '']).model;
+    if (baseModel !== undefined && !isSubstitute(baseModel, own)) {
+        const lensed = Object.values(parts.lenses ?? {}).some((lens) => localPartName(lens.from) === name && localPartName(lens.to) === baseName);
+        if (!lensed) warnings.push(buildError('SUI-MODEL-SUBSTITUTE', { path: '$.extends', target: `"${baseName}"` }));
+    }
+    return warnings;
+}
+
+function lensErrors(body: UiPartBodies['lenses'], parts: PartSource): UiBuildError[] {
+    const read = readLens(body as unknown as LibraryJsonValue);
+    if (read.lens === undefined) return read.errors;
+    const targets = lensTargets(read.lens);
+    return [...targetWarnings('lenses', targets, parts), ...unitSetWarnings(targets.references, parts, 'lenses')];
 }
 
 /** The file-like path a pattern part's errors name, as a library pattern's name its file */
@@ -103,7 +196,8 @@ function patternErrors(name: string, body: UiPartBodies['patterns'], parts: Part
 }
 
 /**
- * The errors of one part on its own. Apps, logic modules and models have readers in the library; a theme and a
+ * The errors of one part on its own. Apps, logic modules, models, reference sets and lenses have readers in the library
+ * (a model or a lens also warns of the parts it names that the owner lacks); a theme and a
  * component are checked as a probe app that uses them would be, keeping only the errors the part holds; a dataset's
  * records are checked against its model, each error at `$.records.{key}`; a pattern as the library build checks one
  */
@@ -116,7 +210,11 @@ export function partErrors<K extends PartKind>(kind: K, name: string, body: UiPa
         case 'logic':
             return readModule(body as unknown as LibraryJsonValue).errors;
         case 'models':
-            return readModel(body as unknown as LibraryJsonValue).errors;
+            return modelErrors(name, body as UiPartBodies['models'], parts);
+        case 'references':
+            return readReference(body as unknown as LibraryJsonValue).errors;
+        case 'lenses':
+            return lensErrors(body as UiPartBodies['lenses'], parts);
         case 'data':
             return datasetErrors(name, body as UiPartBodies['data'], parts);
         case 'components':

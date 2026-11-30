@@ -49,6 +49,7 @@ import { WriteIcons } from '../application/use-cases/WriteIcons.js';
 import { WriteLocale } from '../application/use-cases/WriteLocale.js';
 import { WriteNodes } from '../application/use-cases/WriteNodes.js';
 import { WritePart } from '../application/use-cases/WritePart.js';
+import { ApplyLens, ReadComposed, ReleasePart, SearchParts, WriteLibraryPart } from '../application/use-cases/LibraryParts.js';
 import { WritePersonData } from '../application/use-cases/WritePersonData.js';
 import type { UsageSource } from '../application/UsageIndex.js';
 import { msSince } from '../infrastructure/msSince.js';
@@ -107,6 +108,11 @@ export interface UiBuilderUseCases {
     readonly createTheme: CreateTheme;
     readonly writeTheme: WriteTheme;
     readonly writeModel: WriteModel;
+    readonly writeLibraryPart: WriteLibraryPart;
+    readonly applyLens: ApplyLens;
+    readonly releasePart: ReleasePart;
+    readonly searchParts: SearchParts;
+    readonly readComposed: ReadComposed;
     readonly writeLogic: WriteLogic;
     readonly writeComposed: WriteComposed;
     readonly writePattern: WritePattern;
@@ -154,6 +160,11 @@ export function createUiBuilderUseCases(ports: UiBuilderPorts, options: UiBuilde
         createTheme: new CreateTheme(parts, writePart, validator, patterns, report),
         writeTheme: new WriteTheme(parts, writePart, validator, catalog, report),
         writeModel: new WriteModel(parts, parts, writePart, report),
+        writeLibraryPart: new WriteLibraryPart(parts, writePart, report),
+        applyLens: new ApplyLens(parts, report),
+        releasePart: new ReleasePart(parts, writePart, report),
+        searchParts: new SearchParts(parts),
+        readComposed: new ReadComposed(parts, report),
         writeLogic: new WriteLogic(parts, validator, writePart, report),
         writeComposed: new WriteComposed(parts, writePart, catalog, report),
         writePattern: new WritePattern(parts, writePart, patterns, report),

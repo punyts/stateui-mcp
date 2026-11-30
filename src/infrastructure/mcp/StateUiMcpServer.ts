@@ -23,6 +23,7 @@ import { buildServerInstructions, START_HERE } from './instructions.js';
 import { createLiveTools } from './liveTools.js';
 import { createNodeTools } from './nodeTools.js';
 import { createThemeTools } from './themeTools.js';
+import { createLibraryTools } from './libraryTools.js';
 import { createModelTools } from './modelTools.js';
 import { createDataTools } from './dataTools.js';
 import { createLogicTools } from './logicTools.js';
@@ -84,6 +85,7 @@ export function createStateUiTools(dependencies: StateUiToolDependencies): reado
         ...createNodeTools(useCases),
         ...createThemeTools(useCases, dependencies.presets ?? []),
         ...createModelTools(useCases),
+        ...createLibraryTools(useCases),
         ...createDataTools(useCases),
         ...createLogicTools(useCases),
         ...createComposedTools(useCases),

@@ -8,6 +8,8 @@ const SOURCE_KEYS: Partial<Record<PartKind, keyof PartSource>> = {
     themes: 'themes',
     logic: 'modules',
     models: 'models',
+    references: 'references',
+    lenses: 'lenses',
     data: 'datasets',
     components: 'components'
 };

@@ -71,6 +71,8 @@ export async function assembleInstance(parts: UiPartRepository, app: UiPart<'app
     const bindings: Record<string, InstanceBinding> = {};
     const test = ownerOfTestPerson(key.person) !== undefined;
     for (const [name, binding] of Object.entries(app.body.uses?.data ?? {})) {
+        // a composed binding is computed when the app is assembled, and never stored
+        if (!('dataset' in binding) && binding.scope === 'composed') continue;
         if (!('dataset' in binding)) bindings[name] = { scope: 'person', model: binding.model };
         else if (!test) bindings[name] = { scope: 'shared', dataset: binding.dataset };
         else {

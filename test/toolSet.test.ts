@@ -19,6 +19,9 @@ const READ_ONLY_TOOLS = Object.freeze([
     'ui_get',
     'ui_validate',
     'ui_data_query',
+    'ui_lens_apply',
+    'ui_parts_search',
+    'ui_model_records',
     'ui_state_get',
     'ui_events_read',
     'ui_logic_trace',
@@ -44,7 +47,7 @@ const RUN_TIME_TOOLS = Object.freeze([
 ]);
 
 /** The owner's data tools, which work at build time (seed data) and at run time (corrections) */
-const DATA_TOOLS = Object.freeze(['ui_data_write', 'ui_data_query']);
+const DATA_TOOLS = Object.freeze(['ui_data_write', 'ui_data_query', 'ui_model_records']);
 
 /** The guide tool, whose description starts with Guide: (it is neither build time nor run time) */
 const GUIDE_TOOL = 'ui_guide';
@@ -66,12 +69,12 @@ afterEach(async () => {
 });
 
 describe('the registered tools', () => {
-    it('should be exactly EXPECTED_TOOLS, the 36 tools of the design and ui_guide', async () => {
+    it('should be exactly EXPECTED_TOOLS, the tools of the design, ui_guide and the library part tools', async () => {
         // Act
         const { tools } = await harness.client.listTools();
 
         // Assert
-        expect(EXPECTED_TOOLS).toHaveLength(38);
+        expect(EXPECTED_TOOLS).toHaveLength(44);
         expect(tools.map((tool) => tool.name).sort()).toEqual([...EXPECTED_TOOLS].sort());
         expect(EXPECTED_TOOLS).toContain('ui_patterns_search');
         expect(EXPECTED_TOOLS).toContain('ui_pattern_write');

@@ -47,6 +47,8 @@ export type WritePartResult =
           readonly moreApps: number;
           /** With a model write: the datasets of that model whose records no longer fit */
           readonly datasetWarnings: readonly DatasetWarning[];
+          /** The part's own warnings: parts it names that the owner has none of, an extension without its lens */
+          readonly partWarnings: readonly UiBuildError[];
       }
     /** The part's own errors; nothing was written */
     | { readonly kind: 'invalid'; readonly errors: readonly UiBuildError[] }
@@ -74,7 +76,9 @@ export class WritePart {
 
     async execute<K extends PartKind>(input: WritePartInput<K>): Promise<WritePartResult> {
         const { kind, name, body } = input;
-        const own = await loadPartSource(this.parts, partReferences(kind, body));
+        // an extension's check looks for a lens from it to its base, which its body cannot name
+        const lenses = kind === 'models' && (body as UiPartBodies['models']).extends !== undefined ? (await this.parts.list('lenses')).map((lens) => ({ kind: 'lenses' as const, name: lens.name })) : [];
+        const own = await loadPartSource(this.parts, [...partReferences(kind, body), ...lenses]);
         const errors = this.validator.validatePart(kind, name, body, own);
         if (!isValid(errors)) {
             this.report.info('Part write', { kind, name, outcome: 'invalid', errorCount: errors.filter(isBlockingError).length });
@@ -103,7 +107,8 @@ export class WritePart {
             brokenApps: broken.length,
             brokenDatasets: datasetWarnings.length
         });
-        return { kind: 'written', revision: written.revision, warnings, moreApps: broken.length - warnings.length, datasetWarnings };
+        const partWarnings = errors.filter((error) => !isBlockingError(error));
+        return { kind: 'written', revision: written.revision, warnings, moreApps: broken.length - warnings.length, datasetWarnings, partWarnings };
     }
 
     private async store<K extends PartKind>(input: WritePartInput<K>): Promise<WritePartResult | { readonly kind: 'written'; readonly revision: number }> {
