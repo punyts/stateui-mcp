@@ -1,6 +1,37 @@
 # Changelog
 
 ## Unreleased
+- **Seed owners follow their seed.** `installStarters` takes `seedOwner`, and `StatenetPartRepository.installSeed`
+  and `IndexedUiPartRepository.installSeed` take `{ update }` (`SeedInstallOptions`): a seed owner that holds parts
+  reads its seed at each start and gets every namespace that differs replaced in one batch (statenet's `installSeed`
+  `update`), each release at the revision it lands at; a person's owner is still installed once. `installSeedOwners`
+  installs this way. Test: `test/library.test.ts`, "should replace the parts of a seed owner whose seed changed, each
+  release at the revision it lands at" and "should leave a seed owner that holds its seed as it is".
+- **The part index is rebuilt as one change.** `PartNamespaces` writes the entries a rebuild adds and removes as one
+  replace of `<owner>/system/parts`, not one durable write per part (311 for the library). Covered by the part store
+  tests and `test/library.test.ts`.
+- **The library is built from the repo and installed in its seed owner** (docs/design/statenet-library.md,
+  docs/design/statenet-seed.md). `npm run library:build` (`scripts/buildLibrarySeed.mjs`) writes the universal and
+  common bundles of `scripts/library/` (`universal.mjs`, `common.mjs`, helpers in `lib.mjs`, the tool calls in
+  `author.mjs`) through the tools into a fresh owner, installs the committed `statenet/seed/4` into a second owner,
+  writes each part the bundles changed over it and releases it again (`ui_version`: the next version `planRelease`
+  gives; a new part 1.0.0; a dropped part deleted), and writes the seed with starter ids and the showcase's fixed time
+  (`BUILT_AT`, imported from `buildShowcase.mjs`), and `statenet/seed/4.digest.json` (`scripts/library/digest.mjs`: a
+  hash of the sources and one of the seed's files). `npm run library:check` builds it and compares each file as text.
+  A server started with the starters installs seed 4 at `LIBRARY_OWNER_ID` (`…0004`) beside its own owner, never as
+  copies (`installSeedOwners`, `SEED_OWNER_IDS`, `Services.installSeedOwner`, which runs a node of that owner over the
+  same storage for the install; `createStatenetParts` takes an `ownership` store), and brings it up to the seed at
+  each start. A seeded part's release is checked by statenet's install through `checkRelease`
+  (`seedReleaseProblem`): `@version` must be valid at revision 1 and its hash that of the content (`SeedPartError`
+  otherwise). The install's report reads "Installed seeds in the new workspace". Tests: `test/library.test.ts` (the
+  digest against the sources and the files, starter ids and hashes, no hash changed without a version against the
+  last commit, the install at the seed owner's addresses, an installed part plans as unchanged at 1.0.0, a release
+  whose hash does not fit refused).
+- **The functions topic lists the built-in functions.** `ui_guide` topic `functions` starts with every function a
+  logic expression calls by name (`LOGIC_FUNCTION_NAMES`: `count`, `round`, `lookup`, `countWhere`, `matches` and the
+  rest), before the operator's, and its intro tells the built-ins, called with no path, from the operator's functions,
+  called by path. Fix: agents found the built-ins only by trying them (stateui-mcp-kinks.md). Test: `guide.test.ts`,
+  "should list every function the logic engine builds in, with or without the operator's".
 - **Every server answers the demo seed's `payment.charge` with a mock** (docs/design/statenet-seed.md, stage 2).
   `DEMO_PROCEDURES` (exported, with `PAYMENT_PROCEDURE`) is registered under a server's own procedures: it accepts any
   amount above zero with a made-up reference and reads nothing else. Tide & Timber's checkout sends only the amount,

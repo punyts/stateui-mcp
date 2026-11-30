@@ -1,0 +1,208 @@
+import { execFileSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { report as coreReport } from '@punyts/core';
+import { readSeed, SEED_OWNERS, seedDirOf, writeSeed } from '@punyts/statenet';
+import type { Seed } from '@punyts/statenet';
+import { partHash } from '@punyts/stateui-app/core';
+import type { JsonObject as LibraryJsonObject } from '@punyts/stateui-app/core';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LIBRARY_SEED_DIR, recordedDigest, seedFolderDigest, sourcesDigest } from '../scripts/library/digest.mjs';
+import { createServices } from '../src/config/createServices.js';
+import { installSeedOwners, LIBRARY_OWNER_ID } from '../src/config/seeds.js';
+import { starterId } from '../src/domain/starterId.js';
+import { createStateUiTools } from '../src/index.js';
+import { seedReleaseProblem } from '../src/infrastructure/statenet/StatenetPartRepository.js';
+import type { UseCaseReport } from '../src/application/ports/UseCaseReport.js';
+import { inMemoryHarness, silentReport, tempData } from './helpers.js';
+import type { TempData } from './helpers.js';
+
+/** The stored state and revision of a namespace in a data directory's file storage */
+async function storedNamespace(dataDir: string, address: string): Promise<{ revision: number; state: Record<string, unknown> }> {
+    return JSON.parse(await readFile(join(dataDir, 'state', address.split('/').join('.'), 'namespace.json'), 'utf8')) as { revision: number; state: Record<string, unknown> };
+}
+
+/** Installs the seed owners into a data directory, as the server does when it starts */
+async function installOwners(dataDir: string, report: UseCaseReport = silentReport, owners?: ReadonlyArray<readonly [string, string]>): Promise<boolean> {
+    const services = createServices({ dataDir, report: silentReport, origin: () => 'http://127.0.0.1' });
+    try {
+        return await installSeedOwners(services, report, owners);
+    } finally {
+        await services.authorities.close();
+    }
+}
+
+/**
+ * The seed files of the last commit of statenet that has them, by namespace path, read with one `git cat-file`; none
+ * when git or the commit is not there (a package installed without its repo)
+ */
+function committedFiles(dir: string, paths: readonly string[]): Map<string, string> {
+    const files = new Map<string, string>();
+    let root: string;
+    let prefix: string;
+    try {
+        root = execFileSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
+        prefix = execFileSync('git', ['-C', dir, 'rev-parse', '--show-prefix'], { encoding: 'utf8' }).trim();
+    } catch {
+        return files;
+    }
+    const input = paths.map((path) => `HEAD:${prefix}${path}.json
+`).join('');
+    const output = execFileSync('git', ['-C', root, 'cat-file', '--batch'], { input, maxBuffer: 256 * 1024 * 1024 });
+    let at = 0;
+    for (const path of paths) {
+        const lineEnd = output.indexOf(10, at);
+        const header = output.subarray(at, lineEnd).toString('utf8');
+        at = lineEnd + 1;
+        if (header.endsWith(' missing')) continue;
+        const size = Number(header.split(' ')[2]);
+        files.set(path, output.subarray(at, at + size).toString('utf8'));
+        at += size + 1;
+    }
+    return files;
+}
+
+describe('the library seed', () => {
+    it('should be the build of the library sources as they are (npm run library:build after changing them)', async () => {
+        // Act
+        const recorded = await recordedDigest();
+        const sources = await sourcesDigest();
+        const files = await seedFolderDigest();
+
+        // Assert
+        expect(recorded, 'the digest beside the seed').toBeDefined();
+        expect(sources, 'scripts/library changed since the seed was built').toBe(recorded?.sources);
+        expect(files, 'the seed changed since it was built').toBe(recorded?.seed);
+    });
+
+    it('should give every part its starter id and a release whose hash is that of its content', async () => {
+        // Act
+        const seed = await readSeed(seedDirOf(SEED_OWNERS.library));
+
+        // Assert
+        expect(seed.length).toBeGreaterThan(300);
+        for (const namespace of seed) {
+            const header = namespace.state['@part'] as { id: string; kind: string };
+            expect(header.id, namespace.path).toBe(starterId(`${header.kind}/${namespace.path.split('/')[1]}`));
+            expect(namespace.state['@version'], namespace.path).toEqual({ version: expect.any(String), hash: expect.any(String) });
+            expect(seedReleaseProblem(namespace), namespace.path).toBeUndefined();
+        }
+    });
+
+    it('should change no committed hash without a new version', async () => {
+        // Arrange
+        const seed = await readSeed(LIBRARY_SEED_DIR);
+
+        // Act
+        const committed = committedFiles(LIBRARY_SEED_DIR, seed.map((namespace) => namespace.path));
+
+        // Assert
+        for (const namespace of seed) {
+            const text = committed.get(namespace.path);
+            if (text === undefined) continue;
+            const was = (JSON.parse(text) as { '@version'?: { version: string; hash: string } })['@version'];
+            const now = namespace.state['@version'] as { version: string; hash: string };
+            if (was !== undefined && was.hash !== now.hash) expect(now.version, namespace.path).not.toBe(was.version);
+        }
+    });
+});
+
+describe('installSeedOwners', () => {
+    let data: TempData;
+
+    beforeEach(async () => {
+        data = await tempData();
+    });
+
+    afterEach(async () => {
+        await data.cleanup();
+    });
+
+    it("should install the library at its seed owner's addresses, not in the server's owner, each release at the revision it landed at", async () => {
+        // Act
+        const installed = await installOwners(data.dir);
+        const stored = await storedNamespace(data.dir, `${LIBRARY_OWNER_ID}/model/universal--role--role`);
+        const harness = await inMemoryHarness(data.dir);
+        const own = await harness.services.parts.list('models');
+        await harness.close();
+
+        // Assert
+        expect(installed).toBe(true);
+        expect(stored.revision).toBe(1);
+        expect(stored.state['@version']).toEqual({ version: '1.0.0', hash: expect.any(String), revision: 1 });
+        expect(own).toEqual([]);
+    }, 60_000);
+
+    it('should plan an installed part as unchanged at 1.0.0, so the release names the installed body', async () => {
+        // Arrange
+        await installOwners(data.dir);
+        const services = createServices({ dataDir: data.dir, report: silentReport, origin: () => 'http://127.0.0.1', ownerId: LIBRARY_OWNER_ID });
+        const version = createStateUiTools(services).find((tool) => tool.name === 'ui_version');
+        if (version === undefined) throw new Error('No ui_version');
+
+        // Act
+        const plan = await version.run({ kind: 'models', name: 'universal--role--role' });
+        await services.authorities.close();
+
+        // Assert
+        expect(plan.isError).toBeFalsy();
+        expect(plan.body).toMatchObject({ version: '1.0.0', unchanged: true, revision: 1 });
+    }, 60_000);
+
+    it('should leave a seed owner that holds its seed as it is', async () => {
+        // Arrange
+        await installOwners(data.dir);
+
+        // Act
+        const again = await installOwners(data.dir);
+
+        // Assert
+        expect(again).toBe(false);
+        expect((await storedNamespace(data.dir, `${LIBRARY_OWNER_ID}/model/universal--role--role`)).revision).toBe(1);
+    }, 60_000);
+
+    it('should replace the parts of a seed owner whose seed changed, each release at the revision it lands at', async () => {
+        // Arrange
+        const seed = await readSeed(seedDirOf(SEED_OWNERS.library));
+        const part = seed.find((namespace) => namespace.path === 'reference/universal--collection--sort-direction');
+        const other = seed.find((namespace) => namespace.path === 'model/universal--role--role');
+        if (part === undefined || other === undefined) throw new Error('No sort direction set or role');
+        const dir = join(data.dir, 'seed');
+        await writeSeed(dir, [part, other]);
+        await installOwners(join(data.dir, 'data'), silentReport, [[LIBRARY_OWNER_ID, dir]]);
+        const state: Record<string, unknown> = { ...part.state, summary: 'The direction a collection is sorted in, up or down' };
+        const { '@version': _stamp, ...content } = state;
+        const { '@part': _header, ...body } = content;
+        const hash = partHash('references', body as LibraryJsonObject);
+        await writeSeed(dir, [{ path: part.path, state: { ...content, '@version': { version: '1.0.1', hash } } as Seed[number]['state'] }, other]);
+
+        // Act
+        const updated = await installOwners(join(data.dir, 'data'), silentReport, [[LIBRARY_OWNER_ID, dir]]);
+        const changed = await storedNamespace(join(data.dir, 'data'), `${LIBRARY_OWNER_ID}/${part.path}`);
+        const kept = await storedNamespace(join(data.dir, 'data'), `${LIBRARY_OWNER_ID}/${other.path}`);
+
+        // Assert
+        expect(updated).toBe(true);
+        expect(changed.revision).toBe(2);
+        expect(changed.state['summary']).toBe('The direction a collection is sorted in, up or down');
+        expect(changed.state['@version']).toEqual({ version: '1.0.1', hash, revision: 2 });
+        expect(kept.revision).toBe(1);
+    }, 60_000);
+
+    it("should refuse a seeded release whose hash is not its content's, report it and install nothing", async () => {
+        // Arrange
+        const part = (await readSeed(seedDirOf(SEED_OWNERS.library))).find((namespace) => namespace.path === 'reference/universal--collection--sort-direction');
+        if (part === undefined) throw new Error('No sort direction set');
+        const dir = join(data.dir, 'seed');
+        await writeSeed(dir, [{ path: part.path, state: { ...part.state, summary: 'Changed after its release' } }]);
+        const errors = vi.spyOn(coreReport, 'error').mockImplementation(() => undefined);
+
+        // Act
+        const installed = await installOwners(join(data.dir, 'data'), silentReport, [[LIBRARY_OWNER_ID, dir]]);
+
+        // Assert
+        expect(installed).toBe(false);
+        expect(errors.mock.calls.map((args) => String(args[1]))).toEqual([expect.stringContaining('has a release whose hash is not that of its content')]);
+        errors.mockRestore();
+    });
+});

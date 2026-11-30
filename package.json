@@ -25,6 +25,8 @@
         "test": "vitest run",
         "showcase:build": "node scripts/buildShowcase.mjs",
         "demo:build": "node scripts/buildDemoSeed.mjs",
+        "library:build": "node scripts/buildLibrarySeed.mjs",
+        "library:check": "node scripts/buildLibrarySeed.mjs --check",
         "start": "node dist/cli.js",
         "statenet": "statenet --data-dir ./statenet-data --allow-origin http://127.0.0.1:5180 --allow-origin http://localhost:5180",
         "view": "vite --config view/vite.config.ts",

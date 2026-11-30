@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createMemoryEpochStorage, createMemoryOwnershipStore } from '@punyts/state-sync/authority';
-import type { Authority, EpochStorage, GrantContext, RequestOptions } from '@punyts/state-sync/authority';
+import type { Authority, EpochStorage, GrantContext, OwnershipStore, RequestOptions } from '@punyts/state-sync/authority';
 import { createLocalNode } from '@punyts/statenet';
 import type { LocalNode } from '@punyts/statenet';
 import type { PartNode } from '../application/ports/PartNode.js';
@@ -17,6 +17,8 @@ export interface StatenetPartsOptions {
     readonly owners?: OwnerNames;
     /** Where the namespaces are saved; in memory by default */
     readonly storage?: EpochStorage;
+    /** Who holds which namespace under which epoch; in memory by default */
+    readonly ownership?: OwnershipStore;
     readonly newId?: () => string;
     readonly now?: () => Date;
     /** Checks the datasets' sessions */
@@ -24,7 +26,10 @@ export interface StatenetPartsOptions {
     readonly requests?: RequestOptions;
 }
 
-/** The part storage of an owner on a node of its own, for tests: what `createServices` builds without a statenet */
+/**
+ * The part storage of an owner on a node of its own: what `createServices` builds without a statenet, for tests, seed
+ * builds and the install of a seed owner beside the server's own owner
+ */
 export interface StatenetParts {
     readonly parts: StatenetPartRepository;
     readonly namespaces: PartNamespaces;
@@ -58,7 +63,7 @@ export function createStatenetParts(options: StatenetPartsOptions = {}): Statene
     };
     const local = createLocalNode({
         storage,
-        ownership: createMemoryOwnershipStore(),
+        ownership: options.ownership ?? createMemoryOwnershipStore(),
         host: { authority: host, release: (address) => (datasets.datasetAt(address) !== undefined ? datasets.release(address) : namespaces.release(address)) }
     });
     const owner = owners.of(ownerId);

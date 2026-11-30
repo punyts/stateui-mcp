@@ -20,3 +20,12 @@ export class SeedPartError extends Error {
         this.name = 'SeedPartError';
     }
 }
+
+/** How a seed is installed */
+export interface SeedInstallOptions {
+    /**
+     * The owner is the seed's own (a seed owner such as the library, never a person's or an org's): it is installed even
+     * when it holds parts, and the namespaces that differ from the seed are replaced, so a changed seed reaches it
+     */
+    readonly update?: boolean;
+}

@@ -1,0 +1,1413 @@
+// The `universal` scope: what every domain uses (statenet-library.md). Template models name a {param} the taker fills.
+import { F, values, dated, fitsAll, partName, statusFlow, transitions, datesOrdered, tableScreen, path, str, columns,
+    streamField, keyRules } from './lib.mjs';
+
+const openKey = (label) => F.str(label,
+    { description: 'Kept by the logic so a guard can find a duplicate; empty once the record ends' });
+
+const S = 'universal';
+const n = (subject, name) => partName(S, subject, name);
+const party = 'common--party--party';
+
+function bundle(subject, def) {
+    return { scope: S, subject, key: `${S}.${subject}`, fits: fitsAll, preview: n(subject, 'preview'), ...def };
+}
+
+// ---- collection: the generic screens over any model
+const collection = bundle('collection', {
+    title: 'Collection screens',
+    sources: ['schema.org (field kinds)'],
+    references: [{ name: n('collection', 'sort-direction'), summary: 'The direction a collection is sorted in',
+        values: values({ asc: 'Ascending', desc: 'Descending' }) }],
+    models: [
+        {
+            name: n('collection', 'view-state'),
+            summary: 'How a person is looking at a collection: its page, filter, sort and grouping',
+            purposes: ['remember the page and filter of a list', 'sort and group the records of a collection',
+                'page through a long list'],
+            fields: {
+                page: F.int('Page', { default: 1, validators: { range: { min: 1 } } }),
+                pageSize: F.int('Page size', { default: 25, validators: { range: { min: 1, max: 500 } } }),
+                filter: F.str('Filter', { default: '' }), sortBy: F.str('Sort by'),
+                sortDir: F.code(n('collection', 'sort-direction'), 'Sort direction', { default: 'asc' }),
+                groupBy: F.str('Group by')
+            }
+        },
+        {
+            name: n('collection', 'sample-record'),
+            summary: 'A plain record with a title, a description, a status and an amount, the shape the generic screens show',
+            purposes: ['try a list, detail or form screen', 'sample records for a collection screen',
+                'stand in for any model'],
+            fields: { title: F.str('Title', { required: true }), description: F.str('Description'),
+                status: F.str('Status'), amount: F.num('Amount'), updated: F.date('Updated') }
+        }
+    ],
+    data: [
+        { binding: 'records', dataset: n('collection', 'sample-records'), model: n('collection', 'sample-record'),
+            records: {
+            r1: { title: 'Quarterly report', description: 'Figures for the third quarter', status: 'open', amount: 1200,
+                updated: '2026-10-02' },
+            r2: { title: 'Supplier review', description: 'Scorecard for the main suppliers', status: 'done',
+                amount: 340, updated: '2026-09-18' },
+            r3: { title: 'Office move', description: 'Plan the move to the second floor', status: 'active',
+                amount: 5600, updated: '2026-11-04' },
+            r4: { title: 'Safety training', description: 'Annual training for every team', status: 'waiting',
+                amount: 800, updated: '2026-11-20' }
+        } },
+        { binding: 'view', dataset: n('collection', 'sample-view'), model: n('collection', 'view-state'),
+            records: { main: { page: 1, pageSize: 25, filter: '' } } }
+    ],
+    logic: [{
+        name: n('collection', 'logic'), needs: { view: { model: n('collection', 'view-state') } },
+        units: { 'rules.firstPageOnFilter': { when: { path: '$.data.view.{id}.filter' },
+            do: [{ command: 'set', target: '$.data.view.{id}.page', value: 1 }] } }
+    }],
+    patterns: [
+        { name: n('collection', 'table-list'),
+            summary: 'Records in a sortable table with a search box and an add button',
+            purposes: ['list records in a table', 'search and sort a collection', 'browse every record of a model',
+                'admin list of records'],
+            ...tableScreen({ id: 'tableList', title: 'Records', records: '$.data.records',
+                cols: { title: 'Title', status: 'Status',
+                    amount: ['Amount', 'amount', { align: 'end', format: 'number' }], updated: 'Updated' } }) },
+        { name: n('collection', 'card-list'), summary: 'Records as a grid of cards with a title and a description',
+            purposes: ['show records as cards', 'browse a collection visually', 'grid of record cards'],
+            tree: { component: 'panel', _title: 'Records',
+                children: { grid: { component: 'recordGrid', '<-records': '$.data.records',
+                    row: { component: 'card', '<-_title': '$row.title', '<-_subtitle': '$row.status',
+                        children: { text: { component: 'text', muted: true, '<-_text': '$row.description' } } } } } },
+            params: { title: str('Records', ['_title'], 'The heading'),
+                records: path('$.data.records', ['children.grid.<-records'], 'The records shown as cards') },
+            slots: { card: { path: 'children.grid.row.children',
+                description: 'More content on each card, linked to $row fields' } } },
+        { name: n('collection', 'detail'), summary: 'One record read as terms and values, picked from a list beside it',
+            purposes: ['see the details of one record', 'read a record before editing it', 'detail view of a record'],
+            tree: { component: 'panel', _title: 'Details',
+                layout: { type: 'grid', cols: 3, collapseBelow: 'md', gap: 'lg' }, children: {
+                list: { component: 'list', placement: { span: 1 }, selectable: 'single', divided: true,
+                    '<-items': '$.data.records', row: { component: 'text', '<-_text': '$row.title' } },
+                view: { component: 'panel', bordered: true, placement: { span: 2 }, _title: 'Record',
+                    children: { terms: { component: 'descriptionList', '<-record': '#list.current',
+                        items: { title: { _term: 'Title', field: 'title' },
+                            description: { _term: 'Description', field: 'description' },
+                            status: { _term: 'Status', field: 'status' },
+                            amount: { _term: 'Amount', field: 'amount', format: 'number' } } } } }
+            } },
+            params: { title: str('Details', ['_title'], 'The heading'),
+                records: path('$.data.records', ['children.list.<-items'], 'The records to pick from') },
+            slots: { terms: { path: 'children.view.children',
+                description: 'The views of the picked record, linked to #list.current' } } },
+        { name: n('collection', 'form'), summary: 'A form that edits one record, with save and cancel',
+            purposes: ['edit the fields of a record', 'add a new record with a form', 'record form with validation'],
+            tree: { component: 'panel', _title: 'Edit record', children: { form: { component: 'form', children: {
+                title: { component: 'textField', _label: 'Title', required: true,
+                    '<-value': '$.data.records.r1.title' },
+                description: { component: 'textareaField', _label: 'Description', rows: 3,
+                    '<-value': '$.data.records.r1.description' },
+                amount: { component: 'numberField', _label: 'Amount', '<-value': '$.data.records.r1.amount' },
+                updated: { component: 'dateField', _label: 'Updated', '<-value': '$.data.records.r1.updated' }
+            },
+            actions: { component: 'toolbar', align: 'end',
+                children: { cancel: { component: 'button', variant: 'ghost', _title: 'Cancel' },
+                    save: { component: 'button', _title: 'Save',
+                        on: { press: { command: 'submit', target: '$parent' } } } } } } } },
+            params: { title: str('Edit record', ['_title'], 'The heading') },
+            slots: { fields: { path: 'children.form.children',
+                description: 'The fields of the form, each linked to a field of the record' } } },
+        { name: n('collection', 'bulk-edit'),
+            summary: 'A table with several rows picked and actions over the picked rows',
+            purposes: ['change many records at once', 'archive or delete several records',
+                'bulk actions over a selection'],
+            tree: { component: 'panel', _title: 'Bulk edit', children: {
+                bar: { component: 'actionBar', '<-selected': '#bulkTable.selected',
+                    actions: { archive: { _label: 'Archive', icon: 'archive' },
+                        remove: { _label: 'Delete', icon: 'trash', tone: 'danger' } } },
+                table: { component: 'table', '@id': 'bulkTable', selectable: 'multi', '<-items': '$.data.records',
+                    columns: columns({ title: 'Title', status: 'Status', updated: 'Updated' }) }
+            } },
+            params: { title: str('Bulk edit', ['_title'], 'The heading'),
+                records: path('$.data.records', ['children.table.<-items'], 'The records to edit') },
+            slots: { actions: { path: 'children.bar.actions', description: 'The actions over the picked rows' } } },
+        { name: n('collection', 'import-export'),
+            summary: 'Import records from a CSV or JSON file and export them again',
+            purposes: ['import records from a CSV file', 'export a collection as CSV or JSON',
+                'upload a spreadsheet of records'],
+            tree: { component: 'panel', _title: 'Import and export',
+                layout: { type: 'grid', cols: 2, collapseBelow: 'md', gap: 'lg' }, children: {
+                import: { component: 'panel', bordered: true, _title: 'Import',
+                    children: { file: { component: 'fileField', _label: 'CSV or JSON file',
+                        accept: ['.csv', '.json', 'text/csv', 'application/json'], maxFiles: 1 },
+                        note: { component: 'text', muted: true,
+                            _text: 'The first row of a CSV file names the fields. Records that do not fit the model are listed before anything is written.' } } },
+                export: { component: 'panel', bordered: true, _title: 'Export',
+                    children: { format: { component: 'segmented', _label: 'Format', value: 'csv',
+                        options: { csv: { _label: 'CSV' }, json: { _label: 'JSON' } } },
+                        go: { component: 'toolbar',
+                            children: { download: { component: 'button', icon: 'download',
+                                _title: 'Export records' } } } } }
+            } },
+            params: { title: str('Import and export', ['_title'], 'The heading') }, slots: {} },
+        { name: n('collection', 'empty-state'),
+            summary: 'What a collection shows before it has any record, with the first action',
+            purposes: ['show an empty list with a first step', 'invite the first record', 'nothing here yet screen'],
+            tree: { component: 'panel', _title: 'Records',
+                children: { empty: { component: 'emptyState', icon: 'folder-open', _title: 'No records yet',
+                    _text: 'Add the first record, or import a file of them.',
+                    actions: { component: 'toolbar', align: 'center',
+                        children: { add: { component: 'button', icon: 'plus', _title: 'Add a record' },
+                            import: { component: 'button', variant: 'outline', icon: 'upload',
+                                _title: 'Import' } } } } } },
+            params: { title: str('Records', ['_title'], 'The heading') },
+            slots: { actions: { path: 'children.empty.actions.children', description: 'The first actions' } } },
+        { name: n('collection', 'record-picker'), summary: 'Pick one record of a collection by typing part of its name',
+            purposes: ['pick a record from a long list', 'choose the record a field refers to',
+                'search and select one record'],
+            tree: { component: 'panel', _title: 'Pick a record',
+                children: { picker: { component: 'comboboxField', _label: 'Record', _placeholder: 'Type to search',
+                    optionValue: 'id', optionLabel: 'title', '<-options': '$.data.records' },
+                    picked: { component: 'descriptionList', '<-record': '#picker.value',
+                        items: { title: { _term: 'Picked', field: 'title' } } } } },
+            params: { title: str('Pick a record', ['_title'], 'The heading'),
+                records: path('$.data.records', ['children.picker.<-options'], 'The records to pick from') },
+            slots: {} }
+    ]
+});
+
+// ---- role
+const role = bundle('role', {
+    title: 'Roles',
+    sources: ['Silverston (ideas)', 'Hay (ideas)', 'Fowler, accountability (ideas)'],
+    references: [{ name: n('role', 'role-type'),
+        summary: 'Kinds of role a player takes; owners add their own under these',
+        purposes: ['say what part someone plays', 'kinds of responsibility'],
+        values: values({ participant: 'Participant', responsible: { label: 'Responsible', parent: 'participant' },
+            accountable: { label: 'Accountable', parent: 'participant' },
+            consulted: { label: 'Consulted', parent: 'participant' },
+            informed: { label: 'Informed', parent: 'participant' }, owner: 'Owner', contact: 'Contact' }) }],
+    models: [{ name: n('role', 'role'),
+        summary: 'A part a player takes on for a time: the player is the {player} model the taker names',
+        purposes: ['record who plays which role and when', 'roles with start and end dates',
+            'responsibilities of a person or thing'],
+        roleOf: '{player}',
+        fields: { roleType: F.code(n('role', 'role-type'), 'Role', { required: true }), note: F.str('Note'),
+            openSlot: openKey('Open slot') } }],
+    data: [{ binding: 'roles', dataset: n('role', 'sample-roles'), model: n('role', 'role'), records: {
+        r1: { player: 'ana', fromDate: '2025-02-01', roleType: 'owner', note: 'Owns the budget' },
+        r2: { player: 'ana', fromDate: '2024-06-01', thruDate: '2025-01-31', roleType: 'responsible' },
+        r3: { player: 'ben', fromDate: '2025-03-15', roleType: 'consulted' },
+        r4: { player: 'chen', fromDate: '2025-05-01', roleType: 'informed', note: 'Weekly summary' }
+    } }],
+    logic: [{ name: n('role', 'logic'), needs: { roles: { model: n('role', 'role') } }, units: {
+        ...Object.fromEntries(Object.entries(datesOrdered('roles')).map(([k, v]) => [`rules.${k}`, v])),
+        ...keyRules('roles', 'openSlot',
+            "$.data.roles.{id}.thruDate ? '' : $.data.roles.{id}.player + '>' + $.data.roles.{id}.roleType",
+            ['player', 'roleType', 'thruDate'], 'roles: one open role of a type per player')
+    } }],
+    patterns: [
+        { name: n('role', 'roles-panel'), summary: 'The roles a player holds, open and ended, on its detail screen',
+            purposes: ['list the roles of a person', 'roles panel on a detail screen', 'who is responsible for what'],
+            ...tableScreen({ id: 'rolesPanel', title: 'Roles', records: '$.data.roles', add: 'Add role',
+                cols: { roleType: 'Role', player: 'Player', fromDate: 'From', thruDate: 'Thru', note: 'Note' } }) },
+        { name: n('role', 'roles-by-player'),
+            summary: 'Roles grouped by the player that holds them, each with its dates',
+            purposes: ['see the roles of each person', 'role history by person', 'who held a role and when'],
+            ...tableScreen({ id: 'rolesByPlayer', title: 'Roles by player', records: '$.data.roles', add: false,
+                cols: { roleType: 'Role', fromDate: 'From', thruDate: 'Thru', note: 'Note' },
+                extra: { groupBy: 'player' } }) }
+    ]
+});
+
+// ---- relationship
+const relationship = bundle('relationship', {
+    title: 'Relationships',
+    sources: ['Silverston (ideas)', 'Hay (ideas)'],
+    references: [
+        { name: n('relationship', 'relationship-type'),
+            summary: 'Kinds of relationship between two records; each names its inverse in its description',
+            purposes: ['say how two things are related'],
+            values: values({ employs: { label: 'Employs', description: 'Inverse: employed by' },
+                supplies: { label: 'Supplies', description: 'Inverse: supplied by' },
+                partnerOf: { label: 'Partner of', description: 'Inverse: partner of' },
+                parentOf: { label: 'Parent of', description: 'Inverse: child of' },
+                memberOf: { label: 'Member of', description: 'Inverse: has member' },
+                dependsOn: { label: 'Depends on', description: 'Inverse: needed by' } }) },
+        { name: n('relationship', 'relationship-status'), summary: 'Whether a relationship holds',
+            values: values({ proposed: 'Proposed', active: 'Active', inactive: 'Inactive' }) }
+    ],
+    models: [{ name: n('relationship', 'relationship'),
+        summary: 'A dated relationship from one {from} record to one {to} record',
+        purposes: ['record how two records are related', 'relationships with start and end dates',
+            'network of related parties'],
+        relates: { from: '{from}', to: '{to}' },
+        fields: { relationshipType: F.code(n('relationship', 'relationship-type'), 'Relationship', { required: true }),
+            priority: F.int('Priority'),
+            status: F.code(n('relationship', 'relationship-status'), 'Status', { default: 'active' }) } }],
+    data: [
+        { binding: 'relationships', dataset: n('relationship', 'sample-relationships'),
+            model: n('relationship', 'relationship'), records: {
+            l1: { from: 'acme', to: 'ana', fromDate: '2023-01-09', relationshipType: 'employs', status: 'active' },
+            l2: { from: 'acme', to: 'ben', fromDate: '2024-04-01', relationshipType: 'employs', status: 'active' },
+            l3: { from: 'globex', to: 'acme', fromDate: '2022-07-01', relationshipType: 'supplies', status: 'active',
+                priority: 1 },
+            l4: { from: 'ana', to: 'chen', fromDate: '2025-01-01', relationshipType: 'partnerOf', status: 'proposed' }
+        } },
+        { binding: 'network', dataset: n('relationship', 'sample-network'), model: n('hierarchy', 'node'), records: {
+            acme: { label: 'Acme' }, ana: { label: 'Ana Ruiz', parent: 'acme' },
+            ben: { label: 'Ben Okafor', parent: 'acme' }, globex: { label: 'Globex', parent: 'acme' },
+            chen: { label: 'Chen Li', parent: 'ana' }
+        } }
+    ],
+    logic: [{ name: n('relationship', 'logic'), needs: { relationships: { model: n('relationship', 'relationship') } },
+        units: {
+        'rules.noSelfRelation': { when: { path: '$.data.relationships.{id}.to',
+            if: '$trigger === $.data.relationships.{id}.from' },
+            do: [{ command: 'reject', reason: 'relationships: a record does not relate to itself' }] },
+        ...Object.fromEntries(Object.entries(datesOrdered('relationships')).map(([k, v]) => [`rules.${k}`, v])),
+        'rules.relationshipFlow': statusFlow('relationships',
+            transitions(['proposed', 'active', 'inactive'], { inactive: ['active'] }))
+    } }],
+    patterns: [
+        { name: n('relationship', 'relationship-graph'),
+            summary: 'Related records as cards joined by lines, with the relationships listed beside',
+            purposes: ['see how records are connected', 'network of relationships', 'graph of who relates to whom'],
+            tree: { component: 'panel', _title: 'Relationships',
+                layout: { type: 'grid', cols: 3, collapseBelow: 'md', gap: 'lg' }, children: {
+                graph: { component: 'treeDiagram', placement: { span: 2 }, _label: 'Relationship graph',
+                    '<-nodes': '$.data.network', parentField: 'parent', linksShown: 'always',
+                    card: { component: 'card', padding: 'sm', '<-_title': '$row.label' } },
+                list: { component: 'list', placement: { span: 1 }, divided: true, '<-items': '$.data.relationships',
+                    row: { component: 'text', '<-_text': '$row.relationshipType' } }
+            } },
+            params: { title: str('Relationships', ['_title'], 'The heading'),
+                nodes: path('$.data.network', ['children.graph.<-nodes'],
+                    'The records drawn as cards, each with its parent'),
+                relationships: path('$.data.relationships', ['children.list.<-items'], 'The relationship records') },
+            slots: { card: { path: 'children.graph.card', description: 'The card of one record' } } },
+        { name: n('relationship', 'relationships-by-record'),
+            summary: 'Relationships grouped by the record they start from, each with its dates',
+            purposes: ['see the relationships of each record', 'relationship history',
+                'partners and suppliers of a company'],
+            ...tableScreen({ id: 'relationshipsByRecord', title: 'Relationships by record',
+                records: '$.data.relationships', add: false,
+                cols: { relationshipType: 'Relationship', to: 'With', fromDate: 'From', thruDate: 'Thru',
+                    status: 'Status' },
+                extra: { groupBy: 'from' } }) }
+    ]
+});
+
+// ---- hierarchy
+const hierarchy = bundle('hierarchy', {
+    title: 'Hierarchies',
+    sources: ['Hay (ideas)', 'Silverston (ideas)'],
+    references: [{ name: n('hierarchy', 'hierarchy-type'),
+        summary: 'Kinds of hierarchy: what a link from a child to its parent means',
+        purposes: ['say what a tree of records means'],
+        values: values({ reporting: 'Reporting', composition: 'Composition', containment: 'Containment',
+            geographic: 'Geographic', taxonomic: 'Taxonomic' }) }],
+    models: [
+        { name: n('hierarchy', 'hierarchy-link'),
+            summary: 'A dated link from a child {node} to its parent {node} in one kind of hierarchy',
+            purposes: ['put records in a tree', 'who reports to whom', 'parts of a whole', 'places inside places'],
+            relates: { from: '{node}', to: '{node}' },
+            fields: { hierarchyType: F.code(n('hierarchy', 'hierarchy-type'), 'Hierarchy', { required: true }),
+                sequence: F.int('Order among siblings') } },
+        { name: n('hierarchy', 'node'), summary: 'A record drawn in a tree: its label and its parent',
+            purposes: ['a tree node with a parent', 'draw a hierarchy'],
+            fields: { label: F.str('Label', { required: true }), parent: F.ref(n('hierarchy', 'node'), 'Parent'),
+                kind: F.str('Kind') } }
+    ],
+    data: [
+        { binding: 'nodes', dataset: n('hierarchy', 'sample-nodes'), model: n('hierarchy', 'node'), records: {
+            acme: { label: 'Acme', kind: 'company' }, sales: { label: 'Sales', parent: 'acme', kind: 'division' },
+            ops: { label: 'Operations', parent: 'acme', kind: 'division' },
+            east: { label: 'Sales East', parent: 'sales', kind: 'team' },
+            west: { label: 'Sales West', parent: 'sales', kind: 'team' },
+            plant: { label: 'Plant', parent: 'ops', kind: 'team' },
+            logistics: { label: 'Logistics', parent: 'ops', kind: 'team' }
+        } },
+        { binding: 'links', dataset: n('hierarchy', 'sample-links'), model: n('hierarchy', 'hierarchy-link'), records: {
+            k1: { from: 'sales', to: 'acme', fromDate: '2020-01-01', hierarchyType: 'reporting', sequence: 1 },
+            k2: { from: 'ops', to: 'acme', fromDate: '2020-01-01', hierarchyType: 'reporting', sequence: 2 }
+        } }
+    ],
+    logic: [{ name: n('hierarchy', 'logic'),
+        needs: { links: { model: n('hierarchy', 'hierarchy-link') }, nodes: { model: n('hierarchy', 'node') } },
+        units: {
+        'rules.noSelfLink': { when: { path: '$.data.links.{id}.to', if: '$trigger === $.data.links.{id}.from' },
+            do: [{ command: 'reject', reason: 'links: a node is not its own parent' }] },
+        'rules.nodeNotOwnParent': { when: { path: '$.data.nodes.{id}.parent', if: "$trigger === '{id}'" },
+            do: [{ command: 'reject', reason: 'nodes: a node is not its own parent' }] }
+    } }],
+    patterns: [
+        { name: n('hierarchy', 'tree'),
+            summary: 'Records as an expandable tree with the picked node described beside it',
+            purposes: ['browse a tree of records', 'folders and their contents', 'expand and collapse a hierarchy'],
+            tree: { component: 'panel', _title: 'Tree',
+                layout: { type: 'grid', cols: 3, collapseBelow: 'md', gap: 'lg' }, children: {
+                tree: { component: 'tree', placement: { span: 1 }, '<-records': '$.data.nodes', parentField: 'parent',
+                    labelField: 'label', selectable: 'single', expanded: ['acme', 'sales', 'ops'] },
+                detail: { component: 'panel', bordered: true, placement: { span: 2 }, _title: 'Node',
+                    children: { terms: { component: 'descriptionList', '<-record': '$.data.nodes.sales',
+                        items: { label: { _term: 'Label', field: 'label' },
+                            kind: { _term: 'Kind', field: 'kind' } } } } }
+            } },
+            params: { title: str('Tree', ['_title'], 'The heading'),
+                nodes: path('$.data.nodes', ['children.tree.<-records'], 'The nodes, each with a parent'),
+                node: path('$.data.nodes.sales', ['children.detail.children.terms.<-record'],
+                    'The node described beside the tree') },
+            slots: { detail: { path: 'children.detail.children', description: 'The views of the node' } } },
+        { name: n('hierarchy', 'org-chart'),
+            summary: 'An organization chart: cards from the top unit down, joined by lines',
+            purposes: ['draw an organization chart', 'who reports to whom', 'units of a company as a chart'],
+            tree: { component: 'panel', _title: 'Organization chart',
+                children: { chart: { component: 'treeDiagram', _label: 'Organization chart', '<-nodes': '$.data.nodes',
+                    parentField: 'parent', edgeStyle: 'bus',
+                    card: { component: 'card', padding: 'sm', '<-_title': '$row.label',
+                        '<-_subtitle': '$row.kind' } } } },
+            params: { title: str('Organization chart', ['_title'], 'The heading'),
+                nodes: path('$.data.nodes', ['children.chart.<-nodes'], 'The units, each with a parent') },
+            slots: { card: { path: 'children.chart.card', description: 'The card of one unit' } } },
+        { name: n('hierarchy', 'radial-tree'), summary: 'A tree drawn both ways from its root, for wide hierarchies',
+            purposes: ['draw a wide tree around its root', 'radial view of a hierarchy', 'mind map of records'],
+            tree: { component: 'panel', _title: 'Radial tree',
+                children: { chart: { component: 'treeDiagram', _label: 'Radial tree', twoSided: true,
+                    '<-nodes': '$.data.nodes', parentField: 'parent',
+                    card: { component: 'card', padding: 'sm', '<-_title': '$row.label' } } } },
+            params: { title: str('Radial tree', ['_title'], 'The heading'),
+                nodes: path('$.data.nodes', ['children.chart.<-nodes'], 'The nodes, each with a parent') },
+            slots: {} },
+        { name: n('hierarchy', 'breadcrumb'),
+            summary: 'Where a record sits in its tree, as a breadcrumb above its content',
+            purposes: ['show the path to a record', 'navigate up a hierarchy', 'breadcrumb trail'],
+            tree: { component: 'panel', _title: 'Sales East',
+                children: { crumbs: { component: 'breadcrumb', current: 'east',
+                    items: { acme: { _label: 'Acme' }, sales: { _label: 'Sales' }, east: { _label: 'Sales East' } } },
+                    body: { component: 'text', muted: true, _text: 'The content of the record goes here.' } } },
+            params: { title: str('Sales East', ['_title'], 'The heading') },
+            slots: { body: { path: 'children', description: 'The content under the breadcrumb' } } },
+        { name: n('hierarchy', 'move-dialog'), summary: 'Move a record under another parent, picked from the tree',
+            purposes: ['move a record in a tree', 'change the parent of a node', 'reorganize a hierarchy'],
+            tree: { component: 'panel', _title: 'Move', children: { form: { component: 'form', children: {
+                parent: { component: 'treeSelectField', _label: 'New parent', '<-options': '$.data.nodes',
+                    parentField: 'parent', labelField: 'label', showPath: true, required: true }
+            },
+            actions: { component: 'toolbar', align: 'end',
+                children: { cancel: { component: 'button', variant: 'ghost', _title: 'Cancel' },
+                    move: { component: 'button', _title: 'Move here',
+                        on: { press: { command: 'submit', target: '$parent' } } } } } } } },
+            params: { title: str('Move', ['_title'], 'The heading'),
+                nodes: path('$.data.nodes', ['children.form.children.parent.<-options'],
+                    'The nodes to pick the parent from') },
+            slots: {} }
+    ]
+});
+
+// ---- classification
+const classification = bundle('classification', {
+    title: 'Classification',
+    sources: ['Silverston (ideas)', 'Hay (ideas)'],
+    references: [{ name: n('classification', 'sample-codes'),
+        summary: 'A small hierarchical code set the classification screens show',
+        values: values({ goods: 'Goods', furniture: { label: 'Furniture', parent: 'goods' },
+            lighting: { label: 'Lighting', parent: 'goods' }, services: 'Services',
+            delivery: { label: 'Delivery', parent: 'services' },
+            assembly: { label: 'Assembly', parent: 'services' } }) }],
+    models: [
+        { name: n('classification', 'classification'),
+            summary: 'A dated code from the {set} reference set given to a {subject} record',
+            purposes: ['classify records by a code set', 'give a record a category for a time',
+                'history of a record’s categories'],
+            classifies: { of: '{subject}', by: '{set}' }, fields: { openSubject: openKey('Open subject') } },
+        { name: n('classification', 'scheme'),
+            summary: 'A way of classifying: the reference set it uses and whether its codes exclude each other',
+            purposes: ['define a classification scheme', 'say whether a record takes one code or many'],
+            fields: { name: F.str('Name', { required: true }), set: F.str('Reference set', { required: true }),
+                exclusive: F.bool('One code at a time', { default: true }),
+                required: F.bool('Required', { default: false }) } },
+        { name: n('classification', 'code-node'),
+            summary: 'A code of a set as a record, for pickers and facets: its label, parent and count',
+            purposes: ['show codes in a tree picker', 'facet counts for a filter'],
+            fields: { label: F.str('Label', { required: true }),
+                parent: F.ref(n('classification', 'code-node'), 'Parent'), count: F.int('Records') } }
+    ],
+    data: [
+        { binding: 'classifications', dataset: n('classification', 'sample-classifications'),
+            model: n('classification', 'classification'), records: {
+            c1: { subject: 'chair', code: 'furniture', fromDate: '2024-01-01' },
+            c2: { subject: 'lamp', code: 'lighting', fromDate: '2024-01-01' },
+            c3: { subject: 'chair', code: 'goods', fromDate: '2023-01-01', thruDate: '2023-12-31' },
+            c4: { subject: 'install', code: 'assembly', fromDate: '2025-02-01' }
+        } },
+        { binding: 'codes', dataset: n('classification', 'sample-code-nodes'), model: n('classification', 'code-node'),
+            records: {
+            goods: { label: 'Goods', count: 12 }, furniture: { label: 'Furniture', parent: 'goods', count: 7 },
+            lighting: { label: 'Lighting', parent: 'goods', count: 5 }, services: { label: 'Services', count: 4 },
+            delivery: { label: 'Delivery', parent: 'services', count: 3 },
+            assembly: { label: 'Assembly', parent: 'services', count: 1 }
+        } }
+    ],
+    logic: [{ name: n('classification', 'logic'),
+        needs: { classifications: { model: n('classification', 'classification') } },
+        params: { exclusive: { type: 'boolean', default: true } }, units: {
+        ...keyRules('classifications', 'openSubject',
+            "$.data.classifications.{id}.thruDate ? '' : $.data.classifications.{id}.subject", ['subject', 'thruDate'],
+            'classifications: one open code per subject in an exclusive scheme', '$params.exclusive && '),
+        ...Object.fromEntries(Object.entries(datesOrdered('classifications')).map(([k, v]) => [`rules.${k}`, v]))
+    } }],
+    patterns: [
+        { name: n('classification', 'code-picker'), summary: 'Pick a code from a hierarchical code set shown as a tree',
+            purposes: ['pick a category from a tree', 'choose a code of a hierarchical set', 'classify a record'],
+            tree: { component: 'panel', _title: 'Category',
+                children: { form: { component: 'form',
+                    children: { code: { component: 'treeSelectField', _label: 'Category', '<-options': '$.data.codes',
+                        parentField: 'parent', labelField: 'label', showPath: true, leafOnly: true } } } } },
+            params: { title: str('Category', ['_title'], 'The heading'),
+                codes: path('$.data.codes', ['children.form.children.code.<-options'],
+                    'The codes as records with a parent') },
+            slots: {} },
+        { name: n('classification', 'facet-filter'),
+            summary: 'Narrow a list by codes, each with the number of records it holds',
+            purposes: ['filter records by category', 'facets with counts', 'narrow a list by codes'],
+            tree: { component: 'panel', _title: 'Filter',
+                layout: { type: 'grid', cols: 4, collapseBelow: 'md', gap: 'lg' }, children: {
+                facets: { component: 'panel', bordered: true, placement: { span: 1 }, _title: 'Category',
+                    children: { codes: { component: 'list', selectable: 'multi', '<-items': '$.data.codes',
+                        row: { component: 'chip', '<-_text': '$row.label', '<-count': '$row.count',
+                            variant: 'ghost' } } } },
+                results: { component: 'table', placement: { span: 3 }, '<-items': '$.data.classifications',
+                    columns: columns({ subject: 'Record', code: 'Code', fromDate: 'From' }) }
+            } },
+            params: { title: str('Filter', ['_title'], 'The heading'),
+                codes: path('$.data.codes', ['children.facets.children.codes.<-items'], 'The codes with counts'),
+                records: path('$.data.classifications', ['children.results.<-items'], 'The records filtered') },
+            slots: {} },
+        { name: n('classification', 'classification-history'),
+            summary: 'The codes a record has had, newest first, with their dates',
+            purposes: ['history of a record’s categories', 'when a classification changed', 'audit of codes'],
+            ...tableScreen({ id: 'classHistory', title: 'Classification history', records: '$.data.classifications',
+                add: false, cols: { subject: 'Record', code: 'Code', fromDate: 'From', thruDate: 'Thru' } }) }
+    ]
+});
+
+// ---- tag
+const tag = bundle('tag', {
+    title: 'Tags',
+    sources: ['schema.org keywords (ideas)'],
+    references: [{ name: n('tag', 'tag'),
+        summary: 'The owner’s tags: a flat set, each with a color named in its description',
+        purposes: ['label records with tags'],
+        values: values({ urgent: { label: 'Urgent', description: 'Color: danger' },
+            review: { label: 'Review', description: 'Color: warning' },
+            idea: { label: 'Idea', description: 'Color: info' },
+            done: { label: 'Done', description: 'Color: success' } }) }],
+    models: [
+        { name: n('tag', 'tagging'),
+            summary: 'A tag put on a {subject} record, from when it was put on to when it was taken off',
+            purposes: ['tag a record', 'find records by tag', 'history of tags'],
+            classifies: { of: '{subject}', by: n('tag', 'tag') }, fields: {} },
+        { name: n('tag', 'tag-count'), summary: 'How many records carry a tag, for clouds and filters',
+            purposes: ['count records per tag', 'draw a tag cloud'],
+            fields: { tag: F.code(n('tag', 'tag'), 'Tag', { required: true }), label: F.str('Label'),
+                count: F.int('Records', { default: 0 }),
+                text: F.str('Shown as', { description: 'The tag and its count as a chip shows them' }) } }
+    ],
+    data: [
+        { binding: 'taggings', dataset: n('tag', 'sample-taggings'), model: n('tag', 'tagging'),
+            records: { t1: { subject: 'r1', code: 'urgent', fromDate: '2026-11-01' },
+                t2: { subject: 'r1', code: 'review', fromDate: '2026-11-02' },
+                t3: { subject: 'r2', code: 'idea', fromDate: '2026-11-03' } } },
+        { binding: 'tagCounts', dataset: n('tag', 'sample-tag-counts'), model: n('tag', 'tag-count'),
+            records: { urgent: { tag: 'urgent', label: 'Urgent', count: 4, text: 'Urgent · 4' },
+                review: { tag: 'review', label: 'Review', count: 9, text: 'Review · 9' },
+                idea: { tag: 'idea', label: 'Idea', count: 15, text: 'Idea · 15' },
+                done: { tag: 'done', label: 'Done', count: 31, text: 'Done · 31' } } }
+    ],
+    components: [{ name: n('tag', 'tag-chips-field'), summary: 'A field that takes tags as chips, picked or typed',
+        category: 'forms', purposes: ['add tags to a record', 'type new tags as chips', 'pick tags from a list'],
+        tree: { component: 'multiSelectField', _label: 'Tags', _placeholder: 'Add a tag', allowCustom: true,
+            options: { urgent: { _label: 'Urgent' }, review: { _label: 'Review' }, idea: { _label: 'Idea' },
+                done: { _label: 'Done' } } },
+        exposes: [{ path: 'value', description: 'The picked tag codes' },
+            { path: 'options', description: 'The tags to pick from' },
+            { path: '_label', description: 'The label of the field' }] }],
+    patterns: [
+        { name: n('tag', 'tag-filter'), summary: 'Records narrowed by tags picked as chips above the list',
+            purposes: ['filter a list by tags', 'show only records with a tag', 'tag chips over a list'],
+            tree: { component: 'panel', _title: 'By tag',
+                children: { tags: { component: 'segmented', _label: 'Tags', multiple: true,
+                    options: { urgent: { _label: 'Urgent' }, review: { _label: 'Review' }, idea: { _label: 'Idea' },
+                        done: { _label: 'Done' } } },
+                    field: { component: n('tag', 'tag-chips-field') },
+                    list: { component: 'table', '<-items': '$.data.taggings',
+                        columns: columns({ subject: 'Record', code: 'Tag', fromDate: 'Tagged' }) } } },
+            params: { title: str('By tag', ['_title'], 'The heading'),
+                records: path('$.data.taggings', ['children.list.<-items'], 'The tagged records') },
+            slots: {} },
+        { name: n('tag', 'tag-cloud'), summary: 'Every tag as a chip with the number of records it is on',
+            purposes: ['see which tags are used most', 'tag cloud with counts', 'browse records by tag'],
+            tree: { component: 'panel', _title: 'Tags',
+                children: { cloud: { component: 'chipList', _label: 'Tags', removable: false, tone: 'accent',
+                    '<-items': '$.data.tagCounts' } } },
+            params: { title: str('Tags', ['_title'], 'The heading'),
+                counts: path('$.data.tagCounts', ['children.cloud.<-items'],
+                    'The tags, each with the text its chip shows') },
+            slots: {} }
+    ]
+});
+
+// ---- status
+const status = bundle('status', {
+    title: 'Status',
+    sources: ['Hay (ideas)', 'Fowler (ideas)'],
+    references: [
+        { name: n('status', 'status-category'), summary: 'The categories every subject’s status set maps into',
+            purposes: ['group statuses across subjects', 'open, done or cancelled'],
+            values: values({ open: 'Open', active: 'Active', waiting: 'Waiting', done: 'Done',
+                cancelled: 'Cancelled' }) },
+        { name: n('status', 'sample-status'),
+            summary: 'A sample status set for the status screens: each description names its category',
+            values: values({ todo: { label: 'To do', description: 'Category: open' },
+                doing: { label: 'Doing', description: 'Category: active' },
+                blocked: { label: 'Blocked', description: 'Category: waiting' },
+                done: { label: 'Done', description: 'Category: done' } }) }
+    ],
+    models: [
+        { name: n('status', 'status-change'),
+            summary: 'The history of a {subject} record’s status in the {statusSet} set, one dated entry per status',
+            purposes: ['keep the history of a status', 'when a record changed state', 'audit status changes'],
+            classifies: { of: '{subject}', by: '{statusSet}' },
+            fields: { by: F.str('Changed by'), reason: F.str('Reason') } },
+        { name: n('status', 'tracked-item'),
+            summary: 'A record with a title and a status, the shape the status screens show',
+            purposes: ['a card on a status board', 'a record moving through states'],
+            fields: { title: F.str('Title', { required: true }),
+                status: F.code(n('status', 'sample-status'), 'Status', { default: 'todo' }), rank: F.int('Rank') } }
+    ],
+    data: [
+        { binding: 'items', dataset: n('status', 'sample-items'), model: n('status', 'tracked-item'),
+            records: { i1: { title: 'Draft the plan', status: 'done', rank: 1 },
+                i2: { title: 'Book the venue', status: 'doing', rank: 2 },
+                i3: { title: 'Order badges', status: 'todo', rank: 3 },
+                i4: { title: 'Sign the contract', status: 'blocked', rank: 4 },
+                i5: { title: 'Send invites', status: 'todo', rank: 5 } } },
+        { binding: 'statusChanges', dataset: n('status', 'sample-status-changes'), model: n('status', 'status-change'),
+            records: { s1: { subject: 'i1', code: 'todo', fromDate: '2026-11-01', thruDate: '2026-11-03' },
+                s2: { subject: 'i1', code: 'doing', fromDate: '2026-11-03', thruDate: '2026-11-10' },
+                s3: { subject: 'i1', code: 'done', fromDate: '2026-11-10', by: 'Ana' } } }
+    ],
+    logic: [{ name: n('status', 'logic'), needs: { items: { model: n('status', 'tracked-item') } },
+        units: { 'rules.statusFlow': statusFlow('items',
+            ['todo>doing', 'doing>blocked', 'blocked>doing', 'doing>done', 'done>doing']) } }],
+    components: [{ name: n('status', 'status-badge'), summary: 'A record’s status as a small colored badge',
+        category: 'feedback',
+        purposes: ['show the status of a record', 'colored status label', 'status in a table cell'],
+        tree: { component: 'badge', variant: 'soft', tone: 'info', _text: 'Status' },
+        exposes: [{ path: '_text', description: 'The status label' },
+            { path: 'tone', description: 'The color of the status' }] }],
+    patterns: [
+        { name: n('status', 'status-board'),
+            summary: 'Records as cards in a column per status, moved between columns by drag',
+            purposes: ['kanban board by status', 'move work between states', 'see what is in progress'],
+            tree: { component: 'panel', _title: 'Board',
+                children: { board: { component: 'board', '<-records': '$.data.items', columnField: 'status',
+                    labelField: 'title', orderField: 'rank', movable: true,
+                    columns: { todo: { _title: 'To do' }, doing: { _title: 'Doing', limit: 3 },
+                        blocked: { _title: 'Blocked' }, done: { _title: 'Done' } },
+                    card: { component: 'card', padding: 'sm', '<-_title': '$row.title' } } } },
+            params: { title: str('Board', ['_title'], 'The heading'),
+                items: path('$.data.items', ['children.board.<-records'], 'The records with a status') },
+            slots: { card: { path: 'children.board.card',
+                description: 'The card drawn for each record, linked to $row fields' } } },
+        { name: n('status', 'stepper'), summary: 'Where a record is in its lifecycle, as steps from first to last',
+            purposes: ['show progress through states', 'lifecycle steps of a record', 'where an order is now'],
+            tree: { component: 'panel', _title: 'Progress',
+                children: { steps: { component: 'stepper', active: 'doing', completed: ['todo'],
+                    steps: { todo: { _label: 'To do' }, doing: { _label: 'Doing' }, done: { _label: 'Done' } } },
+                    badge: { component: n('status', 'status-badge'), _text: 'Doing' } } },
+            params: { title: str('Progress', ['_title'], 'The heading') }, slots: {} },
+        { name: n('status', 'status-history'),
+            summary: 'The statuses a record has been in, with when each began and ended',
+            purposes: ['history of a record’s status', 'when a state changed and by whom', 'status audit trail'],
+            ...tableScreen({ id: 'statusHistory', title: 'Status history', records: '$.data.statusChanges', add: false,
+                cols: { code: 'Status', fromDate: 'From', thruDate: 'Thru', by: 'By', reason: 'Reason' } }) }
+    ]
+});
+
+// ---- rule
+const approvalChain = transitions(['draft', 'submitted', 'pendingApproval', 'approved'],
+    { pendingApproval: ['rejected', 'escalated'], escalated: ['approved', 'rejected'], rejected: ['draft'] });
+const rule = bundle('rule', {
+    title: 'Rules and approvals',
+    sources: ['Hay (ideas)', 'Silverston vol. 3 (ideas)'],
+    references: [
+        { name: n('rule', 'approval-status'), summary: 'The states of the approval machine',
+            values: values({ draft: 'Draft', submitted: 'Submitted', pendingApproval: 'Pending approval',
+                approved: 'Approved', rejected: 'Rejected', escalated: 'Escalated' }) },
+        { name: n('rule', 'approval-level'), summary: 'Who approves, by amount',
+            values: values({ team: 'Team lead', manager: 'Manager', director: 'Director' }) }
+    ],
+    models: [
+        { name: n('rule', 'policy'),
+            summary: 'A statement an organization holds itself to, what it applies to and for how long',
+            purposes: ['keep the policies of an organization', 'who owns a rule', 'rules in force at a date'],
+            fields: { name: F.str('Name', { required: true }), statement: F.str('Statement'),
+                appliesTo: F.str('Applies to'), owner: F.ref(party, 'Owner'), ...dated() } },
+        { name: n('rule', 'exemption'), summary: 'A dated exemption of a {subject} record from a policy',
+            purposes: ['exempt a record from a rule', 'exceptions to a policy'],
+            relates: { from: n('rule', 'policy'), to: '{subject}' }, fields: { reason: F.str('Reason') } },
+        { name: n('rule', 'approval-request'),
+            summary: 'Something that needs approving, its amount and where it is in the approval machine',
+            purposes: ['approve expenses by amount', 'approval workflow', 'inbox of things to approve'],
+            fields: { title: F.str('Title', { required: true }), amount: F.num('Amount', { default: 0 }),
+                currency: F.code(n('quantity', 'currency'), 'Currency', { default: 'usd' }),
+                requestedBy: F.str('Requested by'), decidedBy: F.str('Decided by'),
+                status: F.code(n('rule', 'approval-status'), 'Status', { default: 'draft' }),
+                level: F.code(n('rule', 'approval-level'), 'Approval level'),
+                overLimit: F.bool('Over the alert threshold', { default: false }) } },
+        { name: n('rule', 'decision-row'),
+            summary: 'One row of a decision table users edit: its conditions and outcome',
+            purposes: ['edit a decision table', 'rows of a lookup table'],
+            fields: { minAmount: F.num('From amount'), maxAmount: F.num('To amount'),
+                level: F.code(n('rule', 'approval-level'), 'Approver') } }
+    ],
+    data: [
+        { binding: 'requests', dataset: n('rule', 'sample-requests'), model: n('rule', 'approval-request'), records: {
+            q1: { overLimit: false, title: 'Team offsite', amount: 4200, currency: 'usd', requestedBy: 'Ana',
+                status: 'pendingApproval', level: 'manager' },
+            q2: { title: 'New laptops', amount: 18000, currency: 'usd', requestedBy: 'Ben', status: 'pendingApproval',
+                level: 'director', overLimit: true },
+            q3: { overLimit: false, title: 'Conference tickets', amount: 650, currency: 'eur', requestedBy: 'Chen',
+                status: 'submitted', level: 'team' },
+            q4: { title: 'Office plants', amount: 120, currency: 'usd', requestedBy: 'Dee', status: 'approved',
+                level: 'team', decidedBy: 'Ana' }
+        } },
+        { binding: 'decisionRows', dataset: n('rule', 'sample-decision-rows'), model: n('rule', 'decision-row'),
+            records: { d1: { minAmount: 0, maxAmount: 1000, level: 'team' },
+                d2: { minAmount: 1000, maxAmount: 10000, level: 'manager' },
+                d3: { minAmount: 10000, level: 'director' } } }
+    ],
+    logic: [{ name: n('rule', 'logic'), needs: { requests: { model: n('rule', 'approval-request') } },
+        params: { alertThreshold: { type: 'number', default: 10000 } }, units: {
+        'tables.approvalLevel': { inputs: { amount: { path: '$.data.requests.{id}.amount', breaks: [1000, 10000] } },
+            outputs: { level: '$.data.requests.{id}.level' },
+            rows: [{ amount: '<1000', level: 'team' }, { amount: '<10000', level: 'manager' }, { level: 'director' }] },
+        'rules.approvalFlow': statusFlow('requests', approvalChain),
+        'rules.thresholdAlert': { when: { path: '$.data.requests.{id}.amount' },
+            do: [{ command: 'set', target: '$.data.requests.{id}.overLimit',
+                value: '{{ $trigger >= $params.alertThreshold }}' }] },
+        'rules.decidedNeedsDecider': { when: { path: '$.data.requests.{id}.status', is: ['approved', 'rejected'],
+            if: '!$.data.requests.{id}.decidedBy' },
+            do: [{ command: 'reject', reason: 'requests: a decision names who decided' }] }
+    } }],
+    patterns: [
+        { name: n('rule', 'decision-table-editor'),
+            summary: 'Edit the rows of a decision table in place: conditions and outcomes',
+            purposes: ['edit a decision table', 'change approval limits', 'rules as a table'],
+            ...tableScreen({ id: 'decisionTable', title: 'Approval limits', records: '$.data.decisionRows',
+                add: 'Add row', filter: false,
+                cols: { minAmount: ['From amount', 'minAmount', { edit: 'number', align: 'end', format: 'number' }],
+                    maxAmount: ['To amount', 'maxAmount', { edit: 'number', align: 'end', format: 'number' }],
+                    level: ['Approver', 'level',
+                        { edit: 'select',
+                            options: { team: { _label: 'Team lead' }, manager: { _label: 'Manager' },
+                                director: { _label: 'Director' } } }] } }) },
+        { name: n('rule', 'rule-tester'), summary: 'Try a rule: enter the inputs and see the outcome it gives',
+            purposes: ['test a rule with inputs', 'see who would approve an amount', 'check a decision before saving'],
+            tree: { component: 'panel', _title: 'Rule tester',
+                layout: { type: 'grid', cols: 2, collapseBelow: 'md', gap: 'lg' }, children: {
+                inputs: { component: 'panel', bordered: true, _title: 'Inputs',
+                    children: { form: { component: 'form',
+                        children: { amount: { component: 'numberField', _label: 'Amount', format: 'currency',
+                            currency: 'USD', '<-value': '$.data.requests.q1.amount' } } } } },
+                outcome: { component: 'panel', bordered: true, _title: 'Outcome',
+                    children: { terms: { component: 'descriptionList', '<-record': '$.data.requests.q1',
+                        items: { level: { _term: 'Approver', field: 'level' },
+                            overLimit: { _term: 'Over the alert threshold', field: 'overLimit' } } } } }
+            } },
+            params: { title: str('Rule tester', ['_title'], 'The heading') },
+            slots: { inputs: { path: 'children.inputs.children.form.children', description: 'The input fields' },
+                outcome: { path: 'children.outcome.children', description: 'The outcome views' } } },
+        { name: n('rule', 'approval-inbox'),
+            summary: 'Requests waiting for a decision, each a row with approve and reject',
+            purposes: ['approve or reject requests', 'inbox of pending approvals', 'expense approvals by amount'],
+            tree: { component: 'panel', _title: 'Approvals',
+                children: { list: { component: 'recordGrid', '<-records': '$.data.requests',
+                    theme: { recordgrid: { itemmin: 'calc({size.control.md} * 9)' } },
+                    row: { component: 'card', '<-_title': '$row.title', '<-_subtitle': '$row.requestedBy', children: {
+                terms: { component: 'descriptionList', '<-record': '$row',
+                    items: { amount: { _term: 'Amount', field: 'amount', format: 'number' },
+                        currency: { _term: 'Currency', field: 'currency' },
+                        level: { _term: 'Approver', field: 'level' } } },
+                decide: { component: 'toolbar', align: 'end',
+                    children: { reject: { component: 'button', size: 'sm', variant: 'ghost', tone: 'danger',
+                        _title: 'Reject' },
+                        approve: { component: 'button', size: 'sm', variant: 'soft', tone: 'success',
+                            _title: 'Approve' } } }
+            } } } } },
+            params: { title: str('Approvals', ['_title'], 'The heading'),
+                requests: path('$.data.requests', ['children.list.<-records'], 'The requests to decide') },
+            slots: { row: { path: 'children.list.row.children',
+                description: 'More content on each request, linked to $row fields' } } }
+    ]
+});
+
+// ---- quantity
+const unit = (label, factor, extra = {}) => ({ label, factor, ...extra });
+const quantity = bundle('quantity', {
+    title: 'Quantities and money',
+    sources: ['QUDT (CC BY 4.0, adapted)', 'Fowler (ideas)', 'ISO 4217 currency codes (values as facts)'],
+    references: [
+        { name: n('quantity', 'dimension'), summary: 'The physical dimensions quantities are measured in',
+            values: values({ length: 'Length', mass: 'Mass', time: 'Time', volume: 'Volume', area: 'Area',
+                temperature: 'Temperature', energy: 'Energy', power: 'Power', pressure: 'Pressure', speed: 'Speed',
+                amountOfSubstance: 'Amount of substance', dataSize: 'Data size', count: 'Count' }) },
+        { name: n('quantity', 'length-unit'), summary: 'Units of length; the base is the metre', dimension: 'length',
+            values: { metre: unit('metre', 1, { symbol: 'm' }), centimetre: unit('centimetre', 0.01, { symbol: 'cm' }),
+                millimetre: unit('millimetre', 0.001, { symbol: 'mm' }),
+                kilometre: unit('kilometre', 1000, { symbol: 'km' }), inch: unit('inch', 0.0254, { symbol: 'in' }),
+                foot: unit('foot', 0.3048, { symbol: 'ft' }), mile: unit('mile', 1609.344, { symbol: 'mi' }) } },
+        { name: n('quantity', 'mass-unit'), summary: 'Units of mass; the base is the kilogram', dimension: 'mass',
+            values: { kilogram: unit('kilogram', 1, { symbol: 'kg' }), gram: unit('gram', 0.001, { symbol: 'g' }),
+                milligram: unit('milligram', 0.000001, { symbol: 'mg' }),
+                pound: unit('pound', 0.45359237, { symbol: 'lb' }),
+                ounce: unit('ounce', 0.028349523125, { symbol: 'oz' }) } },
+        { name: n('quantity', 'temperature-unit'), summary: 'Units of temperature; the base is the kelvin',
+            dimension: 'temperature',
+            values: { kelvin: unit('kelvin', 1, { symbol: 'K' }),
+                celsius: unit('degree Celsius', 1, { symbol: '°C', offset: 273.15 }),
+                fahrenheit: unit('degree Fahrenheit', 0.5555555555555556,
+                    { symbol: '°F', offset: 255.3722222222222 }) } },
+        { name: n('quantity', 'time-unit'), summary: 'Units of time; the base is the second', dimension: 'time',
+            values: { second: unit('second', 1, { symbol: 's' }), minute: unit('minute', 60, { symbol: 'min' }),
+                hour: unit('hour', 3600, { symbol: 'h' }), day: unit('day', 86400, { symbol: 'd' }),
+                week: unit('week', 604800, { symbol: 'wk' }) } },
+        { name: n('quantity', 'volume-unit'), summary: 'Units of volume; the base is the cubic metre',
+            dimension: 'volume',
+            values: { cubicMetre: unit('cubic metre', 1, { symbol: 'm³' }),
+                litre: unit('litre', 0.001, { symbol: 'L' }),
+                millilitre: unit('millilitre', 0.000001, { symbol: 'mL' }),
+                usGallon: unit('US gallon', 0.003785411784, { symbol: 'gal' }) } },
+        { name: n('quantity', 'energy-unit'), summary: 'Units of energy; the base is the joule', dimension: 'energy',
+            values: { joule: unit('joule', 1, { symbol: 'J' }), kilojoule: unit('kilojoule', 1000, { symbol: 'kJ' }),
+                kilocalorie: unit('kilocalorie', 4184, { symbol: 'kcal' }),
+                kilowattHour: unit('kilowatt hour', 3600000, { symbol: 'kWh' }) } },
+        { name: n('quantity', 'currency'), summary: 'Currencies by their ISO 4217 code, lower-cased',
+            purposes: ['the currency of an amount'],
+            values: { usd: { label: 'US dollar', symbol: '$' }, eur: { label: 'Euro', symbol: '€' },
+                gbp: { label: 'Pound sterling', symbol: '£' }, jpy: { label: 'Japanese yen', symbol: '¥' },
+                chf: { label: 'Swiss franc', symbol: 'CHF' }, cad: { label: 'Canadian dollar', symbol: 'CA$' } } }
+    ],
+    models: [
+        { name: n('quantity', 'exchange-rate'),
+            summary: 'How many units of one currency one unit of another buys, as of a date',
+            purposes: ['convert money between currencies', 'keep exchange rates by date', 'rate in force on a day'],
+            fields: { from: F.code(n('quantity', 'currency'), 'From', { required: true }),
+                to: F.code(n('quantity', 'currency'), 'To', { required: true }),
+                rate: F.num('Rate', { required: true, validators: { range: { min: 0 } } }),
+                asOf: F.date('As of', { required: true }), source: F.str('Source') } },
+        { name: n('quantity', 'conversion'),
+            summary: 'A unit conversion a person tries: a length in one unit and the unit to show it in',
+            purposes: ['convert a value between units', 'unit converter'],
+            fields: { value: F.qty(n('quantity', 'length-unit'), 'Value'),
+                to: F.code(n('quantity', 'length-unit'), 'Show in', { default: 'centimetre' }), amount: F.num('Amount'),
+                currency: F.code(n('quantity', 'currency'), 'Currency', { default: 'usd' }) } }
+    ],
+    lenses: [{ name: n('quantity', 'conversion-in-centimetres'), summary: 'A conversion’s value in centimetres',
+        from: n('quantity', 'conversion'), to: n('quantity', 'conversion'),
+        operations: { toCentimetres: { op: 'convert', field: 'value', units: n('quantity', 'length-unit'),
+            to: 'centimetre' } } }],
+    data: [
+        { binding: 'rates', dataset: n('quantity', 'sample-rates'), model: n('quantity', 'exchange-rate'),
+            records: { x1: { from: 'usd', to: 'eur', rate: 0.92, asOf: '2026-11-27', source: 'Sample' },
+                x2: { from: 'eur', to: 'usd', rate: 1.087, asOf: '2026-11-27', source: 'Sample' },
+                x3: { from: 'usd', to: 'gbp', rate: 0.79, asOf: '2026-11-27', source: 'Sample' },
+                x4: { from: 'usd', to: 'jpy', rate: 151.2, asOf: '2026-11-27', source: 'Sample' } } },
+        { binding: 'conversions', dataset: n('quantity', 'sample-conversions'), model: n('quantity', 'conversion'),
+            records: { c1: { value: { value: 2.5, unit: 'metre' }, to: 'centimetre', amount: 120, currency: 'eur' } } }
+    ],
+    logic: [{ name: n('quantity', 'logic'), needs: { rates: { model: n('quantity', 'exchange-rate') } }, units: {
+        'rules.noSameCurrency': { when: { path: '$.data.rates.{id}.to', if: '$trigger === $.data.rates.{id}.from' },
+            do: [{ command: 'reject', reason: 'rates: a rate converts between two currencies' }] }
+    } }],
+    components: [
+        { name: n('quantity', 'quantity-field'), summary: 'A number with its unit picked beside it', category: 'forms',
+            purposes: ['enter a measurement with a unit', 'length, mass or time with a unit', 'quantity input'],
+            tree: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 3, gap: 'sm' },
+                children: { value: { component: 'numberField', placement: { span: 2 }, _label: 'Value' },
+                    unit: { component: 'selectField', _label: 'Unit', value: 'metre',
+                        options: { metre: { _label: 'm' }, centimetre: { _label: 'cm' }, inch: { _label: 'in' },
+                            foot: { _label: 'ft' } } } } },
+            exposes: [{ path: 'children.value.value', description: 'The number' },
+                { path: 'children.unit.value', description: 'The unit code' },
+                { path: 'children.unit.options', description: 'The units to pick from' },
+                { path: 'children.value._label', description: 'The label' }] },
+        { name: n('quantity', 'money-field'), summary: 'An amount of money with its currency picked beside it',
+            category: 'forms',
+            purposes: ['enter a price with a currency', 'amount of money input', 'pay or charge an amount'],
+            tree: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 3, gap: 'sm' },
+                children: { amount: { component: 'numberField', placement: { span: 2 }, _label: 'Amount',
+                    format: 'number' },
+                    currency: { component: 'selectField', _label: 'Currency', value: 'usd',
+                        options: { usd: { _label: 'USD' }, eur: { _label: 'EUR' }, gbp: { _label: 'GBP' },
+                            jpy: { _label: 'JPY' } } } } },
+            exposes: [{ path: 'children.amount.value', description: 'The amount' },
+                { path: 'children.currency.value', description: 'The currency code' },
+                { path: 'children.amount._label', description: 'The label' }] }
+    ],
+    patterns: [
+        { name: n('quantity', 'unit-converter'),
+            summary: 'Convert a value from one unit to another of the same dimension',
+            purposes: ['convert units of length or mass', 'unit converter', 'show a value in another unit'],
+            tree: { component: 'panel', _title: 'Unit converter',
+                layout: { type: 'grid', cols: 2, collapseBelow: 'md', gap: 'lg' }, children: {
+                input: { component: 'panel', bordered: true, _title: 'From',
+                    children: { q: { component: n('quantity', 'quantity-field') } } },
+                output: { component: 'panel', bordered: true, _title: 'To',
+                    children: { unit: { component: 'selectField', _label: 'Unit', value: 'centimetre',
+                        options: { metre: { _label: 'metre' }, centimetre: { _label: 'centimetre' },
+                            inch: { _label: 'inch' }, foot: { _label: 'foot' } } },
+                        result: { component: 'stat', _label: 'Result', value: 250, _unit: 'cm' } } }
+            } },
+            params: { title: str('Unit converter', ['_title'], 'The heading') }, slots: {} },
+        { name: n('quantity', 'rate-table'), summary: 'Exchange rates by currency pair and date',
+            purposes: ['keep exchange rates', 'rates between currencies', 'convert money at the rate in force'],
+            ...tableScreen({ id: 'rateTable', title: 'Exchange rates', records: '$.data.rates', add: 'Add rate',
+                cols: { from: 'From', to: 'To',
+                    rate: ['Rate', 'rate', { align: 'end', format: 'number', fractionDigits: 4 }], asOf: 'As of',
+                    source: 'Source' } }) },
+        { name: n('quantity', 'money-entry'), summary: 'Enter amounts of money with their currency, and see the total',
+            purposes: ['enter a price in a currency', 'money amounts with currency', 'total of amounts'],
+            tree: { component: 'panel', _title: 'Amounts',
+                children: { form: { component: 'form',
+                    children: { price: { component: n('quantity', 'money-field') } } },
+                    total: { component: 'stat', _label: 'Total', format: 'currency', currency: 'USD', value: 120 } } },
+            params: { title: str('Amounts', ['_title'], 'The heading') }, slots: {} }
+    ]
+});
+
+// ---- timePeriod
+const periodType = n('time-period', 'period-type');
+const timePeriod = bundle('timePeriod', {
+    title: 'Periods and calendars',
+    sources: ['iCalendar RFC 5545 (recurrence, ideas)', 'schema.org Schedule (ideas)'],
+    references: [
+        { name: periodType, summary: 'Lengths of a period',
+            values: values({ day: 'Day', week: 'Week', month: 'Month', quarter: 'Quarter', semester: 'Semester',
+                fiscalYear: 'Fiscal year', calendarYear: 'Calendar year' }) },
+        { name: n('time-period', 'weekday'), summary: 'Days of the week',
+            values: values({ monday: 'Monday', tuesday: 'Tuesday', wednesday: 'Wednesday', thursday: 'Thursday',
+                friday: 'Friday', saturday: 'Saturday', sunday: 'Sunday' }) },
+        { name: n('time-period', 'time-zone'), summary: 'Time zones by their IANA name in camelCase',
+            values: values({ utc: { label: 'UTC', description: 'Etc/UTC' },
+                americaNewYork: { label: 'New York', description: 'America/New_York' },
+                americaLosAngeles: { label: 'Los Angeles', description: 'America/Los_Angeles' },
+                europeLondon: { label: 'London', description: 'Europe/London' },
+                europeBerlin: { label: 'Berlin', description: 'Europe/Berlin' },
+                europeParis: { label: 'Paris', description: 'Europe/Paris' },
+                asiaTokyo: { label: 'Tokyo', description: 'Asia/Tokyo' } }) },
+        { name: n('time-period', 'frequency'), summary: 'How often something recurs',
+            values: values({ daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly' }) },
+        { name: n('time-period', 'exception-kind'), summary: 'Why a calendar day differs',
+            values: values({ holiday: 'Holiday', closure: 'Closure', extraWorkday: 'Extra working day' }) },
+        { name: n('time-period', 'fiscal-pattern'), summary: 'How a fiscal year is split into periods',
+            values: values({ calendarMonths: 'Calendar months', fourFourFive: '4-4-5 weeks',
+                fourFiveFour: '4-5-4 weeks', fiveFourFour: '5-4-4 weeks' }) }
+    ],
+    models: [
+        { name: n('time-period', 'period'), summary: 'A named stretch of time of one type, inside a parent period',
+            purposes: ['fiscal years and quarters', 'reporting periods', 'the period a date falls in'],
+            fields: { name: F.str('Name', { required: true }), ...dated(),
+                periodType: F.code(periodType, 'Type', { required: true }),
+                parent: F.ref(n('time-period', 'period'), 'Inside') } },
+        { name: n('time-period', 'fiscal-period'),
+            summary: 'A period of an enterprise or government fiscal calendar, with how its year is split',
+            purposes: ['4-4-5 fiscal periods', 'fiscal year by jurisdiction'],
+            extends: n('time-period', 'period'),
+            fits: { form: ['enterprise', 'government'], field: ['any'], jurisdiction: ['any'] },
+            fields: { fiscalPattern: F.code(n('time-period', 'fiscal-pattern'), 'Fiscal pattern'),
+                jurisdiction: F.code(n('contact-mechanism', 'country'), 'Jurisdiction') } },
+        { name: n('time-period', 'calendar'), summary: 'A working calendar: its time zone and working week',
+            purposes: ['working days of an organization', 'business hours calendar'],
+            fields: { name: F.str('Name', { required: true }),
+                timeZone: F.code(n('time-period', 'time-zone'), 'Time zone', { default: 'utc' }),
+                workWeek: F.arr('Working days',
+                    { default: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'] }) } },
+        { name: n('time-period', 'calendar-exception'),
+            summary: 'A day a calendar differs from its working week: a holiday or a closure',
+            purposes: ['public holidays', 'office closures'],
+            fields: { calendar: F.ref(n('time-period', 'calendar'), 'Calendar', { required: true }),
+                date: F.date('Date', { required: true }),
+                kind: F.code(n('time-period', 'exception-kind'), 'Kind', { default: 'holiday' }),
+                name: F.str('Name') } },
+        { name: n('time-period', 'recurrence'),
+            summary: 'How something repeats: frequency, interval, weekdays and an end',
+            purposes: ['repeat an event weekly', 'recurring schedule', 'next occurrence of a task'],
+            fields: { frequency: F.code(n('time-period', 'frequency'), 'Repeats', { default: 'weekly' }),
+                interval: F.int('Every', { default: 1, validators: { range: { min: 1 } } }), byDay: F.arr('On'),
+                until: F.date('Until'), count: F.int('Times') } }
+    ],
+    data: [
+        { binding: 'periods', dataset: n('time-period', 'sample-periods'), model: n('time-period', 'period'), records: {
+            fy26: { name: 'FY 2026', fromDate: '2026-01-01', thruDate: '2026-12-31', periodType: 'fiscalYear' },
+            q1: { name: 'Q1 2026', fromDate: '2026-01-01', thruDate: '2026-03-31', periodType: 'quarter',
+                parent: 'fy26' },
+            q2: { name: 'Q2 2026', fromDate: '2026-04-01', thruDate: '2026-06-30', periodType: 'quarter',
+                parent: 'fy26' },
+            q3: { name: 'Q3 2026', fromDate: '2026-07-01', thruDate: '2026-09-30', periodType: 'quarter',
+                parent: 'fy26' },
+            q4: { name: 'Q4 2026', fromDate: '2026-10-01', thruDate: '2026-12-31', periodType: 'quarter',
+                parent: 'fy26' }
+        } },
+        { binding: 'recurrences', dataset: n('time-period', 'sample-recurrences'),
+            model: n('time-period', 'recurrence'),
+            records: { weekly: { frequency: 'weekly', interval: 1, byDay: ['monday', 'thursday'], until: '2027-06-30',
+                count: 60 } } }
+    ],
+    logic: [{ name: n('time-period', 'logic'), needs: { periods: { model: n('time-period', 'period') } },
+        units: Object.fromEntries(Object.entries(datesOrdered('periods')).map(([k, v]) => [`rules.${k}`, v])) }],
+    components: [{ name: n('time-period', 'period-picker'), summary: 'Pick a period: its type and its dates',
+        category: 'forms',
+        purposes: ['pick a reporting period', 'choose a month or quarter', 'date range by period type'],
+        tree: { component: 'panel', padding: 'none',
+            children: { type: { component: 'segmented', _label: 'Period', value: 'quarter',
+                options: { month: { _label: 'Month' }, quarter: { _label: 'Quarter' },
+                    fiscalYear: { _label: 'Year' } } },
+                range: { component: 'dateRangeField', _label: 'Dates' } } },
+        exposes: [{ path: 'children.type.value', description: 'The period type' },
+            { path: 'children.range.value', description: 'The start and end dates' }] }],
+    patterns: [
+        { name: n('time-period', 'fiscal-calendar-setup'),
+            summary: 'Set up the fiscal year: its start, how it splits, and the periods it makes',
+            purposes: ['set up fiscal periods', 'fiscal year start and quarters', '4-4-5 calendar setup'],
+            tree: { component: 'panel', _title: 'Fiscal calendar',
+                layout: { type: 'grid', cols: 3, collapseBelow: 'md', gap: 'lg' }, children: {
+                settings: { component: 'panel', bordered: true, placement: { span: 1 }, _title: 'Year',
+                    children: { form: { component: 'form',
+                        children: { start: { component: 'dateField', _label: 'Year starts', value: '2026-01-01' },
+                            pattern: { component: 'selectField', _label: 'Split into', value: 'calendarMonths',
+                                options: { calendarMonths: { _label: 'Calendar months' },
+                                    fourFourFive: { _label: '4-4-5 weeks' },
+                                    fourFiveFour: { _label: '4-5-4 weeks' } } },
+                            picker: { component: n('time-period', 'period-picker') } } } } },
+                periods: { component: 'table', placement: { span: 2 }, '<-items': '$.data.periods',
+                    columns: columns({ name: 'Period', periodType: 'Type', fromDate: 'From', thruDate: 'Thru' }) }
+            } },
+            params: { title: str('Fiscal calendar', ['_title'], 'The heading'),
+                periods: path('$.data.periods', ['children.periods.<-items'], 'The periods') },
+            slots: {} },
+        { name: n('time-period', 'recurrence-editor'),
+            summary: 'Say how something repeats: every how many days, weeks or months, on which days, until when',
+            purposes: ['set an event to repeat', 'recurrence rule editor', 'weekly schedule on chosen days'],
+            tree: { component: 'panel', _title: 'Repeat',
+                children: { form: { component: 'form',
+                    layout: { type: 'grid', cols: 2, collapseBelow: 'sm', gap: 'md' }, children: {
+                frequency: { component: 'selectField', _label: 'Repeats',
+                    '<-value': '$.data.recurrences.weekly.frequency',
+                    options: { daily: { _label: 'Daily' }, weekly: { _label: 'Weekly' }, monthly: { _label: 'Monthly' },
+                        yearly: { _label: 'Yearly' } } },
+                interval: { component: 'numberField', _label: 'Every', min: 1, stepper: true,
+                    '<-value': '$.data.recurrences.weekly.interval' },
+                byDay: { component: 'segmented', placement: { span: 2 }, _label: 'On', multiple: true,
+                    '<-value': '$.data.recurrences.weekly.byDay',
+                    options: { monday: { _label: 'Mon' }, tuesday: { _label: 'Tue' }, wednesday: { _label: 'Wed' },
+                        thursday: { _label: 'Thu' }, friday: { _label: 'Fri' }, saturday: { _label: 'Sat' },
+                        sunday: { _label: 'Sun' } } },
+                until: { component: 'dateField', _label: 'Until', '<-value': '$.data.recurrences.weekly.until' },
+                count: { component: 'numberField', _label: 'Or after this many times', min: 1,
+                    '<-value': '$.data.recurrences.weekly.count' }
+            } } } },
+            params: { title: str('Repeat', ['_title'], 'The heading') }, slots: {} }
+    ]
+});
+
+// ---- identifier
+const identifier = bundle('identifier', {
+    title: 'Identifiers',
+    sources: ['schema.org identifier (ideas)', 'Dublin Core identifier (ideas)', 'GS1 GTIN as a scheme (fact)'],
+    references: [{ name: n('identifier', 'identifier-scheme'), summary: 'Schemes identifiers belong to',
+        values: values({ taxId: 'Tax id', companyNumber: 'Company number', gtin: 'GTIN', isbn: 'ISBN', doi: 'DOI',
+            orcid: 'ORCID', ror: 'ROR', ein: 'EIN', internal: 'Internal number' }) }],
+    models: [{ name: n('identifier', 'identifier'),
+        summary: 'A value that identifies a {subject} record in a scheme, issued by a party, for a time',
+        purposes: ['keep tax ids and company numbers', 'barcodes and ISBNs of products',
+            'identifiers of a record in other systems'],
+        fields: { subject: F.ref('{subject}', 'Of', { required: true }),
+            scheme: F.code(n('identifier', 'identifier-scheme'), 'Scheme', { required: true }),
+            value: F.str('Value', { description: 'A public identifier such as a GTIN or DOI' }),
+            schemeValue: openKey('Scheme and value'),
+            protectedValue: F.str('Protected value',
+                { sensitive: true,
+                    description: 'An identifier of a person (a tax id): kept on the authority, never synced' }),
+            issuer: F.ref(party, 'Issuer'), ...dated() } }],
+    data: [{ binding: 'identifiers', dataset: n('identifier', 'sample-identifiers'),
+        model: n('identifier', 'identifier'), records: {
+        i1: { subject: 'lamp', scheme: 'gtin', value: '4006381333931', fromDate: '2024-01-01' },
+        i2: { subject: 'book', scheme: 'isbn', value: '9780306406157', fromDate: '2020-05-01' },
+        i3: { subject: 'paper', scheme: 'doi', value: '10.1000/182', fromDate: '2021-03-01' },
+        i4: { subject: 'acme', scheme: 'companyNumber', value: 'HRB 12345', fromDate: '2019-01-01' }
+    } }],
+    logic: [{ name: n('identifier', 'logic'), needs: { identifiers: { model: n('identifier', 'identifier') } }, units: {
+        ...keyRules('identifiers', 'schemeValue',
+            "$.data.identifiers.{id}.value ? $.data.identifiers.{id}.scheme + ':' + $.data.identifiers.{id}.value : ''",
+            ['scheme', 'value'], 'identifiers: a value is unique in its scheme')
+    } }],
+    patterns: [{ name: n('identifier', 'identifiers-panel'),
+        summary: 'The identifiers of a record in every scheme, on its detail screen',
+        purposes: ['list the ids of a record', 'tax ids and company numbers', 'barcodes of a product'],
+        ...tableScreen({ id: 'identifiersPanel', title: 'Identifiers', records: '$.data.identifiers',
+            add: 'Add identifier',
+            cols: { scheme: 'Scheme', value: 'Value', subject: 'Of', fromDate: 'From', thruDate: 'Thru' } }) }]
+});
+
+// ---- numbering
+const numbering = bundle('numbering', {
+    title: 'Number series',
+    sources: ['Silverston (ideas)'],
+    models: [{ name: n('numbering', 'number-series'),
+        summary: 'A series that numbers documents: its prefix, the next number, padding and when it restarts',
+        purposes: ['number invoices and orders', 'gapless invoice numbers', 'case and sample numbers'],
+        fields: { name: F.str('Name', { required: true }), prefix: F.str('Prefix', { default: '' }),
+            next: F.int('Next number', { default: 1, validators: { range: { min: 1 } } }),
+            padding: F.int('Digits', { default: 5, validators: { range: { min: 1, max: 12 } } }),
+            resetsOn: F.code(periodType, 'Restarts each'), gapless: F.bool('Gapless', { default: false }),
+            preview: F.str('Next', { description: 'The next number as it will be printed' }) } }],
+    data: [{ binding: 'series', dataset: n('numbering', 'sample-series'), model: n('numbering', 'number-series'),
+        records: {
+        invoices: { name: 'Invoices', prefix: 'INV-2026-', next: 142, padding: 5, resetsOn: 'fiscalYear',
+            gapless: true },
+        orders: { name: 'Orders', prefix: 'SO-', next: 9081, padding: 6 },
+        cases: { name: 'Support cases', prefix: 'CASE-', next: 77, padding: 4 }
+    } }],
+    logic: [{ name: n('numbering', 'logic'), needs: { series: { model: n('numbering', 'number-series') } }, units: {
+        'rules.gapless': { when: { path: '$.data.series.{id}.next',
+            if: '$previous !== undefined && $.data.series.{id}.gapless && $trigger !== $previous + 1' },
+            do: [{ command: 'reject', reason: 'series: a gapless series moves on by one' }] },
+        'rules.preview': { when: { path: '$.data.series.{id}.next' },
+            do: [{ command: 'set', target: '$.data.series.{id}.preview',
+                value: '{{ $.data.series.{id}.prefix + $trigger }}' }] }
+    } }],
+    patterns: [{ name: n('numbering', 'series-settings'),
+        summary: 'The number series of an owner and the next number each will give',
+        purposes: ['set up invoice numbering', 'prefixes and next numbers', 'number series settings'],
+        ...tableScreen({ id: 'seriesSettings', title: 'Number series', records: '$.data.series', add: 'Add series',
+            filter: false,
+            cols: { name: 'Series', prefix: ['Prefix', 'prefix', { edit: 'text' }],
+                next: ['Next', 'next', { align: 'end', edit: 'number' }],
+                padding: ['Digits', 'padding', { align: 'end' }], resetsOn: 'Restarts',
+                gapless: ['Gapless', 'gapless', { edit: 'check' }] } }) }]
+});
+
+// ---- contactMechanism
+const cm = n('contact-mechanism', 'contact-mechanism');
+const contactMechanism = bundle('contactMechanism', {
+    title: 'Contact details',
+    sources: ['Silverston (ideas)', 'schema.org PostalAddress and ContactPoint (ideas)', 'vCard RFC 6350 (ideas)',
+        'ISO 3166 country codes (values as facts)'],
+    references: [
+        { name: n('contact-mechanism', 'contact-purpose'), summary: 'What a contact detail is used for',
+            values: values({ primary: 'Primary', home: 'Home', work: 'Work', billing: 'Billing',
+                shipping: 'Shipping' }) },
+        { name: n('contact-mechanism', 'country'), summary: 'Countries by their ISO 3166 alpha-2 code, lower-cased',
+            values: values({ us: 'United States', de: 'Germany', fr: 'France', gb: 'United Kingdom', es: 'Spain',
+                it: 'Italy', nl: 'Netherlands', ca: 'Canada', jp: 'Japan', au: 'Australia' }) },
+        { name: n('contact-mechanism', 'social-network'), summary: 'Networks a handle belongs to',
+            values: values({ linkedIn: 'LinkedIn', mastodon: 'Mastodon', github: 'GitHub', bluesky: 'Bluesky',
+                instagram: 'Instagram' }) },
+        { name: n('contact-mechanism', 'address-format'),
+            summary: 'How each country orders the lines of an address; the description lists the fields in order',
+            values: values({ us: { label: 'United States', description: 'lines, locality region postalCode, country' },
+                de: { label: 'Germany', description: 'lines, postalCode locality, country' },
+                fr: { label: 'France', description: 'lines, postalCode locality, country' },
+                gb: { label: 'United Kingdom', description: 'lines, locality, postalCode, country' },
+                jp: { label: 'Japan', description: 'postalCode, region locality, lines, country' } }) }
+    ],
+    models: [
+        { name: cm,
+            summary: 'A way to reach someone: a postal address, a phone number, an email or web address, or a social handle',
+            purposes: ['postal addresses', 'phone numbers and emails', 'contact details of a party',
+                'shipping and billing addresses'],
+            fields: { label: F.str('Label'),
+                formatted: F.str('Formatted', { description: 'The detail as printed, kept by the logic' }),
+                lat: F.num('Latitude', { validators: { range: { min: -90, max: 90 } } }),
+                lng: F.num('Longitude', { validators: { range: { min: -180, max: 180 } } }) },
+            subtypes: {
+                postalAddress: { summary: 'An address mail reaches',
+                    fields: { lines: F.str('Street and number', { required: true }), locality: F.str('City'),
+                        region: F.str('Region'), postalCode: F.str('Postal code'),
+                        country: F.code(n('contact-mechanism', 'country'), 'Country', { required: true }) } },
+                telecomNumber: { summary: 'A phone or fax number',
+                    fields: { countryCode: F.str('Country code'), areaCode: F.str('Area code'),
+                        number: F.str('Number', { required: true }), extension: F.str('Extension') } },
+                emailAddress: { summary: 'An email address',
+                    fields: { address: F.str('Email',
+                        { required: true, validators: { pattern: '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$' } }) } },
+                webAddress: { summary: 'A web page', fields: { url: F.url('URL', { required: true }) } },
+                socialHandle: { summary: 'A handle on a social network',
+                    fields: { network: F.code(n('contact-mechanism', 'social-network'), 'Network', { required: true }),
+                        handle: F.str('Handle', { required: true }) } }
+            } },
+        { name: n('contact-mechanism', 'contact-use'),
+            summary: 'A contact detail used by an {owner} record for a purpose, for a time',
+            purposes: ['which address is for billing', 'the primary phone of a person', 'contact details by purpose'],
+            relates: { from: '{owner}', to: cm },
+            fields: { purpose: F.code(n('contact-mechanism', 'contact-purpose'), 'Purpose', { required: true }),
+                openPurpose: openKey('Open purpose') } }
+    ],
+    lenses: [{ name: n('contact-mechanism', 'postal-address-to-place'),
+        summary: 'A postal address as a place: named by its first line and city, of type site', from: cm,
+        to: 'common--place--place',
+        operations: { nameFromLines: { op: 'compute', field: 'name', expression: "$.lines + ', ' + $.locality" },
+            siteType: { op: 'add', field: 'placeType', default: 'site' }, dropLines: { op: 'remove', field: 'lines' },
+            dropLocality: { op: 'remove', field: 'locality' }, dropRegion: { op: 'remove', field: 'region' },
+            dropPostalCode: { op: 'remove', field: 'postalCode' }, dropCountry: { op: 'remove', field: 'country' },
+            dropLabel: { op: 'remove', field: 'label' }, dropFormatted: { op: 'remove', field: 'formatted' },
+            dropSubtype: { op: 'remove', field: 'subtype' } } }],
+    data: [
+        { binding: 'contactMechanisms', dataset: n('contact-mechanism', 'sample-contact-mechanisms'), model: cm,
+            records: {
+            a1: { subtype: 'postalAddress', label: 'Head office', lines: '350 Fifth Avenue', locality: 'New York',
+                region: 'NY', postalCode: '10118', country: 'us', lat: 40.7484, lng: -73.9857 },
+            a2: { subtype: 'postalAddress', label: 'Berlin studio', lines: 'Torstraße 12', locality: 'Berlin',
+                postalCode: '10119', country: 'de', lat: 52.5291, lng: 13.4017 },
+            p1: { subtype: 'telecomNumber', label: 'Office', countryCode: '+1', areaCode: '212', number: '555 0142' },
+            e1: { subtype: 'emailAddress', label: 'Work', address: 'ana@example.com' },
+            w1: { subtype: 'webAddress', label: 'Site', url: 'https://example.com' }
+        } },
+        { binding: 'contactUses', dataset: n('contact-mechanism', 'sample-contact-uses'),
+            model: n('contact-mechanism', 'contact-use'),
+            records: { u1: { from: 'ana', to: 'a1', fromDate: '2024-01-01', purpose: 'billing' },
+                u2: { from: 'ana', to: 'e1', fromDate: '2024-01-01', purpose: 'primary' } } }
+    ],
+    logic: [{ name: n('contact-mechanism', 'logic'),
+        needs: { contactMechanisms: { model: cm }, contactUses: { model: n('contact-mechanism', 'contact-use') } },
+        units: {
+        ...keyRules('contactUses', 'openPurpose',
+            "$.data.contactUses.{id}.thruDate ? '' : $.data.contactUses.{id}.from + '>' + $.data.contactUses.{id}.purpose",
+            ['from', 'purpose', 'thruDate'], 'contactUses: one open detail per owner and purpose'),
+        'rules.formatAddress': { when: { path: '$.data.contactMechanisms.{id}.lines' },
+            do: [{ command: 'set', target: '$.data.contactMechanisms.{id}.formatted',
+                value: "{{ $.data.contactMechanisms.{id}.country === 'us' ? $trigger + ', ' + $.data.contactMechanisms.{id}.locality + ' ' + $.data.contactMechanisms.{id}.region + ' ' + $.data.contactMechanisms.{id}.postalCode : $trigger + ', ' + $.data.contactMechanisms.{id}.postalCode + ' ' + $.data.contactMechanisms.{id}.locality }}" }] }
+    } }],
+    components: [{ name: n('contact-mechanism', 'contact-card'),
+        summary: 'A card with a party’s name, address, phone and email', category: 'content',
+        purposes: ['show how to reach someone', 'contact card of a person', 'address and phone on a card'],
+        tree: { component: 'card', _title: 'Ana Ruiz', _subtitle: 'Head office',
+            children: { details: { component: 'descriptionList',
+                items: { address: { _term: 'Address', field: 'formatted' }, phone: { _term: 'Phone', field: 'number' },
+                    email: { _term: 'Email', field: 'address' } },
+                record: { formatted: '350 Fifth Avenue, New York NY 10118', number: '+1 212 555 0142',
+                    address: 'ana@example.com' } } } },
+        exposes: [{ path: '_title', description: 'The name' }, { path: '_subtitle', description: 'A second line' },
+            { path: 'children.details.record', description: 'The record with formatted, number and address' }] }],
+    patterns: [
+        { name: n('contact-mechanism', 'address-form'),
+            summary: 'An address form whose fields follow the country picked first',
+            purposes: ['enter a postal address', 'shipping address form', 'billing address with country'],
+            tree: { component: 'panel', _title: 'Address',
+                children: { form: { component: 'form',
+                    layout: { type: 'grid', cols: 2, collapseBelow: 'sm', gap: 'md' }, children: {
+                country: { component: 'selectField', placement: { span: 2 }, _label: 'Country', required: true,
+                    '<-value': '$.data.contactMechanisms.a1.country',
+                    options: { us: { _label: 'United States' }, de: { _label: 'Germany' }, fr: { _label: 'France' },
+                        gb: { _label: 'United Kingdom' } } },
+                lines: { component: 'textField', placement: { span: 2 }, _label: 'Street and number', required: true,
+                    '<-value': '$.data.contactMechanisms.a1.lines' },
+                locality: { component: 'textField', _label: 'City', '<-value': '$.data.contactMechanisms.a1.locality' },
+                region: { component: 'textField', _label: 'State or region',
+                    '<-value': '$.data.contactMechanisms.a1.region' },
+                postalCode: { component: 'textField', _label: 'Postal code',
+                    '<-value': '$.data.contactMechanisms.a1.postalCode' }
+            },
+            actions: { component: 'toolbar', align: 'end',
+                children: { save: { component: 'button', _title: 'Save address',
+                    on: { press: { command: 'submit', target: '$parent' } } } } } } } },
+            params: { title: str('Address', ['_title'], 'The heading') }, slots: {} },
+        { name: n('contact-mechanism', 'contact-details'),
+            summary: 'A party’s contact card beside every way to reach them',
+            purposes: ['contact details of a person', 'addresses, phones and emails', 'how to reach a customer'],
+            tree: { component: 'panel', _title: 'Contact',
+                layout: { type: 'grid', cols: 3, collapseBelow: 'md', gap: 'lg' }, children: {
+                card: { component: n('contact-mechanism', 'contact-card'), placement: { span: 1 } },
+                all: { component: 'table', placement: { span: 2 }, '<-items': '$.data.contactMechanisms',
+                    columns: columns({ label: 'Label', subtype: 'Kind', formatted: 'Detail' }) }
+            } },
+            params: { title: str('Contact', ['_title'], 'The heading'),
+                details: path('$.data.contactMechanisms', ['children.all.<-items'], 'The contact details') },
+            slots: {} },
+        { name: n('contact-mechanism', 'map-pin'), summary: 'Addresses as pins on a map, with the picked one described',
+            purposes: ['show an address on a map', 'pin addresses on a map', 'where a customer is'],
+            tree: { component: 'panel', _title: 'On the map',
+                layout: { type: 'grid', cols: 3, collapseBelow: 'md', gap: 'lg' }, children: {
+                map: { component: 'map', placement: { span: 2 }, _label: 'Addresses', lat: 46, lng: -30, zoom: 2,
+                    '<-markers': '$.data.contactMechanisms' },
+                list: { component: 'list', placement: { span: 1 }, divided: true, '<-items': '$.data.contactMechanisms',
+                    row: { component: 'text', '<-_text': '$row.label' } }
+            } },
+            params: { title: str('On the map', ['_title'], 'The heading'),
+                details: path('$.data.contactMechanisms', ['children.map.<-markers', 'children.list.<-items'],
+                    'The addresses with lat and lng') },
+            slots: {} }
+    ]
+});
+
+// ---- note
+const note = bundle('note', {
+    title: 'Notes and attachments',
+    sources: ['schema.org Comment (ideas)'],
+    references: [
+        { name: n('note', 'note-type'), summary: 'Kinds of note',
+            values: values({ comment: 'Comment', call: 'Call', decision: 'Decision', reminder: 'Reminder' }) },
+        { name: n('note', 'visibility'), summary: 'Who sees a note',
+            values: values({ private: 'Only me', shared: 'Shared' }) }
+    ],
+    models: [
+        { name: n('note', 'note'), summary: 'A note about a {about} record: who wrote it, when, and who may see it',
+            purposes: ['comments on a record', 'call notes on a customer', 'decisions written down'],
+            fields: { about: F.ref('{about}', 'About', { required: true }), author: F.ref(party, 'Author'),
+                authorName: F.str('Author name'), text: F.str('Text', { required: true }),
+                at: F.dt('At', { required: true }),
+                noteType: F.code(n('note', 'note-type'), 'Kind', { default: 'comment' }),
+                visibility: F.code(n('note', 'visibility'), 'Visibility', { default: 'shared' }) } },
+        { name: n('note', 'attachment'),
+            summary: 'A file attached to a {about} record, kept as a stream record, never its bytes',
+            purposes: ['attach a file to a record', 'photos on a record', 'documents attached to a case'],
+            fields: { about: F.ref('{about}', 'About', { required: true }), media: streamField('File'),
+                name: F.str('Name'), caption: F.str('Caption') } }
+    ],
+    data: [
+        { binding: 'notes', dataset: n('note', 'sample-notes'), model: n('note', 'note'), records: {
+            n1: { about: 'acme', authorName: 'Ana Ruiz', text: 'Called about the renewal; they want a two-year term.',
+                at: '2026-11-20T10:15:00Z', noteType: 'call' },
+            n2: { about: 'acme', authorName: 'Ben Okafor', text: 'Agreed to hold the price for the first year.',
+                at: '2026-11-22T14:02:00Z', noteType: 'decision' },
+            n3: { about: 'acme', authorName: 'Ana Ruiz', text: 'Send the draft by Friday.', at: '2026-11-24T09:30:00Z',
+                noteType: 'reminder', visibility: 'private' }
+        } },
+        { binding: 'attachments', dataset: n('note', 'sample-attachments'), model: n('note', 'attachment'), records: {
+            f1: { about: 'acme', name: 'renewal-draft.pdf', caption: 'Draft terms',
+                media: { type: 'application/pdf', size: 184320, source: 'sha256:5f1c' } },
+            f2: { about: 'acme', name: 'site-photo.jpg', caption: 'Loading dock',
+                media: { type: 'image/jpeg', size: 942080, source: 'sha256:9ab2' } }
+        } }
+    ],
+    patterns: [
+        { name: n('note', 'notes-thread'), summary: 'The notes on a record, oldest first, with a box to add one',
+            purposes: ['comments on a record', 'notes thread on a detail screen', 'write a note about a customer'],
+            tree: { component: 'panel', _title: 'Notes', children: {
+                list: { component: 'list', divided: true, rowHeight: 'xl', '<-items': '$.data.notes',
+                    row: { component: 'panel', padding: 'none',
+                        children: { who: { component: 'text', textRole: 'label', '<-_text': '$row.authorName' },
+                            text: { component: 'text', truncate: 1, '<-_text': '$row.text' } } } },
+                add: { component: 'form',
+                    children: { text: { component: 'textareaField', _label: 'Add a note', rows: 3 } },
+                    actions: { component: 'toolbar', align: 'end',
+                        children: { post: { component: 'button', _title: 'Add note',
+                            on: { press: { command: 'submit', target: '$parent' } } } } } }
+            } },
+            params: { title: str('Notes', ['_title'], 'The heading'),
+                notes: path('$.data.notes', ['children.list.<-items'], 'The notes') },
+            slots: {} },
+        { name: n('note', 'attachments'),
+            summary: 'The files attached to a record as cards, with a drop zone to add more',
+            purposes: ['attach files to a record', 'drop zone for uploads', 'attachment strip on a detail'],
+            tree: { component: 'panel', _title: 'Attachments', children: {
+                strip: { component: 'recordGrid', '<-records': '$.data.attachments',
+                    row: { component: 'card', padding: 'sm', '<-_title': '$row.name', '<-_subtitle': '$row.caption',
+                        children: { type: { component: 'badge', variant: 'soft', '<-_text': '$row.media.type' } } } },
+                drop: { component: 'fileField', _label: 'Add files', maxFiles: 10 }
+            } },
+            params: { title: str('Attachments', ['_title'], 'The heading'),
+                attachments: path('$.data.attachments', ['children.strip.<-records'], 'The attachments') },
+            slots: {} }
+    ]
+});
+
+// ---- provenance
+const provenance = bundle('provenance', {
+    title: 'Provenance',
+    sources: ['W3C PROV-O (adapted)'],
+    references: [
+        { name: n('provenance', 'derivation-kind'), summary: 'How one entity came from another',
+            values: values({ revision: 'Revision', quotation: 'Quotation', source: 'Primary source' }) },
+        { name: n('provenance', 'attribution-role'), summary: 'The part an agent had in an entity',
+            values: values({ author: 'Author', contributor: 'Contributor', publisher: 'Publisher',
+                reviewer: 'Reviewer' }) },
+        { name: n('provenance', 'activity-kind'), summary: 'Kinds of activity',
+            values: values({ import: 'Import', edit: 'Edit', analysis: 'Analysis', merge: 'Merge', export: 'Export' }) }
+    ],
+    models: [
+        { name: n('provenance', 'activity'), summary: 'Something that happened over a time and used or made entities',
+            purposes: ['record how data was made', 'imports and analyses that made a record', 'what happened to data'],
+            fields: { name: F.str('Name', { required: true }), kind: F.code(n('provenance', 'activity-kind'), 'Kind'),
+                startedAt: F.dt('Started'), endedAt: F.dt('Ended'), label: F.str('Label'),
+                parent: F.str('Came from') } },
+        { name: n('provenance', 'generation'), summary: 'An {entity} made by an activity',
+            purposes: ['which activity made a record'], relates: { from: n('provenance', 'activity'), to: '{entity}' },
+            fields: {} },
+        { name: n('provenance', 'usage'), summary: 'An {entity} an activity used',
+            purposes: ['which data an analysis used'], relates: { from: n('provenance', 'activity'), to: '{entity}' },
+            fields: {} },
+        { name: n('provenance', 'derivation'), summary: 'An {entity} derived from another',
+            purposes: ['where a record came from', 'revisions and sources of data'],
+            relates: { from: '{entity}', to: '{entity}' },
+            fields: { kind: F.code(n('provenance', 'derivation-kind'), 'Kind', { default: 'source' }) } },
+        { name: n('provenance', 'attribution'), summary: 'An {entity} attributed to a party in a role',
+            purposes: ['who made a record', 'credit for data'], relates: { from: '{entity}', to: party },
+            fields: { role: F.code(n('provenance', 'attribution-role'), 'Role', { default: 'author' }) } }
+    ],
+    data: [
+        { binding: 'activities', dataset: n('provenance', 'sample-activities'), model: n('provenance', 'activity'),
+            records: {
+            survey: { name: 'Field survey', label: 'Field survey', kind: 'import', startedAt: '2026-06-01T08:00:00Z',
+                endedAt: '2026-06-03T17:00:00Z' },
+            clean: { name: 'Cleaning', label: 'Cleaning', kind: 'edit', startedAt: '2026-06-04T09:00:00Z',
+                endedAt: '2026-06-04T12:00:00Z', parent: 'survey' },
+            model: { name: 'Model fit', label: 'Model fit', kind: 'analysis', startedAt: '2026-06-05T10:00:00Z',
+                endedAt: '2026-06-05T10:20:00Z', parent: 'clean' },
+            report: { name: 'Report', label: 'Report figures', kind: 'export', startedAt: '2026-06-06T15:00:00Z',
+                parent: 'model' },
+            archive: { name: 'Archive copy', label: 'Archive copy', kind: 'export', startedAt: '2026-06-06T16:00:00Z',
+                parent: 'clean' }
+        } },
+        { binding: 'derivations', dataset: n('provenance', 'sample-derivations'), model: n('provenance', 'derivation'),
+            records: { d1: { from: 'cleanTable', to: 'rawTable', fromDate: '2026-06-04', kind: 'revision' },
+                d2: { from: 'figure1', to: 'cleanTable', fromDate: '2026-06-06', kind: 'source' } } }
+    ],
+    patterns: [
+        { name: n('provenance', 'lineage-graph'),
+            summary: 'How data came to be: activities from the first source down, as linked cards',
+            purposes: ['trace where data came from', 'lineage of a dataset', 'graph of activities and their outputs'],
+            tree: { component: 'panel', _title: 'Lineage',
+                children: { graph: { component: 'treeDiagram', _label: 'Lineage', '<-nodes': '$.data.activities',
+                    parentField: 'parent',
+                    card: { component: 'card', padding: 'sm', '<-_title': '$row.label',
+                        '<-_subtitle': '$row.kind' } } } },
+            params: { title: str('Lineage', ['_title'], 'The heading'),
+                activities: path('$.data.activities', ['children.graph.<-nodes'],
+                    'The activities, each naming the one it came from') },
+            slots: {} },
+        { name: n('provenance', 'where-from'),
+            summary: 'Where a record came from: its sources and the activities that made it',
+            purposes: ['where did this come from', 'sources of a record', 'how a figure was made'],
+            tree: { component: 'panel', _title: 'Where this came from',
+                layout: { type: 'grid', cols: 2, collapseBelow: 'md', gap: 'lg' }, children: {
+                sources: { component: 'panel', bordered: true, _title: 'Derived from',
+                    children: { table: { component: 'table', '<-items': '$.data.derivations',
+                        columns: columns({ from: 'Record', to: 'Source', kind: 'How' }) } } },
+                steps: { component: 'panel', bordered: true, _title: 'Made by',
+                    children: { list: { component: 'list', divided: true, '<-items': '$.data.activities',
+                        row: { component: 'text', '<-_text': '$row.name' } } } }
+            } },
+            params: { title: str('Where this came from', ['_title'], 'The heading'),
+                derivations: path('$.data.derivations', ['children.sources.children.table.<-items'], 'The derivations'),
+                activities: path('$.data.activities', ['children.steps.children.list.<-items'], 'The activities') },
+            slots: {} },
+        { name: n('provenance', 'history-timeline'), summary: 'The activities on a record in time order',
+            purposes: ['history of a record', 'what happened to data and when', 'activity log'],
+            ...tableScreen({ id: 'provHistory', title: 'History', records: '$.data.activities', add: false,
+                cols: { name: 'Activity', kind: 'Kind', startedAt: 'Started', endedAt: 'Ended' } }) }
+    ]
+});
+
+export const bundles = [collection, role, hierarchy, relationship, classification, tag, status, quantity, rule,
+    contactMechanism, timePeriod, identifier, numbering, note, provenance];

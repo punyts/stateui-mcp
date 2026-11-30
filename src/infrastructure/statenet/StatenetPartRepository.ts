@@ -2,8 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { isReported, report } from '@punyts/core';
 import type { Change, JsonValue as SyncValue } from '@punyts/state-sync';
 import type { Authority, WriteOutcome } from '@punyts/state-sync/authority';
-import { installSeed, seedNamespaceProblem } from '@punyts/statenet';
-import type { Seed, SeedInstall } from '@punyts/statenet';
+import { partContent, partHash, VERSION_KEY, versionProblems } from '@punyts/stateui-app/core';
+import type { JsonObject as LibraryJsonObject } from '@punyts/stateui-app/core';
+import { installSeed, seedNamespaceProblem, SeedReleaseError } from '@punyts/statenet';
+import type { Seed, SeedInstall, SeedNamespace, SeedTarget } from '@punyts/statenet';
 import type { PartNode } from '../../application/ports/PartNode.js';
 import { PART_ID_PROBLEM, PART_ID_TAKEN, PartsUnavailableError } from '../../application/ports/UiPartRepository.js';
 import type {
@@ -18,6 +20,7 @@ import type {
     UiPartSummary,
     UiPartWriteResult
 } from '../../application/ports/UiPartRepository.js';
+import { isJsonObject } from '../../domain/JsonValue.js';
 import type { JsonObject } from '../../domain/JsonValue.js';
 import { PART_KEY, PART_KEY_PROBLEM, partBodyOf, partHeaderOf, partState } from '../../domain/PartNamespace.js';
 import type { PartHeader, PartIndexEntry } from '../../domain/PartNamespace.js';
@@ -25,6 +28,7 @@ import type { PartKind } from '../../domain/partName.js';
 import { OWNER_IDS, PART_KEYS, partStateAddress } from '../../domain/StateAddress.js';
 import type { OwnerNames } from '../../domain/StateAddress.js';
 import { SeedPartError, starterId } from '../../domain/starterId.js';
+import type { SeedInstallOptions } from '../../domain/starterId.js';
 import { partInputProblem } from '../../domain/UiPart.js';
 import type { UiPart, UiPartBodies } from '../../domain/UiPart.js';
 import type { PartNamespaces } from './PartNamespaces.js';
@@ -34,6 +38,27 @@ import { STALE_PART } from './PartNamespaces.js';
 const STORAGE_CATEGORY = 'stateui-mcp.storage';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/**
+ * Why a seeded part's release stamp is refused, or undefined: statenet's `checkRelease` for an install. A seed keeps
+ * `@version` without its revision (the install stamps the revision it lands at), so it is checked at a revision, and
+ * its hash must name the content the seed holds, or the release would name another body
+ */
+export function seedReleaseProblem(namespace: SeedNamespace): string | undefined {
+    const header = partHeaderOf(namespace.state);
+    if (header === undefined) return 'is not a part';
+    const kind = header.kind;
+    const body = partBodyOf(kind, namespace.state as JsonObject);
+    const stamp = body[VERSION_KEY];
+    if (stamp === undefined) return undefined;
+    if (!isJsonObject(stamp)) return `has a ${VERSION_KEY} that is not a release's`;
+    const installed = { ...body, [VERSION_KEY]: { ...stamp, revision: 1 } } as unknown as LibraryJsonObject;
+    const problems = versionProblems(installed, kind);
+    if (problems.length > 0) return `has a release that is not valid: ${problems.map((problem) => problem.message).join('; ')}`;
+    const base = typeof stamp['base'] === 'string' ? stamp['base'] : undefined;
+    if (partHash(kind, partContent(installed), base) !== stamp['hash']) return 'has a release whose hash is not that of its content';
+    return undefined;
+}
 
 /** What a part change refused as held elsewhere tells the caller: no address, since an address names an owner */
 const HELD_ELSEWHERE = 'The part is held elsewhere (by a device or another server); try again';
@@ -225,14 +250,16 @@ export class StatenetPartRepository implements UiPartRepository {
 
     /**
      * Installs a seed (docs/design/statenet-seed.md, "Seeds") when the owner has no part at all. An owner that holds a
-     * part is answered `present` before the seed is read (`load`), so a seed costs nothing once installed. Otherwise
-     * every namespace must be a part whose `@part` names the kind its key keeps, with the starter id of its kind and
-     * name (`starterId`) and a body the part rules take; the models of its datasets are read first and their records
-     * checked; then statenet's install orders it through the owner's node as one batch. The index is derived from what
-     * lands. A seed that is not valid throws `SeedPartError` and installs nothing
+     * part is answered `present` before the seed is read (`load`), so a seed costs nothing once installed, unless
+     * `update` says the owner is the seed's own: then the seed is read on every call and the namespaces that differ from
+     * it are replaced. Every namespace must be a part whose `@part` names the kind its key keeps, with the starter id of
+     * its kind and name (`starterId`) and a body the part rules take; the models of its datasets are read first and their
+     * records checked; then statenet's install checks each release (`checkRelease`: `seedReleaseProblem`) and orders it
+     * through the owner's node as one batch. The index is derived from what lands. A seed that is not valid throws
+     * `SeedPartError` and installs nothing
      */
-    async installSeed(load: () => Promise<Seed>): Promise<SeedInstall> {
-        if ((await this.index()).size > 0) return { result: 'present' };
+    async installSeed(load: () => Promise<Seed>, options: SeedInstallOptions = {}): Promise<SeedInstall> {
+        if (options.update !== true && (await this.index()).size > 0) return { result: 'present' };
         const seed = await load();
         const written: Written[] = [];
         for (const namespace of seed) {
@@ -252,12 +279,14 @@ export class StatenetPartRepository implements UiPartRepository {
             forget();
             throw new SeedPartError(`The seed holds records its models refuse: ${problem}`);
         }
-        // statenet's install checks again, under its write token, that none of the seed's namespaces was ever written
-        const installed = await installSeed(seed, { owner: this.owners.of(this.ownerId), take: (scope) => this.node.take(scope) }).catch((error: unknown) => {
+        // statenet's install checks each release (`seedReleaseProblem`), and again, under its write token, that none of
+        // the seed's namespaces was ever written, unless the owner is the seed's own (update)
+        const target: SeedTarget = { owner: this.owners.of(this.ownerId), take: (scope) => this.node.take(scope) };
+        const installed = await installSeed(seed, target, { checkRelease: seedReleaseProblem, update: options.update === true }).catch((error: unknown) => {
             forget();
-            throw error;
+            throw error instanceof SeedReleaseError ? new SeedPartError(error.message) : error;
         });
-        if (installed.result !== 'installed') forget();
+        if (installed.result === 'present') forget();
         await this.namespaces.settled();
         return installed;
     }

@@ -8,7 +8,7 @@ import { createStateUiMcpServer } from '../infrastructure/mcp/StateUiMcpServer.j
 import type { PreviewBrowser } from '../infrastructure/preview/BrowserPreview.js';
 import { StatenetViews } from '../infrastructure/statenet/StatenetViews.js';
 import { createServices } from './createServices.js';
-import { installStarters } from './seeds.js';
+import { installSeedOwners, installStarters } from './seeds.js';
 import type { ServicesOptions } from './createServices.js';
 import type { Services } from './createServices.js';
 
@@ -99,7 +99,11 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
         ...(options.toolLog !== undefined && { toolLog: options.toolLog })
     });
     // An owner with no part yet gets the starter apps
-    if (options.showcase === true) await installStarters({ parts: services.parts, files: services.files, fileStore: services.fileStore, report: options.report });
+    // and the seed owners (the library) hold their seeds beside it
+    if (options.showcase === true) {
+        await installStarters({ parts: services.parts, files: services.files, fileStore: services.fileStore, report: options.report });
+        await installSeedOwners(services, options.report);
+    }
     const views = new StatenetViews(services, { url: statenetUrl, report: options.report });
     views.start();
 

@@ -4,7 +4,7 @@ import { createAuthority } from '@punyts/state-sync/authority';
 import type { Authority, EpochStorage } from '@punyts/state-sync/authority';
 import type { Change, JsonValue as SyncValue } from '@punyts/state-sync';
 import type { PartNode } from '../../application/ports/PartNode.js';
-import { PART_KEY, partHeaderOf, partIndexOf } from '../../domain/PartNamespace.js';
+import { PART_KEY, partHeaderOf, partIndexOf, partIndexState } from '../../domain/PartNamespace.js';
 import type { PartHeader, PartIndexEntry } from '../../domain/PartNamespace.js';
 import { isPartAddress, OWNER_IDS, PART_KEYS, parseAddress, partIndexAddress } from '../../domain/StateAddress.js';
 import type { OwnerNames } from '../../domain/StateAddress.js';
@@ -237,7 +237,8 @@ export class PartNamespaces {
     /**
      * Rebuilds the index from the stored parts (a node that starts, or an index lost or behind): an entry for each part
      * the storage holds, unless the index has it at that revision or newer, and no entry for a part whose namespace
-     * holds no part with its id. A storage that cannot list its addresses keeps the index as it is
+     * holds no part with its id, written as one replace of the index (one durable write however many parts changed).
+     * A storage that cannot list its addresses keeps the index as it is
      */
     private async rebuild(node: PartNode): Promise<void> {
         if (this.store.addresses === undefined) return;
@@ -259,31 +260,30 @@ export class PartNamespaces {
             if (header !== undefined) found.set(header.id, { header, name: parsed.key, revision });
         }
         let changed = 0;
+        // the derived index lands as one change (a replace of the whole index), not one write per entry
         for (let attempt = 0; attempt < 5; attempt++) {
             const index = await node.authority(this.indexAddress());
             const entries = partIndexOf(index.state());
-            let moved = false;
+            const next = new Map(entries);
+            let differs = 0;
             for (const [id, part] of found) {
                 const was = entries.get(id);
                 if (was !== undefined && was.kind === part.header.kind && was.name === part.name && was.revision >= part.revision) continue;
-                if (!(await this.writeIndex(node, { path: `$.${id}`, op: 'set', value: this.entryOf(part.header, part.name, part.revision) as unknown as SyncValue }, index.revision()))) {
-                    moved = true;
-                    break;
-                }
-                changed++;
+                next.set(id, this.entryOf(part.header, part.name, part.revision));
+                differs++;
             }
-            if (moved) continue;
             for (const [id, entry] of entries) {
                 if (found.has(id)) continue;
                 const address = `${this.owners.of(this.ownerId)}/${PART_KEYS[entry.kind]}/${entry.name}`;
                 if (partHeaderOf((await stateAt(address)).state)?.id === id) continue;
-                if (!(await this.writeIndex(node, { path: `$.${id}`, op: 'delete' }, index.revision()))) {
-                    moved = true;
-                    break;
-                }
-                changed++;
+                next.delete(id);
+                differs++;
             }
-            if (!moved) break;
+            if (differs === 0) break;
+            if (await this.writeIndex(node, { path: '$', op: 'replace', value: partIndexState(next) as unknown as SyncValue }, index.revision())) {
+                changed = differs;
+                break;
+            }
         }
         report(INDEX_CATEGORY, 'Part index rebuilt', { parts: found.size, changed });
     }

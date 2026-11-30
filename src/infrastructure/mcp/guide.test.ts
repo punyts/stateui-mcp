@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LOGIC_FUNCTION_NAMES } from '@punyts/stateui-app/core';
 import type { FunctionEntry } from '@punyts/stateui-app/core';
 import type { CategoryIndexEntry } from '../../application/ports/ComponentCatalog.js';
 import { EXPECTED_TOOLS } from '../../../test/expectedTools.js';
@@ -108,6 +109,18 @@ describe('the guide topics', () => {
         expect(many.length).toBeLessThan(MAX_TOPIC_CHARS);
         expect(many).toMatch(/and \d+ more$/);
         expect(none).toContain('This server runs no functions.');
+    });
+
+    it('should list every function the logic engine builds in, with or without the operator\'s', () => {
+        // Act
+        const none = guideText('functions', NO_CATALOG);
+        const many = guideText('functions', CATALOG);
+
+        // Assert
+        for (const text of [none, many]) {
+            expect(text).toContain('Built into every logic expression, called by name with no path: ');
+            for (const name of LOGIC_FUNCTION_NAMES) expect(text).toMatch(new RegExp(`[ ,]${name}[,.]`));
+        }
     });
 
     it('should find a topic by name and nothing for another name', () => {

@@ -6,6 +6,7 @@
  * gives the same text
  */
 
+import { LOGIC_FUNCTION_NAMES } from '@punyts/stateui-app/core';
 import type { FunctionEntry } from '@punyts/stateui-app/core';
 import type { CategoryIndexEntry } from '../../application/ports/ComponentCatalog.js';
 
@@ -172,7 +173,7 @@ const FRAMES = 'An appFrame shows another app by its statenet address (address, 
 
 const SAFETY = 'ui_delete cannot be undone, and ui_rename rewrites every part that names the part it renames. Ask the user before you call them, and pass the revision you read as expectedRevision; a conflict means it changed and nothing was deleted or renamed.';
 
-const FUNCTIONS_INTRO = 'The functions this server runs, by path. An expression calls one ({{ $.functions.host.tax($.data.total) }}), a compute or an effect names one in run, by its kind. The operator installs them: a function that is not listed is one to ask the operator for, and an app that names it gets SUI-LOGIC-FUNCTION. A function a component brings sits at $.components.<component>.functions.<name>.';
+const FUNCTIONS_INTRO = 'Two sorts of function. The built-ins, listed first, are part of every logic expression and are called by name with no path. The functions of the operator, listed after them by path, are the ones this server runs: an expression calls one ({{ $.functions.host.tax($.data.total) }}), a compute or an effect names one in run, by its kind. The operator installs them: a path that is not listed is one to ask the operator for, and an app that names it gets SUI-LOGIC-FUNCTION. A function a component brings sits at $.components.<component>.functions.<name>.';
 
 /** The names of a schema's properties, or none */
 function schemaNames(schema: FunctionEntry['inputs']): string {
@@ -188,11 +189,20 @@ function functionLine(entry: FunctionEntry): string {
     return `- ${entry.path} (${entry.kind}, ${entry.runs.join(' and ')}): ${entry.summary}${shape === '' ? '' : ` (${shape})`}`;
 }
 
-/** The operator's functions, as many as fit under the cap, then how many more there are */
+/**
+ * The functions every logic expression calls by name, with no path (`count`, `round`, `lookup`, …): the logic engine's
+ * own, listed from `LOGIC_FUNCTION_NAMES`, so the line follows the engine
+ */
+export function builtInFunctionsLine(): string {
+    return `Built into every logic expression, called by name with no path: ${LOGIC_FUNCTION_NAMES.join(', ')}.`;
+}
+
+/** The built-in functions, then the operator's, as many as fit under the cap, then how many more there are */
 function functionsText({ functions = [] }: GuideContext): string {
-    if (functions.length === 0) return `${FUNCTIONS_INTRO}\n\nThis server runs no functions.`;
+    const intro = `${FUNCTIONS_INTRO}\n\n${builtInFunctionsLine()}`;
+    if (functions.length === 0) return `${intro}\n\nThis server runs no functions.`;
     const lines: string[] = [];
-    let length = FUNCTIONS_INTRO.length + 2;
+    let length = intro.length + 2;
     for (const [index, entry] of functions.entries()) {
         const line = functionLine(entry);
         if (length + line.length + 40 > MAX_TOPIC_CHARS) {
@@ -202,7 +212,7 @@ function functionsText({ functions = [] }: GuideContext): string {
         lines.push(line);
         length += line.length + 1;
     }
-    return `${FUNCTIONS_INTRO}\n\n${lines.join('\n')}`;
+    return `${intro}\n\n${lines.join('\n')}`;
 }
 
 const SPACING =
@@ -233,7 +243,7 @@ export const GUIDE_TOPICS: readonly GuideTopic[] = Object.freeze([
     { name: 'similar', when: 'records found by meaning (an embed field and the similar call)', text: fixed(SIMILAR), alwaysOn: false },
     { name: 'tables', when: 'a lookup table (its inputs, outputs and rows)', text: fixed(TABLES), alwaysOn: false },
     { name: 'effects', when: 'a compute unit, an effect, a request token or paged records', text: fixed(EFFECTS), alwaysOn: false },
-    { name: 'functions', when: 'a function you call from an expression or name in a compute or effect (what this server runs)', text: functionsText, alwaysOn: false },
+    { name: 'functions', when: 'a function you call from an expression or name in a compute or effect (built in, and what this server runs)', text: functionsText, alwaysOn: false },
     { name: 'live-view', when: 'you preview, test or watch a running app', text: fixed(LIVE_VIEW), alwaysOn: false },
     { name: 'files', when: 'you read a file a user uploaded', text: fixed(FILES), alwaysOn: false },
     { name: 'drawing', when: 'a drawing and its shapes', text: fixed(DRAWING), alwaysOn: false },

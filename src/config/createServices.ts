@@ -15,9 +15,11 @@ import type { CategoryIndexEntry } from '../application/ports/ComponentCatalog.j
 import type { ThemePresetSummary } from '../application/ports/PatternCatalog.js';
 import type { UseCaseReport } from '../application/ports/UseCaseReport.js';
 import type { UiPartRepository } from '../application/ports/UiPartRepository.js';
+import type { Seed, SeedInstall } from '@punyts/statenet';
 import type { PartKind } from '../domain/partName.js';
 import { createStateUiAdapters } from './createStateUiAdapters.js';
 import { createUiBuilderUseCases } from './createUiBuilder.js';
+import { createStatenetParts } from './statenetParts.js';
 import type { UiBuilderUseCases } from './createUiBuilder.js';
 import { BrowserPreview } from '../infrastructure/preview/BrowserPreview.js';
 import type { PreviewBrowser } from '../infrastructure/preview/BrowserPreview.js';
@@ -200,6 +202,13 @@ export interface Services {
     readonly toolCallLog?: ToolCallLog;
     /** The pending requests of the owner's datasets, listed and decided as a given person (R3c) */
     readonly datasetSessions: DatasetSessions;
+    /**
+     * Installs a seed into another owner of the same storage, a seed owner (docs/design/statenet-seed.md: the library,
+     * owner 4), through a node of that owner's own for the install, as `parts.installSeed` does for this owner, as the
+     * seed's own owner (`update`): a first install, or a replace of the namespaces that differ from the seed. Only a
+     * server that orders its namespaces itself (no `statenet` passed) has it
+     */
+    readonly installSeedOwner?: (ownerId: string, load: () => Promise<Seed>) => Promise<SeedInstall>;
 }
 
 /**
@@ -433,6 +442,23 @@ export function createServices(options: ServicesOptions): Services {
             async (name) => (await parts.findByName('data', name)) !== undefined,
             connectDataset
         ),
-        ...(toolCallLog !== undefined && { toolCallLog })
+        ...(toolCallLog !== undefined && { toolCallLog }),
+        ...(local !== undefined && {
+            installSeedOwner: async (seedOwnerId: string, load: () => Promise<Seed>): Promise<SeedInstall> => {
+                if (seedOwnerId === ownerId) return parts.installSeed(load, { update: true });
+                const seeded = createStatenetParts({
+                    ownerId: seedOwnerId,
+                    owners,
+                    storage: storage.namespaces,
+                    now,
+                    ...(namespaceEpochs !== undefined && { ownership: createLocalOwnershipStore(namespaceEpochs) })
+                });
+                try {
+                    return await seeded.parts.installSeed(load, { update: true });
+                } finally {
+                    await seeded.close();
+                }
+            }
+        })
     };
 }

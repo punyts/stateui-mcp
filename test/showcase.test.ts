@@ -246,7 +246,7 @@ describe('installing the starter seeds', () => {
         await install(data.dir, { info: (message: string) => lines.push(message) });
 
         // Assert
-        expect(lines).toEqual(['Installed the starter apps in the new workspace']);
+        expect(lines).toEqual(['Installed seeds in the new workspace']);
     });
 
     it('should leave a data directory that holds a part alone, and never install twice', async () => {

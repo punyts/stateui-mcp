@@ -15,7 +15,10 @@ export interface CliOptions {
     readonly secretKey: string | undefined;
     /** A file that gets one JSON line per tool call (the tool, the outcome and sizes, never arguments or bodies) */
     readonly toolLog: string | undefined;
-    /** Install the component showcase app on a data directory that holds no parts */
+    /**
+     * Install the starter apps (the showcase and the demo apps) in an owner that holds no parts, and the library in its
+     * seed owner, brought up to its seed at each start
+     */
     readonly showcase: boolean;
     readonly help: boolean;
 }
@@ -49,9 +52,11 @@ Options:
   --tool-log <file>    Append one JSON line per tool call to this file: the tool, whether
                        it failed, the error code, request and response sizes and the app.
                        Never arguments or response bodies (env STATEUI_MCP_TOOL_LOG)
-  --no-showcase        Do not install the component showcase app on a new data directory
-                       (env STATEUI_MCP_SHOWCASE=off). It is installed only when the data
-                       directory holds no parts at all, and never again after that
+  --no-showcase        Do not install the starter apps (the showcase and the demo apps) nor
+                       the library's seed owner (env STATEUI_MCP_SHOWCASE=off). The starters
+                       are installed only when the owner holds no parts at all, and never
+                       again after that; the library is installed beside the owner and
+                       brought up to its seed at each start
   -h, --help           Show this help
 `;
 

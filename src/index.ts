@@ -1,7 +1,7 @@
 export { parseOptions, HELP_TEXT } from './config/options.js';
 export type { CliOptions } from './config/options.js';
 export { DEFAULT_STATENET_URL, DEFAULT_VIEW_URL, loadHostScript, startServer, statenetViewPage } from './config/startServer.js';
-export { installStarters, SHOWCASE_APP, seedsOf, showcaseFileId, STARTER_SEEDS } from './config/seeds.js';
+export { installSeedOwners, installStarters, LIBRARY_OWNER_ID, SEED_OWNER_IDS, SHOWCASE_APP, seedsOf, showcaseFileId, STARTER_SEEDS } from './config/seeds.js';
 export { SeedPartError, starterId } from './domain/starterId.js';
 export { DEMO_PROCEDURES, PAYMENT_PROCEDURE } from './config/demoProcedures.js';
 export { appPaths, HttpError, isNetworkRequest, startHttpServer } from './infrastructure/http/HttpServer.js';

@@ -13,6 +13,7 @@ import type {
 } from './ports/UiPartRepository.js';
 import { UsageIndex } from './UsageIndex.js';
 import type { Seed, SeedInstall } from '@punyts/statenet';
+import type { SeedInstallOptions } from '../domain/starterId.js';
 
 /** A part that was created, written, renamed (its new name) or deleted, after the usage index took the change */
 export type PartChangeListener = (kind: PartKind, name: string) => void;
@@ -65,11 +66,11 @@ export class IndexedUiPartRepository implements UiPartRepository {
      * Installs a seed through the inner storage, which must install seeds (`StatenetPartRepository`); the usage index is
      * built again from what landed
      */
-    async installSeed(load: () => Promise<Seed>): Promise<SeedInstall> {
-        const inner = this.inner as UiPartRepository & { installSeed?: (load: () => Promise<Seed>) => Promise<SeedInstall> };
+    async installSeed(load: () => Promise<Seed>, options: SeedInstallOptions = {}): Promise<SeedInstall> {
+        const inner = this.inner as UiPartRepository & { installSeed?: (load: () => Promise<Seed>, options?: SeedInstallOptions) => Promise<SeedInstall> };
         if (inner.installSeed === undefined) throw new Error('This part storage installs no seeds');
-        const installed = await inner.installSeed(load);
-        if (installed.result === 'installed') this.resync();
+        const installed = await inner.installSeed(load, options);
+        if (installed.result !== 'present') this.resync();
         return installed;
     }
 
