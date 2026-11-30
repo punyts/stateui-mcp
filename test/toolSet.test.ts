@@ -25,7 +25,6 @@ const READ_ONLY_TOOLS = Object.freeze([
     'ui_state_get',
     'ui_events_read',
     'ui_logic_trace',
-    'ui_file_read',
     'ui_tree'
 ]);
 
@@ -42,7 +41,6 @@ const RUN_TIME_TOOLS = Object.freeze([
     'ui_call_answer',
     'ui_effect_answer',
     'ui_logic_trace',
-    'ui_file_read',
     'ui_tree'
 ]);
 
@@ -74,7 +72,7 @@ describe('the registered tools', () => {
         const { tools } = await harness.client.listTools();
 
         // Assert
-        expect(EXPECTED_TOOLS).toHaveLength(44);
+        expect(EXPECTED_TOOLS).toHaveLength(43);
         expect(tools.map((tool) => tool.name).sort()).toEqual([...EXPECTED_TOOLS].sort());
         expect(EXPECTED_TOOLS).toContain('ui_patterns_search');
         expect(EXPECTED_TOOLS).toContain('ui_pattern_write');

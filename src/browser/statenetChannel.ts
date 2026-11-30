@@ -11,14 +11,18 @@ import { randomId } from '@punyts/state-sync';
 import type { SyncClient } from '@punyts/state-sync';
 import { fromBase64, isRelayEnvelope, RelayAssembler, SERVER_EMIT, toBase64, toEnvelopes, VIEW_EMIT } from '../domain/viewRelay.js';
 import type { Json } from './documentUpdate.js';
-import { readStoredFile } from './fileRead.js';
-import type { FileFetch } from './fileRead.js';
-import { releaseStoredFile } from './fileRelease.js';
+import { readStoredStream, streamPathUrl } from './streamRead.js';
+import type { FileFetch } from './streamRead.js';
 import { exportRecordsFile } from './fileExport.js';
 import { uploadOutcome } from './viewChannel.js';
 import type { ServerMessage, UploadOutcome, ViewChannel } from './viewChannel.js';
 
 const MAX_QUEUED = 200;
+/**
+ * Where the relay answers the stream routes: a statenet view has no `/paths` route, so the server answers
+ * `/streams/<steps>` for the instance the view runs (the owner's own)
+ */
+const RELAY_STREAMS = '/streams';
 /** How long a file request waits for the server's answer */
 const REQUEST_TIMEOUT_MS = 30_000;
 
@@ -165,7 +169,9 @@ export function statenetChannel(options: StatenetChannelOptions): ViewChannel {
         event: (name, value) => send({ type: 'event', name, ...(value !== undefined && { value }) }),
         upload: async (requestId, file, onProgress): Promise<UploadOutcome> => {
             const total = file.data.byteLength;
-            const response = await request('POST', `/apps/${appId}/files`, { name: file.name, mediaType: file.type, body: toBase64(new Uint8Array(file.data)) });
+            const target = streamPathUrl(RELAY_STREAMS, file.path);
+            if (target === undefined) return { ok: false, code: 'not_found', message: 'No stream is uploaded at this path' };
+            const response = await request('POST', target, { name: file.name, mediaType: file.type, body: toBase64(new Uint8Array(file.data)) });
             if (cancelled.delete(requestId)) return undefined;
             if (response === undefined) return { ok: false, code: 'offline', message: 'The server could not be reached' };
             onProgress(total, total);
@@ -174,9 +180,7 @@ export function statenetChannel(options: StatenetChannelOptions): ViewChannel {
         cancelUpload: (requestId) => {
             cancelled.add(requestId);
         },
-        // The relay answers the file routes by their old paths: a statenet view has no `/paths` route
-        readFile: (id) => readStoredFile(`/apps/${appId}/files`, id, fetcher),
-        releaseFile: (id) => releaseStoredFile(appId, id, fetcher),
+        readStream: (path) => readStoredStream(RELAY_STREAMS, path, fetcher),
         exportFile: (message) => exportRecordsFile(appId, message, fetcher)
     };
 }

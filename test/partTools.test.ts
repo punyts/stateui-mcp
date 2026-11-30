@@ -195,8 +195,8 @@ describe('ui_delete', () => {
         await expect(stat(instance)).rejects.toThrow();
     });
 
-    it('should remove the side folder of an app, its errors and files, and its stored instance, and keep them away', async () => {
-        // Arrange: a running instance whose state was changed, an uploaded file and a reported runtime error
+    it('should remove the side folder of an app, its errors, and its stored instance, and keep them away', async () => {
+        // Arrange: a running instance whose state was changed and a reported runtime error
         const form = deepFreeze({
             start: 'home',
             app: { component: 'app' },
@@ -205,12 +205,6 @@ describe('ui_delete', () => {
         await write('apps', 'form', form);
         const id = (await call(harness.client, 'ui_get', { kind: 'apps', name: 'form', path: 'start' })).body['id'] as string;
         const folders = new PartFolders(data.dir);
-        const upload = await harness.services.useCases.uploadFile.execute(id, {
-            name: 'notes.txt',
-            content: (async function* () {
-                yield Buffer.from('hello');
-            })()
-        });
         await harness.services.useCases.recordPreviewErrors.execute(id, [{ code: 'SUI-RUN-BINDING', message: 'boom' }]);
         const typed = await call(harness.client, 'ui_state_set', { app: 'form', path: '$.screens.home.children.search.value', value: 'lamp' });
         const side = folders.dir(id);
@@ -222,7 +216,6 @@ describe('ui_delete', () => {
         await new Promise((resolve) => setTimeout(resolve, 100));
 
         // Assert
-        expect(upload.kind).toBe('uploaded');
         expect(typed.isError).toBe(false);
         expect(deleted.isError).toBe(false);
         await expect(stat(side)).rejects.toThrow();

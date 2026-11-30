@@ -481,32 +481,6 @@ describe('live tools', () => {
     });
 });
 
-describe('file tool', () => {
-    async function* bytes(text: string): AsyncIterable<Uint8Array> {
-        yield Buffer.from(text);
-    }
-
-    it('should read an uploaded text file and return null text for an image', async () => {
-        const app = await createForm();
-        const text = await harness.services.useCases.uploadFile.execute(app.id, { name: 'notes.txt', content: bytes('hello') });
-        const image = await harness.services.useCases.uploadFile.execute(app.id, {
-            name: 'pic.png',
-            content: (async function* () {
-                yield Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.alloc(16)]);
-            })()
-        });
-        if (text.kind !== 'uploaded' || image.kind !== 'uploaded') throw new Error('upload failed');
-
-        const readText = await call(harness.client, 'ui_file_read', { app: app.name, fileId: text.file.id });
-        const readImage = await call(harness.client, 'ui_file_read', { app: app.name, fileId: image.file.id });
-        const missing = await call(harness.client, 'ui_file_read', { app: app.name, fileId: '11111111-1111-4111-8111-111111111111' });
-
-        expect(readText.body).toMatchObject({ file: { name: 'notes.txt', type: 'text/plain', size: 5 }, text: 'hello', truncated: false });
-        expect(readImage.body).toMatchObject({ file: { type: 'image/png' }, text: null });
-        expect(missing.body['error']).toBe('not-found');
-    });
-});
-
 describe('tool-call log', () => {
     it('should log a failed call with its error code and a successful call as ok, with no argument text', async () => {
         // Arrange

@@ -1,20 +1,18 @@
 /**
  * How a live view reaches its server. The view (`host.ts`) is the same either way; a channel carries the sync
- * protocol, the server's view messages, the view's reports and app events, and the file uploads, reads and releases:
+ * protocol, the server's view messages, the view's reports and app events, and the stream uploads and reads:
  *
  * - `directChannel`: the page's own server (an embedding server such as Magnetic, `startHttpServer`): one WebSocket
- *   `/apps/:appId/sync` with the sync protocol and `{ type: 'view' }` frames, `POST /report`, and the file routes.
+ *   `/apps/:appId/sync` with the sync protocol and `{ type: 'view' }` frames, `POST /report`, and the `/paths` routes of the view's instance.
  * - `statenetChannel` (`statenetChannel.ts`): a statenet; the server is a client of the same namespace and the
  *   messages ride the protocol's `emit` (`src/domain/viewRelay.ts`).
  */
 
 import type { RejectionCode, SyncClient, SyncStatus, SyncTransport } from '@punyts/state-sync';
-import { readStoredFile } from './fileRead.js';
-import type { FileFetch, FileReadOutcome } from './fileRead.js';
-import { releaseStoredFile } from './fileRelease.js';
+import { readStoredStream, streamPathUrl } from './streamRead.js';
+import type { FileFetch, StreamReadOutcome } from './streamRead.js';
 import { exportRecordsFile } from './fileExport.js';
 import type { FileExportOutcome } from './fileExport.js';
-import type { FileReleaseOutcome } from './fileRelease.js';
 import type { Json, JsonRecord } from './documentUpdate.js';
 
 /** What the server tells a view; the host turns each into protocol messages for the runtime */
@@ -29,18 +27,17 @@ export type ServerMessage =
     /** A new read grant of `/paths`, before the one the page holds runs out */
     | { type: 'grant'; grant: string };
 
-/** A file the runtime asks the host to upload */
+/** A file the runtime asks the host to upload to a state path of the view's instance */
 export interface UploadInput {
+    /** The resolved state path where the record goes, such as `$.data.docs.records.r1.photo` */
+    readonly path: string;
     readonly name: string;
     readonly type: string;
     readonly data: ArrayBuffer;
 }
 
-/** The answer to an upload, as the host posts it in `fileResult`; undefined when the upload was cancelled */
-export type UploadOutcome =
-    | { ok: true; file: { id: unknown; name: unknown; size: unknown; type: unknown } }
-    | { ok: false; code: string; message: string }
-    | undefined;
+/** The answer to an upload, as the host posts it in `uploaded`; undefined when the upload was cancelled */
+export type UploadOutcome = { ok: true; path: string; record: JsonRecord } | { ok: false; code: string; message: string } | undefined;
 
 export interface ViewChannel {
     /** The sync client's transport; the server's view messages go to `onMessage` */
@@ -57,32 +54,32 @@ export interface ViewChannel {
     event(name: string, value: Json | undefined): void;
     upload(requestId: number, file: UploadInput, onProgress: (loaded: number, total: number) => void): Promise<UploadOutcome>;
     cancelUpload(requestId: number): void;
-    readFile(id: unknown): Promise<FileReadOutcome>;
-    releaseFile(id: unknown): Promise<FileReleaseOutcome>;
+    /** Reads the stream whose record is at a state path of the view's instance */
+    readStream(path: unknown): Promise<StreamReadOutcome>;
     /** Has the server build the CSV of a `fileExport` (`source`, `name`, `request`) and saves it */
     exportFile(message: { source: unknown; name: unknown; request: unknown }): Promise<FileExportOutcome>;
 }
 
-/** The upload refusals by status, as the file route answers them */
-export const UPLOAD_CODES: Readonly<Record<number, string>> = Object.freeze({ 404: 'not_found', 409: 'quota', 413: 'too_large', 415: 'unsupported_type' });
+/** The upload refusals by status, as the `/paths` route answers them; a `413` that names `quota` is the owner's storage limit */
+export const UPLOAD_CODES: Readonly<Record<number, string>> = Object.freeze({ 401: 'unauthorized', 403: 'unauthorized', 404: 'not_found', 409: 'refused', 413: 'too_large', 415: 'unsupported_type' });
 
-/** The outcome of an upload's answer: `201` with the stored file, else the code of its status */
+/** The outcome of an upload's answer: `201` with the record's path and the record, else the code of its status */
 export function uploadOutcome(status: number, body: unknown): UploadOutcome {
+    const answer = typeof body === 'object' && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : undefined;
     if (status === 201) {
-        if (typeof body === 'object' && body !== null && !Array.isArray(body)) {
-            const file = body as Record<string, unknown>;
-            return { ok: true, file: { id: file['id'], name: file['name'], size: file['size'], type: file['type'] } };
-        }
+        const record = answer?.['record'];
+        if (typeof answer?.['path'] === 'string' && typeof record === 'object' && record !== null && !Array.isArray(record)) return { ok: true, path: answer['path'], record: record as JsonRecord };
         return { ok: false, code: 'internal', message: 'The server answered something unreadable' };
     }
-    return { ok: false, code: UPLOAD_CODES[status] ?? 'internal', message: `The upload was refused (${status})` };
+    const code = status === 413 && answer?.['error'] === 'quota' ? 'quota' : (UPLOAD_CODES[status] ?? 'internal');
+    return { ok: false, code, message: `The upload was refused (${status})` };
 }
 
 const VIEW_FRAME = '{"type":"view"';
 
 /**
- * The channel to the page's own server: the WebSocket, report and file routes of `startHttpServer`. `paths` is the app's
- * `/paths` URL (`data-paths`), under which its files are read; `run` (`test`) asks for the owner's test runs'
+ * The channel to the page's own server: the WebSocket, report and `/paths` routes of `startHttpServer`. `paths` is the
+ * `/paths` URL of the view's instance (`data-paths`), under which its streams are uploaded and read; `run` (`test`) asks for the owner's test runs'
  * instance, which the server gives only to whoever may edit the app
  */
 export function directChannel(appId: string, viewId: string, viewKind: string, paths: string, run?: 'test'): ViewChannel {
@@ -140,11 +137,16 @@ export function directChannel(appId: string, viewId: string, viewKind: string, p
         },
         upload: (requestId, file, onProgress) =>
             new Promise<UploadOutcome>((resolve) => {
+                const target = streamPathUrl(paths, file.path);
+                if (target === undefined) {
+                    resolve({ ok: false, code: 'not_found', message: 'No stream is uploaded at this path' });
+                    return;
+                }
                 const form = new FormData();
                 form.append('file', new Blob([file.data], { type: file.type }), file.name);
                 const request = new XMLHttpRequest();
                 uploads.set(requestId, request);
-                request.open('POST', `/apps/${appId}/files`);
+                request.open('POST', target);
                 request.upload.addEventListener('progress', (event) => {
                     if (event.lengthComputable) onProgress(event.loaded, event.total);
                 });
@@ -169,8 +171,7 @@ export function directChannel(appId: string, viewId: string, viewKind: string, p
                 request.send(form);
             }),
         cancelUpload: (requestId) => uploads.get(requestId)?.abort(),
-        readFile: (id) => readStoredFile(`${paths}/files`, id, fetcher),
-        releaseFile: (id) => releaseStoredFile(appId, id, fetcher),
+        readStream: (path) => readStoredStream(paths, path, fetcher),
         exportFile: (message) => exportRecordsFile(appId, message, fetcher, undefined, run)
     };
 }

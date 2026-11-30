@@ -7,8 +7,6 @@ import { MAX_PREVIEW_ERRORS } from '../../domain/limits.js';
 import { PartFolders } from './PartFolders.js';
 import { writeFileAtomic } from './atomicFile.js';
 import { FileUiErrorLog } from './FileUiErrorLog.js';
-import { FileUiFileRepository } from './FileUiFileRepository.js';
-import { FsUiFileStore } from './FsUiFileStore.js';
 import { KeyedLock } from './KeyedLock.js';
 
 let dir: string;
@@ -65,7 +63,7 @@ describe('writeFileAtomic', () => {
 describe('PartFolders', () => {
     it('should refuse an id that is not a UUID', () => {
         expect(() => folders.dir('../escape')).toThrow('UUID');
-        expect(() => folders.fileBytes('11111111-1111-4111-8111-111111111111', '..')).toThrow('UUID');
+        expect(() => folders.dir('..')).toThrow('UUID');
     });
 });
 
@@ -114,96 +112,5 @@ describe('FileUiErrorLog', () => {
 
         expect(await log.append('11111111-1111-4111-8111-111111111111', { code: 'X', message: 'm' })).toBe(false);
         expect(await readdir(dir)).toEqual([]);
-    });
-});
-
-describe('files', () => {
-    async function* bytes(...chunks: number[][]): AsyncIterable<Uint8Array> {
-        for (const chunk of chunks) yield Uint8Array.from(chunk);
-    }
-
-    it('should store the bytes, hash them and keep the first bytes as the head', async () => {
-        const id = await createApp();
-        const store = new FsUiFileStore(folders);
-        const fileId = '22222222-2222-4222-8222-222222222222';
-
-        const saved = await store.save(id, fileId, bytes([1, 2], [3]), 100);
-
-        expect(saved.kind).toBe('saved');
-        if (saved.kind === 'saved') {
-            expect(saved.size).toBe(3);
-            expect([...saved.head]).toEqual([1, 2, 3]);
-            expect(saved.sha256).toHaveLength(64);
-        }
-        expect([...(await store.read(id, fileId))]).toEqual([1, 2, 3]);
-    });
-
-    it('should refuse more than the limit and leave no partial file', async () => {
-        const id = await createApp();
-        const store = new FsUiFileStore(folders);
-        const fileId = '22222222-2222-4222-8222-222222222222';
-
-        const saved = await store.save(id, fileId, bytes([1, 2, 3], [4, 5]), 4);
-
-        expect(saved).toEqual({ kind: 'too-large' });
-        expect(await store.open(id, fileId)).toBeUndefined();
-        expect(await readdir(join(dir, id, 'files'))).toEqual([]);
-    });
-
-    it('should enforce the file count and add entries newest first', async () => {
-        const id = await createApp();
-        const files = new FileUiFileRepository(folders, lock, appStored);
-
-        const added = await files.add({ id: '33333333-3333-4333-8333-333333333333', appId: id, name: 'a.txt', size: 3, type: 'text/plain', sha256: 'h' });
-
-        expect(added.kind).toBe('added');
-        expect(await files.usage(id)).toEqual({ count: 1, bytes: 3 });
-        expect((await files.list(id)).map((file) => file.name)).toEqual(['a.txt']);
-        expect(await files.add({ id: '44444444-4444-4444-8444-444444444444', appId: '11111111-1111-4111-8111-111111111111', name: 'x', size: 1, type: 'text/plain', sha256: 'h' })).toEqual({
-            kind: 'not-found'
-        });
-    });
-
-    it('should list the files uploaded before a time, referenced or not', async () => {
-        const id = await createApp();
-        const files = new FileUiFileRepository(folders, lock, appStored);
-        const first = '55555555-5555-4555-8555-555555555555';
-        const second = '66666666-6666-4666-8666-666666666666';
-        await files.add({ id: first, appId: id, name: 'k', size: 1, type: 'text/plain', sha256: 'h' });
-        await files.add({ id: second, appId: id, name: 'd', size: 1, type: 'text/plain', sha256: 'h' });
-
-        const old = await files.findOlderThan(id, new Date(Date.now() + 60_000));
-        const none = await files.findOlderThan(id, new Date(Date.now() - 60_000));
-
-        expect(old.map((file) => file.id).sort()).toEqual([first, second]);
-        expect(none).toEqual([]);
-    });
-
-    it('should delete one file unless the check says it is referenced, and run the check under the per-app lock', async () => {
-        const id = await createApp();
-        const files = new FileUiFileRepository(folders, lock, appStored);
-        const kept = '77777777-7777-4777-8777-777777777777';
-        const released = '88888888-8888-4888-8888-888888888888';
-        await files.add({ id: kept, appId: id, name: 'k', size: 1, type: 'text/plain', sha256: 'h' });
-        await files.add({ id: released, appId: id, name: 'r', size: 1, type: 'text/plain', sha256: 'h' });
-        let addedDuringCheck: Promise<unknown> | undefined;
-        let countSeenByCheck = -1;
-
-        const referenced = await files.deleteUnlessReferenced(id, kept, async () => true);
-        const deleted = await files.deleteUnlessReferenced(id, released, async () => {
-            // An add asked for while the check runs waits for the release to finish
-            addedDuringCheck = files.add({ id: '99999999-9999-4999-8999-999999999999', appId: id, name: 'n', size: 1, type: 'text/plain', sha256: 'h' });
-            await new Promise((resolve) => setTimeout(resolve, 20));
-            countSeenByCheck = (await files.usage(id)).count;
-            return false;
-        });
-        await addedDuringCheck;
-        const missing = await files.deleteUnlessReferenced(id, released, async () => {
-            throw new Error('the check must not run for a missing file');
-        });
-
-        expect([referenced, deleted, missing]).toEqual(['referenced', 'deleted', 'not-found']);
-        expect(countSeenByCheck).toBe(2);
-        expect((await files.list(id)).map((file) => file.id).sort()).toEqual([kept, '99999999-9999-4999-8999-999999999999']);
     });
 });

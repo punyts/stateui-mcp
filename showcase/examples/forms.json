@@ -155,7 +155,7 @@
         },
         "fileField": {
             "children": {
-                "attachments": { "component": "fileField", "_label": "Attachments", "maxFiles": 3, "accept": ["image/png", "image/jpeg", "application/pdf"], "_help": "Pictures or PDFs, up to 10 MB each" },
+                "attachments": { "component": "fileField", "_label": "Attachments", "maxFiles": 3, "accept": ["image/png", "image/jpeg", "application/pdf"], "_help": "Pictures or PDFs, up to 100 MiB each" },
                 "avatar": { "component": "fileField", "_label": "Profile picture", "crop": "1:1", "accept": ["image/png", "image/jpeg", "image/webp"], "_choose": "Choose a picture", "_help": "You can crop it to a square before it is saved" }
             }
         },

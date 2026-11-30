@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PartKind } from '../src/domain/partName.js';
 import type { UiPartBodies } from '../src/domain/UiPart.js';
@@ -24,8 +25,7 @@ const RUN_TIME_TOOLS = Object.freeze([
     'ui_events_read',
     'ui_call_answer',
     'ui_effect_answer',
-    'ui_logic_trace',
-    'ui_file_read'
+    'ui_logic_trace'
 ]);
 
 const PRODUCT = deepFreeze({ fields: { name: { type: 'string', required: true } } }) as unknown as UiPartBodies['models'];
@@ -194,23 +194,21 @@ describe('ui_state_set, ui_state_get and ui_state_reset on an instance', () => {
     });
 });
 
-describe('ui_file_read on an instance', () => {
-    it('should read a file uploaded to an app part by the app name', async () => {
+describe('a text upload on an instance', () => {
+    it('should import an uploaded CSV as state that ui_state_get reads', async () => {
         // Arrange
         const appId = (await call(harness.client, 'ui_get', { kind: 'apps', name: 'shop' })).body['id'] as string;
-        async function* content(): AsyncIterable<Uint8Array> {
-            yield new TextEncoder().encode('lamp, 30');
-        }
-        const uploaded = await harness.services.useCases.uploadFile.execute(appId, { name: 'prices.csv', content: content() });
-        if (uploaded.kind !== 'uploaded') throw new Error(JSON.stringify(uploaded));
+        const edge = harness.services.streamEdge;
+        const place = await edge.place([...edge.addressOf(appId).split('/'), 'data', 'prices']);
+        if (place === undefined) throw new Error('no place');
 
         // Act
-        const read = await call(harness.client, 'ui_file_read', { app: 'shop', fileId: uploaded.file.id });
-        const missing = await call(harness.client, 'ui_file_read', { app: 'shop', fileId: '00000000-0000-4000-8000-0000000000aa' });
+        const uploaded = await edge.upload(place, 'prices.csv', Readable.from([Buffer.from('item,price\nlamp,30\n')]));
+        const read = await call(harness.client, 'ui_state_get', { app: 'shop', path: '$.data.prices' });
 
         // Assert
-        expect(read.body).toMatchObject({ file: { name: 'prices.csv' }, text: 'lamp, 30', truncated: false });
-        expect(missing.body).toMatchObject({ error: 'not-found', app: 'shop' });
+        expect(uploaded).toMatchObject({ kind: 'uploaded', path: '$.data.prices' });
+        expect(JSON.stringify(read.body)).toContain('"records":{"r1":{"item":"lamp","price":"30"}}');
     });
 });
 

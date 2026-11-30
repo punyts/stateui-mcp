@@ -90,12 +90,4 @@ export class PartFolders {
         return join(this.dir(appId), 'errors.json');
     }
 
-    filesIndex(appId: string): string {
-        return join(this.dir(appId), 'files.json');
-    }
-
-    fileBytes(appId: string, fileId: string): string {
-        if (!UUID.test(fileId)) throw new Error('A file id is a UUID');
-        return join(this.dir(appId), 'files', fileId.toLowerCase());
-    }
 }

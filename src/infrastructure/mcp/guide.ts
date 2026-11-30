@@ -106,7 +106,7 @@ const LIVE_VIEW = [
     'No chat turn carries the events a running app raises. When the user may have acted in the app, call ui_events_read with the cursor from the last call. An event named <id>.<event> is the user acting on a node with that @id, not a message to answer.'
 ].join('\n\n');
 
-const FILES = 'Files a user uploads to a fileField are listed as { id, name, size, type } references in ui_state_get and in event payloads. ui_file_read reads text, CSV, Markdown and JSON files (up to 256 KiB); other types return the reference with text null.';
+const FILES = 'A file a user uploads (fileField, composer, richTextField) is written into the state at the path of the node by the server: a picture, audio, video, PDF or model becomes a stream record { type, size, source, name? } (source is sha256:<hash>; the bytes are read by the path of the record, never by the hash), and a text file (CSV, Markdown, plain text, JSON, up to 1 MiB) is imported as state, { type, size, name?, content }: CSV as { columns, records }, Markdown and text as { paragraphs }, JSON as it is. Read either with ui_state_get at that path. A client cannot write a stream record it does not already hold.';
 
 /** The shape vocabulary of drawings and its rules (G1.10 and G1.11 of the graphics epic 1) */
 const DRAWING = [
@@ -245,7 +245,7 @@ export const GUIDE_TOPICS: readonly GuideTopic[] = Object.freeze([
     { name: 'effects', when: 'a compute unit, an effect, a request token or paged records', text: fixed(EFFECTS), alwaysOn: false },
     { name: 'functions', when: 'a function you call from an expression or name in a compute or effect (built in, and what this server runs)', text: functionsText, alwaysOn: false },
     { name: 'live-view', when: 'you preview, test or watch a running app', text: fixed(LIVE_VIEW), alwaysOn: false },
-    { name: 'files', when: 'you read a file a user uploaded', text: fixed(FILES), alwaysOn: false },
+    { name: 'files', when: 'you read a file a user uploaded, or bind a node to one', text: fixed(FILES), alwaysOn: false },
     { name: 'drawing', when: 'a drawing and its shapes', text: fixed(DRAWING), alwaysOn: false },
     { name: 'paint-field', when: 'a paintField (a painted signature or sketch)', text: fixed(PAINT_FIELD), alwaysOn: false },
     { name: 'scene3d', when: 'a scene3d, its node values and its camera', text: fixed(SCENE3D), alwaysOn: false },

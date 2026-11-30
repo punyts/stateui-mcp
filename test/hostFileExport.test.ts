@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { FileFetch } from '../src/browser/fileRead.js';
+import type { FileFetch } from '../src/browser/streamRead.js';
 import { exportRecordsFile } from '../src/browser/fileExport.js';
 
 const APP = '5f0c2b8e-1d4a-4c3b-9e2f-0a1b2c3d4e5f';

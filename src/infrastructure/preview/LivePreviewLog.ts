@@ -1,4 +1,3 @@
-import type { UiFileRepository } from '../../application/ports/UiFileRepository.js';
 import type { UiPreviewLog, UiPreviewStatus, UiViewLoad } from '../../application/ports/UiPreviewLog.js';
 import type { UiBuildError } from '../../domain/UiBuildError.js';
 import type { UiErrorLog } from '../../application/ports/UiErrorLog.js';
@@ -13,11 +12,12 @@ export class LivePreviewLog implements UiPreviewLog {
     constructor(
         private readonly hub: PreviewHub,
         private readonly errors: UiErrorLog,
-        private readonly files: Pick<UiFileRepository, 'appExists'>
+        /** Whether the owner has an app part with this id */
+        private readonly appExists: (appId: string) => Promise<boolean>
     ) {}
 
     async recordHeartbeat(appId: string, _revision: number | undefined, _seenAt: Date): Promise<boolean> {
-        return this.files.appExists(appId);
+        return this.appExists(appId);
     }
 
     async appendError(appId: string, error: UiBuildError, source: UiViewLoad | undefined, _occurredAt: Date): Promise<boolean> {

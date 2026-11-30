@@ -245,7 +245,7 @@ describe('the server and its views through a statenet', () => {
         expect(delivered['message']).toMatchObject({ type: 'command', target: 'home', command: 'navigate' });
     });
 
-    it("should upload, read and release a page's files over the relay", async () => {
+    it("should upload a page's file to a state path and read it there over the relay", async () => {
         // Arrange
         const page = await openPage();
         const request = async (message: Message): Promise<Message> => {
@@ -255,19 +255,18 @@ describe('the server and its views through a statenet', () => {
         };
 
         // Act
-        const uploaded = await request({ method: 'POST', path: `/apps/${appId}/files`, name: 'dot.png', mediaType: 'image/png', body: PNG.toString('base64') });
-        const fileId = (uploaded['json'] as Message)['id'] as string;
-        const read = await request({ method: 'GET', path: `/apps/${appId}/files/${fileId}` });
-        const released = await request({ method: 'DELETE', path: `/apps/${appId}/files/${fileId}` });
-        const again = await request({ method: 'DELETE', path: `/apps/${appId}/files/${fileId}` });
-        const otherApp = await request({ method: 'GET', path: `/apps/${randomUUID()}/files/${fileId}` });
+        const uploaded = await request({ method: 'POST', path: '/streams/data/dot', name: 'dot.png', mediaType: 'image/png', body: PNG.toString('base64') });
+        const read = await request({ method: 'GET', path: '/streams/data/dot' });
+        const nothing = await request({ method: 'GET', path: '/streams/data/nothing' });
+        const runtime = await request({ method: 'POST', path: '/streams/runtime/dot', name: 'dot.png', mediaType: 'image/png', body: PNG.toString('base64') });
+        const old = await request({ method: 'POST', path: `/apps/${appId}/files`, name: 'dot.png', mediaType: 'image/png', body: PNG.toString('base64') });
 
         // Assert
-        expect(uploaded).toMatchObject({ status: 201, json: { name: 'dot.png', size: PNG.length, type: 'image/png' } });
+        expect(uploaded).toMatchObject({ status: 201, json: { path: '$.data.dot', record: { name: 'dot.png', size: PNG.length, type: 'image/png' } } });
         expect(read['status']).toBe(200);
         expect(Buffer.from(read['bytes'] as string, 'base64').equals(PNG)).toBe(true);
         expect((read['headers'] as Message)['content-type']).toBe('image/png');
-        expect([released['status'], again['status'], otherApp['status']]).toEqual([204, 404, 404]);
+        expect([nothing['status'], runtime['status'], old['status']]).toEqual([404, 404, 404]);
     });
 
     it("should answer an export over the relay as the HTTP route does, from the app's instance", async () => {

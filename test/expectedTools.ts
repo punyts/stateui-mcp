@@ -57,6 +57,5 @@ export const EXPECTED_TOOLS: readonly string[] = Object.freeze([
     'ui_call_answer',
     'ui_effect_answer',
     'ui_logic_trace',
-    'ui_file_read',
     'ui_tree'
 ]);

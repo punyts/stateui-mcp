@@ -30,15 +30,20 @@ import { LiveViews } from '../infrastructure/preview/LiveViews.js';
 import { PreviewHub } from '../infrastructure/preview/PreviewHub.js';
 import { FileUiInstanceRepository } from '../infrastructure/storage/FileUiInstanceRepository.js';
 import { DatasetNamespaces } from '../infrastructure/sync/DatasetNamespaces.js';
+import { StreamAdmissions } from '../infrastructure/sync/streamGuard.js';
 import { PartNamespaces } from '../infrastructure/statenet/PartNamespaces.js';
 import { partNodeOf } from '../infrastructure/statenet/partNode.js';
 import { StatenetPartRepository } from '../infrastructure/statenet/StatenetPartRepository.js';
 import { PartFolders } from '../infrastructure/storage/PartFolders.js';
 import { FileUiErrorLog } from '../infrastructure/storage/FileUiErrorLog.js';
-import { FileUiFileRepository } from '../infrastructure/storage/FileUiFileRepository.js';
-import type { AppStored } from '../infrastructure/storage/FileUiFileRepository.js';
+import type { AppStored } from '../infrastructure/storage/FileUiErrorLog.js';
 import { FsAppFolderStore } from '../infrastructure/storage/FsAppFolderStore.js';
-import { FsUiFileStore } from '../infrastructure/storage/FsUiFileStore.js';
+import { StreamEdge } from '../infrastructure/http/StreamEdge.js';
+import { StreamCollection } from '../infrastructure/statenet/StreamCollection.js';
+import type { StreamStates } from '../infrastructure/statenet/StreamCollection.js';
+import { createFileStreamStore } from '@punyts/statenet';
+import type { StreamStore } from '@punyts/statenet';
+import { jsonStatesUnder } from '../infrastructure/storage/jsonStatesUnder.js';
 import { KeyedLock } from '../infrastructure/storage/KeyedLock.js';
 import { DEMO_PROCEDURES } from './demoProcedures.js';
 import { instanceOfAddress, OWNER_IDS } from '../domain/StateAddress.js';
@@ -60,8 +65,6 @@ import type { AppLogicLimits } from '../infrastructure/sync/AppLogic.js';
 import type { ToolCallLog } from '../application/ports/ToolCallLog.js';
 import type { AppFolderStore } from '../application/ports/AppFolderStore.js';
 import type { UiErrorLog } from '../application/ports/UiErrorLog.js';
-import type { UiFileRepository } from '../application/ports/UiFileRepository.js';
-import type { UiFileStore } from '../application/ports/UiFileStore.js';
 import type { UiInstanceRepository } from '../application/ports/UiInstanceRepository.js';
 
 export interface ServicesOptions {
@@ -170,9 +173,10 @@ export interface Services {
     readonly liveViews: LiveViews;
     /** The views of the owner's apps (parts): the assembled app and its instance's authority */
     readonly instanceViews: InstanceViews;
-    /** The files of the owner's apps, for a server that installs or copies them */
-    readonly files: UiFileRepository;
-    readonly fileStore: UiFileStore;
+    /** The owner's stored media: the stream store, the edge that reads and uploads by record path, and the collection */
+    readonly streams: Pick<ServicesStorage['streams'], 'store'>;
+    readonly streamEdge: StreamEdge;
+    readonly streamCollection: StreamCollection;
     /**
      * The authority of the namespace at an address of this owner (an instance at `<person>/instance/<appId>`, a part at
      * `<owner>/<key>/<name>`, the part index), started here under `epoch`: for the owner node when this server takes the
@@ -230,8 +234,11 @@ export interface ServicesStorage {
     };
     /** The instances and person datasets of one person of the owner's apps */
     instances(person: string): UiInstanceRepository;
-    readonly files: UiFileRepository;
-    readonly fileStore: UiFileStore;
+    /**
+     * The owner's stream store (docs/design/statenet-media.md, "Stored media are streams") and every stored state that
+     * can hold a stream record, which the collection counts references in
+     */
+    readonly streams: StreamStates & { readonly store: StreamStore };
     readonly errorLog: UiErrorLog;
     readonly appFolders: AppFolderStore;
     /**
@@ -249,8 +256,8 @@ function fileStorage(dataDir: string, ownerId: string, now: () => Date, appStore
         // one process orders a data folder: a second server on it is refused at start
         namespaces: createFileEpochStorage({ dataDir: join(dataDir, 'state'), lock: true }),
         instances: (person) => new FileUiInstanceRepository(folders, lock, ownerId, person),
-        files: new FileUiFileRepository(folders, lock, appStored, now),
-        fileStore: new FsUiFileStore(folders),
+        // every JSON file of the data folder: parts, datasets, instances and their logs, more than holds a record, never less
+        streams: { store: createFileStreamStore(join(dataDir, 'streams')), states: () => jsonStatesUnder(dataDir, ['streams']) },
         errorLog: new FileUiErrorLog(folders, lock, appStored),
         appFolders: new FsAppFolderStore(folders, lock)
     };
@@ -281,8 +288,11 @@ export function createServices(options: ServicesOptions): Services {
     const partNamespaces = new PartNamespaces(storage.namespaces, ownerId, owners, now);
     const models = new DatasetModels({ findByName: (kind, name) => (partStore as StatenetPartRepository).findByName(kind, name) });
     const access = options.datasetAccess;
+    // the records the upload edge writes, let through by the stream guards of instances and datasets
+    const streamAdmissions = new StreamAdmissions();
     const datasetNamespaces = new DatasetNamespaces(storage.namespaces, ownerId, {
         owners,
+        streamAdmissions,
         models,
         parts: partNamespaces,
         ...(access !== undefined && { context: () => access.context() }),
@@ -357,7 +367,8 @@ export function createServices(options: ServicesOptions): Services {
             ...(options.agentAnswers !== undefined && { agentAnswers: options.agentAnswers }),
             ...(options.logicLimits !== undefined && { limits: options.logicLimits })
         },
-        datasets
+        datasets,
+        streamAdmissions
     );
     authorities.onClose(() => datasets.close());
     authorities.onClosed(async () => {
@@ -365,6 +376,8 @@ export function createServices(options: ServicesOptions): Services {
         await local?.stop();
         await datasetNamespaces.close();
         await partNamespaces.close();
+        // declared below; the task runs only once the services close
+        await streamCollection.close();
         storage.namespaces.close?.();
     });
     const instances = instancesOf(ownerId);
@@ -391,17 +404,18 @@ export function createServices(options: ServicesOptions): Services {
     states = instanceStates;
     instanceHost = (address) => instanceStates.hosted(address);
     instanceRelease = (address) => instanceStates.release(address);
-    const fileRepository = storage.files;
-    const fileStore = storage.fileStore;
-    const previewLog = new LivePreviewLog(hub, storage.errorLog, fileRepository);
+    const previewLog = new LivePreviewLog(hub, storage.errorLog, async (appId) => (await parts.findById('apps', appId)) !== undefined);
     const useCases = createUiBuilderUseCases(
-        { parts, instances: instancesOf(testPersonOf(ownerId)), ownInstances: instances, instanceStates, validator, previewLog, catalog, patterns, fileRepository, fileStore, appFolders: storage.appFolders, ...(storage.removeApp !== undefined && { removeApp: (appId: string) => (storage.removeApp as (id: string) => Promise<void>).call(storage, appId) }), ...(options.catalogMeanings !== undefined && { meanings: options.catalogMeanings }) },
+        { parts, instances: instancesOf(testPersonOf(ownerId)), ownInstances: instances, instanceStates, validator, previewLog, catalog, patterns, appFolders: storage.appFolders, ...(storage.removeApp !== undefined && { removeApp: (appId: string) => (storage.removeApp as (id: string) => Promise<void>).call(storage, appId) }), ...(options.catalogMeanings !== undefined && { meanings: options.catalogMeanings }) },
         { now, newId: randomUUID, report: options.report }
     );
     const viewPage = options.viewPage ?? ((appId: string) => `${options.origin()}/apps/${appId}`);
     const browser = options.browser ?? new BrowserPreview(hub, viewPage, { ...(options.browserArgs !== undefined && { launchArgs: options.browserArgs }), ...(options.pages !== undefined && { pages: options.pages }) });
     const instanceViews = new InstanceViews(parts, parts, instanceStates, catalog, CORE_ICON_NAMES, ownerId, owners.of(ownerId));
     const liveViews = new LiveViews(hub, browser, instanceViews);
+    const streamCollection = new StreamCollection(storage.streams.store, owners.of(ownerId), storage.namespaces, storage.streams, options.report);
+    const streamEdge = new StreamEdge(instanceViews, storage.streams.store, ownerId, owners, options.report, () => streamCollection.schedule(), streamAdmissions);
+    streamCollection.schedule();
     // Every part change reaches the open views of the apps that show it
     parts.onChange((kind, name) => {
         liveViews.partChanged(kind, name).catch((error: unknown) => {
@@ -424,8 +438,9 @@ export function createServices(options: ServicesOptions): Services {
         effects: authorities.effects,
         liveViews,
         instanceViews,
-        files: storage.files,
-        fileStore: storage.fileStore,
+        streams: storage.streams,
+        streamEdge,
+        streamCollection,
         hostInstance: hostNamespace,
         releaseInstance: releaseNamespace,
         partChangedElsewhere: (kind, name) => parts.changedElsewhere(kind, name),

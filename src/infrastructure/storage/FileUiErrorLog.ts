@@ -6,8 +6,10 @@ import type { UiBuildError } from '../../domain/UiBuildError.js';
 import type { PartFolders } from './PartFolders.js';
 import { isAppId } from './PartFolders.js';
 import { readJson, writeJsonAtomic } from './atomicFile.js';
-import type { AppStored } from './FileUiFileRepository.js';
 import type { KeyedLock } from './KeyedLock.js';
+
+/** True when the owner has an app part with this id: its preview errors are kept in its side folder */
+export type AppStored = (appId: string) => Promise<boolean>;
 
 /** One stored error with the view load it came from, when it is known */
 interface LoggedError {

@@ -1,7 +1,7 @@
 import type { Access, Authority, AuthorityConnection, AuthoritySession } from '@punyts/state-sync/authority';
 import type { InstancePlacement } from '../../application/ports/InstancePlacement.js';
 import type { ExternalReads, ExternalUses } from './ExternalReads.js';
-import type { InstanceShape, InstanceStates, InstanceWriteOptions } from '../../application/ports/InstanceStates.js';
+import type { InstanceShape, InstanceStates, InstanceWriteOptions, InstanceWriteValue } from '../../application/ports/InstanceStates.js';
 import type { UiInstanceRepository } from '../../application/ports/UiInstanceRepository.js';
 import type { UiPartRepository } from '../../application/ports/UiPartRepository.js';
 import { instanceKeyText, isPersonId, testPersonOf } from '../../domain/InstanceKey.js';
@@ -82,9 +82,11 @@ export class AuthorityInstanceStates implements InstanceStates {
         return { document: start.document, bindings: bindingScopes(start) };
     }
 
-    async write(app: UiPart<'apps'>, path: string, value: JsonValue | undefined, options: InstanceWriteOptions = {}): Promise<string | undefined> {
-        await this.claim(this.key(app));
-        const running = await this.started(app);
+    async write(app: UiPart<'apps'>, path: string, value: InstanceWriteValue, options: InstanceWriteOptions = {}): Promise<string | undefined> {
+        const person = options.person ?? this.tester;
+        this.checkPerson(person);
+        await this.claim(this.key(app, person));
+        const running = await this.started(app, person);
         await this.open(running);
         return this.authorities.writeInstance(running.start, running.storage as InstanceNamespaceStorage, path, value, options.logic === false ? { logic: false } : {});
     }

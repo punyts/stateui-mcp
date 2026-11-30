@@ -1,4 +1,4 @@
-import type { ByteRange } from '../../application/ports/UiFileStore.js';
+import type { StreamRange as ByteRange } from '@punyts/statenet';
 
 const ONE_RANGE = /^bytes=(\d*)-(\d*)$/;
 

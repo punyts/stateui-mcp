@@ -5,7 +5,7 @@
  * frame is sandboxed without `allow-downloads`, so it could not. `host.ts` bundles it.
  */
 
-import type { FileFetch } from './fileRead.js';
+import type { FileFetch } from './streamRead.js';
 
 /** The failure codes of an export, a subset of the runtime's `FILE_ERROR_CODES` */
 export type FileExportCode = 'too_large' | 'not_found' | 'unauthorized' | 'offline' | 'internal';

@@ -1,6 +1,57 @@
 # Changelog
 
 ## Unreleased
+- **Uploads go through the instance's guards, logic and shared datasets.** Fix: `StreamEdge` writes the record with
+  `InstanceViews.write` (`AuthorityInstanceStates.write` takes a `person`, and a value may be a function of the value
+  at the path, read and written in one step), so an append to a list lands once per upload and answers its index, and
+  a refusal is `409`. Imported JSON that makes up a stream record or brings a refused key is `415`. Bytes an upload
+  stored are removed on refusal only when no later upload stored them again. Tests: `test/http.test.ts` ("should give
+  two uploads to one list at once an item each", "should refuse imported JSON that makes up a stream record").
+- **The stream guard knows what the namespace held.** Fix: `guardStreamRecords(authority, admissions?)` keeps every
+  record of the state when it opened and of each change applied since, server writes included, so an undo that brings
+  a removed record back is taken; it guards datasets too, and `StreamAdmissions` lets a record the upload edge wrote in
+  the last 5 minutes reach a shared dataset through the hub (one server's). Test: `src/infrastructure/sync/streamGuard.test.ts`.
+- **`/paths` checks the session or the token first.** Fix: a request with no session is `401` before its path is
+  looked at; a token is verified before its owner's tenant is made; a session that may edit the app reaches the test
+  run (`.test`). Reads are piped (`stream.pipeline`) so a reader that leaves ends the read; an upload is piped into its
+  parser and cut off after 30 idle seconds. A Word, Excel or PowerPoint file over 16 MiB is refused as `415`, and the
+  message says so. Tests: `test/http.test.ts`; Magnetic's `src/server/sharing.test.ts`.
+- **The stream collection sweeps safely.** Fix: one sweep at a time over a shared store (`exclusive`); a stream is
+  removed only when not stored again since the sweep listed it; partial uploads are cleaned up; without a list of the
+  states the index keeps the references it last collected. A seed owner with streams is reported and left out instead
+  of stopping the install. Relay reads (`StatenetViews`) are at most `MAX_RELAY_READ_BYTES` (32 MiB). Test:
+  `src/infrastructure/statenet/StreamCollection.test.ts`.
+- **Stored media are streams, uploaded and read by record path** (docs/design/statenet-media.md, stage 2). Breaking.
+  `POST /paths/<owner>/instance/<app>[.test]/<steps>` (multipart, one field `file`) uploads to a state path of the
+  session's own instance: `StreamEdge` puts the bytes in the owner's stream store, checks the type by magic number,
+  and writes the stream record at the path through the instance's authority (appended when a list is there):
+  `201 { path, record }`; `413` too large or over the owner's 1 GiB (`quota`), `415` a refused type, `409` a path the
+  app refuses, `404` `$.runtime`, `$.server`, another app or owner, `403` a view link. Text (`.txt`, `.md`, `.csv`,
+  `.json`) is imported as state and keeps no stream. `GET`/`HEAD` of the same URL reads the bytes of the record at
+  that path, with the session or the page's `/paths` token (`?g=`, now signed for the instance address,
+  `addressPattern`): one byte range, the hash as `ETag`, immutable, `nosniff` and the file CSP, inline only for
+  pictures, audio and video. A hash alone reads nothing: a path that holds no record, or a record whose bytes the
+  store lacks, is `404`, and a client change that brings a record the namespace does not hold is rejected
+  (`guardStreamRecords`). Signed-out reads without a token are `401`. The page's `data-paths` names the instance and
+  the runtime's `load.streams` carries it. The statenet views take the same requests over the relay as
+  `/streams/<steps>`. Tests: `test/http.test.ts` (uploads, refusals, reads, ranges, grants, a hash alone),
+  `test/glbUpload.test.ts`, `test/statenetBridge.test.ts`, `src/infrastructure/sync/streamGuard.test.ts`,
+  `src/infrastructure/http/PathTokens.test.ts`.
+- **The stream collection.** `StreamCollection` derives `<owner>/system/streams` from every stored state
+  (`ServicesStorage.streams.states`) after uploads and removes a stream no record held for the 24-hour grace; only the
+  owner's node runs it, and a storage that cannot list its states removes nothing. Reports carry counts, never a hash.
+  `ServicesStorage.streams` (`{ store, states }`) replaces `files` and `fileStore`. Test: `test/http.test.ts`.
+- **The app file store is removed.** Breaking. `UiFile`, `UiFileRepository`, `UiFileStore`, `FileUiFileRepository`,
+  `FsUiFileStore`, `UploadFile`, `ReadFile`, `ReadFileText`, `ReleaseFile`, `SweepAppFiles`, `POST`/`DELETE
+  /apps/:appId/files`, the old `/paths/<owner>/apps/<app>/files/<id>` and the browser's `fileRead`, `fileRelease` and
+  `filesSource` are gone; the host answers the runtime's `upload`, `uploadCancel` and `streamRead` messages instead
+  (`src/browser/streamRead.ts`, `src/browser/settleGate.ts`). `ui_file_read` is removed: text uploads are state, read
+  with `ui_state_get` (43 tools). Test: `test/runTools.test.ts` ("should import an uploaded CSV as state that
+  ui_state_get reads"), `test/toolSet.test.ts`.
+- **The showcase files are stream records in seed 3.** `npm run showcase:build` writes `@file:<name>` as the file's
+  stream record and its bytes to `seed/3/streams/<hash>` (`showcaseStreams`); `installStarters` takes
+  `streams: { store, owner }` and puts a seed's streams in the owner's store (`seedStreamsOf`), replacing
+  `showcaseFileId`. Tests: `test/showcase.test.ts`.
 - **Seed owners follow their seed.** `installStarters` takes `seedOwner`, and `StatenetPartRepository.installSeed`
   and `IndexedUiPartRepository.installSeed` take `{ update }` (`SeedInstallOptions`): a seed owner that holds parts
   reads its seed at each start and gets every namespace that differs replaced in one batch (statenet's `installSeed`

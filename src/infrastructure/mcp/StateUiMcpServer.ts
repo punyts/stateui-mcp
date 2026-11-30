@@ -17,7 +17,6 @@ import type { InstanceViews } from '../preview/InstanceViews.js';
 import type { NodeClient, NodeTools } from '../statenet/NodeClient.js';
 import { createAppTools } from './appTools.js';
 import { createCatalogTools } from './catalogTools.js';
-import { createFileTools } from './fileTools.js';
 import { createGuideTools } from './guideTools.js';
 import { buildServerInstructions, START_HERE } from './instructions.js';
 import { createLiveTools } from './liveTools.js';
@@ -93,7 +92,7 @@ export function createStateUiTools(dependencies: StateUiToolDependencies): reado
         ...createPatternTools(useCases),
         ...createStateTools({ useCases, instanceViews }),
         ...createLiveTools({ useCases, hub, liveViews, browser, viewUrl, calls, ...(effects !== undefined && { effects }), instanceViews, ...(authorities !== undefined && { logic: authorities }) }),
-        ...createFileTools({ useCases, instanceViews })
+        
     ];
     return tools.map((tool) => reportedTool(START_HERE_TOOLS.has(tool.name) ? { ...tool, description: `${tool.description} ${START_HERE}` } : tool));
 }

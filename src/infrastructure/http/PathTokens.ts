@@ -67,12 +67,18 @@ export class MemoryGrantKeys implements GrantKeys {
     }
 }
 
-/** The pattern a token of `/paths` covers: every file of one app */
-export const appFilesPattern = (appId: string): string => `$.apps.${appId.toLowerCase()}.files`;
+/** The pattern a token of `/paths` covers: everything under one address, `$.<owner>.instance.<app>` for a view's instance */
+export const addressPattern = (address: string): string => `$.${address.split('/').join('.')}`;
+
+/** The path a `/paths` URL reads, as a token's pattern covers it: the address's steps, then the state path's */
+export const pathsPath = (address: string, path: string): string => `${addressPattern(address)}${path === '$' ? "" : path.slice(1)}`;
+
+/** The owner who signed a token, read without checking it: whose tenant checks it */
+export const tokenOwner = (token: string): string | undefined => (token.length > MAX_TOKEN_LENGTH ? undefined : readGrant(token)?.owner);
 
 /**
  * The tokens of `/paths` (docs/design/statenet-permissions.md, "Tokens"): a grant token as relays check them, signed
- * with the owner's key, for `read` of an app's files, naming the reader and the entry they hold the app by, for
+ * with the owner's key, for `read` of a view's instance (its stream records), naming the reader and the entry they hold the app by, for
  * `PATH_TOKEN_LIFE_MS`. The runtime frame sends no cookie, so it reads with one in the query
  */
 export class PathTokens {
@@ -81,8 +87,8 @@ export class PathTokens {
         private readonly now: () => number = Date.now
     ) {}
 
-    /** A token to read the files of `appId` of `owner`, for its reader (the owner when none is given) */
-    async issue(owner: string, appId: string, reader?: PathReader): Promise<string> {
+    /** A token of `owner`'s to read under `address` (a view's instance), for its reader (the owner when none is given) */
+    async issue(owner: string, address: string, reader?: PathReader): Promise<string> {
         const key = await this.keys.signing(owner);
         const issued = this.now();
         return signGrant(
@@ -92,7 +98,7 @@ export class PathTokens {
                 issuer: owner,
                 subject: reader?.subject ?? owner,
                 owner,
-                pattern: appFilesPattern(appId),
+                pattern: addressPattern(address),
                 rights: ['read'],
                 issued,
                 expires: issued + PATH_TOKEN_LIFE_MS

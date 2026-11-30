@@ -3,8 +3,8 @@
 // `writeSeed`). It reads the component catalog of @punyts/stateui-components and the hand-written examples under
 // showcase/examples. Ids and timestamps are fixed, so the same catalog and examples always give the same seed. Run it
 // with `npm run showcase:build` (after `npm run build`) when a component is added to the library or an example
-// changes; a test checks that the committed seed is up to date. The files the examples use (showcase/files) stay with
-// this package and are installed beside the seed.
+// changes; a test checks that the committed seed is up to date. The files the examples use (showcase/files) are stream
+// records in the seed (`{ type, size, source, name }`), and their bytes go into the seed's `streams/<hash>`.
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -132,7 +132,7 @@ function titleOf(category) {
 
 /**
  * Replaces the markers of the example sources in every string of a value: `$card` (alone or before a dot) is the path of
- * the component's card, `@file:<name>` the reference of a shipped file and `@image:landscape` the picture
+ * the component's card, `@file:<name>` the stream record of a shipped file and `@image:landscape` the picture
  */
 function expand(value, markers) {
     if (typeof value === 'string') {
@@ -140,7 +140,7 @@ function expand(value, markers) {
         if (value.startsWith('@file:')) {
             const file = markers.files.get(value.slice('@file:'.length));
             if (file === undefined) throw new Error(`No shipped file ${value}`);
-            return { ...file.reference };
+            return { ...file.record };
         }
         if (value === '@image:landscape') return markers.image;
         return value;
@@ -150,22 +150,18 @@ function expand(value, markers) {
     return value;
 }
 
-/** The files of showcase/files with their file-store reference, by file name */
-function shippedFiles(appId, filesDir) {
+/** The files of showcase/files with their stream record and hash, by file name */
+function shippedFiles(filesDir) {
     const types = { '.glb': 'model/gltf-binary', '.png': 'image/png' };
     const files = new Map();
     for (const name of readdirSync(filesDir).sort()) {
         const type = types[name.slice(name.lastIndexOf('.'))];
         if (type === undefined) throw new Error(`showcase/files/${name}: no file type for this extension`);
         const bytes = readFileSync(join(filesDir, name));
-        const id = stableId(`file/${name}`);
-        files.set(name, {
-            bytes,
-            reference: { id, name, size: bytes.length, type },
-            entry: { id, name, size: bytes.length, type, sha256: createHash('sha256').update(bytes).digest('hex'), createdAt: BUILT_AT }
-        });
+        const hash = createHash('sha256').update(bytes).digest('hex');
+        files.set(name, { bytes, hash, record: { type, size: bytes.length, source: `sha256:${hash}`, name } });
     }
-    return { appId, files };
+    return files;
 }
 
 /** The card of one component: its name, its catalog summary, a badge for a composed component or a shape, and the example */
@@ -364,8 +360,7 @@ function appNode() {
 export function buildShowcase(catalog = loadCatalog(), examplesDir = EXAMPLES_DIR, filesDir = FILES_DIR) {
     const output = new Map();
     const appId = stableId(`apps/${SHOWCASE_APP}`);
-    const shipped = shippedFiles(appId, filesDir);
-    const markers = { files: shipped.files, image: landscapeSvgUrl() };
+    const markers = { files: shippedFiles(filesDir), image: landscapeSvgUrl() };
 
     const sources = {};
     for (const category of CATEGORY_ORDER) sources[category] = readJson(join(examplesDir, `${category}.json`));
@@ -441,10 +436,15 @@ export function buildShowcase(catalog = loadCatalog(), examplesDir = EXAMPLES_DI
         screens,
         uses: { themes, data: bindings, logic: { [tasksModule.name]: {} } }
     });
-    if (app.id !== appId) throw new Error('The app id is not the one its files are stored under');
+    if (app.id !== appId) throw new Error('The app id is not the stable one');
     output.set(`apps/${app.id}.json`, json(app));
 
     return output;
+}
+
+/** The streams of the shipped files, as `writeSeed` takes them */
+export function showcaseStreams(filesDir = FILES_DIR) {
+    return [...shippedFiles(filesDir).values()].map((file) => ({ hash: file.hash, bytes: new Uint8Array(file.bytes) }));
 }
 
 /** The built parts as the inputs that make them, each with its id */
@@ -459,7 +459,7 @@ if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(
     const { partsSeed } = await import('../dist/index.js');
     const { SEED_OWNERS, seedDirOf, writeSeed } = await import('@punyts/statenet');
     const seed = await partsSeed(showcaseInputs(), BUILT_AT);
-    await writeSeed(seedDirOf(SEED_OWNERS.showcase), seed);
+    await writeSeed(seedDirOf(SEED_OWNERS.showcase), seed, { streams: showcaseStreams() });
     process.stdout.write(`Wrote the showcase seed: ${seed.length} namespaces in ${seedDirOf(SEED_OWNERS.showcase)}
 `);
 }

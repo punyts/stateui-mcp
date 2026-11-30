@@ -7,6 +7,8 @@ import type { JsonValue } from '../../domain/JsonValue.js';
 import type { PartNamespaces } from '../statenet/PartNamespaces.js';
 import { recordsReason } from './DatasetModels.js';
 import { PART_LOG_LENGTH } from '../statenet/PartNamespaces.js';
+import { guardStreamRecords } from './streamGuard.js';
+import type { StreamAdmissions } from './streamGuard.js';
 import type { DatasetModels } from './DatasetModels.js';
 
 /** Where a dataset's namespace holds its records: `$.data.records.<key>` */
@@ -51,6 +53,8 @@ export interface DatasetNamespacesOptions {
     readonly context?: () => GrantContext;
     /** Requests of sessions that may request and not write, with `context` */
     readonly requests?: RequestOptions;
+    /** The records the owner's upload edge wrote lately: a dataset's stream guard lets them through */
+    readonly streamAdmissions?: StreamAdmissions;
 }
 
 /**
@@ -139,6 +143,8 @@ export class DatasetNamespaces {
                     storage: { load: () => this.store.load(address), save: (_namespace, stored) => this.store.save(address, stored, epoch) },
                     ...(context === undefined ? {} : { access: { address, context }, ...(requests === undefined ? {} : { requests }) })
                 });
+                // a session writes a stream record only when the dataset holds it or the upload edge just wrote it
+                guardStreamRecords(made, this.options.streamAdmissions);
                 made.onChange(RECORDS_PATH, ({ change, get }) => {
                     // a replace of the whole dataset writes its records too, and may name another model they are checked with
                     const write = change.path === '$' ? { path: RECORDS_PATH, op: 'set', value: recordsOf(change.value) } : change;

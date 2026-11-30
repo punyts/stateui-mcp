@@ -15,7 +15,15 @@ export interface InstanceShape {
 export interface InstanceWriteOptions {
     /** False writes the value as it is: no guard asks and no rule fires. Default true */
     readonly logic?: boolean;
+    /** The person whose instance is written: the owner's test person when not named */
+    readonly person?: string;
 }
+
+/**
+ * What a write sets: a value, undefined to delete, or a function of the value at the path, called in the same
+ * synchronous step as the write, so nothing comes between the read and the write (an append to a list)
+ */
+export type InstanceWriteValue = JsonValue | undefined | ((current: unknown) => JsonValue);
 
 /**
  * The running instances of owner apps, for the owner's test runs (`testPersonOf`, docs/design/stateui-test-runs.md),
@@ -27,7 +35,7 @@ export interface InstanceStates {
     shape(app: UiPart<'apps'>): Promise<InstanceShape>;
 
     /** A tool's write to the instance: asked of the guards, written, and seen by the logic. The reason when a guard refused it */
-    write(app: UiPart<'apps'>, path: string, value: JsonValue | undefined, options?: InstanceWriteOptions): Promise<string | undefined>;
+    write(app: UiPart<'apps'>, path: string, value: InstanceWriteValue, options?: InstanceWriteOptions): Promise<string | undefined>;
 
     /** A copy of the instance's state */
     state(app: UiPart<'apps'>): Promise<JsonObject>;

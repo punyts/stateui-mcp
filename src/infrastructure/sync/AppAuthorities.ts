@@ -15,6 +15,9 @@ import { AppLogic } from './AppLogic.js';
 import { appNamespace } from './FileNamespaceStorage.js';
 import type { InstanceStart } from './InstanceStart.js';
 import { PeerShares } from './PeerShares.js';
+import { guardStreamRecords } from './streamGuard.js';
+import type { StreamAdmissions } from './streamGuard.js';
+import type { InstanceWriteValue } from '../../application/ports/InstanceStates.js';
 
 /** A client emit, with the app and the id of the view that raised it */
 export type AppEmitHandler = (appId: string, name: string, value: JsonValue | undefined, viewId: string) => void;
@@ -116,7 +119,9 @@ export class AppAuthorities {
         private readonly serverKey?: Uint8Array,
         private readonly logic?: AppLogicOptions,
         /** Shared datasets (`DatasetHub`): asked before each server write of an instance and told after */
-        private readonly dataGate?: InstanceDataGate
+        private readonly dataGate?: InstanceDataGate,
+        /** The records the owner's upload edge wrote lately, which an instance's stream guard lets through */
+        private readonly streamAdmissions?: StreamAdmissions
     ) {
         this.calls = new AppCalls((appId, name, payload) => this.onEmit(appId.toLowerCase(), name, payload, LOGIC_VIEW_ID), logic?.procedures);
         this.effects = new AppEffects((appId, name, payload) => this.onEmit(appId.toLowerCase(), name, payload, LOGIC_VIEW_ID));
@@ -137,7 +142,7 @@ export class AppAuthorities {
     }
 
     /** A tool's write to a running instance: asked of the guards, written, and looked up by the logic. Returns the reason when a guard refused it */
-    async writeInstance(start: InstanceStart, storage: NamespaceStorage, path: string, value: JsonValue | undefined, options: { logic?: boolean } = {}): Promise<string | undefined> {
+    async writeInstance(start: InstanceStart, storage: NamespaceStorage, path: string, value: InstanceWriteValue, options: { logic?: boolean } = {}): Promise<string | undefined> {
         return this.writeTo(appNamespace(start.key), await this.instance(start, storage), path, value, options);
     }
 
@@ -179,6 +184,7 @@ export class AppAuthorities {
                 ...(secretOf(document).length > 0 && { secret: secretOf(document) })
             }).then((created) => {
                 created.onEmit((name, value, clientId) => this.onEmit(appId, name, value as JsonValue | undefined, clientId));
+                guardStreamRecords(created, this.streamAdmissions);
                 this.startLogic(namespace, appId, created, document, derive, person);
                 if (person !== undefined && group !== undefined) this.leaving.set(namespace, this.peers.join(group, namespace, person, created, document));
                 return created;
@@ -225,7 +231,9 @@ export class AppAuthorities {
         }
     }
 
-    private writeTo(namespace: string, authority: Authority, path: string, value: JsonValue | undefined, options: { logic?: boolean }): string | undefined {
+    private writeTo(namespace: string, authority: Authority, path: string, given: InstanceWriteValue, options: { logic?: boolean }): string | undefined {
+        // a function of the value there is read and written in this one synchronous step
+        const value = typeof given === 'function' ? given(authority.get(path)) : given;
         const logic = this.logics.get(namespace);
         if (logic !== undefined) return logic.write(path, value, options.logic !== false);
         const write: ServerWrite = value === undefined ? { path, op: 'delete' } : { path, op: 'set', value: value as SyncValue };

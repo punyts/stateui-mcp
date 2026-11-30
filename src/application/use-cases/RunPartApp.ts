@@ -44,7 +44,7 @@ export interface PartStateResult {
 }
 
 /** The steps of a state path such as `$.data.cart`; the leading `$.` is optional */
-function stepsOf(path: string): string[] {
+export function stepsOf(path: string): string[] {
     return path
         .replace(/^\$\.?/, '')
         .split('.')
@@ -52,7 +52,7 @@ function stepsOf(path: string): string[] {
 }
 
 /** The value below `root` at `steps`, and the steps that exist when one is missing */
-function walk(root: unknown, steps: readonly string[]): { found: boolean; value: unknown; walked: string[] } {
+export function walk(root: unknown, steps: readonly string[]): { found: boolean; value: unknown; walked: string[] } {
     let current: unknown = root;
     const walked: string[] = [];
     for (const step of steps) {
@@ -67,7 +67,7 @@ function walk(root: unknown, steps: readonly string[]): { found: boolean; value:
  * The steps of a node path in the assembled document: `$.app…` is the app node and `$.screens.{name}…` the root of a
  * screen, which the document keeps under `root`. Undefined for a path that is not below a node
  */
-function definitionSteps(steps: readonly string[]): string[] | undefined {
+export function definitionSteps(steps: readonly string[]): string[] | undefined {
     if (steps[0] === 'app') return [...steps];
     if (steps[0] === 'screens' && steps.length >= 2) return ['screens', steps[1] as string, 'root', ...steps.slice(2)];
     return undefined;

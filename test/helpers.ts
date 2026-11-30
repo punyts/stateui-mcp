@@ -138,13 +138,13 @@ export async function httpHarness(dataDir: string, browser?: PreviewBrowser, ext
         ...(extra.browserArgs !== undefined && { browserArgs: extra.browserArgs }),
         ...(extra.serverKey !== undefined && { serverKey: extra.serverKey })
     });
-    if (extra.showcase === true) await installStarters({ parts: services.parts, files: services.files, fileStore: services.fileStore, report: silentReport });
+    if (extra.showcase === true) await installStarters({ parts: services.parts, streams: { store: services.streams.store, owner: services.streamEdge.storeOwner }, report: silentReport });
     const chunk3d = loadChunk3d(extra.chunk3dDir);
     const http = await startHttpServer({
         host: '127.0.0.1',
         port: extra.port ?? 0,
         runtimePort: extra.runtimePort ?? 0,
-        tenant: { useCases: services.useCases, hub: services.hub, liveViews: services.liveViews, instances: services.instanceViews, ...(extra.access !== undefined && { access: extra.access }) },
+        tenant: { useCases: services.useCases, hub: services.hub, liveViews: services.liveViews, instances: services.instanceViews, streams: services.streamEdge, ...(extra.access !== undefined && { access: extra.access }) },
         runtime: loadRuntimeBundle(undefined, loadCatalogFile().components.map((component) => component.name)),
         ...(chunk3d !== undefined && { chunk3d }),
         hostScript: loadHostScript(),
@@ -214,7 +214,7 @@ export async function createApp(client: Client, name: string, home: object = FOR
     return { name, id: created.body['id'] as string };
 }
 
-/** The `/paths` URL of a file of an app on a harness's server */
-export function filePathOf(server: { readonly origin: string; readonly services: { readonly instanceViews: { readonly owner: string } } }, appId: string, fileId: string): string {
-    return `${server.origin}/paths/${server.services.instanceViews.owner}/apps/${appId.toLowerCase()}/files/${fileId}`;
+/** The `/paths` URL of a state path (such as `$.data.photo`) of the owner's test run of an app on a harness's server */
+export function streamUrlOf(server: { readonly origin: string; readonly services: { readonly streamEdge: { pathsOf(appId: string): string } } }, appId: string, path: string): string {
+    return `${server.origin}${server.services.streamEdge.pathsOf(appId)}/${path.slice(2).split('.').join('/')}`;
 }

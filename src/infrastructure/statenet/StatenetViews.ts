@@ -6,7 +6,7 @@ import type { UseCaseReport } from '../../application/ports/UseCaseReport.js';
 import { buildRecordsCsv, csvHeaders } from '../../application/recordsCsv.js';
 import type { Services } from '../../config/createServices.js';
 import { isJsonObject } from '../../domain/JsonValue.js';
-import { MAX_FILE_BYTES } from '../../domain/UiFile.js';
+import { MAX_STREAM_BYTES } from '@punyts/statenet';
 import { DIRECTORY_NAMESPACE, fromBase64, isRelayEnvelope, OPEN_EMIT, RelayAssembler, SERVER_EMIT, toBase64, toEnvelopes, VIEW_EMIT } from '../../domain/viewRelay.js';
 import type { DirectoryEntry } from '../../domain/viewRelay.js';
 import type { ViewConnection, ViewMessage } from '../preview/PreviewHub.js';
@@ -15,6 +15,9 @@ import { isAppId } from '../storage/PartFolders.js';
 import { DECIDE_EMIT, REQUESTS_EMIT } from '../sync/DatasetHub.js';
 import { diffState, diffWrites, StatenetLink } from './StatenetLink.js';
 
+/** Most bytes a stream read over the relay carries: the message holds the whole file, base64 */
+export const MAX_RELAY_READ_BYTES = 32 * 1024 * 1024;
+
 /** The emit a statenet sends when a client of the namespace left (`@punyts/statenet`'s `LEFT_EMIT`) */
 const LEFT_EMIT = 'statenet.left';
 /** How long the bridge waits before it connects to an instance's authority again after it closed (a restart) */
@@ -22,7 +25,7 @@ const REATTACH_MS = 50;
 /** The directory is written at most this often while parts change */
 const DIRECTORY_DELAY_MS = 50;
 
-type Dependencies = Pick<Services, 'useCases' | 'hub' | 'liveViews' | 'instanceViews' | 'onPartChange'>;
+type Dependencies = Pick<Services, 'useCases' | 'hub' | 'liveViews' | 'instanceViews' | 'onPartChange' | 'streamEdge'>;
 
 export interface StatenetViewsOptions {
     /** The statenet's WebSocket, such as `ws://127.0.0.1:4200/sync` */
@@ -338,49 +341,53 @@ class AppBridge {
         this.views.delete(viewId);
     }
 
-    /** The file routes of the page, over the relay: upload, download and release, answered as the HTTP routes answer */
+    /**
+     * The page's HTTP routes over the relay, answered as the HTTP routes answer: an export, and the stream routes of
+     * the owner's own instance (a statenet view runs the owner's own), `GET` and `POST /streams/<steps>`. A relay
+     * message carries a whole file, so a read is at most `MAX_RELAY_READ_BYTES`. Every statenet view is the owner's, so
+     * there is no look-only view here to refuse an upload to
+     */
     private async fileRequest(message: Record<string, JsonValue>): Promise<{ status: number; json?: JsonValue; bytes?: string; headers?: Record<string, string> }> {
-        const { useCases } = this.services;
         const parts = String(message['path'] ?? '').split('/').filter((part) => part !== '');
         if (parts[0] === 'apps' && parts[1]?.toLowerCase() === this.appId && parts[2] === 'export' && parts.length === 3 && message['method'] === 'POST') return this.exportRequest(message['body']);
-        if (parts[0] !== 'apps' || parts[1]?.toLowerCase() !== this.appId || parts[2] !== 'files' || parts.length > 4) return { status: 404 };
-        const fileId = parts[3];
-        if (message['method'] === 'POST' && fileId === undefined) {
+        if (parts[0] !== 'streams') return { status: 404 };
+        const edge = this.services.streamEdge;
+        const place = await edge.place([...edge.addressOf(this.appId).split('/'), ...parts.slice(1)]);
+        if (place === undefined || place.app.id !== this.appId) return { status: 404 };
+        if (message['method'] === 'POST') {
             const body = message['body'];
-            if (typeof body !== 'string' || body.length > Math.ceil((MAX_FILE_BYTES + 3) / 3) * 4 + 4) return { status: 413 };
-            const result = await useCases.uploadFile.execute(this.appId, { name: typeof message['name'] === 'string' ? message['name'] : 'file', content: Readable.from([fromBase64(body)]) });
+            if (typeof body !== 'string' || body.length > Math.ceil((MAX_STREAM_BYTES + 3) / 3) * 4 + 4) return { status: 413 };
+            const result = await edge.upload(place, typeof message['name'] === 'string' ? message['name'] : 'file', Readable.from([fromBase64(body)]));
             switch (result.kind) {
                 case 'uploaded':
-                    return { status: 201, json: { id: result.file.id, name: result.file.name, size: result.file.size, type: result.file.type } };
+                    return { status: 201, json: { path: result.path, record: result.record as unknown as JsonValue } };
                 case 'not-found':
                     return { status: 404 };
                 case 'too-large':
-                    return { status: 413 };
-                case 'empty':
+                    return { status: 413, json: { error: 'too_large' } };
+                case 'quota':
+                    return { status: 413, json: { error: 'quota' } };
                 case 'unsupported-type':
                     return { status: 415 };
-                case 'quota':
-                    return { status: 409, json: { error: 'quota', reason: result.reason } };
+                case 'refused':
+                    return { status: 409 };
             }
         }
-        if (fileId === undefined || !isAppId(fileId)) return { status: 400 };
-        if (message['method'] === 'GET') {
-            const result = await useCases.readFile.execute(this.appId, fileId);
-            if (result.kind !== 'found') return { status: 404 };
-            const chunks: Buffer[] = [];
-            for await (const chunk of result.content) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array));
-            const encoded = encodeURIComponent(result.file.name).replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
-            return {
-                status: 200,
-                bytes: toBase64(Buffer.concat(chunks)),
-                headers: { 'content-type': result.file.type, 'content-disposition': `attachment; filename*=UTF-8''${encoded}` }
-            };
-        }
-        if (message['method'] === 'DELETE') {
-            const result = await useCases.releaseFile.execute(this.appId, fileId);
-            return { status: result.kind === 'released' ? 204 : result.kind === 'referenced' ? 409 : 404 };
-        }
-        return { status: 404 };
+        if (message['method'] !== 'GET') return { status: 404 };
+        const found = await edge.read(place);
+        if (found.kind === 'not-found') return { status: 404 };
+        // a relay message holds the whole file: a larger one is refused rather than held in memory
+        if (found.record.size > MAX_RELAY_READ_BYTES) return { status: 413, json: { error: 'too_large' } };
+        const content = await edge.open(found.hash);
+        if (content === undefined) return { status: 404 };
+        const chunks: Buffer[] = [];
+        for await (const chunk of content) chunks.push(Buffer.from(chunk));
+        const encoded = encodeURIComponent(found.record.name ?? 'file').replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
+        return {
+            status: 200,
+            bytes: toBase64(Buffer.concat(chunks)),
+            headers: { 'content-type': found.record.type, 'content-disposition': `${found.inline ? 'inline' : 'attachment'}; filename*=UTF-8''${encoded}` }
+        };
     }
 
     /**

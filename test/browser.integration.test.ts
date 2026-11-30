@@ -5,14 +5,12 @@ import { chromium } from 'playwright';
 import type { Browser, Page, WebSocketRoute } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BrowserPreview } from '../src/infrastructure/preview/BrowserPreview.js';
-import { call, createApp, FORM_ROOT, httpHarness, rootOf, tempData } from './helpers.js';
+import { call, createApp, FORM_ROOT, httpHarness, rootOf, streamUrlOf, tempData } from './helpers.js';
 import type { HttpHarness, TempData, ToolResult } from './helpers.js';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
-import { FileUiFileRepository } from '../src/infrastructure/storage/FileUiFileRepository.js';
-import { KeyedLock } from '../src/infrastructure/storage/KeyedLock.js';
 import { PartFolders } from '../src/infrastructure/storage/PartFolders.js';
 
 const installed = await BrowserPreview.isInstalled();
@@ -1232,8 +1230,7 @@ describe.skipIf(!installed)('paintField painting into raster state through the l
         const bottom = rows[rows.length - 1] as string;
         expect(second.pixels[top]).toEqual(first.pixels[top]);
         expect(second.pixels[bottom]).not.toEqual(first.pixels[bottom]);
-        const files = await new FileUiFileRepository(new PartFolders(data.dir), new KeyedLock(), async () => true).list(app.id);
-        expect(files).toEqual([]);
+        expect(await harness.server.services.streams.store.list(harness.server.services.streamEdge.storeOwner)).toEqual([]);
         await page.close();
     });
 });
@@ -1278,24 +1275,29 @@ describe.skipIf(!installed)('a drawImage of an uploaded file through the agent t
     }
 
     it('should screenshot the pixels of an uploaded PNG in a drawImage, in SVG and on canvas', { timeout: 60_000 }, async () => {
-        // Arrange: the file is uploaded as a fileField would upload it
-        const form = new FormData();
-        form.append('file', new Blob([new Uint8Array(await splitPng())], { type: 'image/png' }), 'plan.png');
-        const uploaded = await fetch(`${harness.server.origin}/apps/${appId}/files`, { method: 'POST', body: form });
-        const reference = (await uploaded.json()) as { id: string; name: string; size: number; type: string };
+        // Arrange: the drawings, then the picture uploaded to each image's src as a fileField would upload it
         const drawingOf = (renderer: string) => ({
             component: 'drawing',
             renderer,
             _title: 'Floor plan',
             viewBox: { x: 0, y: 0, width: 200, height: 100 },
-            children: { backdrop: { component: 'drawImage', src: reference, x: 0, y: 0, width: 200, height: 100, fit: 'stretch' } }
+            children: { backdrop: { component: 'drawImage', x: 0, y: 0, width: 200, height: 100, fit: 'stretch' } }
         });
-
-        // Act
         const written = await writeShell(harness, 'plans', 1, [
             { op: 'set', path: 'root.children.plan', value: drawingOf('svg') },
             { op: 'set', path: 'root.children.canvasPlan', value: drawingOf('canvas') }
         ]);
+        const png = await splitPng();
+        const uploadTo = async (path: string): Promise<Response> => {
+            const form = new FormData();
+            form.append('file', new Blob([new Uint8Array(png)], { type: 'image/png' }), 'plan.png');
+            return fetch(streamUrlOf(harness.server, appId, path), { method: 'POST', body: form });
+        };
+        const uploaded = await uploadTo(`${SVG_PLAN}.children.backdrop.src`);
+        await uploadTo(`${CANVAS_PLAN}.children.backdrop.src`);
+        const reference = ((await uploaded.json()) as { record: { type: string } }).record;
+
+        // Act
         const validated = await call(harness.client, 'ui_validate', { app: 'plans' });
         const shots = [await call(harness.client, 'ui_screenshot', { app: 'plans', path: SVG_PLAN }), await call(harness.client, 'ui_screenshot', { app: 'plans', path: CANVAS_PLAN })];
 
@@ -1512,7 +1514,7 @@ describe.skipIf(!installed)('a 3D scene through the agent tools: G3.10 of the gr
             // Time for a loss that comes after the first frame, and for its restore and redraw
             await page.waitForTimeout(1_000);
             await scene.waitFor();
-            const frame = page.frames().find((candidate) => candidate !== page.mainFrame());
+        const frame = page.frames().find((candidate) => candidate !== page.mainFrame());
             const log = ((await frame?.evaluate(() => (window as unknown as { __sceneLog: SceneLogEntry[] }).__sceneLog)) ?? []) as SceneLogEntry[];
             const centre = await readPixelAt(blank, asResult(await scene.screenshot({ type: 'png' })), 0.5, 0.5);
             const losses = log.filter((entry) => entry.kind === 'lost').length;
@@ -1683,11 +1685,7 @@ describe.skipIf(!installed || MODEL_FIXTURE === undefined)('a model from an uplo
     });
 
     it('should upload the fixture GLB, draw it as a model and show its embedded texture in a screenshot', { timeout: 60_000 }, async () => {
-        // Arrange: the file is uploaded as a fileField would upload it
-        const form = new FormData();
-        form.append('file', new Blob([new Uint8Array(await readFile(MODEL_FIXTURE as string))], { type: 'model/gltf-binary' }), 'box.glb');
-        const uploaded = await fetch(`${harness.server.origin}/apps/${appId}/files`, { method: 'POST', body: form });
-        const reference = (await uploaded.json()) as { id: string; name: string; size: number; type: string };
+        // Arrange: the scene, then the GLB uploaded to the model's src as a fileField would upload it
         const product = {
             component: 'scene3d',
             _title: 'Product',
@@ -1695,12 +1693,16 @@ describe.skipIf(!installed || MODEL_FIXTURE === undefined)('a model from an uplo
             environment: 'none',
             children: {
                 eye: { component: 'camera', position: [0, 0, 3], target: [0, 0, 0] },
-                box: { component: 'model', src: reference }
+                box: { component: 'model' }
             }
         };
+        const written = await writeShell(harness, 'product', 1, [{ op: 'set', path: 'root.children.product', value: product }]);
+        const form = new FormData();
+        form.append('file', new Blob([new Uint8Array(await readFile(MODEL_FIXTURE as string))], { type: 'model/gltf-binary' }), 'box.glb');
+        const uploaded = await fetch(streamUrlOf(harness.server, appId, `${SCENE}.children.box.src`), { method: 'POST', body: form });
+        const reference = ((await uploaded.json()) as { record: { type: string } }).record;
 
         // Act
-        const written = await writeShell(harness, 'product', 1, [{ op: 'set', path: 'root.children.product', value: product }]);
         const validated = await call(harness.client, 'ui_validate', { app: 'product' });
         const shot = await call(harness.client, 'ui_screenshot', { app: 'product', path: SCENE });
 
@@ -2451,14 +2453,13 @@ describe.skipIf(!installed)('a mediaPlayer of an uploaded clip, read by the runt
         return Buffer.concat([header, Buffer.alloc(samples, 128)]);
     }
 
-    it('should load the clip in the frame from the app files URL with the page grant', { timeout: 60_000 }, async () => {
+    it('should load the clip in the frame from its record path on /paths with the page grant', { timeout: 60_000 }, async () => {
         // Arrange
         const app = await createApp(harness.client, 'clips', rootOf({}));
+        const written = await writeShell(harness, 'clips', 1, [{ op: 'set', path: 'root.children.clip', value: { component: 'mediaPlayer', kind: 'audio', _label: 'Briefing' } }]);
         const form = new FormData();
         form.append('file', new Blob([new Uint8Array(silentWav())], { type: 'audio/wav' }), 'briefing.wav');
-        const uploaded = await fetch(`${harness.server.origin}/apps/${app.id}/files`, { method: 'POST', body: form });
-        const reference = (await uploaded.json()) as { id: string; name: string; size: number; type: string };
-        const written = await writeShell(harness, 'clips', 1, [{ op: 'set', path: 'root.children.clip', value: { component: 'mediaPlayer', kind: 'audio', file: reference, _label: 'Briefing' } }]);
+        const uploaded = await fetch(streamUrlOf(harness.server, app.id, '$.screens.home.children.clip.file'), { method: 'POST', body: form });
         const page = await browser.newPage();
 
         // Act
@@ -2474,7 +2475,7 @@ describe.skipIf(!installed)('a mediaPlayer of an uploaded clip, read by the runt
         expect(written.isError).toBe(false);
         expect(grant).not.toBe('');
         expect(src.startsWith(`${harness.server.origin}/paths/`)).toBe(true);
-        expect(src).toContain(`/apps/${app.id.toLowerCase()}/files/${reference.id.toLowerCase()}?g=${grant}`);
+        expect(src).toBe(`${streamUrlOf(harness.server, app.id, '$.screens.home.children.clip.file')}?g=${grant}`);
         await page.close();
     });
 });

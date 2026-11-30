@@ -65,7 +65,7 @@ export interface AppPageOptions {
     readonly revoked?: string;
     /** Sync namespaces the host script deletes before it opens the app (`data-forget`, space separated) */
     readonly forget?: readonly string[];
-    /** The `/paths` URL of the app, `/paths/<owner>/apps/<appId>`, under which its files are read (`data-paths`) */
+    /** The `/paths` URL of the view's instance, `/paths/<owner>/instance/<app>`, under which its stream records are read and uploaded (`data-paths`) */
     readonly paths?: string;
     /** The first read grant of `/paths` (`data-grant`); the view's socket sends the next ones */
     readonly grant?: string;

@@ -8,7 +8,9 @@ import { collectIconNames } from '../../application/collectIconNames.js';
 import type { PartKind } from '../../domain/partName.js';
 import type { UiPart } from '../../domain/UiPart.js';
 import type { AuthorityInstanceStates } from '../sync/AuthorityInstanceStates.js';
+import type { InstanceWriteValue } from '../../application/ports/InstanceStates.js';
 import { appNamespace } from '../sync/FileNamespaceStorage.js';
+import { definitionSteps, stepsOf, walk } from '../../application/use-cases/RunPartApp.js';
 import type { ViewMessage } from './PreviewHub.js';
 
 /** The app message of a view */
@@ -29,7 +31,7 @@ export class InstanceViews {
     constructor(
         private readonly parts: Pick<UiPartRepository, 'findById' | 'findByName' | 'list'>,
         private readonly usage: UsageSource,
-        private readonly states: Pick<AuthorityInstanceStates, 'shape' | 'authority' | 'connect'>,
+        private readonly states: Pick<AuthorityInstanceStates, 'shape' | 'authority' | 'connect' | 'write'>,
         private readonly catalog: ComponentCatalog,
         private readonly coreIconNames: readonly string[],
         private readonly ownerId: string,
@@ -94,12 +96,35 @@ export class InstanceViews {
     }
 
     /**
+     * A write to a person's instance (the owner's test runs' unless a person is named), through its guards, logic and
+     * shared datasets as a tool's write goes. The reason when it was refused
+     */
+    write(app: UiPart<'apps'>, person: string | undefined, path: string, value: InstanceWriteValue): Promise<string | undefined> {
+        return this.states.write(app, path, value, { person: person ?? testPersonOf(this.ownerId) });
+    }
+
+    /**
      * A view's session with a person's instance of the app, wherever the instance runs (another server's, with a
      * placement), the owner's test runs' when no person is named; it closes when the instance restarts or moves, and
      * the view connects again
      */
     connect(app: UiPart<'apps'>, person: string | undefined, connection: AuthorityConnection): Promise<AuthoritySession> {
         return this.states.connect(app, person ?? testPersonOf(this.ownerId), connection);
+    }
+
+    /**
+     * The value at a state path of a person's instance (the owner's test runs' unless a person is named), as the running
+     * app has it: the instance keeps `$.app` and `$.screens` sparse, so a node path it does not hold is read from the
+     * definition. Undefined when neither holds the path
+     */
+    async valueAt(app: UiPart<'apps'>, person: string | undefined, path: string): Promise<unknown> {
+        const authority = await this.authority(app, person ?? testPersonOf(this.ownerId));
+        const own = authority.get(path);
+        if (own !== undefined) return own;
+        const inDocument = definitionSteps(stepsOf(path));
+        if (inDocument === undefined) return undefined;
+        const defined = walk((await this.states.shape(app)).document, inDocument);
+        return defined.found ? defined.value : undefined;
     }
 
     /** The app parts that show a change of this part: the app itself, and every app that reaches the part */

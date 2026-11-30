@@ -4,8 +4,6 @@ export type * from './UiPartRepository.js';
 export type * from './UiInstanceRepository.js';
 export type * from './InstanceStates.js';
 export type * from './UiAppValidator.js';
-export type * from './UiFileRepository.js';
-export type * from './UiFileStore.js';
 export type * from './AppFolderStore.js';
 export type * from './UiPreviewLog.js';
 export type * from './UseCaseReport.js';

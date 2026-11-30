@@ -26,13 +26,14 @@
  * view moved arrives as a `navigate` command, since the runtime protects `$.route`. `?screen=<name>&params=<json>` in
  * the page URL navigates there once the app is ready.
  *
- * Files: a `file` from the runtime is uploaded through the channel (answered with `fileProgress` and `fileResult`),
- * a `fileRead` is read through it (`fileRead.ts`) and answered with `fileData`, its bytes in the transfer list, and a
- * `fileExport` (`fileExport.ts`) is answered with `fileExported` once the page has saved the CSV the server built.
- * `fileRelease` (`fileRelease.ts`) is answered with `fileReleased`: `ok: true` when the file is gone or was never
- * there, and also when the server keeps it because the app or its live state still references it (the sweep removes
- * it later). A release waits until the sync client has no change waiting for its ack (at most `RELEASE_SETTLE_MS`), so
- * the write that let go of the file reaches the server first. Ready, rendered and errors go to the server as reports.
+ * Streams (docs/design/statenet-media.md): an `upload` from the runtime goes through the channel to the `/paths` URL of
+ * its state path (answered with `uploadProgress` and `uploaded`, the record's path and the record the server wrote), a
+ * `streamRead` is read through it (`streamRead.ts`) and answered with `streamData`, its bytes in the transfer list, and a
+ * `fileExport` (`fileExport.ts`) is answered with `fileExported` once the page has saved the CSV the server built. An
+ * upload and an export wait until the sync client has no change waiting for its ack (at most `SETTLE_MS`), so the
+ * write before them (the list item an upload goes into, the edit an export shows) reaches the server first. The
+ * runtime's `load` names the view's instance on `/paths` as `streams`, for the URLs of pictures, audio and video.
+ * Ready, rendered and errors go to the server as reports.
  *
  * The page it runs in can take part: `data-host-keys` on the body names key chords (`mod+shift+e`, space-separated)
  * the runtime gives the page instead of the app, each raised on `window` as a `stateui:key` event (`detail.key`),
@@ -90,13 +91,12 @@
 
 import { createMemoryLocalStore, createSyncClient, forgetNamespace, openIndexedDbLocalStore, randomId } from '@punyts/state-sync';
 import { isLanguageCode } from '@punyts/stateui-app/protocol';
-import { filesSource } from './filesSource.js';
 import { forgetListed } from './forgetListed.js';
 import { MAX_WRITES, SEGMENT, copy, deepEqual, diffComplete, isJson, isRecord, planDocumentUpdate } from './documentUpdate.js';
 import type { Json, JsonRecord, PathWrite } from './documentUpdate.js';
-import { createReleaseGate } from './fileRelease.js';
+import { createSettleGate } from './settleGate.js';
+import { streamsSource } from './streamRead.js';
 import { BOUND_DECIDE, BOUND_REQUESTS, newRequests, requestEntries } from './requestsView.js';
-import { ALLOWED_FILE_TYPES } from '../domain/UiFile.js';
 import type { ServerMessage, ViewChannel } from './viewChannel.js';
 import type { LocalChange, LocalStore, StoreBridge, SyncClient, SyncRequest, SyncState, SyncStatusReport } from '@punyts/state-sync';
 import type { AppAsk, AppDocument, AppHost, AppOpenRequest, AttachedApp, EmbeddedApp, OpenedApp, RaisedReport, RuntimeCore, StateuiPage } from '@punyts/stateui-app';
@@ -122,7 +122,8 @@ interface ViewState {
 type ChangeOp = 'set' | 'replace' | 'merge' | 'delete';
 
 const PROTOCOL_VERSION = 1;
-const MAX_FILE_BYTES = 10 * 1024 * 1024;
+/** The largest upload the runtime posts, its `MAX_STREAM_BYTES` */
+const MAX_STREAM_BYTES = 100 * 1024 * 1024;
 /** The hash that names a chunk script beside the runtime page, as `load.chunks` takes it */
 const CHUNK_HASH = /^[0-9a-f]{16}$/;
 /** Keys of a node that belong to the document, never to the synced state */
@@ -359,7 +360,7 @@ export class LiveView {
     readonly appId: string;
     readonly viewId = randomId();
     readonly viewKind: 'browser' | 'headless';
-    /** The app's `/paths` URL (`data-paths`), under which its files are read */
+    /** The `/paths` URL of the view's instance (`data-paths`), under which its streams are uploaded and read */
     readonly paths: string;
     private readonly runtimeUrl: string;
     private readonly runtimeOrigin: string;
@@ -424,8 +425,8 @@ export class LiveView {
     private localeBefore: string | undefined;
     private readonly queuedCommands: Extract<ServerMessage, { type: 'command' }>[] = [];
     private channel!: ViewChannel;
-    /** Holds a file release back until the frame's changes have reached the server (`fileRelease.ts`) */
-    private readonly releaseGate = createReleaseGate();
+    /** Holds an upload or an export back until the frame's changes have reached the server (`settleGate.ts`) */
+    private readonly settleGate = createSettleGate();
     /** The `inspect` messages waiting for their answer, by id */
     private readonly inspections = new Map<number, (answer: JsonRecord | undefined) => void>();
     private inspection = 0;
@@ -565,7 +566,7 @@ export class LiveView {
         this.channel.report({ viewId: this.viewId, ...body });
     }
 
-    /** Posts to the runtime; the buffers in `transfer` move to the frame (`fileData`); in the page it takes the message as it is */
+    /** Posts to the runtime; the buffers in `transfer` move to the frame (`streamData`); in the page it takes the message as it is */
     private post(message: Record<string, unknown>, transfer: Transferable[] = []): void {
         if (this.surface === 'page') {
             this.runtime?.handle({ v: PROTOCOL_VERSION, nonce: this.nonce, ...message });
@@ -678,7 +679,7 @@ export class LiveView {
         }
         this.syncStatus = { mode: 'full', status: report.status, waiting: report.waiting };
         this.channel.status?.(report.status);
-        this.releaseGate.update(report.status, report.waiting);
+        this.settleGate.update(report.status, report.waiting);
         this.body.dataset['sync'] = report.status;
         if (this.loaded) this.post({ type: 'write', writes: [{ path: '$.runtime.sync', value: this.syncStatus }] });
     }
@@ -788,7 +789,7 @@ export class LiveView {
         // The mode, the language and the screen to open go with the document, so the first frame painted shows them
         const at = this.openAt;
         this.openAt = undefined;
-        const files = filesSource(this.body.dataset['paths'], this.body.dataset['grant'], window.location.href);
+        const streams = streamsSource(this.body.dataset['paths'], this.body.dataset['grant'], window.location.href);
         this.post({
             type: 'load',
             document: app.document,
@@ -800,7 +801,7 @@ export class LiveView {
             ...(this.mode !== undefined && { active: { mode: this.mode } }),
             ...(this.locale !== undefined && { locale: this.locale }),
             ...(at !== undefined && { open: at }),
-            ...(files !== undefined && { files })
+            ...(streams !== undefined && { streams })
         });
         this.post({ type: 'write', writes: [{ path: '$.runtime.sync', value: this.syncStatus }, { path: '$.runtime.requests', value: this.requests }] });
         this.loaded = true;
@@ -884,17 +885,14 @@ export class LiveView {
             case 'error':
                 if (Array.isArray(message['errors'])) this.onRuntimeErrors(message['errors']);
                 break;
-            case 'file':
-                this.onFile(message);
+            case 'upload':
+                this.onUpload(message);
                 break;
-            case 'fileCancel':
+            case 'uploadCancel':
                 if (typeof message['requestId'] === 'number') this.channel.cancelUpload(message['requestId']);
                 break;
-            case 'fileRead':
-                this.onFileRead(message);
-                break;
-            case 'fileRelease':
-                this.onFileRelease(message);
+            case 'streamRead':
+                this.onStreamRead(message);
                 break;
             case 'fileExport':
                 this.onFileExport(message);
@@ -1085,52 +1083,42 @@ export class LiveView {
         return value === expected;
     }
 
-    private onFile(message: RuntimeMessage): void {
+    /**
+     * A component uploads a file to a state path of the view's instance: posted to that path's `/paths` URL once the
+     * frame's changes before it are acknowledged, answered with `uploadProgress` and `uploaded`. The server checks the
+     * type by the bytes; the host only refuses what is too large
+     */
+    private onUpload(message: RuntimeMessage): void {
         const requestId = message['requestId'];
+        const path = message['path'];
         const name = message['name'];
         const size = message['size'];
         const mediaType = message['mediaType'];
         const data = message['data'];
-        if (typeof requestId !== 'number' || typeof name !== 'string' || typeof size !== 'number' || typeof mediaType !== 'string') return;
+        if (typeof requestId !== 'number' || typeof path !== 'string' || typeof name !== 'string' || typeof size !== 'number' || typeof mediaType !== 'string') return;
         if (!(data instanceof ArrayBuffer)) return;
-        if (size > MAX_FILE_BYTES) {
-            this.fileFailed(requestId, 'too_large', 'The file is larger than 10 MiB');
+        if (size > MAX_STREAM_BYTES) {
+            this.uploadFailed(requestId, 'too_large', 'The file is larger than 100 MiB');
             return;
         }
         const bare = (mediaType.split(';')[0] ?? '').trim().toLowerCase();
-        if (!ALLOWED_FILE_TYPES.includes(bare)) {
-            this.fileFailed(requestId, 'unsupported_type', 'This file type is not allowed');
-            return;
-        }
-        void this.channel
-            .upload(requestId, { name, type: bare, data }, (loaded, total) => this.post({ type: 'fileProgress', requestId, loaded, total }))
+        void this.settleGate
+            .settled()
+            .then(() => this.channel.upload(requestId, { path, name, type: bare, data }, (loaded, total) => this.post({ type: 'uploadProgress', requestId, loaded, total })))
             .then((outcome) => {
                 if (outcome === undefined) return;
-                if (outcome.ok) this.post({ type: 'fileResult', requestId, ok: true, file: outcome.file });
-                else this.fileFailed(requestId, outcome.code, outcome.message);
+                if (outcome.ok) this.post({ type: 'uploaded', requestId, ok: true, path: outcome.path, record: outcome.record });
+                else this.uploadFailed(requestId, outcome.code, outcome.message);
             });
     }
 
-    /** A component reads a stored file: fetched from the page's own origin and posted back as `fileData` with the bytes moved */
-    private onFileRead(message: RuntimeMessage): void {
+    /** A component reads the stream of a record: fetched from the page's own origin and posted back as `streamData` with the bytes moved */
+    private onStreamRead(message: RuntimeMessage): void {
         const requestId = message['requestId'];
         if (typeof requestId !== 'number') return;
-        void this.channel.readFile(message['id']).then((outcome) => {
-            if (outcome.ok) this.post({ type: 'fileData', requestId, ok: true, file: outcome.file, data: outcome.data }, [outcome.data]);
-            else this.post({ type: 'fileData', requestId, ok: false, code: outcome.code, message: outcome.message });
-        });
-    }
-
-    /**
-     * A component gives a stored file back: a DELETE on the page's own origin, answered with `fileReleased`. It waits
-     * until the frame's changes before it (the write that let go of the file) are acknowledged, so the server's live
-     * state no longer references the file
-     */
-    private onFileRelease(message: RuntimeMessage): void {
-        const requestId = message['requestId'];
-        if (typeof requestId !== 'number') return;
-        void this.releaseGate.settled().then(() => this.channel.releaseFile(message['id'])).then((outcome) => {
-            this.post({ type: 'fileReleased', requestId, ...outcome });
+        void this.channel.readStream(message['path']).then((outcome) => {
+            if (outcome.ok) this.post({ type: 'streamData', requestId, ok: true, record: { ...outcome.record }, data: outcome.data }, [outcome.data]);
+            else this.post({ type: 'streamData', requestId, ok: false, code: outcome.code, message: outcome.message });
         });
     }
 
@@ -1142,13 +1130,13 @@ export class LiveView {
     private onFileExport(message: RuntimeMessage): void {
         const requestId = message['requestId'];
         if (typeof requestId !== 'number') return;
-        void this.releaseGate.settled().then(() => this.channel.exportFile({ source: message['source'], name: message['name'], request: message['request'] })).then((outcome) => {
+        void this.settleGate.settled().then(() => this.channel.exportFile({ source: message['source'], name: message['name'], request: message['request'] })).then((outcome) => {
             this.post({ type: 'fileExported', requestId, ...outcome });
         });
     }
 
-    private fileFailed(requestId: number, code: string, message: string): void {
-        this.post({ type: 'fileResult', requestId, ok: false, code, message });
+    private uploadFailed(requestId: number, code: string, message: string): void {
+        this.post({ type: 'uploaded', requestId, ok: false, code, message });
     }
 }
 

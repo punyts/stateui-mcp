@@ -5,7 +5,6 @@ import { request as httpRequest } from 'node:http';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
-import { MAX_FILE_BYTES, MAX_FILES_PER_APP } from '../src/domain/UiFile.js';
 import { loadChunk3d } from '../src/infrastructure/http/runtimeBundle.js';
 import { runtimeCsp } from '../src/infrastructure/http/security.js';
 import { FORM_ROOT, call, createApp, httpHarness, noBrowser, rootOf, tempData } from './helpers.js';
@@ -20,9 +19,14 @@ let appId = '';
 let appNamespace = '';
 let owner = '';
 
-/** The `/paths` URL of a file of the app */
-function filePath(id: string, app = appId): string {
-    return `/paths/${owner}/apps/${app.toLowerCase()}/files/${id}`;
+/** The `/paths` URL of a state path of the form app's test run, such as `$.data.photo`, without the origin */
+function pathOf(path: string, app = appId): string {
+    return `${harness.server.services.streamEdge.pathsOf(app)}/${path.slice(2).split('.').join('/')}`;
+}
+
+/** The owner's name in `/paths` URLs */
+function storeOwnerName(): string {
+    return harness.server.services.streamEdge.storeOwner;
 }
 
 beforeAll(async () => {
@@ -107,7 +111,7 @@ describe('GET /apps/:appId', () => {
         expect(html).toContain(`data-app-id="${appId}"`);
         expect(html).toContain('<title>form</title>');
         expect(html).toContain(`data-namespace="${appNamespace}"`);
-        expect(html).toContain(`data-paths="/paths/${owner}/apps/${appId.toLowerCase()}"`);
+        expect(html).toContain(`data-paths="${harness.server.services.streamEdge.pathsOf(appId)}"`);
         expect(html).toMatch(/data-grant="[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+"/);
         expect(csp).toContain("script-src 'self'");
         expect(csp).not.toContain('unsafe');
@@ -363,160 +367,158 @@ describe('request checks', () => {
     });
 });
 
-describe('POST /apps/:appId/files', () => {
-    it('should store a file, sniff its type and let ui_file_read read it', async () => {
-        const response = await upload(`/apps/${appId}/files`, Buffer.from('a,b\n1,2\n'), 'rows.csv');
-        const body = (await response.json()) as { id: string; name: string; size: number; type: string };
-        const read = await call(harness.client, 'ui_file_read', { app: 'form', fileId: body.id });
+describe('POST /paths/<owner>/instance/<app>/<steps>', () => {
+    it('should store a picture as a stream record at the path and serve it there', async () => {
+        // Act
+        const response = await upload(pathOf('$.data.photo'), PNG_BYTES, 'plan.png');
+        const body = (await response.json()) as { path: string; record: Record<string, unknown> };
+        const state = await call(harness.client, 'ui_state_get', { app: 'form', path: '$.data.photo' });
+        const read = await fetch(`${origin}${pathOf('$.data.photo')}`);
 
+        // Assert
         expect(response.status).toBe(201);
-        expect(body).toMatchObject({ name: 'rows.csv', size: 8, type: 'text/csv' });
-        expect(read.body).toMatchObject({ text: 'a,b\n1,2\n', truncated: false });
+        expect(body.path).toBe('$.data.photo');
+        expect(body.record).toEqual({ type: 'image/png', size: PNG_BYTES.length, source: expect.stringMatching(/^sha256:[0-9a-f]{64}$/), name: 'plan.png' });
+        expect(JSON.stringify(state.body)).toContain(body.record['source'] as string);
+        expect(read.status).toBe(200);
+        expect(Buffer.from(await read.arrayBuffer()).equals(PNG_BYTES)).toBe(true);
     });
 
-    it('should ignore the type the client claims', async () => {
+    it('should take the type from the bytes, never from the client', async () => {
+        // Arrange
         const form = new FormData();
         form.append('file', new Blob([PNG_BYTES], { type: 'text/plain' }), 'sneaky.txt');
 
-        const response = await fetch(`${origin}/apps/${appId}/files`, { method: 'POST', body: form });
+        // Act
+        const response = await fetch(`${origin}${pathOf('$.data.sneaky')}`, { method: 'POST', body: form });
 
-        expect(((await response.json()) as { type: string }).type).toBe('image/png');
+        // Assert
+        expect(((await response.json()) as { record: { type: string } }).record.type).toBe('image/png');
     });
 
-    it('should serve a stored file as an attachment under a sandbox policy', async () => {
-        const stored = (await (await upload(`/apps/${appId}/files`, Buffer.from('hi'), 'a "quoted" name.txt')).json()) as { id: string };
+    it('should import a CSV as state with no stream, so its path serves nothing', async () => {
+        // Act
+        const response = await upload(pathOf('$.data.rows'), Buffer.from('name,price\nlamp,30\n'), 'rows.csv');
+        const body = (await response.json()) as { record: Record<string, unknown> };
+        const read = await fetch(`${origin}${pathOf('$.data.rows')}`);
 
-        const response = await fetch(`${origin}${filePath(stored.id)}`);
-
-        expect(response.status).toBe(200);
-        expect(response.headers.get('content-disposition')).toMatch(/^attachment; filename\*=UTF-8''/);
-        expect(response.headers.get('content-security-policy')).toBe("sandbox; default-src 'none'");
-        expect(response.headers.get('content-type')).toBe('text/plain');
-        expect(await response.text()).toBe('hi');
-    });
-
-    it('should accept exactly 10 MiB and refuse one byte more with 413', async () => {
-        const exact = await upload(`/apps/${appId}/files`, Buffer.alloc(MAX_FILE_BYTES, 97), 'big.txt');
-        const over = await upload(`/apps/${appId}/files`, Buffer.alloc(MAX_FILE_BYTES + 1, 97), 'bigger.txt');
-
-        expect(exact.status).toBe(201);
-        expect(over.status).toBe(413);
-        expect(((await over.json()) as { error: string }).error).toBe('too_large');
-    });
-
-    it('should refuse HTML, SVG, executables and empty files with 415', async () => {
-        const html = await upload(`/apps/${appId}/files`, Buffer.from('<!doctype html><script>1</script>'), 'page.txt');
-        const svg = await upload(`/apps/${appId}/files`, Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'), 'x.svg');
-        const exe = await upload(`/apps/${appId}/files`, Buffer.from([0x4d, 0x5a, 0x90, 0x00, 1, 2, 3]), 'tool.exe');
-        const empty = await upload(`/apps/${appId}/files`, Buffer.alloc(0), 'empty.txt');
-
-        expect([html.status, svg.status, exe.status, empty.status]).toEqual([415, 415, 415, 415]);
-        expect(((await exe.json()) as { error: string }).error).toBe('unsupported_type');
-    });
-
-    it('should answer 400 without a file field or without multipart, and 404 for an unknown app', async () => {
-        const wrongField = await upload(`/apps/${appId}/files`, Buffer.from('x'), 'a.txt', 'other');
-        const notMultipart = await fetch(`${origin}/apps/${appId}/files`, { method: 'POST', body: 'plain' });
-        const unknown = await upload('/apps/11111111-1111-4111-8111-111111111111/files', Buffer.from('x'), 'a.txt');
-
-        expect(wrongField.status).toBe(400);
-        expect(notMultipart.status).toBe(400);
-        expect(unknown.status).toBe(404);
-    });
-
-    it('should answer 409 with the reason once an app holds the most files', async () => {
-        const quotaApp = (await createApp(harness.client, 'quota', rootOf({}))).id;
-
-        for (let n = 0; n < MAX_FILES_PER_APP; n++) {
-            expect((await upload(`/apps/${quotaApp}/files`, Buffer.from(`file ${n}`), `f${n}.txt`)).status).toBe(201);
-        }
-        const over = await upload(`/apps/${quotaApp}/files`, Buffer.from('one more'), 'more.txt');
-
-        expect(over.status).toBe(409);
-        expect(await over.json()).toEqual({ error: 'quota', reason: 'files' });
-    });
-});
-
-describe('DELETE /apps/:appId/files/:fileId', () => {
-    async function stored(name: string): Promise<string> {
-        return ((await (await upload(`/apps/${appId}/files`, Buffer.from(name), name)).json()) as { id: string }).id;
-    }
-
-    /** A DELETE with headers of our choosing, such as a Host that `fetch` does not allow */
-    function rawDelete(path: string, headers: Record<string, string>): Promise<number> {
-        return new Promise((resolve, reject) => {
-            const url = new URL(origin);
-            const req = httpRequest({ host: url.hostname, port: url.port, path, method: 'DELETE', headers }, (response) => {
-                response.resume();
-                resolve(response.statusCode ?? 0);
-            });
-            req.on('error', reject);
-            req.end();
-        });
-    }
-
-    it('should remove a file nothing references with 204, then answer 404 for it (a release is idempotent)', async () => {
-        const id = await stored('gone.txt');
-        const bytes = join(data.dir, appId.toLowerCase(), 'files', id);
-        const storedBefore = existsSync(bytes);
-
-        const first = await fetch(`${origin}/apps/${appId}/files/${id}`, { method: 'DELETE', headers: { origin } });
-        const second = await fetch(`${origin}/apps/${appId}/files/${id}`, { method: 'DELETE' });
-        const read = await fetch(`${origin}${filePath(id)}`);
-
-        expect(first.status).toBe(204);
-        expect(await first.text()).toBe('');
-        expect(second.status).toBe(404);
-        expect(((await second.json()) as { error: string }).error).toBe('not_found');
+        // Assert
+        expect(response.status).toBe(201);
+        expect(body.record).toEqual({ type: 'text/csv', size: 19, name: 'rows.csv', content: { columns: { name: 'name', price: 'price' }, records: { r1: { name: 'lamp', price: '30' } } } });
         expect(read.status).toBe(404);
-        expect([storedBefore, existsSync(bytes)]).toEqual([true, false]);
     });
 
-    it('should answer 409 and keep a file the state of the instance references', async () => {
-        const id = await stored('held.txt');
-        await call(harness.client, 'ui_state_set', { app: 'form', path: '$.screens.home.children.form.children.email.value', value: id });
+    it('should append to a list at the path and answer the item path', async () => {
+        // Arrange
+        const found = await harness.server.services.useCases.findPartApp.execute('form');
+        if (found.kind !== 'found') throw new Error('the form app is stored');
+        (await harness.server.services.instanceViews.authority(found.part)).write({ path: '$.data.album', op: 'set', value: [] });
 
-        const response = await fetch(`${origin}/apps/${appId}/files/${id}`, { method: 'DELETE' });
-        const read = await fetch(`${origin}${filePath(id)}`);
-        await call(harness.client, 'ui_state_set', { app: 'form', path: '$.screens.home.children.form.children.email.value', value: '' });
-        const afterLetGo = await fetch(`${origin}/apps/${appId}/files/${id}`, { method: 'DELETE' });
+        // Act
+        const first = (await (await upload(pathOf('$.data.album'), PNG_BYTES, 'one.png')).json()) as { path: string };
+        const second = (await (await upload(pathOf('$.data.album'), Buffer.concat([PNG_BYTES, Buffer.from('x')]), 'two.png')).json()) as { path: string };
+        const item = await fetch(`${origin}${pathOf('$.data.album.1')}`);
 
-        expect(response.status).toBe(409);
-        expect(((await response.json()) as { error: string }).error).toBe('referenced');
+        // Assert
+        expect([first.path, second.path]).toEqual(['$.data.album.0', '$.data.album.1']);
+        expect(item.headers.get('content-disposition')).toBe("inline; filename*=UTF-8''two.png");
+    });
+
+    it('should write to a node property the instance does not hold yet, and serve it there', async () => {
+        // Arrange
+        const path = '$.screens.home.children.form.children.email.photo';
+
+        // Act
+        const response = await upload(pathOf(path), PNG_BYTES, 'face.png');
+        const read = await fetch(`${origin}${pathOf(path)}`);
+
+        // Assert
+        expect(response.status).toBe(201);
         expect(read.status).toBe(200);
-        expect(afterLetGo.status).toBe(204);
     });
 
-    it("should answer 404 for another app's file and an unknown app, and 400 for ids that are not UUIDs", async () => {
-        const otherApp = (await createApp(harness.client, 'release-other', rootOf({}))).id;
-        const id = await stored('mine.txt');
+    it('should refuse HTML, SVG, executables and empty files with 415 and keep none of their bytes', async () => {
+        // Arrange
+        const store = harness.server.services.streams.store;
+        const storeOwner = harness.server.services.streamEdge.storeOwner;
+        const before = (await store.list(storeOwner)).length;
 
-        const fromOther = await fetch(`${origin}/apps/${otherApp}/files/${id}`, { method: 'DELETE' });
-        const unknownApp = await fetch(`${origin}/apps/11111111-1111-4111-8111-111111111111/files/${id}`, { method: 'DELETE' });
-        const badFile = await fetch(`${origin}/apps/${appId}/files/not-a-uuid`, { method: 'DELETE' });
-        const badApp = await fetch(`${origin}/apps/not-a-uuid/files/${id}`, { method: 'DELETE' });
+        // Act
+        const statuses = await Promise.all(
+            [
+                [Buffer.from('<!doctype html><script>1</script>'), 'page.txt'],
+                [Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'), 'x.svg'],
+                [Buffer.from([0x4d, 0x5a, 0x90, 0x00, 1, 2, 3]), 'tool.exe'],
+                [Buffer.alloc(0), 'empty.txt']
+            ].map(async ([bytes, name], index) => (await upload(pathOf(`$.data.refused${index}`), bytes as Buffer, name as string)).status)
+        );
 
-        expect([fromOther.status, unknownApp.status, badFile.status, badApp.status]).toEqual([404, 404, 400, 400]);
-        expect((await fetch(`${origin}${filePath(id)}`)).status).toBe(200);
+        // Assert
+        expect(statuses).toEqual([415, 415, 415, 415]);
+        expect((await store.list(storeOwner)).length).toBe(before);
     });
 
-    it('should refuse a cross-origin DELETE and a foreign Host header with 403, and keep the file', async () => {
-        const id = await stored('guarded.txt');
-        const path = `/apps/${appId}/files/${id}`;
+    it('should refuse text over 1 MiB with 413, a wrong field or body with 400, and a cross-origin upload with 403', async () => {
+        // Act
+        const big = await upload(pathOf('$.data.big'), Buffer.alloc(1024 * 1024 + 1, 97), 'big.txt');
+        const wrongField = await upload(pathOf('$.data.wrong'), Buffer.from('x'), 'a.txt', 'other');
+        const notMultipart = await fetch(`${origin}${pathOf('$.data.plain')}`, { method: 'POST', body: 'plain' });
+        const crossOrigin = await fetch(`${origin}${pathOf('$.data.cross')}`, { method: 'POST', body: new FormData(), headers: { origin: 'http://evil.example' } });
 
-        const crossOrigin = await fetch(`${origin}${path}`, { method: 'DELETE', headers: { origin: 'http://evil.example' } });
-        const foreignHost = await rawDelete(path, { Host: 'evil.example' });
+        // Assert
+        expect([big.status, wrongField.status, notMultipart.status, crossOrigin.status]).toEqual([413, 400, 400, 403]);
+        expect(((await big.json()) as { error: string }).error).toBe('too_large');
+    });
 
-        expect(crossOrigin.status).toBe(403);
-        expect(((await crossOrigin.json()) as { error: string }).error).toBe('forbidden_origin');
-        expect(foreignHost).toBe(403);
-        expect((await fetch(`${origin}${filePath(id)}`)).status).toBe(200);
+    it('should give two uploads to one list at once an item each', async () => {
+        // Arrange
+        const found = await harness.server.services.useCases.findPartApp.execute('form');
+        if (found.kind !== 'found') throw new Error('the form app is stored');
+        (await harness.server.services.instanceViews.authority(found.part)).write({ path: '$.data.burst', op: 'set', value: [] });
+
+        // Act
+        const answers = await Promise.all([1, 2, 3].map(async (n) => (await (await upload(pathOf('$.data.burst'), Buffer.concat([PNG_BYTES, Buffer.alloc(n)]), `${n}.png`)).json()) as { path: string }));
+        const list = (await harness.server.services.instanceViews.authority(found.part)).get('$.data.burst') as unknown[];
+
+        // Assert
+        expect(answers.map((answer) => answer.path).sort()).toEqual(['$.data.burst.0', '$.data.burst.1', '$.data.burst.2']);
+        expect(list).toHaveLength(3);
+    });
+
+    it('should refuse imported JSON that makes up a stream record or brings a key state refuses with 415', async () => {
+        // Arrange
+        const forged = JSON.stringify({ cover: { type: 'image/png', size: 40, source: `sha256:${'d'.repeat(64)}` } });
+        const proto = '{"a":{"__proto__":{"polluted":true}}}';
+        const integer = '{"items":{"1":"one","0":"zero"}}';
+
+        // Act
+        const statuses = await Promise.all(
+            [forged, proto, integer].map(async (text, index) => (await upload(pathOf(`$.data.json${index}`), Buffer.from(text), `data${index}.json`)).status)
+        );
+        const plain = await upload(pathOf('$.data.json3'), Buffer.from('{"title":"ok","items":{"a":1}}'), 'ok.json');
+
+        // Assert
+        expect(statuses).toEqual([415, 415, 415]);
+        expect(plain.status).toBe(201);
+    });
+
+    it('should answer 404 for the runtime and server branches, another app and another owner', async () => {
+        // Arrange
+        const otherApp = (await createApp(harness.client, 'upload-other', rootOf({}))).id;
+        const otherPath = `${harness.server.services.streamEdge.pathsOf(otherApp).replace(otherApp.toLowerCase(), 'not-an-app')}/data/x`;
+        const paths = [pathOf('$.runtime.x'), pathOf('$.server.x'), otherPath, pathOf('$.data.x').replace(`/paths/${storeOwnerName()}/`, '/paths/someone-else/')];
+
+        // Act
+        const statuses = await Promise.all(paths.map(async (path) => (await upload(path, PNG_BYTES, 'x.png')).status));
+
+        // Assert
+        expect(statuses).toEqual([404, 404, 404, 404]);
     });
 });
 
-describe('GET /paths/<owner>/apps/:appId/files/:fileId', () => {
-    async function stored(bytes: Buffer, name: string): Promise<string> {
-        return ((await (await upload(`/apps/${appId}/files`, bytes, name)).json()) as { id: string }).id;
+describe('GET /paths/<owner>/instance/<app>/<steps>', () => {
+    async function stored(path: string, bytes: Buffer, name: string): Promise<{ source: string }> {
+        return ((await (await upload(pathOf(path), bytes, name)).json()) as { record: { source: string } }).record;
     }
 
     async function pageGrant(): Promise<string> {
@@ -526,10 +528,10 @@ describe('GET /paths/<owner>/apps/:appId/files/:fileId', () => {
 
     it('should serve a picture inline, immutable, with its hash as the ETag and byte ranges offered', async () => {
         // Arrange
-        const id = await stored(PNG_BYTES, 'plan.png');
+        await stored('$.data.served', PNG_BYTES, 'plan.png');
 
         // Act
-        const response = await fetch(`${origin}${filePath(id)}`);
+        const response = await fetch(`${origin}${pathOf('$.data.served')}`);
         const body = Buffer.from(await response.arrayBuffer());
 
         // Assert
@@ -544,50 +546,65 @@ describe('GET /paths/<owner>/apps/:appId/files/:fileId', () => {
         expect(body.equals(PNG_BYTES)).toBe(true);
     });
 
-    it('should answer one byte range with 206, a range past the end with 416, and several ranges with the whole file', async () => {
+    it('should serve a PDF as an attachment', async () => {
         // Arrange
-        const id = await stored(Buffer.from('0123456789'), 'digits.txt');
-        const read = (range: string) => fetch(`${origin}${filePath(id)}`, { headers: { range } });
+        await stored('$.data.doc', Buffer.from('%PDF-1.4\n%%EOF\n'), 'doc.pdf');
 
         // Act
-        const [middle, tail, from, past, several] = await Promise.all([read('bytes=2-5'), read('bytes=-3'), read('bytes=7-'), read('bytes=10-'), read('bytes=0-1, 4-5')]);
+        const response = await fetch(`${origin}${pathOf('$.data.doc')}`);
 
         // Assert
-        expect([middle.status, await middle.text(), middle.headers.get('content-range')]).toEqual([206, '2345', 'bytes 2-5/10']);
-        expect([tail.status, await tail.text(), tail.headers.get('content-range')]).toEqual([206, '789', 'bytes 7-9/10']);
-        expect([from.status, await from.text()]).toEqual([206, '789']);
-        expect([past.status, past.headers.get('content-range')]).toEqual([416, 'bytes */10']);
-        expect([several.status, await several.text()]).toEqual([200, '0123456789']);
+        expect(response.headers.get('content-type')).toBe('application/pdf');
+        expect(response.headers.get('content-disposition')).toBe("attachment; filename*=UTF-8''doc.pdf");
+    });
+
+    it('should answer one byte range with 206, a range past the end with 416, and several ranges with the whole stream', async () => {
+        // Arrange
+        await stored('$.data.ranged', PNG_BYTES, 'ranged.png');
+        const read = (range: string) => fetch(`${origin}${pathOf('$.data.ranged')}`, { headers: { range } });
+        const size = PNG_BYTES.length;
+
+        // Act
+        const [middle, tail, past, several] = await Promise.all([read('bytes=2-5'), read('bytes=-3'), read(`bytes=${size}-`), read('bytes=0-1, 4-5')]);
+
+        // Assert
+        expect([middle.status, Buffer.from(await middle.arrayBuffer()).equals(PNG_BYTES.subarray(2, 6)), middle.headers.get('content-range')]).toEqual([206, true, `bytes 2-5/${size}`]);
+        expect([tail.status, tail.headers.get('content-range')]).toEqual([206, `bytes ${size - 3}-${size - 1}/${size}`]);
+        expect([past.status, past.headers.get('content-range')]).toEqual([416, `bytes */${size}`]);
+        expect(several.status).toBe(200);
     });
 
     it('should answer 304 to a request with the ETag, and the headers alone to a HEAD', async () => {
         // Arrange
-        const id = await stored(Buffer.from('cached'), 'cached.txt');
-        const etag = (await fetch(`${origin}${filePath(id)}`)).headers.get('etag') ?? '';
+        await stored('$.data.cached', PNG_BYTES, 'cached.png');
+        const etag = (await fetch(`${origin}${pathOf('$.data.cached')}`)).headers.get('etag') ?? '';
 
         // Act
-        const again = await fetch(`${origin}${filePath(id)}`, { headers: { 'if-none-match': etag } });
-        const head = await fetch(`${origin}${filePath(id)}`, { method: 'HEAD' });
+        const again = await fetch(`${origin}${pathOf('$.data.cached')}`, { headers: { 'if-none-match': etag } });
+        const head = await fetch(`${origin}${pathOf('$.data.cached')}`, { method: 'HEAD' });
 
         // Assert
         expect(again.status).toBe(304);
         expect(head.status).toBe(200);
-        expect(head.headers.get('content-length')).toBe('6');
+        expect(head.headers.get('content-length')).toBe(String(PNG_BYTES.length));
         expect(await head.text()).toBe('');
     });
 
-    it('should answer 404 alike for an unknown file, another app, another owner, a path no source has and a bad segment', async () => {
+    it('should read nothing by a hash alone: a forged record, the hash as a path and a path with no record are 404', async () => {
         // Arrange
-        const id = await stored(Buffer.from('mine'), 'mine.txt');
+        const { source } = await stored('$.data.real', PNG_BYTES, 'real.png');
+        const hash = source.slice('sha256:'.length);
+        await call(harness.client, 'ui_state_set', { app: 'form', path: '$.data.forged', value: { type: 'image/png', size: 40, source: `sha256:${'c'.repeat(64)}` } });
         const otherApp = (await createApp(harness.client, 'paths-other', rootOf({}))).id;
         const paths = [
-            filePath('11111111-1111-4111-8111-111111111111'),
-            filePath(id, otherApp),
-            `/paths/someone-else/apps/${appId.toLowerCase()}/files/${id}`,
-            `/paths/${owner}/apps/${appId.toLowerCase()}/files/${id}/more`,
-            `/paths/${owner}/apps/${appId.toLowerCase()}/notes/${id}`,
-            `/paths/${owner}/apps/not-a-uuid/files/${id}`,
-            `/paths/${owner}/apps/${appId.toLowerCase()}/files/a.b`,
+            pathOf('$.data.forged'),
+            pathOf('$.data.nothing'),
+            `/paths/${hash}`,
+            `/paths/${storeOwnerName()}/streams/${hash}`,
+            `${harness.server.services.streamEdge.pathsOf(otherApp)}/data/real`,
+            pathOf('$.data.real').replace(`/paths/${storeOwnerName()}/`, '/paths/someone-else/'),
+            `${pathOf('$.data.real')}/more`,
+            `${pathOf('$.data')}/a.b`,
             '/paths'
         ];
 
@@ -598,31 +615,31 @@ describe('GET /paths/<owner>/apps/:appId/files/:fileId', () => {
         expect(statuses).toEqual(paths.map(() => 404));
     });
 
-    it('should refuse any query but a grant with 400, and no longer serve the download route', async () => {
+    it('should refuse any query but a grant with 400', async () => {
         // Arrange
-        const id = await stored(Buffer.from('q'), 'q.txt');
+        await stored('$.data.queried', PNG_BYTES, 'q.png');
 
         // Act
-        const query = await fetch(`${origin}${filePath(id)}?x=1`);
-        const twice = await fetch(`${origin}${filePath(id)}?g=a&g=b`);
-        const old = await fetch(`${origin}/apps/${appId}/files/${id}`);
+        const query = await fetch(`${origin}${pathOf('$.data.queried')}?x=1`);
+        const twice = await fetch(`${origin}${pathOf('$.data.queried')}?g=a&g=b`);
 
         // Assert
-        expect([query.status, twice.status, old.status]).toEqual([400, 400, 404]);
+        expect([query.status, twice.status]).toEqual([400, 400]);
     });
 
-    it("should read with the page's grant, and answer 404 for a grant tampered with or of another app", async () => {
+    it("should read with the page's grant, and answer 404 for a grant tampered with or used on another app", async () => {
         // Arrange
-        const id = await stored(PNG_BYTES, 'granted.png');
+        await stored('$.data.granted', PNG_BYTES, 'granted.png');
         const grant = await pageGrant();
         const [body, mac] = grant.split('.') as [string, string];
         const tampered = `${body}.${mac.startsWith('A') ? 'B' : 'A'}${mac.slice(1)}`;
+        const otherApp = (await createApp(harness.client, 'paths-grant-other', rootOf({}))).id;
+        await upload(`${harness.server.services.streamEdge.pathsOf(otherApp)}/data/granted`, PNG_BYTES, 'granted.png');
 
         // Act
-        const good = await fetch(`${origin}${filePath(id)}?g=${grant}`);
-        const bad = await fetch(`${origin}${filePath(id)}?g=${tampered}`);
-        const otherApp = (await createApp(harness.client, 'paths-grant-other', rootOf({}))).id;
-        const elsewhere = await fetch(`${origin}${filePath(id, otherApp)}?g=${grant}`);
+        const good = await fetch(`${origin}${pathOf('$.data.granted')}?g=${grant}`);
+        const bad = await fetch(`${origin}${pathOf('$.data.granted')}?g=${tampered}`);
+        const elsewhere = await fetch(`${origin}${harness.server.services.streamEdge.pathsOf(otherApp)}/data/granted?g=${grant}`);
 
         // Assert
         expect(good.status).toBe(200);

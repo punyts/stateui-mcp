@@ -18,3 +18,4 @@ export declare function stableId(name: string): string;
 export declare function buildShowcase(catalog?: unknown, examplesDir?: string, filesDir?: string): Map<string, string>;
 /** The built parts as the inputs that make them, each with its id */
 export declare function showcaseInputs(files?: Map<string, string>): Array<{ kind: 'apps' | 'themes' | 'logic' | 'models' | 'data' | 'components' | 'patterns'; name: string; body: never; id: string }>;
+export declare function showcaseStreams(filesDir?: string): Array<{ hash: string; bytes: Uint8Array }>;
