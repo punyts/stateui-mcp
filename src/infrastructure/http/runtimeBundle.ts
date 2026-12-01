@@ -11,11 +11,20 @@ export interface HashedScript {
 }
 
 /**
- * The built runtime bundle of `@punyts/stateui-app`: the runtime a frame loads, and the page bundle a page loads to run
- * apps in its own elements (`window.stateuiPage`), absent when the build made none
+ * The built runtime packages of `@punyts/stateui-app` (docs/design/stateui-runtime-packages.md): the frame's `core`
+ * package (`hash`, `script`), which the runtime page loads; the page's `core` package, which a page loads to run apps in
+ * its own elements (`window.stateuiPage`); and the other packages, which either `core` loads from beside its own script
+ * when a document uses their components. A server serves them all under the runtime path and `/assets/page/`
  */
 export interface RuntimeBundle extends HashedScript {
-    readonly page?: HashedScript;
+    readonly page: HashedScript;
+    /** The packages other than `core`, each one content-hashed script */
+    readonly packages: readonly HashedScript[];
+}
+
+/** The script of a runtime package beside the core scripts, by the path it is asked for: `<hash>.js` */
+export function packageScript(bundle: RuntimeBundle, file: string): Buffer | undefined {
+    return bundle.packages.find((script) => `${script.hash}.js` === file)?.script;
 }
 
 /** The folder of the built bundle: `dir` when given, else `dist/runtime-bundle` of `@punyts/stateui-app` through its package exports */
@@ -29,10 +38,10 @@ export function resolveRuntimeDir(dir: string | undefined): string | undefined {
 }
 
 /**
- * Reads the manifest and the script, or throws a message that says how to build the bundle. With `components` (the
- * names in the component catalog the server serves), it also throws when the bundle was built without some of them:
- * a bundle older than the library would draw those components as unknown nodes. A manifest without a component list
- * (from an older build) is not checked
+ * Reads the manifest and every script it names (the two `core` scripts and the other packages), or throws a message
+ * that says how to build them. With `components` (the names in the component catalog the server serves), it also
+ * throws when the packages were built without some of them: packages older than the library would draw those
+ * components as unknown nodes
  */
 export function loadRuntimeBundle(dir: string | undefined, components?: readonly string[]): RuntimeBundle {
     const resolved = resolveRuntimeDir(dir);
@@ -53,13 +62,19 @@ export function loadRuntimeBundle(dir: string | undefined, components?: readonly
             );
         }
     }
-    const page = 'page' in manifest && typeof manifest.page === 'string' ? manifest.page.replace(/.js$/, '') : undefined;
-    if (page !== undefined && !HASH_PATTERN.test(page)) throw new Error(`manifest.json in ${resolved} has no valid page bundle name`);
-    return {
-        hash: manifest.hash,
-        script: readFileSync(join(resolved, `${manifest.hash}.js`)),
-        ...(page !== undefined && { page: { hash: page, script: readFileSync(join(resolved, `${page}.js`)) } })
+    const hashOf = (file: unknown, what: string): string => {
+        const hash = typeof file === 'string' ? file.replace(/.js$/, '') : '';
+        if (!HASH_PATTERN.test(hash)) throw new Error(`manifest.json in ${resolved} has no valid ${what}: rebuild it with "npm run build:runtime-bundle" in @punyts/stateui-app`);
+        return hash;
     };
+    const read = (hash: string): HashedScript => ({ hash, script: readFileSync(join(resolved, `${hash}.js`)) });
+    const page = hashOf('page' in manifest ? manifest.page : undefined, 'page bundle name');
+    const listed = 'packages' in manifest && typeof manifest.packages === 'object' && manifest.packages !== null ? (manifest.packages as Record<string, { script?: unknown }>) : undefined;
+    if (listed === undefined) throw new Error(`manifest.json in ${resolved} lists no runtime packages: rebuild it with "npm run build:runtime-bundle" in @punyts/stateui-app`);
+    const packages = Object.entries(listed)
+        .filter(([name]) => name !== 'core')
+        .map(([name, entry]) => read(hashOf(entry.script, `script for the package ${name}`)));
+    return { ...read(manifest.hash), page: read(page), packages };
 }
 
 /** The built 3D renderer chunk of `@punyts/stateui-3d`: one content-hashed classic script the runtime loads on demand */

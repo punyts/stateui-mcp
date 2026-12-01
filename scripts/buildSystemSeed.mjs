@@ -1,0 +1,151 @@
+// Builds Magnetic's pages into the system seed (docs/design/statenet-seed.md, stage 4: owner 1, @punyts/statenet's
+// seed/1): Magnetic's theme, and each page as an app with its models, its English definition, its de/fr/es locales and
+// its logic, made through the tools as an agent would (scripts/system), in a statenet of files of a fresh temporary
+// owner, then exported from it. Each part gets its starter id (`starterId("<kind>/<name>")`) and the fixed time the
+// showcase uses, so the same sources always give the same seed. Run it with `npm run system:build` (after
+// `npm run build`) when a page's sources change; `-- --shots <dir>` also writes a screenshot of each page with its
+// sample data, at full page and at 375 px.
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { adminApp } from './system/admin.mjs';
+import { homeApp } from './system/home.mjs';
+import { linkApp } from './system/link.mjs';
+import { THEME, THEME_TOKENS } from './system/pages.mjs';
+import { signInApp } from './system/signin.mjs';
+import { LANGUAGES, TEXTS } from './system/texts.mjs';
+
+/** The time every part of the system seed was made: the showcase's */
+export const BUILT_AT = '2026-11-06T00:00:00.000Z';
+
+/** The pages, in the order the build makes them */
+export const SYSTEM_PAGES = () => [homeApp(), signInApp(), linkApp(), adminApp()];
+
+/** Each English text, by its words */
+const KEY_OF = new Map(Object.entries(TEXTS).map(([key, text]) => [text.en, key]));
+
+/** The translations of a tree in one language: every content value (`_…`) whose English is one of the texts */
+export function localeOperations(tree, language, at = 'root') {
+    const operations = [];
+    const visit = (value, path) => {
+        if (typeof value !== 'object' || value === null || Array.isArray(value)) return;
+        for (const [key, inner] of Object.entries(value)) {
+            const here = `${path}.${key}`;
+            if (key.startsWith('_') && typeof inner === 'string') {
+                const textKey = KEY_OF.get(inner);
+                const translated = textKey === undefined ? undefined : TEXTS[textKey][language];
+                // A text the same in a language (Magnetic) is written too, so the locale is whole
+                if (translated !== undefined) operations.push({ op: 'set', path: here, value: translated });
+            } else if (!key.startsWith('<-') && key !== 'on') {
+                visit(inner, here);
+            }
+        }
+    };
+    visit(tree, at);
+    return operations;
+}
+
+/** A list in parts of at most 50, as a tool call takes its operations */
+const chunks = (list) => Array.from({ length: Math.ceil(list.length / 50) }, (_, index) => list.slice(index * 50, index * 50 + 50));
+
+/** Makes Magnetic's pages with a server's tools (`createStateUiTools`); a refused call or an app that is not valid throws */
+export async function buildSystem(tools, shots) {
+    const byName = new Map(tools.map((tool) => [tool.name, tool]));
+    const step = async (name, args) => {
+        const outcome = await byName.get(name).run(args);
+        if (outcome.isError) throw new Error(`${name} failed: ${JSON.stringify(outcome.body).slice(0, 4000)}`);
+        return outcome;
+    };
+
+    await step('ui_theme_create', { name: THEME, preset: 'clean' });
+    await step('ui_theme_write', {
+        theme: THEME,
+        expectedRevision: 1,
+        operations: [
+            ...Object.entries(THEME_TOKENS.light).map(([path, value]) => ({ op: 'set', path, value })),
+            ...Object.entries(THEME_TOKENS.dark).map(([path, value]) => ({ op: 'set', path, value, overlay: 'dark' }))
+        ]
+    });
+
+    for (const app of SYSTEM_PAGES()) {
+        for (const [model, operations] of Object.entries(app.models)) await step('ui_model_write', { model, operations });
+        let revision = (await step('ui_app_create', { ...app.create, themes: [THEME] })).body.revision;
+        // An English-only page (admin) has no locales
+        for (const language of app.languages ?? LANGUAGES) {
+            const operations = localeOperations(app.create.home, language);
+            // A call takes at most 50 operations
+            for (const part of chunks(operations)) revision = (await step('ui_locale_write', { app: app.name, screen: 'home', language, expectedRevision: revision, operations: part })).body.revision;
+        }
+        for (const part of chunks(Object.entries(app.logic).map(([unit, value]) => ({ op: 'set', unit, value })))) revision = (await step('ui_logic_write', { app: app.name, expectedRevision: revision, operations: part })).body.revision;
+        const checked = (await step('ui_validate', { app: app.name })).body;
+        if (!checked.valid) throw new Error(`${app.name} is not valid: ${JSON.stringify(checked.errors).slice(0, 4000)}`);
+        if ((checked.warnings ?? []).length > 0) throw new Error(`${app.name} has warnings: ${JSON.stringify(checked.warnings).slice(0, 4000)}`);
+        if (shots === undefined) continue;
+        for (const [path, value] of Object.entries(app.sample)) await step('ui_state_set', { app: app.name, path, value });
+        const shoot = async (suffix, args) => {
+            const shot = await step('ui_screenshot', { app: app.name, ...args });
+            const image = shot.content?.find((item) => item.type === 'image') ?? shot.images?.[0];
+            const data = image?.data;
+            if (typeof data === 'string') await writeFile(join(shots, `${app.name}-${suffix}.png`), Buffer.from(data, 'base64'));
+            else console.warn(`No image for ${app.name} ${suffix}: ${Object.keys(shot).join(', ')}`);
+        };
+        for (const [suffix, args] of [['full', { fullPage: true }], ['375', { fullPage: true, width: 375 }], ['dark', { fullPage: true, mode: 'dark' }]]) await shoot(suffix, args);
+        // A page with more than one view (Your apps' tabs) is shown in each, at full page and on a phone
+        for (const [view, state] of Object.entries(app.views ?? {})) {
+            for (const [path, value] of Object.entries(state)) await step('ui_state_set', { app: app.name, path, value });
+            await shoot(`${view}-full`, { fullPage: true });
+            await shoot(`${view}-375`, { fullPage: true, width: 375 });
+        }
+    }
+}
+
+/** Magnetic's pages as seed namespaces: built in a temporary owner, exported, each part with its starter id and `BUILT_AT` */
+export async function systemSeed(shots) {
+    const { createServices, createStateUiTools, loadCatalogFile, loadHostScript, loadRuntimeBundle, LOCAL_OWNER_ID, startHttpServer, starterId } = await import('../dist/index.js');
+    const { fileSeedSource, seedOf } = await import('@punyts/statenet');
+    const dataDir = await mkdtemp(join(tmpdir(), 'system-seed-'));
+    try {
+        let origin = 'http://127.0.0.1';
+        const report = { info: () => undefined, warn: () => undefined, error: () => undefined, debug: () => undefined };
+        const services = createServices({ dataDir, report, origin: () => origin });
+        // Screenshots need the view pages, served as stateui-mcp serves them
+        const http =
+            shots === undefined
+                ? undefined
+                : await startHttpServer({
+                      host: '127.0.0.1',
+                      port: 0,
+                      runtimePort: 0,
+                      tenant: { useCases: services.useCases, hub: services.hub, liveViews: services.liveViews, instances: services.instanceViews, streams: services.streamEdge },
+                      runtime: loadRuntimeBundle(undefined, loadCatalogFile().components.map((component) => component.name)),
+                      hostScript: loadHostScript(),
+                      report
+                  });
+        if (http !== undefined) origin = http.origin;
+        try {
+            await buildSystem(createStateUiTools(services), shots);
+        } finally {
+            await http?.close();
+            await services.browser.close();
+            await services.authorities.close();
+        }
+        const seed = await seedOf(fileSeedSource(join(dataDir, 'state')), LOCAL_OWNER_ID);
+        return seed.map(({ path, state }) => {
+            const part = state['@part'];
+            return { path, state: { ...state, '@part': { ...part, id: starterId(`${part.kind}/${path.split('/')[1]}`), createdAt: BUILT_AT } } };
+        });
+    } finally {
+        await rm(dataDir, { recursive: true, force: true });
+    }
+}
+
+if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    const { SEED_OWNERS, seedDirOf, writeSeed } = await import('@punyts/statenet');
+    const at = process.argv.indexOf('--shots');
+    const shots = at < 0 ? undefined : resolve(process.argv[at + 1] ?? 'system-shots');
+    if (shots !== undefined) await mkdir(shots, { recursive: true });
+    const seed = (await systemSeed(shots)).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+    await writeSeed(seedDirOf(SEED_OWNERS.system), seed);
+    console.log(`Wrote the system seed: ${seed.length} namespaces${shots === undefined ? '' : `, screenshots in ${shots}`}`);
+}

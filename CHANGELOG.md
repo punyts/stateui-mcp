@@ -1,6 +1,21 @@
 # Changelog
 
 ## Unreleased
+- **The servers serve the runtime packages.** Breaking. `RuntimeBundle` has `page` (required) and `packages`, the
+  `extended` and `graphics` scripts read from the manifest (`packageScript`); `HttpServer` serves them at
+  `/runtime/<hash>.js` and `/assets/page/<hash>.js`, and the view plugin serves and emits them. The app host of a page
+  awaits `stateuiPage.loadPackages(document)` before it mounts a preview and takes `page.functions()`. A manifest
+  without a page or packages is refused. Tests: `src/infrastructure/http/runtimeBundle.test.ts` (fixtures updated, not
+  run).
+- **The system seed: Magnetic's sign-in and link pages.** `scripts/buildSystemSeed.mjs` (`npm run system:build`) builds
+  the `magnetic` theme and the `magnetic-signin` and `magnetic-link` apps through the tools, with their de/fr/es locales
+  and their logic (rules that show each part while its data is there, request effects to the server's sign-in and remix
+  routes, `navigate` to the page the server answers), and writes `statenet/seed/1`; `--shots <dir>` also writes a
+  screenshot of each page at full page, 375 px and dark. Tests: `test/systemSeed.test.ts`.
+- **A page's panel may leave the page and run the app's logic on its writes.** `stateuiHost.mount` takes `leave: true`
+  for an app that is the page itself (a `navigate` to `/…` loads that page of the window's origin), and
+  `panel.write(writes, { logic: true })` writes as the app's own changes. The `requests` guide topic names leaving for a
+  page. Tests: `test/systemSeed.test.ts` (built through these), the browser suites at the end.
 - **Uploads go through the instance's guards, logic and shared datasets.** Fix: `StreamEdge` writes the record with
   `InstanceViews.write` (`AuthorityInstanceStates.write` takes a `person`, and a value may be a function of the value
   at the path, read and written in one step), so an append to a list lands once per upload and answers its index, and

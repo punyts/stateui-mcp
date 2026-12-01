@@ -22,7 +22,7 @@ describe('loadRuntimeBundle', () => {
 
     it('should read the script named by the manifest hash', () => {
         // Arrange
-        const folder = write({ hash: HASH, script: `${HASH}.js`, components: ['button'] });
+        const folder = write({ hash: HASH, script: `${HASH}.js`, page: `${HASH}.js`, packages: { core: { script: `${HASH}.js` } }, components: ['button'] });
 
         // Act
         const bundle = loadRuntimeBundle(folder, ['button']);
@@ -34,18 +34,9 @@ describe('loadRuntimeBundle', () => {
 
     it('should name the components a bundle older than the catalog lacks, and say how to rebuild it', () => {
         // Arrange
-        const folder = write({ hash: HASH, script: `${HASH}.js`, components: ['button'] });
+        const folder = write({ hash: HASH, script: `${HASH}.js`, page: `${HASH}.js`, packages: { core: { script: `${HASH}.js` } }, components: ['button'] });
 
         // Act and assert
         expect(() => loadRuntimeBundle(folder, ['button', 'tree', 'window'])).toThrow(/older than the component library: it has no "tree", "window"\..*npm run build:runtime-bundle/);
-    });
-
-    it('should not check a manifest without a component list, or a load without catalog names', () => {
-        // Arrange
-        const old = write({ hash: HASH, script: `${HASH}.js` });
-
-        // Act and assert
-        expect(loadRuntimeBundle(old, ['button']).hash).toBe(HASH);
-        expect(loadRuntimeBundle(old).hash).toBe(HASH);
     });
 });

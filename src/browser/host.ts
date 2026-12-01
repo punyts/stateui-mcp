@@ -153,6 +153,12 @@ type AttachRequest = Pick<AppOpenRequest, 'screen' | 'onRaised' | 'onNavigate'>;
 /** A navigation replaces `$.route` or writes below it */
 const ROUTE_PATHS = ['$.route', '$.route.$all'];
 
+/** Loads a page of this window's origin, for a panel that is the page itself (`PanelApp.leave`); another origin is ignored */
+function leaveWindow(path: string): void {
+    const url = new URL(path, window.location.href);
+    if (url.origin === window.location.origin) window.location.assign(url.href);
+}
+
 /** The page bundle's global (`window.stateuiPage`), when the page loaded it */
 function stateuiPage(): StateuiPage | undefined {
     const page = (window as unknown as { stateuiPage?: StateuiPage }).stateuiPage;
@@ -1161,11 +1167,17 @@ interface PanelApp {
     readonly inPage?: boolean;
     /** True: the panel's element in the page takes the whole of `element` and scrolls (a site page in an `embeddedApp`) */
     readonly fill?: boolean;
+    /**
+     * True: the panel is the page itself, and its `navigate` to a `/…` page of the origin loads that page in the window
+     * (`pageLeave`). In the page only; any other panel cannot leave its page
+     */
+    readonly leave?: boolean;
 }
 
 /** The panel `stateuiHost.mount` returns, and a site page's provider is handed */
 interface Panel {
-    write(writes: PathWrite[]): void;
+    /** Writes paths of the app's state; with `logic`, in an app that is the page itself, its logic runs on them as on a user's */
+    write(writes: PathWrite[], options?: { readonly logic?: boolean }): void;
     command(target: string, command: string, value?: Json): void;
     inspect(query: { at: { x: number; y: number } } | { paths: string[] }): Promise<JsonRecord | undefined>;
     watch(paths: string[], listener: (nodes: { path: string; rect: JsonRecord }[], floating: JsonRecord[]) => void): void;
@@ -1220,7 +1232,7 @@ class PageView {
             element.append(holder);
             this.holder = holder;
             this.frame = undefined;
-            const runtime = page.createRuntime({ host: holder, nonce: this.nonce, post: (message) => queueMicrotask(() => this.receive(message)), apps });
+            const runtime = page.createRuntime({ host: holder, nonce: this.nonce, post: (message) => queueMicrotask(() => this.receive(message)), apps, ...(app.leave === true && { leave: leaveWindow }) });
             this.runtime = runtime;
             this.keys = (event) => runtime.key(event);
             if ((app.keys ?? []).length > 0) window.addEventListener('keydown', this.keys, true);
@@ -1257,9 +1269,12 @@ class PageView {
         };
     }
 
-    /** Writes paths of the frame's store (`$.data`, whole nodes below `$.screens`), once it is ready */
-    write(writes: PathWrite[]): void {
-        for (let start = 0; start < writes.length; start += MAX_WRITES) this.later({ type: 'write', writes: writes.slice(start, start + MAX_WRITES) });
+    /**
+     * Writes paths of the frame's store (`$.data`, whole nodes below `$.screens`), once it is ready. With `logic` the
+     * app's logic runs on them, which the runtime honours only for an app in the page (`inPage`): it has no other writer
+     */
+    write(writes: PathWrite[], options: { readonly logic?: boolean } = {}): void {
+        for (let start = 0; start < writes.length; start += MAX_WRITES) this.later({ type: 'write', writes: writes.slice(start, start + MAX_WRITES), ...(options.logic === true && { logic: true }) });
     }
 
     /** Runs a command of a node, or `navigate` to a screen */
@@ -1366,14 +1381,16 @@ function appHost(live: LiveView | undefined, pages: () => SitePages | undefined,
             if (site !== undefined && served !== undefined) return served.then((app) => ({ attach: (request) => attachPage(ask.app, app, request, site, panelOf) }));
             if (live === undefined || page === undefined || live.surface !== 'page' || ask.app !== live.appId) return Promise.reject(new Error(`No app ${ask.app} in this page`));
             if (ask.live) return Promise.resolve({ attach: (request) => live.attach(request.element, request) });
-            // A preview waits for the live app it follows to be mounted
-            return live.mountedStore().then((follows) => {
+            // A preview waits for the live app it follows to be mounted, and for the runtime packages its components are in
+            return live.mountedStore().then(async (follows) => {
                 const snapshot = live.snapshot();
                 if (snapshot === undefined) throw new Error(`The app ${ask.app} has no document yet`);
+                const document = { ...snapshot.document, data: snapshot.data } as unknown as AppDocument;
+                await page.loadPackages(document);
                 return {
-                    document: { ...snapshot.document, data: snapshot.data } as unknown as AppDocument,
+                    document,
                     library: page.library,
-                    options: { functions: page.functions },
+                    options: { functions: page.functions() },
                     ...(follows !== undefined && { follows })
                 };
             });
@@ -1422,7 +1439,7 @@ export function installHostApi(live: LiveView | undefined): void {
         const runtimeUrl = document.body.dataset['runtimeUrl'] ?? '';
         const view = new PageView(element, runtimeUrl, new URL(runtimeUrl, window.location.href).origin, app, title, apps);
         return {
-            write: (writes) => view.write(writes),
+            write: (writes, options) => view.write(writes, options),
             command: (target, command, value) => view.command(target, command, value),
             inspect: (query) => view.inspect(query),
             watch: (paths, listener) => view.watch(paths, listener),

@@ -26,7 +26,7 @@ import type { PreviewHub, ViewConnection, ViewMessage } from '../preview/Preview
 import { takeViewReport } from '../preview/viewReports.js';
 import { appPage, indexPage, PAGE_CSS } from './pages.js';
 import type { RuntimeBundle, RuntimeChunk } from './runtimeBundle.js';
-import { RUNTIME_CSS, runtimePage } from './runtimeBundle.js';
+import { RUNTIME_CSS, packageScript, runtimePage } from './runtimeBundle.js';
 import { byteRange } from './byteRange.js';
 import { MemoryGrantKeys, PATH_TOKEN_RENEW_MS, PathTokens, pathsPath, tokenOwner, type GrantKeys, type PathReader } from './PathTokens.js';
 import { APP_PAGE_CSP, COMMON_HEADERS, FILE_CSP, hostPageCsp, isAllowedHost, isPublicHost, isSameOrigin, LIST_PAGE_CSP, requestHostName, runtimeCsp } from './security.js';
@@ -264,6 +264,7 @@ const PREVIEW_CATEGORY = 'stateui-mcp.preview';
  * | Route | What |
  * |---|---|
  * | `GET /runtime/<hash>.html`, `/runtime/<hash>.js`, `/runtime/runtime.css` | the content-hashed StateUI runtime page and bundle, and the page's stylesheet |
+ * | `GET /runtime/<package hash>.js` | the other runtime packages (`extended`, `graphics`), which `core` loads beside itself |
  * | `GET /runtime/<chunk hash>.js` | the content-hashed 3D renderer chunk, when `@punyts/stateui-3d` is installed; the app page names it in `data-chunk-3d` |
  *
  * The frame is sandboxed with `allow-scripts allow-same-origin`. Its own origin keeps it apart from the host page, and
@@ -339,16 +340,20 @@ export async function startHttpServer(options: HttpServerOptions): Promise<Runni
             send(response, 200, 'text/javascript; charset=utf-8', chunk3d.script, { 'Cache-Control': 'public, max-age=31536000, immutable' });
             return;
         }
+        const runtimePackage = request.method === 'GET' && path.startsWith(`${runtimeBase}/`) ? packageScript(runtime, path.slice(runtimeBase.length + 1)) : undefined;
+        if (runtimePackage !== undefined) {
+            send(response, 200, 'text/javascript; charset=utf-8', runtimePackage, { 'Cache-Control': 'public, max-age=31536000, immutable' });
+            return;
+        }
         throw new HttpError(404, 'Not found', 'not_found');
     }
 
-    /** The script `/assets/page/<hash>.js` names: the page bundle or the 3D chunk; undefined for any other path */
+    /** The script `/assets/page/<hash>.js` names: the page's `core` package, another runtime package or the 3D chunk; undefined for any other path */
     function pageAsset(path: string): Buffer | undefined {
         const page = runtime.page;
-        if (page === undefined) return undefined;
         if (path === `/assets/page/${page.hash}.js`) return page.script;
         if (chunk3d !== undefined && path === `/assets/page/${chunk3d.hash}.js`) return chunk3d.script;
-        return undefined;
+        return path.startsWith('/assets/page/') ? packageScript(runtime, path.slice('/assets/page/'.length)) : undefined;
     }
 
     async function route(request: IncomingMessage, response: ServerResponse): Promise<void> {

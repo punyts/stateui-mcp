@@ -57,7 +57,7 @@ export function stateuiView(options: StateUiViewPluginOptions = {}): Plugin {
         response.writeHead(status, { 'Content-Type': type, ...COMMON_HEADERS, ...headers });
         response.end(body);
     };
-    /** The runtime origin: the frame's page, its stylesheet, the bundle and the 3D chunk, and nothing else */
+    /** The runtime origin: the frame's page, its stylesheet, the runtime packages and the 3D chunk, and nothing else */
     const serveRuntime = (request: IncomingMessage, response: ServerResponse): void => {
         const path = new URL(request.url ?? '/', 'http://localhost').pathname;
         const bundle = runtime as RuntimeBundle;
@@ -70,7 +70,7 @@ export function stateuiView(options: StateUiViewPluginOptions = {}): Plugin {
             });
         }
         if (path === '/runtime/runtime.css') return send(response, 200, 'text/css; charset=utf-8', RUNTIME_CSS, { 'Cache-Control': 'no-cache' });
-        for (const script of [bundle, chunk3d]) {
+        for (const script of [bundle, ...bundle.packages, chunk3d]) {
             if (script !== undefined && path === `/runtime/${script.hash}.js`) {
                 return send(response, 200, 'text/javascript; charset=utf-8', script.script, { 'Cache-Control': 'public, max-age=31536000, immutable' });
             }
@@ -121,6 +121,7 @@ export function stateuiView(options: StateUiViewPluginOptions = {}): Plugin {
             this.emitFile({ type: 'asset', fileName: 'runtime/runtime.html', source: runtimePage(bundle.hash) });
             this.emitFile({ type: 'asset', fileName: 'runtime/runtime.css', source: RUNTIME_CSS });
             this.emitFile({ type: 'asset', fileName: `runtime/${bundle.hash}.js`, source: bundle.script });
+            for (const script of bundle.packages) this.emitFile({ type: 'asset', fileName: `runtime/${script.hash}.js`, source: script.script });
             if (chunk3d !== undefined) this.emitFile({ type: 'asset', fileName: `runtime/${chunk3d.hash}.js`, source: chunk3d.script });
         }
     };
