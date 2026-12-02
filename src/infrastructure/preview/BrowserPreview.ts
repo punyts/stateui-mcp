@@ -241,7 +241,11 @@ export class BrowserPreview {
         return this.run(appId, async () => {
             const start = performance.now();
             const page = await this.pageFor(appId);
-            await this.hub.waitRendered(appId, revision, 'headless', RENDER_TIMEOUT_MS);
+            if (!(await this.hub.waitRendered(appId, revision, 'headless', RENDER_TIMEOUT_MS))) {
+                // A shot now would show the page's "Loading…": the runtime never mounted (its bundle missing or being rebuilt, or a load error)
+                report(PREVIEW_CATEGORY, 'Screenshot not rendered', { appId, revision, ms: msSince(start) });
+                throw new InteractionError(`The page did not render revision ${revision} within ${RENDER_TIMEOUT_MS / 1000} s, so it shows only "Loading…": the runtime never mounted (its bundle missing or being rebuilt, or an error at load). ui_preview lists the page's errors; try again once the build is done`);
+            }
             const viewport = { width: options.width ?? DEFAULT_VIEWPORT.width, height: options.height ?? DEFAULT_VIEWPORT.height };
             await page.setViewportSize(viewport);
             try {

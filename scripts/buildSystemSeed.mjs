@@ -102,7 +102,7 @@ export async function buildSystem(tools, shots) {
 
 /** Magnetic's pages as seed namespaces: built in a temporary owner, exported, each part with its starter id and `BUILT_AT` */
 export async function systemSeed(shots) {
-    const { createServices, createStateUiTools, loadCatalogFile, loadHostScript, loadRuntimeBundle, LOCAL_OWNER_ID, startHttpServer, starterId } = await import('../dist/index.js');
+    const { createServices, createStateUiTools, LOCAL_OWNER_ID, startViewServer, starterId } = await import('../dist/index.js');
     const { fileSeedSource, seedOf } = await import('@punyts/statenet');
     const dataDir = await mkdtemp(join(tmpdir(), 'system-seed-'));
     try {
@@ -110,18 +110,7 @@ export async function systemSeed(shots) {
         const report = { info: () => undefined, warn: () => undefined, error: () => undefined, debug: () => undefined };
         const services = createServices({ dataDir, report, origin: () => origin });
         // Screenshots need the view pages, served as stateui-mcp serves them
-        const http =
-            shots === undefined
-                ? undefined
-                : await startHttpServer({
-                      host: '127.0.0.1',
-                      port: 0,
-                      runtimePort: 0,
-                      tenant: { useCases: services.useCases, hub: services.hub, liveViews: services.liveViews, instances: services.instanceViews, streams: services.streamEdge },
-                      runtime: loadRuntimeBundle(undefined, loadCatalogFile().components.map((component) => component.name)),
-                      hostScript: loadHostScript(),
-                      report
-                  });
+        const http = shots === undefined ? undefined : await startViewServer(services, report);
         if (http !== undefined) origin = http.origin;
         try {
             await buildSystem(createStateUiTools(services), shots);

@@ -1,4 +1,5 @@
-import { buildError, VERSION_KEY } from '@punyts/stateui-app/core';
+import { applyLens, buildError, checkRecord, resolveModel, VERSION_KEY } from '@punyts/stateui-app/core';
+import type { LensPart, ModelPart } from '@punyts/stateui-app/core';
 import type { PartKind } from '../../domain/partName.js';
 import { partReferences } from '../../domain/partReferences.js';
 import type { UiBuildError } from '../../domain/UiBuildError.js';
@@ -13,6 +14,8 @@ import type { UsageSource } from '../UsageIndex.js';
 
 /** At most this many dependent apps are named in `warnings`; `moreApps` counts the rest */
 export const MAX_WARNED_APPS = 20;
+/** The most records a lens write warns of (`SUI-LENS-SAMPLE`) */
+export const MAX_LENS_SAMPLE_WARNINGS = 20;
 /** At most this many invalid record keys are named per dataset */
 export const MAX_WARNED_RECORDS = 10;
 
@@ -116,7 +119,7 @@ export class WritePart {
             brokenApps: broken.length,
             brokenDatasets: datasetWarnings.length
         });
-        const partWarnings = errors.filter((error) => !isBlockingError(error));
+        const partWarnings = [...errors.filter((error) => !isBlockingError(error)), ...(kind === 'lenses' ? await this.lensSamples(name, body as LensPart) : [])];
         return { kind: 'written', revision: written.revision, warnings, moreApps: broken.length - warnings.length, datasetWarnings, partWarnings };
     }
 
@@ -149,6 +152,50 @@ export class WritePart {
         if (part === undefined) return [];
         const source = await loadPartSource(this.parts, partReferences('apps', part.body));
         return this.validator.validateAssembled(part.body, source, app).filter(isBlockingError);
+    }
+
+    /**
+     * Runs a lens over the records of every dataset of its source model and checks each result against its target model
+     * (resolved along its `extends`): a warning per record the target refuses or a step cannot apply to, at most
+     * `MAX_LENS_SAMPLE_WARNINGS`. Nothing is checked while either model is missing
+     */
+    private async lensSamples(name: string, lens: LensPart): Promise<UiBuildError[]> {
+        const fromName = lens.from.split('@')[0] ?? lens.from;
+        const toName = lens.to.split('@')[0] ?? lens.to;
+        const models = new Map<string, ModelPart>();
+        const model = async (target: string): Promise<ModelPart | undefined> => {
+            const local = target.split('@')[0] ?? target;
+            if (!models.has(local)) {
+                const found = await this.parts.findByName('models', local);
+                if (found !== undefined) models.set(local, found.body as ModelPart);
+            }
+            return models.get(local);
+        };
+        // the target and every base along its extends, each once
+        const seen = new Set<string>();
+        for (let current = await model(toName); current?.extends !== undefined && !seen.has(current.extends); current = await model(current.extends)) seen.add(current.extends);
+        const target = models.get(toName);
+        if (target === undefined) return [];
+        const resolved = resolveModel(target, (next) => models.get(next.split('@')[0] ?? next)).model;
+        if (resolved === undefined) return [];
+        const referenceNames = [...partReferences('lenses', lens), ...partReferences('models', resolved)].filter((ref) => ref.kind === 'references');
+        const references = (await loadPartSource(this.parts, referenceNames)).references ?? {};
+        const warnings: UiBuildError[] = [];
+        const index = await this.usage.usage();
+        for (const user of index.usedBy('models', fromName)) {
+            if (user.kind !== 'data') continue;
+            const dataset = await this.parts.findByName('data', user.name);
+            if (dataset === undefined || dataset.body.model !== fromName) continue;
+            for (const [key, record] of Object.entries(dataset.body.records ?? {})) {
+                const out = applyLens(lens, record as never, key, { references });
+                const problems = out.record ? checkRecord(resolved, out.record, key, { references }) : out.errors;
+                for (const problem of problems) {
+                    if (warnings.length >= MAX_LENS_SAMPLE_WARNINGS) return warnings;
+                    warnings.push(buildError('SUI-LENS-SAMPLE', { name, key, target: user.name, reason: problem.message, path: `$.records.${key}` }));
+                }
+            }
+        }
+        return warnings;
     }
 
     private async datasetWarnings(model: string, users: ReadonlyArray<{ readonly kind: PartKind; readonly name: string }>): Promise<DatasetWarning[]> {

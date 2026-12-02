@@ -105,5 +105,5 @@ export const nodeAt = (...keys) => `$.screens.home.children.page${keys.map((key)
  * page's data holds the value and the logic sets `hidden` (an empty text, map or `false` hides it)
  */
 export function shownWhile(name, path, node) {
-    return { [`rules.show-${name}`]: { when: { path }, do: [{ command: 'set', target: `${node}.hidden`, value: '{{ empty($trigger) || $trigger == false }}' }] } };
+    return { [`rules.show-${name}`]: { when: { path }, onLoad: true, do: [{ command: 'set', target: `${node}.hidden`, value: '{{ empty($trigger) || $trigger == false }}' }] } };
 }

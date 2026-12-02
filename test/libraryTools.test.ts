@@ -53,6 +53,16 @@ describe('ui_model_write with the library format', () => {
         });
     });
 
+    it('should write and keep the fits of a model', async () => {
+        // Act
+        await ok('ui_model_write', { model: 'cash-entry', fits: { form: ['soleProprietor', 'household'] }, operations: [{ op: 'set', field: 'amount', type: 'number' }] });
+        const refused = await call(harness.client, 'ui_model_write', { model: 'other', fits: { region: ['eu'] }, operations: [{ op: 'set', field: 'a', type: 'number' }] });
+
+        // Assert
+        expect((await value('models', 'cash-entry'))['fits']).toEqual({ form: ['soleProprietor', 'household'] });
+        expect(refused.body['error']).toBe('invalid-model');
+    });
+
     it('should refuse a reference field without its model and a remove with a declaration key', async () => {
         // Act
         const missing = await call(harness.client, 'ui_model_write', { model: 'order', operations: [{ op: 'set', field: 'customer', type: 'reference' }] });
@@ -112,6 +122,28 @@ describe('ui_reference_write, ui_lens_write and ui_lens_apply', () => {
         // Assert
         expect(applied).toEqual({ records: { b1: { size: { value: 200, unit: 'cm' } } }, errors: [] });
         expect(await value('data', 'boards')).toEqual({ model: 'board', records: { b1: { length: { value: 2, unit: 'm' } } } });
+    });
+
+    it('should warn when written of a sample record of the source that the lens turns into one its target refuses', async () => {
+        // Arrange
+        await ok('ui_model_write', { model: 'person', operations: [{ op: 'set', field: 'name', type: 'string' }, { op: 'set', field: 'email', type: 'string' }] });
+        await ok('ui_model_write', { model: 'account', operations: [{ op: 'set', field: 'login', type: 'string', required: true }] });
+        await ok('ui_data_write', {
+            dataset: 'people',
+            model: 'person',
+            operations: [{ op: 'set', path: 'p1', value: { name: 'Ana', email: 'ana@example.test' } }, { op: 'set', path: 'p2', value: { name: 'Bo' } }]
+        });
+
+        // Act
+        const written = await ok('ui_lens_write', {
+            name: 'person-to-account',
+            lens: { from: 'person', to: 'account', operations: { login: { op: 'rename', field: 'email', to: 'login' }, dropName: { op: 'remove', field: 'name' } } }
+        });
+
+        // Assert
+        const warnings = written['partWarnings'] as Array<{ code: string; message: string }>;
+        expect(warnings.map((warning) => warning.code)).toEqual(['SUI-LENS-SAMPLE']);
+        expect(warnings[0]?.message).toContain('record "p2" of the dataset people');
     });
 
     it('should refuse a reference set with an integer-like code and a lens with an unknown step', async () => {

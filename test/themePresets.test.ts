@@ -71,6 +71,15 @@ describe('the library theme presets', () => {
         expect(body.filter((pair) => pair.passesAA !== true)).toEqual([]);
     });
 
+    it('should name the overlays a theme made from a preset already has, with their kind', async () => {
+        // Act
+        const { created, value } = await fromPreset('clean');
+
+        // Assert
+        expect(Object.keys(created['overlays'] as object)).toEqual(Object.keys((value as unknown as { overlays?: object }).overlays ?? {}));
+        expect((created['overlays'] as Record<string, string>)['dark']).toBe('mode');
+    });
+
     it('should make any two presets differ in the accent, a surface and a spacing or shape token', async () => {
         // Arrange
         const values = await Promise.all(PRESETS.map(async (preset) => (await fromPreset(preset)).value));

@@ -44,7 +44,7 @@ const PARTS = deepFreeze([
         {
             needs: { products: { model: 'product' } },
             params: {},
-            rules: { gross: { when: { path: '$.data.products.{id}.price' }, do: [{ command: 'set', target: '$.data.products.{id}.gross', value: '{{ $trigger * 2 }}' }] } }
+            rules: { gross: { when: { path: '$.data.products.{id}.price' }, onLoad: true, do: [{ command: 'set', target: '$.data.products.{id}.gross', value: '{{ $trigger * 2 }}' }] } }
         }
     ]
 ] as const);

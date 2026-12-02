@@ -328,7 +328,7 @@ export function homeApp() {
             ...shownWhile('admin', `${H}.admin`, node(...PROFILE, 'admin')),
             ...shownWhile('name-first', `${H}.nameMissing`, node('tabs', 'apps', 'new', 'nameFirst')),
             ...shownWhile('editor-reset', `${H}.editorReset.value`, node('tabs', 'profile', 'editor', 'reset')),
-            'rules.ring-tone': { when: { path: `${H}.usageTone` }, do: [set(`${node('tabs', 'usage', 'spent', 'ring')}.tone`, '{{ $trigger }}')] },
+            'rules.ring-tone': { when: { path: `${H}.usageTone` }, onLoad: true, do: [set(`${node('tabs', 'usage', 'spent', 'ring')}.tone`, '{{ $trigger }}')] },
             // A card opens its app or its org; the buttons of the page leave for theirs
             ...whenThere('open', `${H}.open`, go('/apps/{id}', { id: '{{ $trigger }}' })),
             ...whenThere('open-org', `${H}.openOrg`, go('/settings/orgs/{id}', { id: '{{ $trigger }}' })),

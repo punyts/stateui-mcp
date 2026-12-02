@@ -48,12 +48,13 @@ export function storeLogic(brand) {
         // What the grids show: the featured products, and the collection filtered by room and by the search words
         'rules.featured': {
             when: { path: '$.data.products' },
+            onLoad: true,
             do: [{ command: 'query', from: '$.data.products', filter: '$record.featured == true', sort: 'title', into: `${SESSION}.featured` }]
         },
-        'rules.results-products': { when: { path: '$.data.products' }, do: [results] },
-        'rules.results-category': { when: { path: `${SESSION}.category` }, do: [results] },
-        'rules.results-search': { when: { path: `${SESSION}.search`, debounce: 250 }, do: [results] },
-        'rules.result-count': { when: { path: `${SESSION}.results.total` }, do: [{ command: 'set', target: `${SESSION}.notice`, value: pieces(`${SESSION}.results.total`) }] },
+        'rules.results-products': { when: { path: '$.data.products' }, onLoad: true, do: [results] },
+        'rules.results-category': { when: { path: `${SESSION}.category` }, onLoad: true, do: [results] },
+        'rules.results-search': { when: { path: `${SESSION}.search`, debounce: 250 }, onLoad: true, do: [results] },
+        'rules.result-count': { when: { path: `${SESSION}.results.total` }, onLoad: true, do: [{ command: 'set', target: `${SESSION}.notice`, value: pieces(`${SESSION}.results.total`) }] },
 
         // The product page: its stock line, and a fresh quantity for each product opened
         'tables.stock': {
@@ -67,6 +68,7 @@ export function storeLogic(brand) {
         },
         'rules.opened': {
             when: { path: `${PRODUCT}.id` },
+            onLoad: true,
             do: [
                 { command: 'set', target: `${SESSION}.qty`, value: 1 },
                 { command: 'set', target: `${SESSION}.addedOpen`, value: false }
@@ -92,10 +94,12 @@ export function storeLogic(brand) {
         'rules.line-total': {
             // The line is read as $trigger: a product id has hyphens (morning-mug), which an expression would read as a minus
             when: { path: `${BAG}.{id}` },
+            onLoad: true,
             do: [{ command: 'set', target: `${BAG}.{id}.lineTotal`, value: '{{ $trigger.qty * $trigger.price }}' }]
         },
         'rules.totals': {
             when: { path: BAG },
+            onLoad: true,
             do: [
                 { command: 'set', target: '$.data.totals.items', value: `{{ sum(${BAG}, 'qty') }}` },
                 { command: 'set', target: '$.data.totals.empty', value: `{{ sum(${BAG}, 'qty') == 0 }}` },
@@ -109,6 +113,7 @@ export function storeLogic(brand) {
         // Checkout: fill the form from the saved details, then pay, then save the order
         'rules.prefill': {
             when: { path: '$.route.screen', is: 'checkout', if: `$.data.account.saved == true && empty(${CHECKOUT}.name)` },
+            onLoad: true,
             do: DETAILS.map((name) => ({ command: 'copy', from: `$.data.account.${name}`, target: `${CHECKOUT}.${name}` }))
         },
         'machines.checkout': {
@@ -216,7 +221,7 @@ export function storeLogic(brand) {
             when: { path: EVENTS.saveProfile },
             do: [{ command: 'set', target: '$.data.account.saved', value: true }, { command: 'set', target: '$.data.account.unsaved', value: false }, myOrders]
         },
-        'rules.my-orders': { when: { path: '$.data.orders' }, do: [myOrders] },
-        'rules.my-orders-email': { when: { path: '$.data.account.email', debounce: 400 }, do: [myOrders] }
+        'rules.my-orders': { when: { path: '$.data.orders' }, onLoad: true, do: [myOrders] },
+        'rules.my-orders-email': { when: { path: '$.data.account.email', debounce: 400 }, onLoad: true, do: [myOrders] }
     };
 }

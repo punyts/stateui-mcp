@@ -48,7 +48,7 @@ function modelOperations(model) {
     return operations;
 }
 
-const HEADER_KEYS = ['summary', 'purposes', 'roleOf', 'relates', 'classifies', 'extends', 'composes'];
+const HEADER_KEYS = ['summary', 'purposes', 'fits', 'roleOf', 'relates', 'classifies', 'extends', 'composes'];
 
 async function writeModel(call, model) {
     const keys = HEADER_KEYS.filter((key) => model[key] !== undefined);

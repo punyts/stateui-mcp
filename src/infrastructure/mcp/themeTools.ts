@@ -99,7 +99,7 @@ export function createThemeTools(useCases: Pick<UiBuilderUseCases, 'createTheme'
     return [
         {
             name: 'ui_theme_create',
-            description: `Build time: create a theme as a copy of one of yours (from) or of a library preset (preset); give exactly one. The copy has its own id and starts at revision 1; change it with ui_theme_write, and an app uses it by naming it in its themes. Returns { theme, revision, warnings, contrast, reaches }. ${REPORT_TEXT}.`,
+            description: `Build time: create a theme as a copy of one of yours (from) or of a library preset (preset); give exactly one. The copy has its own id and starts at revision 1; change it with ui_theme_write, and an app uses it by naming it in its themes. Returns { theme, revision, warnings, contrast, reaches, overlays }: overlays names the overlays the copy already has, with their kind (a preset's dark mode), which ui_theme_write changes rather than adds. ${REPORT_TEXT}.`,
             inputSchema: THEME_CREATE.schema,
             annotations: CREATES,
             run: async (args) => {
@@ -110,7 +110,7 @@ export function createThemeTools(useCases: Pick<UiBuilderUseCases, 'createTheme'
                 const result = await createTheme.execute(from !== undefined ? { name, from } : { name, preset: preset! });
                 switch (result.kind) {
                     case 'created':
-                        return succeed(reportBody(name, result));
+                        return succeed({ ...reportBody(name, result), overlays: result.overlays });
                     case 'invalid-name':
                         return fail('invalid-name', result.reason, { argument: 'name' });
                     case 'duplicate-name':

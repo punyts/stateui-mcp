@@ -41,7 +41,7 @@ export interface ThemeReport {
 }
 
 export type CreateThemeResult =
-    | ({ readonly kind: 'created' } & ThemeReport)
+    | ({ readonly kind: 'created'; readonly overlays: Readonly<Record<string, string>> } & ThemeReport)
     | { readonly kind: 'invalid-name'; readonly reason: string }
     | { readonly kind: 'duplicate-name' }
     /** `from` names no theme of the owner */
@@ -94,7 +94,7 @@ export class CreateTheme {
         const written = await this.writePart.execute({ kind: 'themes', name: input.name, body });
         switch (written.kind) {
             case 'written':
-                return { kind: 'created', ...report(written, body, this.validator, []) };
+                return { kind: 'created', overlays: overlayKinds(body), ...report(written, body, this.validator, []) };
             case 'duplicate-name':
             case 'invalid':
                 return written;
@@ -106,6 +106,12 @@ export class CreateTheme {
 
 function failure(index: number, code: string, message: string, statePath = '$'): WriteThemeResult {
     return { kind: 'invalid-operation', index, error: { code, message, statePath } };
+}
+
+/** The overlays of a theme by name, each with its kind (`dark` → `mode`) */
+function overlayKinds(body: ThemeBody): Record<string, string> {
+    const overlays = isJsonObject(body['overlays']) ? body['overlays'] : {};
+    return Object.fromEntries(Object.entries(overlays).map(([name, overlay]) => [name, isJsonObject(overlay) && typeof overlay['kind'] === 'string' ? overlay['kind'] : '']));
 }
 
 /** The holder path of a token: `tokens...` at the base, `overlays.{name}.tokens...` in an overlay */

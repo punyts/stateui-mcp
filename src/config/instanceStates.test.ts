@@ -51,6 +51,7 @@ const PARTS = deepFreeze([
             rules: {
                 totals: {
                     when: { path: '$.data.bag' },
+                    onLoad: true,
                     do: [
                         { command: 'set', target: '$.data.totals.net', value: "{{ sum($.data.bag, 'line') }}" },
                         { command: 'set', target: '$.data.totals.gross', value: "{{ round(sum($.data.bag, 'line') * (1 + $params.taxRate) * 100) / 100 }}" },

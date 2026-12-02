@@ -64,6 +64,7 @@ const DOCUMENT = Object.freeze({
         rules: {
             contactCount: {
                 when: { path: '$.data.contacts' },
+                onLoad: true,
                 do: [{ command: 'set', target: '$.data.stats.contacts', value: '{{ size($.data.contacts) }}' }]
             },
             noDrafts: {

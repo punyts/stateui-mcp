@@ -190,6 +190,7 @@ export function adminApp(brand) {
         // The dashboard's numbers follow the orders and the products
         'rules.order-stats': {
             when: { path: '$.data.orders' },
+            onLoad: true,
             do: [
                 { command: 'set', target: `${DESK}.orders`, value: '{{ size($.data.orders) }}' },
                 { command: 'set', target: `${DESK}.revenue`, value: "{{ round(sum($.data.orders, 'total'), 2) }}" },
@@ -199,9 +200,10 @@ export function adminApp(brand) {
         },
         'rules.low-stock': {
             when: { path: '$.data.products' },
+            onLoad: true,
             do: [{ command: 'query', from: '$.data.products', filter: '$record.stock < 6', sort: 'stock', into: `${DESK}.lowStock` }]
         },
-        'rules.low-stock-count': { when: { path: `${DESK}.lowStock.total` }, do: [{ command: 'set', target: `${DESK}.lowStockCount`, value: `{{ ${DESK}.lowStock.total }}` }] },
+        'rules.low-stock-count': { when: { path: `${DESK}.lowStock.total` }, onLoad: true, do: [{ command: 'set', target: `${DESK}.lowStockCount`, value: `{{ ${DESK}.lowStock.total }}` }] },
         // A piece moved to another room takes that room's name
         'tables.room-title': {
             inputs: { room: { path: '$.data.products.{id}.category', values: Object.keys(ROOMS) } },

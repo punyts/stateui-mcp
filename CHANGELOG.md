@@ -1,6 +1,22 @@
 # Changelog
 
 ## Unreleased
+- **`ui_screenshot` fails with `not-rendered` when the runtime never mounted.** Fix: the "Loading" page came back
+  with no error. Tests: none (browser).
+- **`ui_model_write` writes a model's `fits`.** `{ form?, field?, jurisdiction? }` lists of code names; the library
+  author script keeps them, and `npm run library:build` released 18 models at 1.0.1. Tests:
+  `test/libraryTools.test.ts` ("should write and keep the fits of a model").
+- **`ui_lens_write` checks a lens over the source's sample records.** It applies the lens to the source model's
+  datasets and warns SUI-LENS-SAMPLE (at most 20) for each record the target refuses. Release does not check. Tests:
+  `test/libraryTools.test.ts`.
+- **`ui_theme_create` names the overlays a preset made.** The result lists `overlays` by name and kind. Tests:
+  `test/themePresets.test.ts`.
+- **`startViewServer(services, report)`.** Starts the view server for a build script; `scripts/buildSystemSeed.mjs`
+  uses it. Tests: none.
+- **The logic guide says rules run on change.** The `logic` topic names `onLoad` and `call` in a rule; the `functions`
+  topic shows a step into a call's result. The demo (`tide`) and system (`pages`, `home`) sources mark their deriving
+  rules `onLoad`. Tests: `src/config/datasetHub.test.ts`, `src/config/instanceStates.test.ts`,
+  `src/infrastructure/sync/AppLogic.test.ts`.
 - **The servers serve the runtime packages.** Breaking. `RuntimeBundle` has `page` (required) and `packages`, the
   `extended` and `graphics` scripts read from the manifest (`packageScript`); `HttpServer` serves them at
   `/runtime/<hash>.js` and `/assets/page/<hash>.js`, and the view plugin serves and emits them. The app host of a page

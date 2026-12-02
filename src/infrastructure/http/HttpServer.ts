@@ -264,7 +264,7 @@ const PREVIEW_CATEGORY = 'stateui-mcp.preview';
  * | Route | What |
  * |---|---|
  * | `GET /runtime/<hash>.html`, `/runtime/<hash>.js`, `/runtime/runtime.css` | the content-hashed StateUI runtime page and bundle, and the page's stylesheet |
- * | `GET /runtime/<package hash>.js` | the other runtime packages (`extended`, `graphics`), which `core` loads beside itself |
+ * | `GET /runtime/<package hash>.js` | the other runtime packages (`standard`, `extended`, `graphics`), which `core` loads beside itself |
  * | `GET /runtime/<chunk hash>.js` | the content-hashed 3D renderer chunk, when `@punyts/stateui-3d` is installed; the app page names it in `data-chunk-3d` |
  *
  * The frame is sandboxed with `allow-scripts allow-same-origin`. Its own origin keeps it apart from the host page, and

@@ -24,12 +24,12 @@ export type ModelOperation =
     | { readonly op: 'removeSubtype'; readonly subtype: string };
 
 /** The keys of a model besides its fields and subtypes, which a write sets whole (null removes one) */
-export const MODEL_HEADER_KEYS = ['summary', 'purposes', 'roleOf', 'relates', 'classifies', 'extends', 'composes'] as const;
+export const MODEL_HEADER_KEYS = ['summary', 'purposes', 'fits', 'roleOf', 'relates', 'classifies', 'extends', 'composes'] as const;
 
 export type ModelHeaderKey = (typeof MODEL_HEADER_KEYS)[number];
 
 /** The order of a model body's keys */
-const BODY_ORDER = ['summary', 'purposes', 'roleOf', 'relates', 'classifies', 'extends', 'composes', 'fields', 'subtypes'];
+const BODY_ORDER = ['summary', 'purposes', 'fits', 'roleOf', 'relates', 'classifies', 'extends', 'composes', 'fields', 'subtypes'];
 
 export interface WriteModelInput {
     readonly model: string;

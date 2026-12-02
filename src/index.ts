@@ -25,6 +25,7 @@ export { SharedChromium } from './infrastructure/preview/SharedChromium.js';
 export type { PageSource, PrepareContext, SharedChromiumOptions, Viewport } from './infrastructure/preview/SharedChromium.js';
 export type { RunningServer, ServerOptions } from './config/startServer.js';
 export { createServices, LOCAL_OWNER_ID } from './config/createServices.js';
+export { startViewServer } from './config/startViewServer.js';
 export { createStatenetParts } from './config/statenetParts.js';
 export { partsSeed } from './config/partsSeed.js';
 export type { StatenetParts, StatenetPartsOptions } from './config/statenetParts.js';
