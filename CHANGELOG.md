@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- **Fix: the system seed's pages send their requests, and their confirmations answer.** A request rule wrote
+  `$.data.<page>.<effect>.request` below a holder the server's data does not carry, which logic refuses, so making an
+  app, answering a share or an invite, a choice of mode or language, the editor's buttons, signing out, admin's actions,
+  a remix and a test person's sign-in did nothing. The rules now set the holder (`{ request }`), and the models of Your
+  apps, sign-in, the link page and admin declare their holders. The rejection and reset confirmations listened for
+  presses at `children.keep`/`children.go` instead of the modal's `footer` slot. `statenet/seed/1` rebuilt. Tests:
+  `test/systemSeed.test.ts`, e2e `home.spec.ts`, `profile.spec.ts`, `signin.spec.ts`.
+- **The library take test names `SUI-VERSION-LINKED`.** A write to a linked part answers with the new code.
+  Test: `test/libraryTake.test.ts`.
 - **The use cases, tools without a browser, guide, seeds and HTTP server left for statenet** (docs/design/statenet-seed.md,
   stage 5c). Breaking: `createStateUiTools` is gone (the edge takes its tools from statenet's `createWorkspaceTools`,
   `createAgentTools` and `createBrowserTools`); `createBrowserTools`, `buildServerInstructions`, the guide, the HTTP

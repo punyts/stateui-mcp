@@ -73,7 +73,7 @@ describe('released bodies', () => {
 });
 
 describe('ui_version take', () => {
-    it('should find a library part by search and link it with what it needs, read-only, following its range', async () => {
+    it('should find a library part by search and link it with what it needs, read-only (SUI-VERSION-LINKED), following its range', async () => {
         // Arrange
         await installLibrary();
         const hits = (await ok('ui_parts_search', { need: 'people an owner deals with', library: true }))['hits'] as Array<Record<string, unknown>>;
@@ -90,6 +90,7 @@ describe('ui_version take', () => {
         expect((taken['parts'] as Array<Record<string, unknown>>).map((part) => `${part['kind']}/${part['name']}:${part['take']}`)).toEqual(['models/common--party--person:link', 'references/common--party--state:link']);
         expect(linked['link']).toEqual({ name: 'common--party--person', range: '^1.0.0', version: '1.0.0' });
         expect(Object.keys((linked['value'] as Record<string, Record<string, unknown>>)['fields'] ?? {})).toEqual(['name', 'state']);
+        expect(JSON.stringify(refused.body)).toContain('SUI-VERSION-LINKED');
         expect(JSON.stringify(refused.body)).toContain('read-only');
         expect([(followed['link'] as Record<string, unknown>)['version'], Object.keys((followed['value'] as Record<string, Record<string, unknown>>)['fields'] ?? {})]).toEqual(['1.1.0', ['name', 'state', 'email']]);
     });

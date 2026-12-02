@@ -24,7 +24,10 @@ const MODEL = {
         field('none', 'boolean', false),
         field('next', 'string', '/'),
         field('provider', 'string', ''),
-        field('person', 'string', '')
+        field('person', 'string', ''),
+        // The request effects' holders: request, status, value and error
+        field('dev', 'object', {}),
+        field('link', 'object', {})
     ]
 };
 
@@ -103,9 +106,10 @@ export function signInApp() {
                 when: { path: WORK_GO },
                 do: [{ command: 'navigate', target: '/signin/sso', value: { email: `{{ ${S}.workEmail }}`, next: `{{ ${S}.next }}` } }]
             },
-            // A person: a test person signs in, a link from another device is used, or an agent is allowed
-            'rules.dev-person': { when: { path: `${S}.person`, if: person('dev') }, do: [{ command: 'set', target: `${S}.dev.request`, value: { user: '{{ $trigger }}', next: `{{ ${S}.next }}`, at: '{{ now() }}' } }] },
-            'rules.link-person': { when: { path: `${S}.person`, if: person('link') }, do: [{ command: 'set', target: `${S}.link.request`, value: { token: '{{ $trigger }}', next: `{{ ${S}.next }}`, at: '{{ now() }}' } }] },
+            // A person: a test person signs in, a link from another device is used, or an agent is allowed. A request
+            // replaces its effect's holder, which the server's data does not carry
+            'rules.dev-person': { when: { path: `${S}.person`, if: person('dev') }, do: [{ command: 'set', target: `${S}.dev`, value: { request: { user: '{{ $trigger }}', next: `{{ ${S}.next }}`, at: '{{ now() }}' } } }] },
+            'rules.link-person': { when: { path: `${S}.person`, if: person('link') }, do: [{ command: 'set', target: `${S}.link`, value: { request: { token: '{{ $trigger }}', next: `{{ ${S}.next }}`, at: '{{ now() }}' } } }] },
             'rules.go-person': { when: { path: `${S}.person`, if: person('go') }, do: [{ command: 'navigate', target: `${S}.peopleGo` }] },
             ...posted('dev', S, '/signin/dev'),
             ...posted('link', S, '/signin/link'),

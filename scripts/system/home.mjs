@@ -14,6 +14,8 @@ const H = '$.data.home';
 const node = (...keys) => `$.screens.home.children.page${keys.map((key) => `.children.${key}`).join('')}`;
 /** Where a node's press is written: events are state */
 const pressed = (...keys) => `${node(...keys).replace(/^\$\./, '$.raised.')}.press`;
+/** Where a press of a confirmation's button is written: the buttons are in the modal's `footer` slot */
+const confirmed = (modal, button) => `${node(modal).replace(/^\$\./, '$.raised.')}.footer.children.${button}.press`;
 
 const MODEL = {
     'magnetic-home': [
@@ -40,7 +42,15 @@ const MODEL = {
         field('rejecting', 'string', ''),
         field('joining', 'string', ''),
         field('declining', 'string', ''),
-        field('openOrg', 'string', '')
+        field('openOrg', 'string', ''),
+        // The request effects' holders: request, status, value and error
+        field('create', 'object', {}),
+        field('share', 'object', {}),
+        field('invite', 'object', {}),
+        field('prefs', 'object', {}),
+        field('editor', 'object', {}),
+        field('editorReset', 'object', {}),
+        field('signout', 'object', {})
     ],
     // A card: an app, an org or an invite. No defaults: a binding starts as its model's defaults, which on a map of
     // cards would be keys beside the cards
@@ -296,8 +306,14 @@ function homeScreen() {
 
 /** A rule `name` that runs `command` on a press of the node at `keys` */
 const onPress = (name, keys, ...commands) => ({ [`rules.${name}`]: { when: { path: pressed(...keys) }, do: commands } });
+/** A rule `name` that runs `command` on a press of a confirmation's button */
+const onConfirm = (name, modal, button, ...commands) => ({ [`rules.${name}`]: { when: { path: confirmed(modal, button) }, do: commands } });
 const go = (target, value) => ({ command: 'navigate', target, ...(value !== undefined && { value }) });
-const set = (target, value) => ({ command: 'set', target, value });
+/**
+ * A write. A request replaces its effect's holder (request, status, value, error): the server's data carries no holder,
+ * and a write below a missing parent is refused
+ */
+const set = (target, value) => target.endsWith('.request') ? { command: 'set', target: target.slice(0, -'.request'.length), value: { request: value } } : { command: 'set', target, value };
 /** A rule that runs when a value of the data is there (not empty) */
 const whenThere = (name, path, ...commands) => ({ [`rules.${name}`]: { when: { path, if: '!empty($trigger)' }, do: commands } });
 const AT = '{{ now() }}';
@@ -347,8 +363,8 @@ export function homeApp() {
             // A share: accepted at once; rejected once the person confirms
             ...whenThere('accept', `${H}.accepting`, set(`${H}.share.request`, { id: '{{ $trigger }}', answer: 'accept', at: AT })),
             ...whenThere('reject-ask', `${H}.rejecting`, set(`${node('rejectShare')}.open`, true)),
-            ...onPress('reject', ['rejectShare', 'go'], set(`${H}.share.request`, { id: `{{ ${H}.rejecting }}`, answer: 'reject', at: AT }), set(`${node('rejectShare')}.open`, false)),
-            ...onPress('reject-keep', ['rejectShare', 'keep'], set(`${H}.rejecting`, ''), set(`${node('rejectShare')}.open`, false)),
+            ...onConfirm('reject', 'rejectShare', 'go', set(`${H}.share.request`, { id: `{{ ${H}.rejecting }}`, answer: 'reject', at: AT }), set(`${node('rejectShare')}.open`, false)),
+            ...onConfirm('reject-keep', 'rejectShare', 'keep', set(`${H}.rejecting`, ''), set(`${node('rejectShare')}.open`, false)),
             ...posted('share', H, '/shares/{id}/{answer}'),
             ...whenThere('shared', `${H}.share.value`, go('/')),
             // An invite: joined, its org opens; declined, it goes
@@ -367,8 +383,8 @@ export function homeApp() {
             ...posted('editor', H, '/editor'),
             ...whenThere('editor-open', `${H}.editor.value.id`, go('/edit/{id}', { id: '{{ $trigger }}' })),
             ...onPress('reset-ask', ['tabs', 'profile', 'editor', 'buttons', 'reset'], set(`${node('resetEditor')}.open`, true)),
-            ...onPress('reset', ['resetEditor', 'go'], set(`${H}.editorReset.request`, { at: AT }), set(`${node('resetEditor')}.open`, false)),
-            ...onPress('reset-keep', ['resetEditor', 'keep'], set(`${node('resetEditor')}.open`, false)),
+            ...onConfirm('reset', 'resetEditor', 'go', set(`${H}.editorReset.request`, { at: AT }), set(`${node('resetEditor')}.open`, false)),
+            ...onConfirm('reset-keep', 'resetEditor', 'keep', set(`${node('resetEditor')}.open`, false)),
             ...posted('editorReset', H, '/editor/reset'),
             // Sign out: the server ends the session and answers the sign-in page
             ...onPress('signout', [...PROFILE, 'signout'], set(`${H}.signout.request`, { at: AT })),

@@ -8,7 +8,11 @@ import { field, nodeAt as node, posted, shownWhile } from './pages.mjs';
 const A = '$.data.admin';
 
 const pressed = (...keys) => `${node(...keys).replace(/^\$\./, '$.raised.')}.press`;
-const set = (target, value) => ({ command: 'set', target, value });
+/**
+ * A write. A request replaces its effect's holder (request, status, value, error): the server's data carries no holder,
+ * and a write below a missing parent is refused
+ */
+const set = (target, value) => target.endsWith('.request') ? { command: 'set', target: target.slice(0, -'.request'.length), value: { request: value } } : { command: 'set', target, value };
 const go = (target, value) => ({ command: 'navigate', target, ...(value !== undefined && { value }) });
 const whenThere = (name, path, ...commands) => ({ [`rules.${name}`]: { when: { path, if: '!empty($trigger)' }, do: commands } });
 const AT = '{{ now() }}';
@@ -19,6 +23,10 @@ const text = (name) => field(name, 'string', '');
 const MODEL = {
     'magnetic-admin': [
         field('section', 'string', 'overview'),
+        // The request effects' holders: request, status, value and error
+        field('feedback', 'object', {}),
+        field('give', 'object', {}),
+        field('page', 'object', {}),
         text('notice'),
         text('error'),
         text('people'),

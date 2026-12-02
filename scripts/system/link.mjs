@@ -11,7 +11,7 @@ export function linkApp() {
     return {
         name: 'magnetic-link',
         models: {
-            'magnetic-linkpage': [field('title', 'string', ''), field('message', 'string', ''), field('remixToken', 'string', ''), field('error', 'string', '')]
+            'magnetic-linkpage': [field('title', 'string', ''), field('message', 'string', ''), field('remixToken', 'string', ''), field('error', 'string', ''), field('remix', 'object', {})]
         },
         create: {
             name: 'magnetic-link',
@@ -39,7 +39,7 @@ export function linkApp() {
             ...shownWhile('error', `${L}.error`, nodeAt('error')),
             ...shownWhile('remix', `${L}.remixToken`, nodeAt('remix')),
             'rules.home': { when: { path: `${RAISED}.brand.children.home.press` }, do: [{ command: 'navigate', target: '/' }] },
-            'rules.remix': { when: { path: `${RAISED}.remix.children.remix.press` }, do: [{ command: 'set', target: `${L}.remix.request`, value: { token: `{{ ${L}.remixToken }}`, at: '{{ now() }}' } }] },
+            'rules.remix': { when: { path: `${RAISED}.remix.children.remix.press` }, do: [{ command: 'set', target: `${L}.remix`, value: { request: { token: `{{ ${L}.remixToken }}`, at: '{{ now() }}' } } }] },
             ...posted('remix', L, '/s/{token}/remix'),
             ...answered('remix', L)
         },
