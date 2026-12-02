@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **Guide topics `shortcuts` and `texts`; `node-command` in the logic topic.** `shortcuts` covers key bindings
+  and the logic command that runs a node's command, `texts` the placeholders of templated texts and their
+  translations. The logic topic lost an example sentence to stay under the topic cap. Tests:
+  `src/infrastructure/mcp/instructions.test.ts`, `src/infrastructure/mcp/guide.test.ts`.
 - **The system seed's admin page is English only.** Fix: `test/systemSeed.test.ts` asked for German, French and
   Spanish texts on `magnetic-admin`, which names its languages (`[]`); the test skips such a page. It also checks that
   sign-in and the share link page use only `core`'s components. Tests: `test/systemSeed.test.ts`.
