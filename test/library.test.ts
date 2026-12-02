@@ -12,7 +12,7 @@ import { createServices } from '../src/config/createServices.js';
 import { installSeedOwners, LIBRARY_OWNER_ID } from '@punyts/statenet/stateui';
 import type { UseCaseReport } from '@punyts/statenet/stateui';
 import { seedReleaseProblem, starterId } from '@punyts/statenet/stateui';
-import { createStateUiTools } from '../src/index.js';
+import { createAgentTools } from '@punyts/statenet/stateui';
 import { inMemoryHarness, silentReport, tempData } from './helpers.js';
 import type { TempData } from './helpers.js';
 
@@ -186,7 +186,7 @@ describe('installSeedOwners', () => {
         // Arrange
         await installOwners(data.dir);
         const services = createServices({ dataDir: data.dir, report: silentReport, origin: () => 'http://127.0.0.1', ownerId: LIBRARY_OWNER_ID });
-        const version = createStateUiTools(services).find((tool) => tool.name === 'ui_version');
+        const version = createAgentTools(services).find((tool) => tool.name === 'ui_version');
         if (version === undefined) throw new Error('No ui_version');
 
         // Act

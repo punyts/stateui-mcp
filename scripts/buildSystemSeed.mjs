@@ -58,7 +58,7 @@ export function localeOperations(tree, language, at = 'root', texts = TEXTS) {
 /** A list in parts of at most 50, as a tool call takes its operations */
 const chunks = (list) => Array.from({ length: Math.ceil(list.length / 50) }, (_, index) => list.slice(index * 50, index * 50 + 50));
 
-/** Makes Magnetic's pages with a server's tools (`createStateUiTools`); a refused call or an app that is not valid throws */
+/** Makes Magnetic's pages with a server's tools (`createAgentTools`); a refused call or an app that is not valid throws */
 export async function buildSystem(tools, shots) {
     const byName = new Map(tools.map((tool) => [tool.name, tool]));
     const step = async (name, args) => {
@@ -117,7 +117,8 @@ export async function buildSystem(tools, shots) {
 
 /** Magnetic's pages as seed namespaces: built in a temporary owner, exported, each part with its starter id and `BUILT_AT` */
 export async function systemSeed(shots) {
-    const { createServices, createStateUiTools, startViewServer } = await import('../dist/index.js');
+    const { createServices, startViewServer } = await import('../dist/index.js');
+    const { createAgentTools } = await import('@punyts/statenet/stateui');
     const { LOCAL_OWNER_ID, starterId } = await import('@punyts/statenet/stateui');
     const { fileSeedSource, seedOf } = await import('@punyts/statenet');
     const dataDir = await mkdtemp(join(tmpdir(), 'system-seed-'));
@@ -129,7 +130,7 @@ export async function systemSeed(shots) {
         const http = shots === undefined ? undefined : await startViewServer(services, report);
         if (http !== undefined) origin = http.origin;
         try {
-            await buildSystem(createStateUiTools(services), shots);
+            await buildSystem(createAgentTools(services), shots);
         } finally {
             await http?.close();
             await services.browser.close();

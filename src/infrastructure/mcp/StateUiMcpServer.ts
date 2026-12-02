@@ -1,35 +1,16 @@
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { isReported, report as reportArea } from '@punyts/core';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import type { FunctionEntry } from '@punyts/stateui-app/core';
-import { createWorkspaceTools, fail, msSince, outcomeOf, PartsUnavailableError, reportedTool, TOOL_CATEGORY } from '@punyts/statenet/stateui';
-import type {
-    CategoryIndexEntry,
-    PreviewBrowser,
-    ToolCallEntry,
-    ToolCallLog,
-    ToolOutcome,
-    UiToolDefinition,
-    UseCaseReport,
-    WorkspaceToolDependencies
-} from '@punyts/statenet/stateui';
+import { buildServerInstructions, createAgentTools, fail, msSince, outcomeOf, PartsUnavailableError, TOOL_CATEGORY } from '@punyts/statenet/stateui';
+import type { AgentToolDependencies, PreviewBrowser, ToolCallEntry, ToolCallLog, ToolOutcome, UseCaseReport } from '@punyts/statenet/stateui';
 import type { NodeClient, NodeTools } from '../statenet/NodeClient.js';
-import { createBrowserTools } from './browserTools.js';
-import { createGuideTools } from './guideTools.js';
-import { buildServerInstructions, START_HERE } from './instructions.js';
 
 export const STATEUI_MCP_SERVER_NAME = 'stateui-mcp';
 export const STATEUI_MCP_VERSION = '0.1.0';
 
-/** What the tools run on: the workspace's tools' dependencies, the catalog's index for the guide and the headless browser */
-export interface StateUiToolDependencies extends WorkspaceToolDependencies {
-    /** The catalog's category index, which the server instructions list */
-    readonly categoryIndex: readonly CategoryIndexEntry[];
-    /** The functions the operator installed, which the guide topic functions lists; none when absent */
-    readonly functions?: readonly FunctionEntry[];
+/** What the server's tools run on: an agent's tools' dependencies with a headless browser, and the log of the calls */
+export interface StateUiToolDependencies extends AgentToolDependencies {
     readonly browser: PreviewBrowser;
-    /** The address a person opens for an app */
-    readonly viewUrl: (appId: string) => string;
     readonly report: UseCaseReport;
     /** Records every tool call for measurement; absent: nothing is recorded */
     readonly toolCallLog?: ToolCallLog;
@@ -38,19 +19,6 @@ export interface StateUiToolDependencies extends WorkspaceToolDependencies {
 /** The names of the library's theme presets, which the server instructions and the guide list */
 function presetNames(dependencies: StateUiToolDependencies): readonly string[] {
     return (dependencies.presets ?? []).map((preset) => preset.name);
-}
-
-const START_HERE_TOOLS = new Set(['ui_list', 'ui_theme_create', 'ui_app_create', 'ui_components_search']);
-
-/** Every tool of the server: the guide, statenet's workspace tools and the browser's tools (preview, screenshot, interact) */
-export function createStateUiTools(dependencies: StateUiToolDependencies): readonly UiToolDefinition[] {
-    const { useCases, browser, viewUrl, instanceViews } = dependencies;
-    const tools = [
-        ...createGuideTools({ index: dependencies.categoryIndex, presets: presetNames(dependencies), ...(dependencies.functions !== undefined && { functions: dependencies.functions }) }).map(reportedTool),
-        ...createWorkspaceTools(dependencies),
-        ...createBrowserTools({ useCases, browser, instanceViews, viewUrl }).map(reportedTool)
-    ];
-    return tools.map((tool) => (START_HERE_TOOLS.has(tool.name) ? { ...tool, description: `${tool.description} ${START_HERE}` } : tool));
 }
 
 const MAX_TARGET = 80;
@@ -104,7 +72,7 @@ export function toContent(outcome: ToolOutcome): { content: ({ type: 'text'; tex
  * field table that also checks the arguments (the low-level server does not enforce schemas)
  */
 export function createStateUiMcpServer(dependencies: StateUiToolDependencies): Server {
-    const tools = createStateUiTools(dependencies);
+    const tools = createAgentTools(dependencies);
     const byName = new Map(tools.map((tool) => [tool.name, tool]));
 
     const instructions = buildServerInstructions(dependencies.categoryIndex, presetNames(dependencies));

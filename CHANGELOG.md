@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- **The use cases, tools without a browser, guide, seeds and HTTP server left for statenet** (docs/design/statenet-seed.md,
+  stage 5c). Breaking: `createStateUiTools` is gone (the edge takes its tools from statenet's `createWorkspaceTools`,
+  `createAgentTools` and `createBrowserTools`); `createBrowserTools`, `buildServerInstructions`, the guide, the HTTP
+  server, the seeds, `installStarters` and `copyAppParts` are `@punyts/statenet/stateui`'s. stateui-mcp keeps its MCP
+  server (`createStateUiMcpServer`), `BrowserPreview` and `SharedChromium`, the node client, its servers and CLI;
+  `createServices` passes the component library from `componentLibrary.ts`. The services report as
+  `statenet.preview` and `statenet.storage` (were `stateui-mcp.preview`, `.storage`). Tests moved with the code;
+  `test/toolSet.test.ts` and `test/library.test.ts` cover the rest.
 - **The per-workspace services left for statenet** (docs/design/statenet-seed.md, stage 5b). Breaking: parts and the
   part index, instances, instance views, the preview hub, datasets and dataset sessions, the stream edge, library
   releases, their ports and domain types, `RunPartApp`, `RunCommand`, `LOCAL_OWNER_ID` and `LIBRARY_OWNER_ID` are

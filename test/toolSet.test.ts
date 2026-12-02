@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { START_HERE } from '../src/infrastructure/mcp/instructions.js';
+import { START_HERE } from '@punyts/statenet/stateui';
 import { EXPECTED_TOOLS } from './expectedTools.js';
 import { call, inMemoryHarness, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';

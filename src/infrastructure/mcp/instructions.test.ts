@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CategoryIndexEntry } from '@punyts/statenet/stateui';
 import { EXPECTED_TOOLS } from '../../../test/expectedTools.js';
-import { GUIDE_TOPICS, guideTopic } from './guide.js';
-import { buildServerInstructions, GUIDE_INTRO, graphicsSection, paintFieldSection, pointerLine, scene3dSection, searchWorkflowSection, START_HERE } from './instructions.js';
+import { buildServerInstructions, GUIDE_INTRO, graphicsSection, paintFieldSection, pointerLine, scene3dSection, searchWorkflowSection, START_HERE, GUIDE_TOPICS, guideTopic } from '@punyts/statenet/stateui';
 
 /** The tool names of each step, in the order the steps list them */
 const STEP_TOOLS = [

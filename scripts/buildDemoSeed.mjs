@@ -21,7 +21,7 @@ export const isTide = (path) => /^[a-z]+\/tide(-|$)/.test(path);
 
 const records = (map) => Object.entries(map).map(([key, value]) => ({ op: 'set', path: key, value }));
 
-/** Makes Tide & Timber with a server's tools (`createStateUiTools`); a refused call or an app that is not valid throws */
+/** Makes Tide & Timber with a server's tools (`createAgentTools`); a refused call or an app that is not valid throws */
 export async function buildTide(tools) {
     const byName = new Map(tools.map((tool) => [tool.name, tool]));
     const step = async (name, args) => {
@@ -76,14 +76,15 @@ export async function buildTide(tools) {
 
 /** Tide & Timber as seed namespaces: built in a temporary owner, exported, each part with its starter id and `BUILT_AT` */
 export async function tideSeed() {
-    const { createServices, createStateUiTools } = await import('../dist/index.js');
+    const { createServices } = await import('../dist/index.js');
+    const { createAgentTools } = await import('@punyts/statenet/stateui');
     const { LOCAL_OWNER_ID, starterId } = await import('@punyts/statenet/stateui');
     const { fileSeedSource, seedOf } = await import('@punyts/statenet');
     const dataDir = await mkdtemp(join(tmpdir(), 'demo-seed-'));
     try {
         const services = createServices({ dataDir, report: { info: () => undefined }, origin: () => 'http://127.0.0.1' });
         try {
-            await buildTide(createStateUiTools(services));
+            await buildTide(createAgentTools(services));
         } finally {
             await services.browser.close();
             await services.authorities.close();

@@ -3,8 +3,8 @@ import { report } from '@punyts/core';
 import { BrowserUnavailableError, KeyedLock, MAX_FULL_PAGE_HEIGHT, MAX_HOLD_MS, msSince, screenQuery } from '@punyts/statenet/stateui';
 import type { InteractAction, InteractResult, InteractStep, InteractStepResult, PreviewBrowser, PreviewHub, PreviewOpenResult, PreviewScreen, RenderedNode, ScreenshotOptions, ScreenshotResult, UiBuildError, UiEvent } from '@punyts/statenet/stateui';
 import type { PageSource } from './SharedChromium.js';
-import { DRAG_OFFSET_FORM, dragTargetOf, formatDragOffset } from './dragTarget.js';
-import type { DragOffset } from './dragTarget.js';
+import { DRAG_OFFSET_FORM, dragTargetOf, formatDragOffset } from '@punyts/statenet/stateui';
+import type { DragOffset } from '@punyts/statenet/stateui';
 import { DRAGGABLE_ATTRIBUTE, INTERACTIVE_SHAPE_SELECTOR, isAtOrBelow, notDraggableError, shapeActionError, shapeSelector } from './shapeTargets.js';
 
 /** A path that names no rendered element, or an action the element cannot take */

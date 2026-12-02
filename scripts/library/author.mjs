@@ -104,7 +104,7 @@ export function bundleParts(bundle) {
     return RELEASE_GROUPS.flatMap(partsOf);
 }
 
-/** Writes every bundle through the tools (`createStateUiTools`), unreleased. A refused call throws */
+/** Writes every bundle through the tools (`createAgentTools`), unreleased. A refused call throws */
 export async function writeLibrary(tools, bundles = BUNDLES) {
     const call = caller(tools);
     for (const bundle of bundles) await writeBundle(call, bundle);

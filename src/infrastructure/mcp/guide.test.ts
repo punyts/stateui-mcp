@@ -3,10 +3,8 @@ import { LOGIC_FUNCTION_NAMES } from '@punyts/stateui-app/core';
 import type { FunctionEntry } from '@punyts/stateui-app/core';
 import type { CategoryIndexEntry } from '@punyts/statenet/stateui';
 import { EXPECTED_TOOLS } from '../../../test/expectedTools.js';
-import { GUIDE_TOPIC_NAMES, GUIDE_TOPICS, MAX_TOPIC_CHARS, guideText, guideTopic } from './guide.js';
-import type { GuideContext, GuideTopic } from './guide.js';
-import { createGuideTools, GUIDE_FALLBACK_TOPIC } from './guideTools.js';
-import { buildServerInstructions, graphicsSection, paintFieldSection, scene3dSection } from './instructions.js';
+import { buildServerInstructions, createGuideTools, GUIDE_FALLBACK_TOPIC, GUIDE_TOPIC_NAMES, GUIDE_TOPICS, graphicsSection, guideText, guideTopic, MAX_TOPIC_CHARS, paintFieldSection, scene3dSection } from '@punyts/statenet/stateui';
+import type { GuideContext, GuideTopic } from '@punyts/statenet/stateui';
 
 /** An operator's function with a summary and the schemas of its inputs and outputs */
 function functionEntry(path: string): FunctionEntry {

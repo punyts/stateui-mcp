@@ -9,11 +9,8 @@ export type { PageSource, PrepareContext, SharedChromiumOptions, Viewport } from
 export { createServices } from './config/createServices.js';
 export type { Services, ServicesOptions } from './config/createServices.js';
 export { startViewServer } from './config/startViewServer.js';
-export { createStateUiMcpServer, createStateUiTools, STATEUI_MCP_SERVER_NAME } from './infrastructure/mcp/StateUiMcpServer.js';
+export { createStateUiMcpServer, STATEUI_MCP_SERVER_NAME } from './infrastructure/mcp/StateUiMcpServer.js';
 export type { StateUiToolDependencies } from './infrastructure/mcp/StateUiMcpServer.js';
-export { createBrowserTools } from './infrastructure/mcp/browserTools.js';
-export type { BrowserToolDependencies } from './infrastructure/mcp/browserTools.js';
-export { buildServerInstructions } from './infrastructure/mcp/instructions.js';
 export { NodeClient, NODE_SIGN_IN_MS, NODE_TOKENS_FILE, SignedOut } from './infrastructure/statenet/NodeClient.js';
 export type { NodeClientOptions, NodeTool, NodeTools } from './infrastructure/statenet/NodeClient.js';
 export { startNodeServer } from './config/startNodeServer.js';

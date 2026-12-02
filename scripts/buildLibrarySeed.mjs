@@ -39,7 +39,8 @@ function releasedAsIs(core, kind, body, released) {
  * and the parts it released, by kind and name with their new version
  */
 export async function librarySeed() {
-    const { createServices, createStateUiTools } = await import('../dist/index.js');
+    const { createServices } = await import('../dist/index.js');
+    const { createAgentTools } = await import('@punyts/statenet/stateui');
     const { LOCAL_OWNER_ID, starterId } = await import('@punyts/statenet/stateui');
     const { fileSeedSource, readSeed, seedOf } = await import('@punyts/statenet');
     const core = await import('@punyts/stateui-app/core');
@@ -55,7 +56,7 @@ export async function librarySeed() {
         const written = open('written');
         const library = open('library');
         try {
-            await writeLibrary(createStateUiTools(written));
+            await writeLibrary(createAgentTools(written));
             const committed = await readSeed(LIBRARY_SEED_DIR);
             if (committed.length > 0) {
                 const installed = await library.parts.installSeed(async () => committed);
@@ -92,7 +93,7 @@ export async function librarySeed() {
                 const outcome = await library.parts.delete(kind, name, part.revision);
                 if (outcome.kind !== 'deleted') throw new Error(`${kind} ${name} not deleted: ${outcome.kind}`);
             }
-            const call = caller(createStateUiTools(library));
+            const call = caller(createAgentTools(library));
             for (const part of changed) {
                 const release = await call('ui_version', { kind: part.kind, name: part.name, publish: true });
                 released.push({ ...part, version: release.version });
