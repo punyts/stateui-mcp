@@ -7,7 +7,7 @@ const openKey = (label) => F.str(label,
 
 const S = 'universal';
 const n = (subject, name) => partName(S, subject, name);
-const party = 'common--party--party';
+const party = 'common.party.party';
 
 function bundle(subject, def) {
     return { scope: S, subject, key: `${S}.${subject}`, fits: fitsAll, preview: n(subject, 'preview'), ...def };
@@ -1155,7 +1155,7 @@ const contactMechanism = bundle('contactMechanism', {
     ],
     lenses: [{ name: n('contact-mechanism', 'postal-address-to-place'),
         summary: 'A postal address as a place: named by its first line and city, of type site', from: cm,
-        to: 'common--place--place',
+        to: 'common.place.place',
         operations: { nameFromLines: { op: 'compute', field: 'name', expression: "$.lines + ', ' + $.locality" },
             siteType: { op: 'add', field: 'placeType', default: 'site' }, dropLines: { op: 'remove', field: 'lines' },
             dropLocality: { op: 'remove', field: 'locality' }, dropRegion: { op: 'remove', field: 'region' },

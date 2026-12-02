@@ -435,7 +435,7 @@ const budget_ = bundle('budget', {
     ],
     lenses: [{ name: n('budget', 'transaction-to-cash-entry'),
         summary: 'A transaction as a business cash book entry, for a sole proprietor separating business spending',
-        from: n('budget', 'transaction'), to: 'business--accounting--cash-entry',
+        from: n('budget', 'transaction'), to: 'business.accounting.cashEntry',
         operations: { direction: { op: 'compute', field: 'direction', expression: "$.amount < 0 ? 'out' : 'in'" },
             amount: { op: 'compute', field: 'amount', expression: '$.amount < 0 ? 0 - $.amount : $.amount' },
             memo: { op: 'compute', field: 'memo', expression: "$.memo ? $.payee + ' ' + $.memo : $.payee" },
@@ -548,7 +548,7 @@ const budget_ = bundle('budget', {
 
 // ---- health
 const vitalUnit = n('health', 'vital-unit');
-/** Units of vitals: label and symbol, the codes those of science--observation--measurement-unit */
+/** Units of vitals: label and symbol, the codes those of science.observation.measurementUnit */
 const VITAL_UNITS = { kilogram: ['kilogram', 'kg'], pound: ['pound', 'lb'],
     millimetreOfMercury: ['millimetre of mercury', 'mmHg'], beatsPerMinute: ['beats per minute', 'bpm'],
     celsius: ['degree Celsius', '°C'], fahrenheit: ['degree Fahrenheit', '°F'],
@@ -622,7 +622,7 @@ const health_ = bundle('health', {
     ],
     lenses: [{ name: n('health', 'vital-to-observation'),
         summary: 'A vital as a measurement observation of the person: its type as the observed property, the day at midnight UTC',
-        from: n('health', 'vital'), to: 'science--observation--observation',
+        from: n('health', 'vital'), to: 'science.observation.observation',
         operations: { asMeasurement: { op: 'add', field: 'subtype', default: 'measurement' },
             feature: { op: 'add', field: 'featureOfInterest', default: 'The person' },
             property: { op: 'compute', field: 'property', expression: "$.vitalType === 'weight' ? 'bodyMass' "

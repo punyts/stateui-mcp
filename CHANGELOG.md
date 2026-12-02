@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **The library under dotted names.** `scripts/library/lib.mjs` names a library part `<scope>.<subject>.<name>` in
+  camelCase, its address without `library.<kind>.` (`addressOf` prefixes it), and the `--` names and their
+  `kebab`/`camel` mapping are gone; `kit.mjs` finds a unit set by a name ending `Unit`. The library seed is rebuilt
+  with `npm run library:build`. Tests: `test/library.test.ts`, `test/libraryTake.test.ts`, `npm run library:check`.
 - **Magnetic's settings in the system seed.** `scripts/system/settings.mjs` defines the model `magnetic-settings` and
   the dataset `settings` with one record `site` at its defaults; `buildSystemSeed.mjs` writes them and marks
   `data/settings` kept (`statenet/seed/1/kept.json`), so the seed fills it only while it is empty. The admin page has a

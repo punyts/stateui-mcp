@@ -29,12 +29,12 @@ function released(kind: PartKind, name: string, body: Record<string, unknown>, v
 }
 
 const STATES = { summary: 'Party states', values: { active: { label: 'Active' }, closed: { label: 'Closed' } } };
-const PERSON = { summary: 'A person', purposes: ['keep the people an owner deals with'], fields: { name: { type: 'string' }, state: { type: 'code', reference: 'common--party--state' } } };
+const PERSON = { summary: 'A person', purposes: ['keep the people an owner deals with'], fields: { name: { type: 'string' }, state: { type: 'code', reference: 'common.party.state' } } };
 const PERSON_2 = { ...PERSON, fields: { ...PERSON.fields, email: { type: 'string' } } };
 
 /** The library seed: the person model and the reference set it names, at 1.0.0, or the model at 1.1.0 too */
 function librarySeed(second = false): Seed {
-    return [released('references', 'common--party--state', STATES, '1.0.0'), released('models', 'common--party--person', second ? PERSON_2 : PERSON, second ? '1.1.0' : '1.0.0')].sort((a, b) => (a.path < b.path ? -1 : 1));
+    return [released('references', 'common.party.state', STATES, '1.0.0'), released('models', 'common.party.person', second ? PERSON_2 : PERSON, second ? '1.1.0' : '1.0.0')].sort((a, b) => (a.path < b.path ? -1 : 1));
 }
 
 async function installLibrary(second = false): Promise<void> {
@@ -80,15 +80,15 @@ describe('ui_version take', () => {
 
         // Act
         const taken = await ok('ui_version', { take: 'link', from: String(hits[0]?.['from']).replace('@', '@^') });
-        const linked = await get('models', 'common--party--person');
-        const refused = await call(harness.client, 'ui_model_write', { model: 'common--party--person', expectedRevision: linked['revision'], operations: [{ op: 'set', field: 'age', type: 'number' }] });
+        const linked = await get('models', 'common.party.person');
+        const refused = await call(harness.client, 'ui_model_write', { model: 'common.party.person', expectedRevision: linked['revision'], operations: [{ op: 'set', field: 'age', type: 'number' }] });
         await installLibrary(true);
-        const followed = await get('models', 'common--party--person');
+        const followed = await get('models', 'common.party.person');
 
         // Assert
-        expect(hits[0]).toMatchObject({ kind: 'models', name: 'common--party--person', from: 'library.model.common.party.person@1.0.0', version: '1.0.0' });
-        expect((taken['parts'] as Array<Record<string, unknown>>).map((part) => `${part['kind']}/${part['name']}:${part['take']}`)).toEqual(['models/common--party--person:link', 'references/common--party--state:link']);
-        expect(linked['link']).toEqual({ name: 'common--party--person', range: '^1.0.0', version: '1.0.0' });
+        expect(hits[0]).toMatchObject({ kind: 'models', name: 'common.party.person', from: 'library.model.common.party.person@1.0.0', version: '1.0.0' });
+        expect((taken['parts'] as Array<Record<string, unknown>>).map((part) => `${part['kind']}/${part['name']}:${part['take']}`)).toEqual(['models/common.party.person:link', 'references/common.party.state:link']);
+        expect(linked['link']).toEqual({ name: 'common.party.person', range: '^1.0.0', version: '1.0.0' });
         expect(Object.keys((linked['value'] as Record<string, Record<string, unknown>>)['fields'] ?? {})).toEqual(['name', 'state']);
         expect(JSON.stringify(refused.body)).toContain('SUI-VERSION-LINKED');
         expect(JSON.stringify(refused.body)).toContain('read-only');
@@ -118,14 +118,14 @@ describe('ui_version take', () => {
     it('should refuse the whole take when a name it needs is used by another part, writing nothing', async () => {
         // Arrange
         await installLibrary();
-        await ok('ui_model_write', { model: 'common--party--person', operations: [{ op: 'set', field: 'title', type: 'string' }] });
+        await ok('ui_model_write', { model: 'common.party.person', operations: [{ op: 'set', field: 'title', type: 'string' }] });
 
         // Act
-        const refused = await call(harness.client, 'ui_version', { take: 'link', from: '4/model/common--party--person' });
-        const reference = await call(harness.client, 'ui_get', { kind: 'references', name: 'common--party--state' });
+        const refused = await call(harness.client, 'ui_version', { take: 'link', from: '4/model/common.party.person' });
+        const reference = await call(harness.client, 'ui_get', { kind: 'references', name: 'common.party.state' });
 
         // Assert
-        expect([refused.body['error'], (refused.body['part'] as Record<string, unknown>)['name']]).toEqual(['duplicate-name', 'common--party--person']);
+        expect([refused.body['error'], (refused.body['part'] as Record<string, unknown>)['name']]).toEqual(['duplicate-name', 'common.party.person']);
         expect(reference.body['error']).toBe('not-found');
     });
 

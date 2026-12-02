@@ -170,7 +170,7 @@ describe('installSeedOwners', () => {
     it("should install the library at its seed owner's addresses, not in the server's owner, each release at the revision it landed at", async () => {
         // Act
         const installed = await installOwners(data.dir);
-        const stored = await storedNamespace(data.dir, `${LIBRARY_OWNER_ID}/model/universal--role--role`);
+        const stored = await storedNamespace(data.dir, `${LIBRARY_OWNER_ID}/model/universal.role.role`);
         const harness = await inMemoryHarness(data.dir);
         const own = await harness.services.parts.list('models');
         await harness.close();
@@ -190,7 +190,7 @@ describe('installSeedOwners', () => {
         if (version === undefined) throw new Error('No ui_version');
 
         // Act
-        const plan = await version.run({ kind: 'models', name: 'universal--role--role' });
+        const plan = await version.run({ kind: 'models', name: 'universal.role.role' });
         await services.authorities.close();
 
         // Assert
@@ -207,14 +207,14 @@ describe('installSeedOwners', () => {
 
         // Assert
         expect(again).toBe(false);
-        expect((await storedNamespace(data.dir, `${LIBRARY_OWNER_ID}/model/universal--role--role`)).revision).toBe(1);
+        expect((await storedNamespace(data.dir, `${LIBRARY_OWNER_ID}/model/universal.role.role`)).revision).toBe(1);
     }, 60_000);
 
     it('should replace the parts of a seed owner whose seed changed, each release at the revision it lands at', async () => {
         // Arrange
         const seed = await readSeed(seedDirOf(SEED_OWNERS.library));
-        const part = seed.find((namespace) => namespace.path === 'reference/universal--collection--sort-direction');
-        const other = seed.find((namespace) => namespace.path === 'model/universal--role--role');
+        const part = seed.find((namespace) => namespace.path === 'reference/universal.collection.sortDirection');
+        const other = seed.find((namespace) => namespace.path === 'model/universal.role.role');
         if (part === undefined || other === undefined) throw new Error('No sort direction set or role');
         const dir = join(data.dir, 'seed');
         await writeSeed(dir, [part, other]);
@@ -240,7 +240,7 @@ describe('installSeedOwners', () => {
 
     it("should refuse a seeded release whose hash is not its content's, report it and install nothing", async () => {
         // Arrange
-        const part = (await readSeed(seedDirOf(SEED_OWNERS.library))).find((namespace) => namespace.path === 'reference/universal--collection--sort-direction');
+        const part = (await readSeed(seedDirOf(SEED_OWNERS.library))).find((namespace) => namespace.path === 'reference/universal.collection.sortDirection');
         if (part === undefined) throw new Error('No sort direction set');
         const dir = join(data.dir, 'seed');
         await writeSeed(dir, [{ path: part.path, state: { ...part.state, summary: 'Changed after its release' } }]);

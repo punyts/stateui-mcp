@@ -3,7 +3,7 @@
 // Every bundle's parts are written before any is released, since a release refuses a part whose models, reference
 // sets or datasets are missing, and a universal bundle names common models. The bundles are defined in universal.mjs,
 // common.mjs, business.mjs, science.mjs and personal.mjs (helpers in lib.mjs and kit.mjs); part names are
-// `<scope>--<subject>--<name>`, the address `library.<kind>.<scope>.<subject>.<name>` (lib.mjs `addressOf`).
+// `<scope>.<subject>.<name>`, the address `library.<kind>.<scope>.<subject>.<name>` (lib.mjs `addressOf`).
 // buildLibrarySeed.mjs releases them.
 import { bundles as universal } from './universal.mjs';
 import { bundles as common } from './common.mjs';

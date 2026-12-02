@@ -908,7 +908,7 @@ const material_ = bundle('material', {
     lenses: [{ name: n('material', 'lot-to-inventory-item'),
         summary: 'A lot of a material as an enterprise inventory item: its name, lot number and bin, the volume in '
             + 'millilitres or the mass in grams on hand',
-        from: n('material', 'lot'), to: 'business--inventory--enterprise-inventory-item',
+        from: n('material', 'lot'), to: 'business.inventory.enterpriseInventoryItem',
         operations: { onHand: { op: 'compute', field: 'onHand', expression: "$.mass ? ($.mass.unit === 'kilogram' "
             + "? $.mass.value * 1000 : $.mass.unit === 'milligram' ? $.mass.value / 1000 : $.mass.value) : $.amount "
             + "? ($.amount.unit === 'litre' ? $.amount.value * 1000 : $.amount.unit === 'cubicMetre' "

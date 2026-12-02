@@ -1,14 +1,12 @@
-// Helpers for the library's bundle definitions. Part names are `<scope>--<subject>--<name>` in kebab case, since part
-// names are lower-case with dashes; the camelCase address is `library.<kind>.<scope>.<subject>.<name>`.
+// Helpers for the library's bundle definitions. A part's name is its address without `library.<kind>.`:
+// `<scope>.<subject>.<name>`, camelCase segments (statenet-library.md, "Part names").
 
-export const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
-export const camel = (s) => s.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
-export const partName = (scope, subject, name) => `${scope}--${kebab(subject)}--${kebab(name)}`;
-/** library.<kind>.<scope>.<subject>.<name> for a part name */
-export function addressOf(kind, name) {
-    const [scope, subject, rest] = name.split('--');
-    return `library.${kind}.${scope}.${camel(subject)}.${camel(rest)}`;
-}
+/** camelCase for a segment written with dashes (`time-zone` is `timeZone`) */
+const camel = (s) => s.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+/** A library part's name, `<scope>.<subject>.<name>`, its segments camelCase */
+export const partName = (scope, subject, name) => `${scope}.${camel(subject)}.${camel(name)}`;
+/** library.<kind>.<scope>.<subject>.<name> for a library part name */
+export const addressOf = (kind, name) => `library.${kind}.${name}`;
 
 export const ALL_FORMS = ['soleProprietor', 'smallBusiness', 'enterprise', 'nonProfit', 'household', 'government',
     'researchGroup'];

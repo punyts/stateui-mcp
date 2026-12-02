@@ -66,7 +66,7 @@ function fieldsOf(model, models, seen = new Set()) {
 
 /**
  * Gives every table column and description-list term over a code field of its record's model the labels of the
- * field's reference set as `options`, so a screen shows "In review" instead of `review`; a unit set (a name ending `-unit`) shows its symbols.
+ * field's reference set as `options`, so a screen shows "In review" instead of `review`; a unit set (a name ending `Unit`) shows its symbols.
  * The model of a table comes from the bundle dataset bound at the path of its `<-items` (`$.data.<binding>`). A column
  * or term that has options already keeps them. `all` holds every bundle, for the models and reference sets
  */
@@ -77,7 +77,7 @@ export function labelCodes(bundles, all) {
         const set = field?.type === 'code' ? sets.get(field.reference) : undefined;
         if (set === undefined) return undefined;
         return Object.fromEntries(Object.entries(set.values).map(([k, v]) => [k,
-            { _label: v.symbol && /-unit$/.test(set.name) ? v.symbol : v.label }]));
+            { _label: v.symbol && /Unit$/.test(set.name) ? v.symbol : v.label }]));
     };
     for (const bundle of bundles) {
         const bound = new Map((bundle.data ?? []).map((d) => [d.binding, models.get(d.model)]));
