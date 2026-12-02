@@ -62,6 +62,8 @@ const MODEL = {
     ]
 };
 
+/** The height of a feedback or a page row: a heading, a line, two lines and the buttons */
+const ROW = 'calc({size.control.md} * 4.5)';
 const tab = (title, icon, children) => ({ component: 'panel', padding: 'none', placement: { _tab: title, icon }, layout: { type: 'column', gap: 'md' }, children });
 const stat = (label, value) => ({ component: 'stat', _label: label, '<-value': `${A}.${value}` });
 
@@ -133,7 +135,8 @@ function screen() {
                                 list: {
                                     component: 'list',
                                     '<-items': '$.data.feedback',
-                                    rowHeight: 'xl',
+                                    // Rows have one height: the row's texts are cut to it, so a narrow window wraps nothing over the next row
+                                    theme: { recordlist: { row: ROW } },
                                     fit: true,
                                     divided: true,
                                     _empty: 'Nothing here.',
@@ -142,9 +145,9 @@ function screen() {
                                         padding: 'sm',
                                         layout: { type: 'column', gap: 'sm' },
                                         children: {
-                                            title: { component: 'text', textRole: 'heading', '<-_text': '$row.title' },
-                                            note: { component: 'text', textRole: 'caption', '<-_text': '$row.note' },
-                                            said: { component: 'text', '<-_text': '$row.text' },
+                                            title: { component: 'text', textRole: 'heading', truncate: 1, '<-_text': '$row.title' },
+                                            note: { component: 'text', textRole: 'caption', truncate: 1, '<-_text': '$row.note' },
+                                            said: { component: 'text', truncate: 2, '<-_text': '$row.text' },
                                             actions: {
                                                 component: 'panel',
                                                 padding: 'none',
@@ -200,7 +203,7 @@ function screen() {
                                 list: {
                                     component: 'list',
                                     '<-items': '$.data.pages',
-                                    rowHeight: 'xl',
+                                    theme: { recordlist: { row: ROW } },
                                     fit: true,
                                     divided: true,
                                     row: {
@@ -208,9 +211,9 @@ function screen() {
                                         padding: 'sm',
                                         layout: { type: 'column', gap: 'sm' },
                                         children: {
-                                            title: { component: 'text', textRole: 'heading', '<-_text': '$row.title' },
-                                            served: { component: 'text', textRole: 'caption', '<-_text': '$row.served' },
-                                            notes: { component: 'text', textRole: 'caption', '<-_text': '$row.notes' },
+                                            title: { component: 'text', textRole: 'heading', truncate: 1, '<-_text': '$row.title' },
+                                            served: { component: 'text', textRole: 'caption', truncate: 1, '<-_text': '$row.served' },
+                                            notes: { component: 'text', textRole: 'caption', truncate: 2, '<-_text': '$row.notes' },
                                             actions: {
                                                 component: 'panel',
                                                 padding: 'none',

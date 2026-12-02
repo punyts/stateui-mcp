@@ -1,7 +1,7 @@
 // Magnetic's Your apps (`GET /`): Magnetic over four tabs. Apps: make an app, and the person's apps and the apps shared
 // with them (a waiting share with Accept and Reject). Orgs: the invites waiting, their orgs, Make an org. Usage: the ring
-// of agent use. Profile: who they are, appearance and language, the settings pages, Admin, Sign out, and their editor
-// (edit it, reset it). The server writes the lists and the person into $.data (Magnetic's src/server/startMagnetic.ts,
+// of agent use. Profile: who they are, appearance and language, the settings pages, Admin, Sign out, and their own
+// pages, Your apps and the editor (edit one, reset one). The server writes the lists and the person into $.data (Magnetic's src/server/startMagnetic.ts,
 // `homeRoute`, through src/home/HomeApp.ts `homeData`); the page acts alone: a card or a settings button leaves for its
 // page, and making an app, answering a share or an invite, a choice, the editor and signing out are requests to the
 // server, whose answers say where to go.
@@ -50,6 +50,8 @@ const MODEL = {
         field('prefs', 'object', {}),
         field('editor', 'object', {}),
         field('editorReset', 'object', {}),
+        field('homeEdit', 'object', {}),
+        field('homeReset', 'object', {}),
         field('signout', 'object', {})
     ],
     // A card: an app, an org or an invite. No defaults: a binding starts as its model's defaults, which on a map of
@@ -278,7 +280,7 @@ function homeScreen() {
                                     component: 'panel',
                                     bordered: true,
                                     _title: t('home.pagesTitle'),
-                                    _description: t('home.pagesEditorText'),
+                                    _description: t('home.pagesText'),
                                     layout: { type: 'column', gap: 'sm' },
                                     children: {
                                         buttons: {
@@ -286,6 +288,8 @@ function homeScreen() {
                                             padding: 'none',
                                             layout: { type: 'row', gap: 'sm', align: 'center', wrap: true },
                                             children: {
+                                                editHome: { component: 'button', variant: 'soft', icon: 'pencil', _title: t('home.editHome') },
+                                                resetHome: { component: 'button', variant: 'ghost', tone: 'danger', _title: t('home.resetHome') },
                                                 edit: { component: 'button', variant: 'soft', icon: 'pencil', _title: t('home.editEditor') },
                                                 reset: { component: 'button', variant: 'ghost', tone: 'danger', _title: t('home.resetEditor') }
                                             }
@@ -297,7 +301,8 @@ function homeScreen() {
                         }
                     },
                     rejectShare: confirm(t('home.rejectConfirm'), t('home.reject'), t('home.keepShare')),
-                    resetEditor: confirm(t('home.resetConfirm'), t('home.resetEditor'), t('home.keepEditor'))
+                    resetEditor: confirm(t('home.resetConfirm'), t('home.resetEditor'), t('home.keepEditor')),
+                    resetHome: confirm(t('home.resetHomeConfirm'), t('home.resetHome'), t('home.keepEditor'))
                 }
             }
         }
@@ -386,6 +391,15 @@ export function homeApp() {
             ...onConfirm('reset', 'resetEditor', 'go', set(`${H}.editorReset.request`, { at: AT }), set(`${node('resetEditor')}.open`, false)),
             ...onConfirm('reset-keep', 'resetEditor', 'keep', set(`${node('resetEditor')}.open`, false)),
             ...posted('editorReset', H, '/editor/reset'),
+            // The person's Your apps: their own copy opened in the editor, or put back to Magnetic's once they confirm
+            ...onPress('edit-home', ['tabs', 'profile', 'editor', 'buttons', 'editHome'], set(`${H}.homeEdit.request`, { at: AT })),
+            ...posted('homeEdit', H, '/home'),
+            ...whenThere('home-open', `${H}.homeEdit.value.id`, go('/edit/{id}', { id: '{{ $trigger }}' })),
+            ...onPress('reset-home-ask', ['tabs', 'profile', 'editor', 'buttons', 'resetHome'], set(`${node('resetHome')}.open`, true)),
+            ...onConfirm('reset-home', 'resetHome', 'go', set(`${H}.homeReset.request`, { at: AT }), set(`${node('resetHome')}.open`, false)),
+            ...onConfirm('reset-home-keep', 'resetHome', 'keep', set(`${node('resetHome')}.open`, false)),
+            ...posted('homeReset', H, '/home/reset'),
+            ...whenThere('home-reset', `${H}.homeReset.value.id`, go('/')),
             // Sign out: the server ends the session and answers the sign-in page
             ...onPress('signout', [...PROFILE, 'signout'], set(`${H}.signout.request`, { at: AT })),
             ...posted('signout', H, '/signout'),
@@ -393,7 +407,7 @@ export function homeApp() {
             // A refused request says why; a press on the same card or button works again
             ...Object.assign(
                 {},
-                ...['create', 'share', 'invite', 'prefs', 'editor', 'editorReset'].map((name) =>
+                ...['create', 'share', 'invite', 'prefs', 'editor', 'editorReset', 'homeEdit', 'homeReset'].map((name) =>
                     whenThere(`${name}-error`, `${H}.${name}.error`, set(`${H}.error`, '{{ $trigger.reason }}'), set(`${H}.accepting`, ''), set(`${H}.rejecting`, ''), set(`${H}.joining`, ''), set(`${H}.declining`, ''))
                 )
             )

@@ -345,11 +345,29 @@ export const TEXTS = {
         "fr": "Langue",
         "es": "Idioma"
     },
-    "home.pagesEditorText": {
-        "en": "Magnetic's editor is an app of yours too: change it like any other, by hand or with the agent. Reset it to start again from Magnetic's.",
-        "de": "Der Editor von Magnetic ist auch eine App von dir: Ändere ihn wie jede andere, von Hand oder mit dem Agenten. Setz ihn zurück, um wieder mit dem von Magnetic zu beginnen.",
-        "fr": "L’éditeur de Magnetic est aussi une de vos applications : modifiez-le comme une autre, à la main ou avec l’agent. Réinitialisez-le pour repartir de celui de Magnetic.",
-        "es": "El editor de Magnetic también es una aplicación tuya: cámbialo como cualquier otra, a mano o con el agente. Restablécelo para volver a empezar desde el de Magnetic."
+    "home.pagesText": {
+        "en": "This page and Magnetic's editor are apps of yours too: change them like any other, by hand or with the agent. Reset one to start again from Magnetic's.",
+        "de": "Diese Seite und der Editor von Magnetic sind auch Apps von dir: Ändere sie wie jede andere, von Hand oder mit dem Agenten. Setz eine zurück, um wieder mit der von Magnetic anzufangen.",
+        "fr": "Cette page et l’éditeur de Magnetic sont aussi des applications à vous : modifiez-les comme les autres, à la main ou avec l’agent. Réinitialisez-en une pour repartir de celle de Magnetic.",
+        "es": "Esta página y el editor de Magnetic también son aplicaciones tuyas: cámbialas como cualquier otra, a mano o con el agente. Restablece una para volver a empezar desde la de Magnetic."
+    },
+    "home.editHome": {
+        "en": "Edit Your apps",
+        "de": "Deine Apps bearbeiten",
+        "fr": "Modifier Vos applications",
+        "es": "Editar Tus aplicaciones"
+    },
+    "home.resetHome": {
+        "en": "Reset Your apps",
+        "de": "Deine Apps zurücksetzen",
+        "fr": "Réinitialiser Vos applications",
+        "es": "Restablecer Tus aplicaciones"
+    },
+    "home.resetHomeConfirm": {
+        "en": "Reset Your apps? Your changes to it are lost, and it starts again from Magnetic's.",
+        "de": "Deine Apps zurücksetzen? Deine Änderungen daran gehen verloren, und die Seite fängt wieder mit der von Magnetic an.",
+        "fr": "Réinitialiser Vos applications ? Vos modifications sont perdues, et la page repart de celle de Magnetic.",
+        "es": "¿Restablecer Tus aplicaciones? Tus cambios se pierden y la página vuelve a empezar desde la de Magnetic."
     },
     "home.keepShare": {
         "en": "Keep it",

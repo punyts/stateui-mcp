@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **Your apps' Profile edits and resets Your apps again.** Its Your pages panel has Edit Your apps (`POST /home`, then
+  the editor on the person's copy) and Reset Your apps, asked first in a dialog (`POST /home/reset`, then `/`), before
+  the editor's two buttons; texts in en, de, fr and es. `statenet/seed/1` rebuilt. Tests: `test/systemSeed.test.ts`, e2e
+  `pages.spec.ts`.
+- **Fix: admin's feedback and pages rows fit their height.** The rows of four lines were drawn in `xl` rows of two,
+  so on a phone a row's Done lay under the next row. Each list sets its row height (`recordlist.row`) and cuts the
+  row's texts to it (`truncate`). Test: e2e `admin.spec.ts`.
 - **Fix: the system seed's pages send their requests, and their confirmations answer.** A request rule wrote
   `$.data.<page>.<effect>.request` below a holder the server's data does not carry, which logic refuses, so making an
   app, answering a share or an invite, a choice of mode or language, the editor's buttons, signing out, admin's actions,
