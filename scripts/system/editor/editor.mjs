@@ -17,7 +17,7 @@ export const EDITOR_APP = 'magnetic-editor';
  * the agent) can move, restyle, add or drop any panel and the rest keeps working:
  *
  * - The page writes the editor's data, a record per namespace (`$.data.app`, `chat`, `inspector`, `sharing`,
- *   `preferences`, `feedback`, `canvas`, `rail`, `screensPanel`, `connectionsPanel`, `sharedPanel`: `RECORDS`), and the
+ *   `appearance`, `feedback`, `canvas`, `rail`, `screensPanel`, `connectionsPanel`, `sharedPanel`: `RECORDS`), and the
  *   lists `messages`, `calls`, `links`, `components`, `screens`, `connections`, `shared`, `paths` and `feed`.
  * - The page hears what the person does through the ids of the editor's nodes (`EDITOR_HEARING`) and acts on it.
  * - Two parts are found by their key wherever they are: `stage`, the full-window area whose children float (each is
@@ -172,8 +172,9 @@ const RECORDS = {
     ],
     // The Share sheet: what a new link allows, whether the org may open the app, and what the last change said
     sharing: [...texts('shareStatus'), { op: 'set', field: 'shareRight', type: 'string', default: 'use' }, ...flags('orgOpen', 'notInOrg')],
-    // The person's choices: light or dark, and the language
-    preferences: [...texts('prefsStatus'), { op: 'set', field: 'mode', type: 'string', default: 'system' }, { op: 'set', field: 'language', type: 'string', default: 'en' }],
+    // The Appearance and language sheet: what the last choice said. The choices are the person's settings, which the
+    // editor shows as any app does (`$.theme.active.mode`, `$.locale`, docs/design/person-settings.md)
+    appearance: [...texts('prefsStatus')],
     // The feedback sheet: what is being written, and what sending it said
     feedback: [...texts('feedbackText', 'feedbackStatus'), { op: 'set', field: 'feedbackKind', type: 'string', default: 'bug' }],
     // The canvas: the view it shows (Screens, Statenet, Theme, Logic, Locale), the frame's device and size, the zoom, and
@@ -926,8 +927,8 @@ function shareSheet(t) {
 function prefsSheet(t) {
     return float({ right: '12px', y: BELOW_RAIL, width: fit('240px') }, {
         head: row({ title: { component: 'text', textRole: 'label', placement: { grow: 1 }, _text: t['prefs.title'] }, close: icon(t['editor.close'], 'prefsClose', 'x') }),
-        mode: { component: 'selectField', size: 'sm', _label: t['prefs.mode'], options: Object.fromEntries(MODES.map((mode) => [mode, { _label: t[`prefs.${mode}`] }])), '<-value': e('mode'), '@id': 'mode' },
-        language: { component: 'selectField', size: 'sm', _label: t['prefs.language'], options: Object.fromEntries(LANGUAGES.map((language) => [language, { _label: LANGUAGE_NAMES[language] }])), '<-value': e('language'), '@id': 'language' },
+        mode: { component: 'selectField', size: 'sm', _label: t['prefs.mode'], options: Object.fromEntries(MODES.map((mode) => [mode, { _label: t[`prefs.${mode}`] }])), value: '{{ $.theme.active.mode }}', '@id': 'mode' },
+        language: { component: 'selectField', size: 'sm', _label: t['prefs.language'], options: Object.fromEntries(LANGUAGES.map((language) => [language, { _label: LANGUAGE_NAMES[language] }])), value: '{{ $.locale }}', '@id': 'language' },
         status: bound(e('prefsStatus'), { textRole: 'caption' })
     }, { hidden: true, '@id': 'prefsPane', padding: 'md' });
 }

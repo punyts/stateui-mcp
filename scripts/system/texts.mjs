@@ -345,6 +345,12 @@ export const TEXTS = {
         "fr": "Langue",
         "es": "Idioma"
     },
+    "prefs.persona": {
+        "en": "Persona",
+        "de": "Persona",
+        "fr": "Persona",
+        "es": "Persona"
+    },
     "home.pagesText": {
         "en": "This page and Magnetic's editor are apps of yours too: change them like any other, by hand or with the agent. Reset one to start again from Magnetic's.",
         "de": "Diese Seite und der Editor von Magnetic sind auch Apps von dir: Ändere sie wie jede andere, von Hand oder mit dem Agenten. Setz eine zurück, um wieder mit der von Magnetic anzufangen.",

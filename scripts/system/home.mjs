@@ -1,10 +1,10 @@
 // Magnetic's Your apps (`GET /`): Magnetic over four tabs. Apps: make an app, and the person's apps and the apps shared
 // with them (a waiting share with Accept and Reject). Orgs: the invites waiting, their orgs, Make an org. Usage: the ring
-// of agent use. Profile: who they are, appearance and language, the settings pages, Admin, Sign out, and their own
+// of agent use. Profile: who they are, appearance, language and persona (the person's settings), the settings pages, Admin, Sign out, and their own
 // pages, Your apps and the editor (edit one, reset one). The server writes the lists and the person into $.data (Magnetic's src/server/startMagnetic.ts,
 // `homeRoute`, through src/home/HomeApp.ts `homeData`); the page acts alone: a card or a settings button leaves for its
-// page, and making an app, answering a share or an invite, a choice, the editor and signing out are requests to the
-// server, whose answers say where to go.
+// page, and making an app, answering a share or an invite, the editor and signing out are requests to the
+// server, whose answers say where to go. A choice of appearance, language or persona the page writes to the person's settings.
 import { answered, brand, field, posted, shownWhile } from './pages.mjs';
 import { t } from './texts.mjs';
 
@@ -30,10 +30,11 @@ const MODEL = {
         field('makeOrg', 'boolean', true),
         field('name', 'string', ''),
         field('email', 'string', ''),
-        field('mode', 'string', 'system'),
-        field('modeNow', 'string', ''),
-        field('language', 'string', 'en'),
-        field('languageNow', 'string', ''),
+        // The persona this device uses ('-' for the base settings), the person's personas as the menu's options, and
+        // whether they have none (the menu hides)
+        field('persona', 'string', '-'),
+        field('personas', 'object', {}),
+        field('noPersonas', 'boolean', true),
         field('usageLine', 'string', ''),
         field('usageToday', 'string', ''),
         field('usedCents', 'number', 0),
@@ -49,7 +50,6 @@ const MODEL = {
         field('create', 'object', {}),
         field('share', 'object', {}),
         field('invite', 'object', {}),
-        field('prefs', 'object', {}),
         field('editor', 'object', {}),
         field('editorReset', 'object', {}),
         field('homeEdit', 'object', {}),
@@ -138,6 +138,8 @@ function inviteGrid() {
 const button = (title, more = {}) => ({ component: 'button', variant: 'soft', size: 'sm', _title: title, ...more });
 const tab = (title, icon, children) => ({ component: 'panel', padding: 'none', placement: { _tab: title, icon }, layout: { type: 'column', gap: 'lg' }, children });
 const menu = (label, value, options) => ({ component: 'selectField', size: 'sm', _label: label, '<-value': value, options });
+/** A menu that shows a value it does not write (the person's settings, which the page writes): a template of `value` */
+const shows = (label, value, options) => ({ component: 'selectField', size: 'sm', _label: label, value, options });
 /** A confirmation over the page: its question, the button that goes on and the one that keeps things as they are */
 const confirm = (question, go, keep) => ({
     component: 'modal',
@@ -260,8 +262,11 @@ function homeScreen() {
                                             padding: 'none',
                                             layout: { type: 'row', align: 'end', gap: 'sm', wrap: true },
                                             children: {
-                                                mode: menu(t('prefs.mode'), `${H}.mode`, Object.fromEntries(['system', 'light', 'dark'].map((mode) => [mode, { _label: t(`prefs.${mode}`) }]))),
-                                                language: menu(t('prefs.language'), `${H}.language`, Object.fromEntries(['en', 'de', 'fr', 'es'].map((code) => [code, { _label: t(`language.${code}`) }])))
+                                                // The person's settings (docs/design/person-settings.md): the page writes a
+                                                // choice (its `@id`) to them, and the app shows them as any app does
+                                                mode: { ...shows(t('prefs.mode'), '{{ $.theme.active.mode }}', Object.fromEntries(['system', 'light', 'dark'].map((mode) => [mode, { _label: t(`prefs.${mode}`) }]))), '@id': 'settingsMode' },
+                                                language: { ...shows(t('prefs.language'), '{{ $.locale }}', Object.fromEntries(['en', 'de', 'fr', 'es'].map((code) => [code, { _label: t(`language.${code}`) }]))), '@id': 'settingsLanguage' },
+                                                persona: { ...menu(t('prefs.persona'), `${H}.persona`, {}), '<-options': `${H}.personas`, '<-hidden': `${H}.noPersonas`, '@id': 'settingsPersona' }
                                             }
                                         },
                                         settings: {
@@ -381,14 +386,9 @@ export function homeApp() {
             ...posted('invite', H, '/orgs/invites/{id}/{answer}'),
             ...whenThere('joined', `${H}.invite.value.id`, go('/settings/orgs/{id}', { id: '{{ $trigger }}' })),
             ...whenThere('declined', `${H}.invite.value.ok`, go('/')),
-            // A choice of appearance or language is kept, and the page loads again in it
-            'rules.mode': { when: { path: `${H}.mode`, if: `!empty(${H}.modeNow) && $trigger != ${H}.modeNow` }, do: [set(`${H}.prefs.request`, { mode: '{{ $trigger }}', at: AT })] },
-            'rules.language': { when: { path: `${H}.language`, if: `!empty(${H}.languageNow) && $trigger != ${H}.languageNow` }, do: [set(`${H}.prefs.request`, { language: '{{ $trigger }}', at: AT })] },
-            ...posted('prefs', H, '/prefs'),
             // The tab shown is kept in the person's instance of the page, so Your apps opens on it next time
             'rules.tab': { when: { path: `${H}.tab`, if: `!empty(${H}.tabNow) && $trigger != ${H}.tabNow` }, do: [set(`${H}.tabNow`, '{{ $trigger }}'), set(`${H}.tabKept.request`, { tab: '{{ $trigger }}', at: AT })] },
             ...posted('tabKept', H, '/home/tab'),
-            ...whenThere('chosen', `${H}.prefs.value`, go('/')),
             // The person's editor: opened in the editor, or put back to Magnetic's once they confirm
             ...onPress('edit-editor', ['tabs', 'profile', 'editor', 'buttons', 'edit'], set(`${H}.editor.request`, { at: AT })),
             ...posted('editor', H, '/editor'),
@@ -413,7 +413,7 @@ export function homeApp() {
             // A refused request says why; a press on the same card or button works again
             ...Object.assign(
                 {},
-                ...['create', 'share', 'invite', 'prefs', 'editor', 'editorReset', 'homeEdit', 'homeReset'].map((name) =>
+                ...['create', 'share', 'invite', 'editor', 'editorReset', 'homeEdit', 'homeReset'].map((name) =>
                     whenThere(`${name}-error`, `${H}.${name}.error`, set(`${H}.error`, '{{ $trigger.reason }}'), set(`${H}.accepting`, ''), set(`${H}.rejecting`, ''), set(`${H}.joining`, ''), set(`${H}.declining`, ''))
                 )
             )
@@ -435,10 +435,6 @@ export function homeApp() {
                 makeOrg: true,
                 name: 'Someone',
                 email: 'someone@example.com',
-                mode: 'system',
-                modeNow: 'system',
-                language: 'en',
-                languageNow: 'en',
                 usageLine: 'You have used $1.20 of $5.00.',
                 usageToday: 'Today: $0.20',
                 usedCents: 120,

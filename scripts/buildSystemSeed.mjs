@@ -16,6 +16,7 @@ import { EDITOR_PAGES } from './system/editor/pages.mjs';
 import { EDITOR_TEXTS } from './system/editor/texts.mjs';
 import { homeApp } from './system/home.mjs';
 import { linkApp } from './system/link.mjs';
+import { PERSON_SETTINGS_FIELDS, PERSON_SETTINGS_LOCAL, PERSON_SETTINGS_MODEL } from './system/personSettings.mjs';
 import { THEME, THEME_TOKENS } from './system/pages.mjs';
 import { SETTINGS_DATASET, SETTINGS_DEFAULTS, SETTINGS_FIELDS, SETTINGS_MODEL, SETTINGS_RECORD } from './system/settings.mjs';
 import { signInApp } from './system/signin.mjs';
@@ -83,6 +84,9 @@ export async function buildSystem(tools, shots) {
     await step('ui_model_write', { model: SETTINGS_MODEL, operations: SETTINGS_FIELDS });
     await step('ui_data_write', { dataset: SETTINGS_DATASET, model: SETTINGS_MODEL, operations: [{ op: 'set', path: SETTINGS_RECORD, value: SETTINGS_DEFAULTS }] });
 
+    // A person's settings: the model the edge checks `<person>/settings` against (its `@local` is added on export)
+    await step('ui_model_write', { model: PERSON_SETTINGS_MODEL, operations: PERSON_SETTINGS_FIELDS });
+
     for (const app of SYSTEM_PAGES()) {
         for (const [model, operations] of Object.entries(app.models)) {
             let at;
@@ -145,6 +149,8 @@ export async function systemSeed(shots) {
         const seed = await seedOf(fileSeedSource(join(dataDir, 'state')), LOCAL_OWNER_ID);
         return seed.map(({ path, state }) => {
             const part = state['@part'];
+            // The persona in use stays on the device: the model says so, which the tools do not write
+            if (path === `model/${PERSON_SETTINGS_MODEL}`) state = { ...state, '@local': PERSON_SETTINGS_LOCAL };
             return { path, state: { ...state, '@part': { ...part, id: starterId(`${part.kind}/${path.split('/')[1]}`), createdAt: BUILT_AT } }, ...(path === `data/${SETTINGS_DATASET}` && { kept: true }) };
         });
     } finally {

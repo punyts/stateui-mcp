@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **The `personSettings` model and the pages' settings menus.** The system seed holds `personSettings`
+  (`scripts/system/personSettings.mjs`): `mode`, `motion` and `language` from closed lists, and `persona`, marked
+  `@local` on export. Your apps' Profile menus show `$.theme.active.mode` and `$.locale` and raise their change
+  (`settingsMode`, `settingsLanguage`), and a persona menu (`settingsPersona`) shows while the person has a
+  persona; the page writes the settings. The `prefs` request, its rules and the `mode`/`language` fields are gone,
+  and the editor's Appearance sheet shows the settings the same way (its `magnetic-editor-preferences` model is
+  `magnetic-editor-appearance`, the status only). The system seed is rebuilt.
 - **The library under dotted names.** `scripts/library/lib.mjs` names a library part `<scope>.<subject>.<name>` in
   camelCase, its address without `library.<kind>.` (`addressOf` prefixes it), and the `--` names and their
   `kebab`/`camel` mapping are gone; `kit.mjs` finds a unit set by a name ending `Unit`. The library seed is rebuilt
