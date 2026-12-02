@@ -78,6 +78,11 @@ export interface ServicesOptions {
      * a part write goes the same way
      */
     readonly statenet?: ServicesNode;
+    /**
+     * The agent acting through these services at the moment, read at each part write and token: its id is the actor
+     * of the changes (statenet-write-token.md, "As built: the actor"). Absent, or answering undefined, the owner acts
+     */
+    readonly agent?: () => string | undefined;
     readonly report: UseCaseReport;
     /**
      * The origin of the server that serves the view pages at `/apps/<id>` (`startHttpServer`). A function, because
@@ -141,8 +146,8 @@ export interface ServicesOptions {
 /** An owner node as the services use it, and the way its write tokens are taken */
 export interface ServicesNode {
     readonly node: Pick<OwnerNode, 'claim' | 'authorityOf' | 'write'>;
-    /** A token device of `subject` (an owner's name) connected to the node's write tokens */
-    device(subject: string): Promise<TokenDevice>;
+    /** A token device of `subject` (an owner's name), and of `agent` acting for it, connected to the node's write tokens */
+    device(subject: string, agent?: string): Promise<TokenDevice>;
 }
 
 /** The access an app server gives its datasets' sessions */
@@ -326,9 +331,9 @@ export function createServices(options: ServicesOptions): Services {
               ownership: namespaceEpochs === undefined ? createMemoryOwnershipStore() : createLocalOwnershipStore(namespaceEpochs)
           })
         : undefined;
-    const statenet: ServicesNode = options.statenet ?? { node: (local as LocalNode).node, device: (subject) => (local as LocalNode).device(subject) };
+    const statenet: ServicesNode = options.statenet ?? { node: (local as LocalNode).node, device: (subject, agent) => (local as LocalNode).device(subject, agent) };
     const ownerName = owners.of(ownerId);
-    const partNode = partNodeOf(statenet.node, () => statenet.device(ownerName), ownerName);
+    const partNode = partNodeOf(statenet.node, (agent) => statenet.device(ownerName, agent), ownerName, options.agent);
     partNamespaces.use(partNode);
     datasetNamespaces.use(partNode);
     partStore = new StatenetPartRepository(partNode, partNamespaces, ownerId, { newId: randomUUID, now, owners, models });

@@ -1,6 +1,16 @@
 # Changelog
 
 ## Unreleased
+- **An agent's part writes name the agent.** `createServices({ agent })` and `statenetParts({ agent })` take a function
+  that answers the agent acting at the moment; each part write and step device then goes as `{ subject: owner, agent }`,
+  so the node logs the agent as the actor (the owner while it answers undefined). Test:
+  `src/config/statenetParts.test.ts`.
+- **The system seed holds Magnetic's apps boards and the editor's pages.** `npm run system:build` builds
+  `magnetic-apps` (`scripts/system/apps.mjs`: a level bar over a canvas of cards, with key bindings to zoom in and
+  out and onLoad `node-command` rules that centre the selected card or fit them all) and the editor, screens,
+  statenet, theme, logic, locale and side pages (`scripts/system/editor/`) into `statenet/seed/1`. A text with no
+  key (a number, a language's own name) is written as it is in every language, and a page may add locale entries
+  of its own (`locales`). Test: `test/systemSeed.test.ts`.
 - **Guide topics `shortcuts` and `texts`; `node-command` in the logic topic.** `shortcuts` covers key bindings
   and the logic command that runs a node's command, `texts` the placeholders of templated texts and their
   translations. The logic topic lost an example sentence to stay under the topic cap. Tests:

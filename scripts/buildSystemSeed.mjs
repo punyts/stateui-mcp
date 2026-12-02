@@ -10,6 +10,9 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { adminApp } from './system/admin.mjs';
+import { appsApp } from './system/apps.mjs';
+import { EDITOR_PAGES } from './system/editor/pages.mjs';
+import { EDITOR_TEXTS } from './system/editor/texts.mjs';
 import { homeApp } from './system/home.mjs';
 import { linkApp } from './system/link.mjs';
 import { THEME, THEME_TOKENS } from './system/pages.mjs';
@@ -20,13 +23,18 @@ import { LANGUAGES, TEXTS } from './system/texts.mjs';
 export const BUILT_AT = '2026-11-06T00:00:00.000Z';
 
 /** The pages, in the order the build makes them */
-export const SYSTEM_PAGES = () => [homeApp(), signInApp(), linkApp(), adminApp()];
+export const SYSTEM_PAGES = () => [homeApp(), signInApp(), linkApp(), adminApp(), appsApp(), ...EDITOR_PAGES()];
 
-/** Each English text, by its words */
-const KEY_OF = new Map(Object.entries(TEXTS).map(([key, text]) => [text.en, key]));
+/** Each English text by its words, in a table of texts */
+const keysOf = (texts) => new Map(Object.entries(texts).map(([key, text]) => [text.en, key]));
+const KEYS_OF = new Map([[TEXTS, keysOf(TEXTS)], [EDITOR_TEXTS, keysOf(EDITOR_TEXTS)]]);
 
-/** The translations of a tree in one language: every content value (`_…`) whose English is one of the texts */
-export function localeOperations(tree, language, at = 'root') {
+/**
+ * The translations of a tree in one language: every content value (`_…`) whose English is one of the texts (the
+ * seeded pages' own, or the boards' and the editor's, `EDITOR_TEXTS`)
+ */
+export function localeOperations(tree, language, at = 'root', texts = TEXTS) {
+    const KEY_OF = KEYS_OF.get(texts) ?? keysOf(texts);
     const operations = [];
     const visit = (value, path) => {
         if (typeof value !== 'object' || value === null || Array.isArray(value)) return;
@@ -34,7 +42,8 @@ export function localeOperations(tree, language, at = 'root') {
             const here = `${path}.${key}`;
             if (key.startsWith('_') && typeof inner === 'string') {
                 const textKey = KEY_OF.get(inner);
-                const translated = textKey === undefined ? undefined : TEXTS[textKey][language];
+                // A text with no key (a number, a language's own name, a type) is the same in every language
+                const translated = textKey === undefined ? inner : texts[textKey][language];
                 // A text the same in a language (Magnetic) is written too, so the locale is whole
                 if (translated !== undefined) operations.push({ op: 'set', path: here, value: translated });
             } else if (!key.startsWith('<-') && key !== 'on') {
@@ -69,20 +78,26 @@ export async function buildSystem(tools, shots) {
     });
 
     for (const app of SYSTEM_PAGES()) {
-        for (const [model, operations] of Object.entries(app.models)) await step('ui_model_write', { model, operations });
+        for (const [model, operations] of Object.entries(app.models)) {
+            let at;
+            for (const part of chunks(operations)) at = (await step('ui_model_write', { model, operations: part, ...(at !== undefined && { expectedRevision: at }) })).body.revision;
+        }
         let revision = (await step('ui_app_create', { ...app.create, themes: [THEME] })).body.revision;
+        const screens = app.create.screens === undefined ? { home: app.create.home } : Object.fromEntries(Object.entries(app.create.screens).map(([screen, body]) => [screen, body.root ?? body]));
         // An English-only page (admin) has no locales
         for (const language of app.languages ?? LANGUAGES) {
-            const operations = localeOperations(app.create.home, language);
-            // A call takes at most 50 operations
-            for (const part of chunks(operations)) revision = (await step('ui_locale_write', { app: app.name, screen: 'home', language, expectedRevision: revision, operations: part })).body.revision;
+            for (const [screen, root] of Object.entries(screens)) {
+                const operations = [...localeOperations(root, language, 'root', app.texts ?? TEXTS), ...Object.entries(app.locales?.[screen]?.[language] ?? {}).map(([path, value]) => ({ op: 'set', path, value }))];
+                // A call takes at most 50 operations
+                for (const part of chunks(operations)) revision = (await step('ui_locale_write', { app: app.name, screen, language, expectedRevision: revision, operations: part })).body.revision;
+            }
         }
-        for (const part of chunks(Object.entries(app.logic).map(([unit, value]) => ({ op: 'set', unit, value })))) revision = (await step('ui_logic_write', { app: app.name, expectedRevision: revision, operations: part })).body.revision;
+        for (const part of chunks(Object.entries(app.logic ?? {}).map(([unit, value]) => ({ op: 'set', unit, value })))) revision = (await step('ui_logic_write', { app: app.name, expectedRevision: revision, operations: part })).body.revision;
         const checked = (await step('ui_validate', { app: app.name })).body;
         if (!checked.valid) throw new Error(`${app.name} is not valid: ${JSON.stringify(checked.errors).slice(0, 4000)}`);
         if ((checked.warnings ?? []).length > 0) throw new Error(`${app.name} has warnings: ${JSON.stringify(checked.warnings).slice(0, 4000)}`);
         if (shots === undefined) continue;
-        for (const [path, value] of Object.entries(app.sample)) await step('ui_state_set', { app: app.name, path, value });
+        for (const [path, value] of Object.entries(app.sample ?? {})) await step('ui_state_set', { app: app.name, path, value });
         const shoot = async (suffix, args) => {
             const shot = await step('ui_screenshot', { app: app.name, ...args });
             const image = shot.content?.find((item) => item.type === 'image') ?? shot.images?.[0];

@@ -24,6 +24,8 @@ export interface StatenetPartsOptions {
     /** Checks the datasets' sessions */
     readonly context?: () => GrantContext;
     readonly requests?: RequestOptions;
+    /** The agent acting at the moment, the actor of the part writes; the owner acts while it answers undefined */
+    readonly agent?: () => string | undefined;
 }
 
 /**
@@ -67,7 +69,7 @@ export function createStatenetParts(options: StatenetPartsOptions = {}): Statene
         host: { authority: host, release: (address) => (datasets.datasetAt(address) !== undefined ? datasets.release(address) : namespaces.release(address)) }
     });
     const owner = owners.of(ownerId);
-    const node = partNodeOf(local.node, () => local.device(owner), owner);
+    const node = partNodeOf(local.node, (agent) => local.device(owner, agent), owner, options.agent);
     namespaces.use(node);
     datasets.use(node);
     parts = new StatenetPartRepository(node, namespaces, ownerId, { newId: options.newId ?? randomUUID, now, owners, models });
