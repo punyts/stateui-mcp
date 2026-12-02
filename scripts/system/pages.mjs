@@ -101,8 +101,9 @@ export function posted(name, at, route) {
 export const nodeAt = (...keys) => `$.screens.home.children.page${keys.map((key) => `.children.${key}`).join('')}`;
 
 /**
- * A rule that shows a node only while a value of the data is there: whether a node shows is its own state, so the
- * page's data holds the value and the logic sets `hidden` (an empty text, map or `false` hides it)
+ * A rule that shows a node only while a value of the data is there (an empty text, map or `false` hides it). A link
+ * cannot negate or test for empty, so the rule derives `hidden`, at start (`onLoad`) and on each change; where the
+ * data holds the hiding sense itself (a card's `own` or `answered`), the node links `<-hidden` instead
  */
 export function shownWhile(name, path, node) {
     return { [`rules.show-${name}`]: { when: { path }, onLoad: true, do: [{ command: 'set', target: `${node}.hidden`, value: '{{ empty($trigger) || $trigger == false }}' }] } };

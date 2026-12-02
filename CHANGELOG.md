@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The system seed's admin page is English only.** Fix: `test/systemSeed.test.ts` asked for German, French and
+  Spanish texts on `magnetic-admin`, which names its languages (`[]`); the test skips such a page. It also checks that
+  sign-in and the share link page use only `core`'s components. Tests: `test/systemSeed.test.ts`.
 - **`ui_screenshot` fails with `not-rendered` when the runtime never mounted.** Fix: the "Loading" page came back
   with no error. Tests: none (browser).
 - **`ui_model_write` writes a model's `fits`.** `{ form?, field?, jurisdiction? }` lists of code names; the library
