@@ -1,16 +1,11 @@
-import { parseDocumentPath, resolveDocumentPath } from '../../domain/DocumentPath.js';
-import { isJsonObject } from '../../domain/JsonValue.js';
-import type { JsonObject, JsonValue } from '../../domain/JsonValue.js';
-import { isNodeValue } from '../../domain/nodeDepth.js';
-import type { UiPart } from '../../domain/UiPart.js';
+import { isJsonObject, isNodeValue, parseDocumentPath, resolveDocumentPath } from '@punyts/statenet/stateui';
+import type { InstanceStates, JsonObject, JsonValue, UiPart, UseCaseReport } from '@punyts/statenet/stateui';
 import { formatLogic } from '../outline/formatLogic.js';
 import { formatOutline } from '../outline/formatOutline.js';
 import type { OutlineScreen } from '../outline/formatOutline.js';
 import { formatTree } from '../outline/formatTree.js';
 import type { TreeScreen } from '../outline/formatTree.js';
-import type { InstanceStates } from '../ports/InstanceStates.js';
 import type { UiAppValidator } from '../ports/UiAppValidator.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
 
 export interface OutlinePartAppInput {
     /** One screen to draw below the app node; absent, all of them */

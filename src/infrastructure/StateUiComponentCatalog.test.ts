@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { toComponentView } from '../application/componentView.js';
-import { InvalidSearchArgumentError } from '../application/ports/ComponentCatalog.js';
+import { InvalidSearchArgumentError } from '@punyts/statenet/stateui';
 import { createStateUiAdapters } from '../config/createStateUiAdapters.js';
 import { hasSearchKeys, loadCatalogFile, loadIconsFile } from './stateUiLibrary.js';
 import { DEFAULT_ICON_LIMIT, MAX_ICON_LIMIT, MAX_SEARCH_LIMIT, StateUiComponentCatalog, WEAK_SCORE_FLOOR } from './StateUiComponentCatalog.js';

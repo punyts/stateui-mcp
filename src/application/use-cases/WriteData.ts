@@ -1,17 +1,8 @@
 import { applyOperation } from '../../domain/documentOperations.js';
 import type { WriteOperation } from '../../domain/documentOperations.js';
-import { parseDocumentPath } from '../../domain/DocumentPath.js';
-import { isJsonObject } from '../../domain/JsonValue.js';
-import { nearestNames } from '../../domain/nearestNames.js';
-import type { JsonObject, JsonValue } from '../../domain/JsonValue.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import { isBlockingError } from '../../domain/UiBuildError.js';
-import { partNameProblem } from '../../domain/UiPart.js';
-import type { UiPartBodies } from '../../domain/UiPart.js';
-import { loadPartSource } from '../partSource.js';
+import { isBlockingError, isJsonObject, loadPartSource, nearestNames, parseDocumentPath, partNameProblem } from '@punyts/statenet/stateui';
+import type { JsonObject, JsonValue, UiBuildError, UiPartBodies, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 import type { UiAppValidator } from '../ports/UiAppValidator.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
 
 /** A write without `expectedRevision` is applied again to the newest records this many times at most */
 export const DATA_WRITE_ATTEMPTS = 5;

@@ -1,9 +1,9 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { UiPartBodies } from '../src/domain/UiPart.js';
+import type { UiPartBodies } from '@punyts/statenet/stateui';
 import { createServices } from '../src/config/createServices.js';
-import type { SharedData, SharedDataListener } from '../src/index.js';
+import type { SharedData, SharedDataListener } from '@punyts/statenet/stateui';
 import { inMemoryHarness, silentReport, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
 

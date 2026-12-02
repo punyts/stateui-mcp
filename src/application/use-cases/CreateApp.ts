@@ -1,14 +1,10 @@
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import type { JsonObject } from '../../domain/JsonValue.js';
-import { partNameProblem } from '../../domain/UiPart.js';
-import type { UiPartBodies } from '../../domain/UiPart.js';
+import { partNameProblem } from '@punyts/statenet/stateui';
+import type { JsonObject, UiBuildError, UiPartBodies, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 import { withOwnerPatterns } from '../ownerPatterns.js';
 import { checkPartApp, treeOf } from '../partAppCheck.js';
 import type { MissingPart, PatternSlot, TreeChoice, TreeOutcome } from '../partAppCheck.js';
 import type { PatternCatalog } from '../ports/PatternCatalog.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
 import type { UiAppValidator } from '../ports/UiAppValidator.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
 
 /** The screen a new app of parts starts with, so that `start` names a screen; `ui_screen_create` adds the rest */
 export const FIRST_SCREEN = 'home';

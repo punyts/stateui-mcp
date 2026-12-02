@@ -1,16 +1,9 @@
 import type { AppIconPath } from '@punyts/stateui-app/core';
-import type { JsonObject, JsonValue } from '../../domain/JsonValue.js';
-import { isJsonObject } from '../../domain/JsonValue.js';
-import { checkOperationLimit } from '../../domain/limits.js';
-import { nearestNames } from '../../domain/nearestNames.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import { PART_SHAPE_CODE } from '../../domain/UiPart.js';
-import type { UiPartBodies } from '../../domain/UiPart.js';
+import { PART_SHAPE_CODE, checkOperationLimit, isJsonObject, nearestNames } from '@punyts/statenet/stateui';
+import type { JsonObject, JsonValue, UiBuildError, UiPartBodies, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 import { checkPartApp } from '../partAppCheck.js';
 import type { MissingPart } from '../partAppCheck.js';
 import type { UiAppValidator } from '../ports/UiAppValidator.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
 
 /** Sets one of the app's own icons (its outline paths, and optionally a filled variant), or removes it */
 export type IconOperation =

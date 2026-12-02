@@ -1,7 +1,7 @@
-import { nearestNames } from '../../domain/nearestNames.js';
+import { nearestNames } from '@punyts/statenet/stateui';
+import type { ComponentCatalog } from '@punyts/statenet/stateui';
 import { toComponentView } from '../componentView.js';
 import type { ComponentView } from '../componentView.js';
-import type { ComponentCatalog } from '../ports/ComponentCatalog.js';
 
 export type GetComponentResult =
     | { readonly kind: 'found'; readonly component: ComponentView }

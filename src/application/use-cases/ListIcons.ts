@@ -1,7 +1,5 @@
-import { isJsonObject } from '../../domain/JsonValue.js';
-import { nearestNames } from '../../domain/nearestNames.js';
-import type { ComponentCatalog, IconMatch } from '../ports/ComponentCatalog.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
+import { isJsonObject, nearestNames } from '@punyts/statenet/stateui';
+import type { ComponentCatalog, IconMatch, UiPartRepository } from '@punyts/statenet/stateui';
 
 export const DEFAULT_ICON_LIST_LIMIT = 30;
 export const MAX_ICON_LIST_LIMIT = 100;

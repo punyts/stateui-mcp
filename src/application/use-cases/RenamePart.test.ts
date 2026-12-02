@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { UiPartBodies } from '../../domain/UiPart.js';
+import { IndexedUiPartRepository } from '@punyts/statenet/stateui';
+import type { UiPartBodies } from '@punyts/statenet/stateui';
 import { InMemoryUiPartRepository } from '../../testing/InMemoryUiPartRepository.js';
-import { IndexedUiPartRepository } from '../IndexedUiPartRepository.js';
 import { RENAME_ATTEMPTS, RenamePart } from './RenamePart.js';
 
 const REPORT = Object.freeze({ info: vi.fn() });

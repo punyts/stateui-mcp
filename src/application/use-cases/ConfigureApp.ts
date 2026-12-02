@@ -1,13 +1,8 @@
-import type { JsonObject } from '../../domain/JsonValue.js';
-import { nearestNames } from '../../domain/nearestNames.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import { PART_SHAPE_CODE } from '../../domain/UiPart.js';
-import type { UiPartBodies } from '../../domain/UiPart.js';
+import { PART_SHAPE_CODE, nearestNames } from '@punyts/statenet/stateui';
+import type { JsonObject, UiBuildError, UiPartBodies, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 import { checkPartApp } from '../partAppCheck.js';
 import type { MissingPart } from '../partAppCheck.js';
 import type { UiAppValidator } from '../ports/UiAppValidator.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
 
 /** The fields of an app that `ui_app_configure` changes; at least one is given and the others stay as they are */
 export interface ConfigureAppInput {

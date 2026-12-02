@@ -1,9 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { PartKind } from '../../domain/partName.js';
-import type { UiPartBodies } from '../../domain/UiPart.js';
+import { IndexedUiPartRepository } from '@punyts/statenet/stateui';
+import type { ComponentCatalog, PartKind, UiPartBodies } from '@punyts/statenet/stateui';
 import { InMemoryUiPartRepository } from '../../testing/InMemoryUiPartRepository.js';
-import { IndexedUiPartRepository } from '../IndexedUiPartRepository.js';
-import type { ComponentCatalog } from '../ports/ComponentCatalog.js';
 import type { PatternCatalog } from '../ports/PatternCatalog.js';
 import type { UiAppValidator, UiPartError } from '../ports/UiAppValidator.js';
 import { CreateTheme, WriteTheme } from './WriteTheme.js';

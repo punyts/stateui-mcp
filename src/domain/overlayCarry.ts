@@ -1,7 +1,6 @@
 import { setCreatingParents } from './documentOperations.js';
-import { resolveDocumentPath } from './DocumentPath.js';
-import { isJsonObject } from './JsonValue.js';
-import type { JsonObject, JsonValue } from './JsonValue.js';
+import { isJsonObject, resolveDocumentPath } from '@punyts/statenet/stateui';
+import type { JsonObject, JsonValue } from '@punyts/statenet/stateui';
 import type { NodeOperation } from './nodeOperations.js';
 import { TREE_ROOT, removePruning } from './nodeOperations.js';
 

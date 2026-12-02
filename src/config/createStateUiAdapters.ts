@@ -1,7 +1,8 @@
 import { CORE_ICON_NAMES } from '@punyts/stateui-components';
 import { FunctionTable, libraryFromCatalog } from '@punyts/stateui-app/core';
 import type { CatalogSource, ComponentLibrary, FunctionCatalog } from '@punyts/stateui-app/core';
-import type { ComponentCatalog, PatternCatalog, ToolCallLog, UiAppValidator, UseCaseReport } from '../application/ports/index.js';
+import type { ComponentCatalog, UseCaseReport } from '@punyts/statenet/stateui';
+import type { PatternCatalog, ToolCallLog, UiAppValidator } from '../application/ports/index.js';
 import { FileToolCallLog } from '../infrastructure/storage/FileToolCallLog.js';
 import { StateUiAppValidator } from '../infrastructure/StateUiAppValidator.js';
 import { StateUiComponentCatalog } from '../infrastructure/StateUiComponentCatalog.js';

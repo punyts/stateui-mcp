@@ -1,10 +1,9 @@
 import type { Browser, ElementHandle, Frame, Page } from 'playwright';
 import { report } from '@punyts/core';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import { KeyedLock } from '../storage/KeyedLock.js';
+import { KeyedLock } from '@punyts/statenet/stateui';
+import type { PreviewHub, UiBuildError, UiEvent } from '@punyts/statenet/stateui';
 import type { PageSource } from './SharedChromium.js';
 import { msSince } from '../msSince.js';
-import type { PreviewHub, UiEvent } from './PreviewHub.js';
 import { DRAG_OFFSET_FORM, dragTargetOf, formatDragOffset } from './dragTarget.js';
 import type { DragOffset } from './dragTarget.js';
 import { DRAGGABLE_ATTRIBUTE, INTERACTIVE_SHAPE_SELECTOR, isAtOrBelow, notDraggableError, shapeActionError, shapeSelector } from './shapeTargets.js';

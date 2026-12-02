@@ -1,9 +1,5 @@
 import type { AppBlueprint, FunctionKind, LogicSide, PartRef, PartSource } from '@punyts/stateui-app/core';
-import type { JsonObject, JsonValue } from '../../domain/JsonValue.js';
-import type { PartKind } from '../../domain/partName.js';
-import type { UiPartBodies } from '../../domain/UiPart.js';
-import type { UiDocument } from '../../domain/UiApp.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
+import type { JsonObject, JsonValue, PartKind, UiBuildError, UiDocument, UiPartBodies } from '@punyts/statenet/stateui';
 
 /** One text-on-surface pair of a theme in one mode; `unresolved` when either side is not an opaque colour */
 export type ContrastPair =

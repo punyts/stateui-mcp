@@ -1,18 +1,7 @@
 import { mergeDerived, parsePartReference, VERSION_KEY } from '@punyts/stateui-app/core';
 import type { JsonObject as LibraryJsonObject } from '@punyts/stateui-app/core';
-import { isJsonObject } from '../../domain/JsonValue.js';
-import type { JsonObject } from '../../domain/JsonValue.js';
-import { linkBody } from '../../domain/partLink.js';
-import type { PartKind } from '../../domain/partName.js';
-import { partReferences } from '../../domain/partReferences.js';
-import type { ReleasedBody } from '../../domain/releasedBody.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import { partNameProblem } from '../../domain/UiPart.js';
-import type { UiPart, UiPartBodies } from '../../domain/UiPart.js';
-import { libraryAddressOf, parseLibraryTarget } from '../LibraryReleases.js';
-import type { LibraryReleases } from '../LibraryReleases.js';
-import type { CreateUiPartInput, UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
+import { isJsonObject, libraryAddressOf, linkBody, parseLibraryTarget, partNameProblem, partReferences } from '@punyts/statenet/stateui';
+import type { CreateUiPartInput, JsonObject, LibraryReleases, PartKind, ReleasedBody, UiBuildError, UiPart, UiPartBodies, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 import type { ReleasePart } from './LibraryParts.js';
 import type { WritePart } from './WritePart.js';
 

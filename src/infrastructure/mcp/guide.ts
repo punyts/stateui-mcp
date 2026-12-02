@@ -8,7 +8,7 @@
 
 import { LOGIC_FUNCTION_NAMES } from '@punyts/stateui-app/core';
 import type { FunctionEntry } from '@punyts/stateui-app/core';
-import type { CategoryIndexEntry } from '../../application/ports/ComponentCatalog.js';
+import type { CategoryIndexEntry } from '@punyts/statenet/stateui';
 
 /** What a topic text may depend on: the catalog's category index and the library's theme preset names */
 export interface GuideContext {

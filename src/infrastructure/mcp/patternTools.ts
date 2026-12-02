@@ -1,7 +1,7 @@
 import { MAX_SUMMARY_LENGTH } from '@punyts/stateui-app/core';
 import type { PatternSource } from '../../application/use-cases/WritePattern.js';
 import type { UiBuilderUseCases } from '../../config/createUiBuilder.js';
-import type { JsonObject } from '../../domain/JsonValue.js';
+import type { JsonObject } from '@punyts/statenet/stateui';
 import { WRITES, defineInput, fail, succeed } from './toolKit.js';
 import type { UiToolDefinition } from './toolKit.js';
 

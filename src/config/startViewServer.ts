@@ -1,4 +1,4 @@
-import type { UseCaseReport } from '../application/ports/UseCaseReport.js';
+import type { UseCaseReport } from '@punyts/statenet/stateui';
 import { startHttpServer } from '../infrastructure/http/HttpServer.js';
 import type { RunningHttpServer } from '../infrastructure/http/HttpServer.js';
 import { loadRuntimeBundle } from '../infrastructure/http/runtimeBundle.js';

@@ -4,21 +4,13 @@ import { join } from 'node:path';
 import { assembleApp, layInstance } from '@punyts/stateui-app/core';
 import type { AppInstance, JsonObject as LibraryJsonObject } from '@punyts/stateui-app/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { IndexedUiPartRepository } from '../application/IndexedUiPartRepository.js';
-import { loadPartSource } from '../application/partSource.js';
+import { FileUiInstanceRepository, IndexedUiPartRepository, KeyedLock, PartFolders, createStatenetParts, loadPartSource, partReferences } from '@punyts/statenet/stateui';
+import type { JsonObject, StatenetParts, UiPartBodies } from '@punyts/statenet/stateui';
 import { ResetInstance } from '../application/use-cases/ResetState.js';
 import { WritePart } from '../application/use-cases/WritePart.js';
 import { WritePersonData } from '../application/use-cases/WritePersonData.js';
-import type { JsonObject } from '../domain/JsonValue.js';
-import { partReferences } from '../domain/partReferences.js';
-import type { UiPartBodies } from '../domain/UiPart.js';
-import { createStatenetParts } from './statenetParts.js';
-import type { StatenetParts } from './statenetParts.js';
-import { FileUiInstanceRepository } from '../infrastructure/storage/FileUiInstanceRepository.js';
-import { KeyedLock } from '../infrastructure/storage/KeyedLock.js';
-import { PartFolders } from '../infrastructure/storage/PartFolders.js';
 import { createStateUiAdapters } from './createStateUiAdapters.js';
-import { LOCAL_OWNER_ID } from './createServices.js';
+import { LOCAL_OWNER_ID } from '@punyts/statenet/stateui';
 
 function deepFreeze<T>(value: T): T {
     if (typeof value === 'object' && value !== null) {

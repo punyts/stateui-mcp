@@ -1,6 +1,5 @@
-import { isJsonObject } from './JsonValue.js';
-import type { JsonObject, JsonValue } from './JsonValue.js';
-import type { UiBuildError } from './UiBuildError.js';
+import { isJsonObject } from '@punyts/statenet/stateui';
+import type { JsonObject, JsonValue, UiBuildError } from '@punyts/statenet/stateui';
 
 /** Keys whose object value is an ordered map: its key order is the display order */
 export const ORDERED_MAP_KEYS: readonly string[] = ['children', 'options', 'columns', 'items', 'steps', 'messages'];

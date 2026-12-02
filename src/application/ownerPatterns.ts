@@ -1,5 +1,5 @@
 import type { OwnerPattern, PatternCatalog } from './ports/PatternCatalog.js';
-import type { UiPartRepository } from './ports/UiPartRepository.js';
+import type { UiPartRepository } from '@punyts/statenet/stateui';
 
 /**
  * The library's patterns together with the owner's `patterns` parts (written by `ui_pattern_write`, which checks them),

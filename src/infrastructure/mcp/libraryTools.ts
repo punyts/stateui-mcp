@@ -2,9 +2,8 @@ import type { UiBuilderUseCases } from '../../config/createUiBuilder.js';
 import { LIBRARY_KINDS } from '../../application/use-cases/LibraryParts.js';
 import type { LibraryKind, WriteLibraryPartResult } from '../../application/use-cases/LibraryParts.js';
 import type { TakeLibraryPartResult } from '../../application/use-cases/TakeLibraryPart.js';
-import type { JsonObject } from '../../domain/JsonValue.js';
-import { isJsonObject } from '../../domain/JsonValue.js';
-import { PART_KINDS } from '../../domain/partName.js';
+import { PART_KINDS, isJsonObject } from '@punyts/statenet/stateui';
+import type { JsonObject } from '@punyts/statenet/stateui';
 import { READ_ONLY, WRITES, defineInput, fail, succeed, withGuides } from './toolKit.js';
 import type { ToolOutcome, UiToolDefinition } from './toolKit.js';
 

@@ -5,21 +5,10 @@ import { join } from 'node:path';
 import { createMemoryEpochStorage, generateGrantKey, RevocationList, signGrant } from '@punyts/state-sync/authority';
 import type { Access, Authority, GrantKey, GrantRight, StoredNamespace } from '@punyts/state-sync/authority';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { IndexedUiPartRepository } from '../application/IndexedUiPartRepository.js';
+import { AppAuthorities, AuthorityInstanceStates, DECIDE_EMIT, DatasetHub, DatasetNamespaces, DatasetSession, FileUiInstanceRepository, IndexedUiPartRepository, KeyedLock, PartFolders, REQUESTS_EMIT, createStatenetParts } from '@punyts/statenet/stateui';
+import type { JsonValue, StatenetParts, UiPart, UiPartBodies } from '@punyts/statenet/stateui';
 import { WriteData } from '../application/use-cases/WriteData.js';
 import { WritePart } from '../application/use-cases/WritePart.js';
-import type { JsonValue } from '../domain/JsonValue.js';
-import type { UiPart, UiPartBodies } from '../domain/UiPart.js';
-import { FileUiInstanceRepository } from '../infrastructure/storage/FileUiInstanceRepository.js';
-import { KeyedLock } from '../infrastructure/storage/KeyedLock.js';
-import { PartFolders } from '../infrastructure/storage/PartFolders.js';
-import { AppAuthorities } from '../infrastructure/sync/AppAuthorities.js';
-import { AuthorityInstanceStates } from '../infrastructure/sync/AuthorityInstanceStates.js';
-import { DatasetHub, DECIDE_EMIT, REQUESTS_EMIT } from '../infrastructure/sync/DatasetHub.js';
-import { DatasetNamespaces } from '../infrastructure/sync/DatasetNamespaces.js';
-import { DatasetSession } from '../infrastructure/sync/DatasetSession.js';
-import { createStatenetParts } from './statenetParts.js';
-import type { StatenetParts } from './statenetParts.js';
 import { createStateUiAdapters } from './createStateUiAdapters.js';
 
 function deepFreeze<T>(value: T): T {

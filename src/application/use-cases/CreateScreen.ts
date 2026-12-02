@@ -1,17 +1,12 @@
-import type { JsonObject } from '../../domain/JsonValue.js';
+import { PART_SHAPE_CODE, nearestNames, partNameProblem } from '@punyts/statenet/stateui';
+import type { JsonObject, UiBuildError, UiPartBodies, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 import { APP_TREE } from '../../domain/nodeOperations.js';
-import { nearestNames } from '../../domain/nearestNames.js';
 import { hasScreen } from '../../domain/renameReferences.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import { PART_SHAPE_CODE, partNameProblem } from '../../domain/UiPart.js';
-import type { UiPartBodies } from '../../domain/UiPart.js';
 import { withOwnerPatterns } from '../ownerPatterns.js';
 import { checkPartApp, treeOf } from '../partAppCheck.js';
 import type { MissingPart, PatternSlot, TreeChoice, TreeOutcome } from '../partAppCheck.js';
 import type { PatternCatalog } from '../ports/PatternCatalog.js';
 import type { UiAppValidator } from '../ports/UiAppValidator.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
 
 export interface CreateScreenInput {
     readonly app: string;

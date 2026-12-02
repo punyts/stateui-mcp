@@ -5,7 +5,7 @@ import { createServer, request as httpRequest } from 'node:http';
 import type { IncomingMessage } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { join } from 'node:path';
-import type { UseCaseReport } from '../../application/ports/UseCaseReport.js';
+import type { UseCaseReport } from '@punyts/statenet/stateui';
 import type { InputSchema, ToolAnnotations, ToolOutcome } from '../mcp/toolKit.js';
 
 /** How long the person has to sign in and allow the agent in the browser; the node keeps an ask as long */

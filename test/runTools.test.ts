@@ -1,7 +1,6 @@
 import { Readable } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PartKind } from '../src/domain/partName.js';
-import type { UiPartBodies } from '../src/domain/UiPart.js';
+import type { PartKind, UiPartBodies } from '@punyts/statenet/stateui';
 import type { PreviewBrowser } from '../src/infrastructure/preview/BrowserPreview.js';
 import { call, inMemoryHarness, noBrowser, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';

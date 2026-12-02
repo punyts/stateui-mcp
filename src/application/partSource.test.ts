@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { UiPartBodies } from '../domain/UiPart.js';
-import { partReferences } from '../domain/partReferences.js';
+import { loadPartSource, partReferences } from '@punyts/statenet/stateui';
+import type { UiPartBodies } from '@punyts/statenet/stateui';
 import { InMemoryUiPartRepository } from '../testing/InMemoryUiPartRepository.js';
-import { loadPartSource } from './partSource.js';
 
 const body = <K extends keyof UiPartBodies>(value: object): UiPartBodies[K] => value as unknown as UiPartBodies[K];
 

@@ -1,7 +1,6 @@
 import type { PartRef } from '@punyts/stateui-app/core';
-import type { PartKind } from '../domain/partName.js';
-import { PART_KIND_WORDS } from '../domain/partReferences.js';
-import type { UsageIndex } from './UsageIndex.js';
+import { PART_KIND_WORDS } from '@punyts/statenet/stateui';
+import type { PartKind, UsageIndex } from '@punyts/statenet/stateui';
 
 /** A part `ui_delete` would delete */
 export interface DeleteTarget {

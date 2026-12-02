@@ -1,8 +1,6 @@
-import { InvalidSearchArgumentError } from '../ports/ComponentCatalog.js';
-import type { ComponentCatalog, ComponentSearchQuery, ComponentSearchResult, OwnerComponent } from '../ports/ComponentCatalog.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
+import { InvalidSearchArgumentError } from '@punyts/statenet/stateui';
+import type { CatalogMeaning, CatalogMeanings, CatalogText, ComponentCatalog, ComponentSearchQuery, ComponentSearchResult, OwnerComponent, UiPartRepository } from '@punyts/statenet/stateui';
 import { componentTexts } from '../catalogTexts.js';
-import type { CatalogMeaning, CatalogMeanings, CatalogText } from '../ports/CatalogMeanings.js';
 
 /** How many library entries the meaning ranks, the most a search returns */
 const MEANING_LIMIT = 20;

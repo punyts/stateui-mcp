@@ -1,5 +1,5 @@
 import type { JsonValue, PatternKind, PatternPart, ThemePart } from '@punyts/stateui-app/core';
-import type { CatalogMeaning } from './CatalogMeanings.js';
+import type { CatalogMeaning } from '@punyts/statenet/stateui';
 
 /** Where a pattern comes from: the component library, or the owner's `patterns` parts */
 export type PatternSource = 'library' | 'owner';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CategoryIndexEntry } from '../../application/ports/ComponentCatalog.js';
+import type { CategoryIndexEntry } from '@punyts/statenet/stateui';
 import { EXPECTED_TOOLS } from '../../../test/expectedTools.js';
 import { GUIDE_TOPICS, guideTopic } from './guide.js';
 import { buildServerInstructions, GUIDE_INTRO, graphicsSection, paintFieldSection, pointerLine, scene3dSection, searchWorkflowSection, START_HERE } from './instructions.js';

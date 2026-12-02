@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { applyOperation, mergeValues, setCreatingParents } from './documentOperations.js';
 import type { WriteOperation } from './documentOperations.js';
-import type { JsonObject } from './JsonValue.js';
+import type { JsonObject } from '@punyts/statenet/stateui';
 
 const DOCUMENT: JsonObject = Object.freeze({
     app: Object.freeze({

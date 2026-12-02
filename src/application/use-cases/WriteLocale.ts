@@ -1,25 +1,14 @@
 import { LANGUAGE_CODE } from '@punyts/stateui-app/core';
-import type { JsonObject, JsonValue } from '../../domain/JsonValue.js';
-import { isJsonObject } from '../../domain/JsonValue.js';
+import { PART_SHAPE_CODE, checkOperationLimit, isBlockingError, isJsonObject, loadPartSource, nearestNames, parseDocumentPath, partReferences, resolveDocumentPath } from '@punyts/statenet/stateui';
+import type { JsonObject, JsonValue, UiBuildError, UiPart, UiPartBodies, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 import { setCreatingParents } from '../../domain/documentOperations.js';
-import { parseDocumentPath, resolveDocumentPath } from '../../domain/DocumentPath.js';
-import { checkOperationLimit } from '../../domain/limits.js';
-import { nearestNames } from '../../domain/nearestNames.js';
-import { partReferences } from '../../domain/partReferences.js';
 import { TREE_ROOT, removePruning, treeStatePath, withTreeStatePath } from '../../domain/nodeOperations.js';
 import { overlayLeaves } from '../../domain/overlayCarry.js';
 import type { TreeTarget } from '../../domain/nodeOperations.js';
-import { isBlockingError } from '../../domain/UiBuildError.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import { PART_SHAPE_CODE } from '../../domain/UiPart.js';
-import type { UiPart, UiPartBodies } from '../../domain/UiPart.js';
 import { withoutRepeats } from '../documentChecks.js';
 import { checkPartApp, tolerating } from '../partAppCheck.js';
 import type { MissingPart } from '../partAppCheck.js';
-import { loadPartSource } from '../partSource.js';
 import type { UiAppValidator } from '../ports/UiAppValidator.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
 
 /** Sets the text at a content path of the overlay, or removes it; paths are relative to the tree (`root.children.hero._text`) */
 export type LocaleOperation = { readonly op: 'set'; readonly path: string; readonly value: JsonValue } | { readonly op: 'remove'; readonly path: string };

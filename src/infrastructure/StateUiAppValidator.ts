@@ -23,15 +23,8 @@ import type {
     PartSource
 } from '@punyts/stateui-app/core';
 import type { AppFunction, ContrastPair, PropertyCheck, UiAppValidator, UiPartError } from '../application/ports/UiAppValidator.js';
-import { resolveDocumentPath, toStatePath } from '../domain/DocumentPath.js';
-import { isJsonObject } from '../domain/JsonValue.js';
-import type { JsonObject, JsonValue } from '../domain/JsonValue.js';
-import { checkDocumentLimits } from '../domain/limits.js';
-import type { PartKind } from '../domain/partName.js';
-import type { UiDocument } from '../domain/UiApp.js';
-import type { UiPartBodies } from '../domain/UiPart.js';
-import { isBlockingError } from '../domain/UiBuildError.js';
-import type { UiBuildError } from '../domain/UiBuildError.js';
+import { checkDocumentLimits, isBlockingError, isJsonObject, resolveDocumentPath, toStatePath } from '@punyts/statenet/stateui';
+import type { JsonObject, JsonValue, PartKind, UiBuildError, UiDocument, UiPartBodies } from '@punyts/statenet/stateui';
 import { themeContrast } from './contrast.js';
 import { assembledErrors, partErrors } from './partChecks.js';
 import type { PartCheckContext } from './partChecks.js';

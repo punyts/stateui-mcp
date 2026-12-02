@@ -1,8 +1,5 @@
-import { isRevisionCurrent } from '../../domain/revision.js';
-import type { InstanceStates } from '../ports/InstanceStates.js';
-import type { UiInstanceRepository } from '../ports/UiInstanceRepository.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
+import { isRevisionCurrent } from '@punyts/statenet/stateui';
+import type { InstanceStates, UiInstanceRepository, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 
 export type ResetInstanceResult =
     /** `revision` is the app part's: a reset does not raise it */

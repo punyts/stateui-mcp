@@ -1,6 +1,5 @@
-import { isJsonObject } from '../domain/JsonValue.js';
-import type { JsonObject, JsonValue } from '../domain/JsonValue.js';
-import type { ComponentEntry, ComponentToken } from './ports/ComponentCatalog.js';
+import { isJsonObject } from '@punyts/statenet/stateui';
+import type { ComponentEntry, ComponentToken, JsonObject, JsonValue } from '@punyts/statenet/stateui';
 
 /** The shape keys repeated elsewhere in the answer (summary, events, commands, tokens) or merged into it (properties) */
 const SHAPE_KEYS_ANSWERED_ELSEWHERE = new Set(['summary', 'properties', 'events', 'commands', 'tokens']);

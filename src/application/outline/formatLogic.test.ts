@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { JsonValue } from '../../domain/JsonValue.js';
+import type { JsonValue } from '@punyts/statenet/stateui';
 import { formatLogic } from './formatLogic.js';
 
 const LOGIC = Object.freeze({

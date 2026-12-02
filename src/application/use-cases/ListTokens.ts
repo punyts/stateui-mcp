@@ -1,4 +1,4 @@
-import type { ComponentCatalog, ThemeOverlayEntry, ThemeToken } from '../ports/ComponentCatalog.js';
+import type { ComponentCatalog, ThemeOverlayEntry, ThemeToken } from '@punyts/statenet/stateui';
 
 export interface ListTokensInput {
     /** A top-level token group such as `color` or `space`; case ignored */

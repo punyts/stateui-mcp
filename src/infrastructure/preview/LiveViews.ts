@@ -1,8 +1,5 @@
-import type { IssuedCommand } from '../../application/use-cases/RunCommand.js';
-import type { PartKind } from '../../domain/partName.js';
-import type { InstanceViews } from './InstanceViews.js';
+import type { InstanceViews, IssuedCommand, PartKind, PreviewHub, ViewMessage } from '@punyts/statenet/stateui';
 import type { PreviewBrowser } from './BrowserPreview.js';
-import type { PreviewHub, ViewMessage } from './PreviewHub.js';
 
 /**
  * Pushes part changes to the open views: the views of the owner's apps (parts) get the assembled app, and a part change

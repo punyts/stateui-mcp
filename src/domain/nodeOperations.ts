@@ -1,10 +1,7 @@
 import { applyOperation, setCreatingParents } from './documentOperations.js';
 import type { WriteOperation } from './documentOperations.js';
-import { parseDocumentPath, resolveDocumentPath } from './DocumentPath.js';
-import { isJsonObject } from './JsonValue.js';
-import type { JsonObject, JsonValue } from './JsonValue.js';
-import type { UiDocument } from './UiApp.js';
-import type { UiBuildError } from './UiBuildError.js';
+import { isJsonObject, parseDocumentPath, resolveDocumentPath } from '@punyts/statenet/stateui';
+import type { JsonObject, JsonValue, UiBuildError, UiDocument } from '@punyts/statenet/stateui';
 
 /** The key a tree is held under while it is written: node paths start with it (`root.children.hero`) */
 export const TREE_ROOT = 'root';

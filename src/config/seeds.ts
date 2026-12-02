@@ -1,10 +1,8 @@
 import { report } from '@punyts/core';
 import { installSeedStreams, readSeed, readSeedStreams, SEED_OWNERS, seedDirOf } from '@punyts/statenet';
 import type { Seed, SeedInstall, SeedStream, StreamStore } from '@punyts/statenet';
-import type { UseCaseReport } from '../application/ports/UseCaseReport.js';
-import type { UiPartRepository } from '../application/ports/UiPartRepository.js';
-import { SeedPartError } from '../domain/starterId.js';
-import type { SeedInstallOptions } from '../domain/starterId.js';
+import { LIBRARY_OWNER_ID, SeedPartError } from '@punyts/statenet/stateui';
+import type { SeedInstallOptions, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 
 /** The name of the component showcase's app */
 export const SHOWCASE_APP = 'component-showcase';
@@ -14,13 +12,6 @@ export const SHOWCASE_APP = 'component-showcase';
  * the component showcase (owner 3) and the demo apps (owner 2)
  */
 export const STARTER_SEEDS: readonly string[] = Object.freeze([SEED_OWNERS.showcase, SEED_OWNERS.demo]);
-
-/**
- * The id of the library's seed owner (statenet's `SEED_OWNERS.library`, 4) in a stateui-mcp data folder, beside the
- * server's own owner: the pattern library (docs/design/statenet-library.md) is installed there, never copied into an
- * owner, since owners read the library rather than keep it
- */
-export const LIBRARY_OWNER_ID = '00000000-0000-4000-8000-000000000004';
 
 /** The seed owners a stateui-mcp server installs beside its own owner: the owner's id and the seed it holds */
 export const SEED_OWNER_IDS: ReadonlyArray<readonly [string, string]> = Object.freeze([[LIBRARY_OWNER_ID, SEED_OWNERS.library] as const]);

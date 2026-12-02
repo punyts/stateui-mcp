@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { appWithoutScreen, appWithRenamedScreen, bodyWithRenamedPart, hasScreen } from './renameReferences.js';
-import type { UiPartBodies } from './UiPart.js';
+import type { UiPartBodies } from '@punyts/statenet/stateui';
 
 function deepFreeze<T>(value: T): T {
     if (typeof value === 'object' && value !== null) {

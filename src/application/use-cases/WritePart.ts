@@ -1,17 +1,8 @@
 import { applyLens, buildError, checkRecord, resolveModel, VERSION_KEY } from '@punyts/stateui-app/core';
 import type { LensPart, ModelPart } from '@punyts/stateui-app/core';
-import type { PartKind } from '../../domain/partName.js';
-import { partReferences } from '../../domain/partReferences.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import { isBlockingError, isValid } from '../../domain/UiBuildError.js';
-import { LINKED_PART_PROBLEM } from '../../domain/partLink.js';
-import { PART_SHAPE_CODE } from '../../domain/UiPart.js';
-import type { UiPartBodies } from '../../domain/UiPart.js';
-import { loadPartSource } from '../partSource.js';
+import { LINKED_PART_PROBLEM, PART_SHAPE_CODE, isBlockingError, isValid, loadPartSource, partReferences } from '@punyts/statenet/stateui';
+import type { PartKind, UiBuildError, UiPartBodies, UiPartRepository, UsageSource, UseCaseReport } from '@punyts/statenet/stateui';
 import type { UiAppValidator } from '../ports/UiAppValidator.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
-import type { UsageSource } from '../UsageIndex.js';
 
 /** At most this many dependent apps are named in `warnings`; `moreApps` counts the rest */
 export const MAX_WARNED_APPS = 20;

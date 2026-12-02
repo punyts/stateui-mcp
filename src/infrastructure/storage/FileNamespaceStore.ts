@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { StoredNamespace } from '@punyts/state-sync/authority';
-import type { InstanceNamespaceStore } from './NamespaceUiInstanceRepository.js';
+import type { InstanceNamespaceStore } from '@punyts/statenet/stateui';
 
 /**
  * Stored namespaces as files, for a server that keeps its parts in files: `<dataDir>/namespaces/<address>.json`, the

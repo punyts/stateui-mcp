@@ -1,10 +1,9 @@
 import { mkdir, stat, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { LOCAL_OWNER_ID } from '../src/config/createServices.js';
-import { PartFolders } from '../src/infrastructure/storage/PartFolders.js';
-import type { PartKind } from '../src/domain/partName.js';
-import type { UiPartBodies } from '../src/domain/UiPart.js';
+import { LOCAL_OWNER_ID } from '@punyts/statenet/stateui';
+import { PartFolders } from '@punyts/statenet/stateui';
+import type { PartKind, UiPartBodies } from '@punyts/statenet/stateui';
 import { call, inMemoryHarness, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
 

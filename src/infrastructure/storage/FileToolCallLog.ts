@@ -1,6 +1,6 @@
 import { appendFile } from 'node:fs/promises';
 import type { InstructionsEntry, ToolCallEntry, ToolCallLog } from '../../application/ports/ToolCallLog.js';
-import type { UseCaseReport } from '../../application/ports/UseCaseReport.js';
+import type { UseCaseReport } from '@punyts/statenet/stateui';
 
 /**
  * Appends each entry as one JSON line. Only the entry's own fields are written. A failed append is reported once and

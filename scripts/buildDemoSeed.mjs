@@ -76,7 +76,8 @@ export async function buildTide(tools) {
 
 /** Tide & Timber as seed namespaces: built in a temporary owner, exported, each part with its starter id and `BUILT_AT` */
 export async function tideSeed() {
-    const { createServices, createStateUiTools, LOCAL_OWNER_ID, starterId } = await import('../dist/index.js');
+    const { createServices, createStateUiTools } = await import('../dist/index.js');
+    const { LOCAL_OWNER_ID, starterId } = await import('@punyts/statenet/stateui');
     const { fileSeedSource, seedOf } = await import('@punyts/statenet');
     const dataDir = await mkdtemp(join(tmpdir(), 'demo-seed-'));
     try {

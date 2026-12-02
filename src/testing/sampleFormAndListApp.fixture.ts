@@ -1,5 +1,4 @@
-import type { JsonValue } from '../domain/JsonValue.js';
-import type { UiDocument } from '../domain/UiApp.js';
+import type { JsonValue, UiDocument } from '@punyts/statenet/stateui';
 
 /** Freezes a value and everything under it, so a test cannot change the shared fixture by accident */
 export function deepFreeze<T extends JsonValue>(value: T): T {

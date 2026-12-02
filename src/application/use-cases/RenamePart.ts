@@ -1,10 +1,7 @@
-import type { PartKind } from '../../domain/partName.js';
+import { partNameProblem } from '@punyts/statenet/stateui';
+import type { PartKind, UiPartRepository, UiPartRewrite, UiPartRewritten, UsageSource, UseCaseReport } from '@punyts/statenet/stateui';
 import { APP_TREE } from '../../domain/nodeOperations.js';
 import { appWithRenamedScreen, bodyWithRenamedPart, hasScreen } from '../../domain/renameReferences.js';
-import { partNameProblem } from '../../domain/UiPart.js';
-import type { UiPartRepository, UiPartRewrite, UiPartRewritten } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
-import type { UsageSource } from '../UsageIndex.js';
 
 /** A rename moves this many times at most when another write keeps changing a part it rewrites */
 export const RENAME_ATTEMPTS = 3;

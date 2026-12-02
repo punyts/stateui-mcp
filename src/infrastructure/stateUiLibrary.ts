@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import type { IconsFile } from '@punyts/stateui-components';
 import type { PatternEntry, ThemePresetEntry } from '../application/ports/PatternCatalog.js';
-import type { JsonObject } from '../domain/JsonValue.js';
+import type { JsonObject } from '@punyts/statenet/stateui';
 
 /** A catalog entry as `catalog.json` holds it. A root or shape entry has `shape`, a composed one has `tree` and `exposes` */
 export interface CatalogFileComponent {

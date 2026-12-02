@@ -6,11 +6,10 @@ import type { Seed } from '@punyts/statenet';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildShowcase, BUILT_AT, CATEGORY_ORDER, EXCLUDED, FILES_DIR, landscapePng, SHOWCASE_APP as BUILT_APP, loadCatalog, showcaseInputs, showcaseStreams } from '../scripts/buildShowcase.mjs';
 import { isTide, tideSeed } from '../scripts/buildDemoSeed.mjs';
-import { DEMO_PROCEDURES, PAYMENT_PROCEDURE } from '../src/config/demoProcedures.js';
-import { starterId } from '../src/domain/starterId.js';
+import { DEMO_PROCEDURES, PAYMENT_PROCEDURE, starterId } from '@punyts/statenet/stateui';
+import type { UseCaseReport } from '@punyts/statenet/stateui';
 import { partsSeed } from '../src/config/partsSeed.js';
 import { installStarters, SHOWCASE_APP } from '../src/config/seeds.js';
-import type { UseCaseReport } from '../src/application/ports/UseCaseReport.js';
 import { call, createApp, httpHarness, inMemoryHarness, noBrowser, silentReport, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
 

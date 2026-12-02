@@ -1,4 +1,4 @@
-import type { UiPartSummary } from '../../application/ports/UiPartRepository.js';
+import type { UiPartSummary } from '@punyts/statenet/stateui';
 
 /** Everything that comes from an app (its name) is escaped before it reaches a page */
 export function escapeHtml(text: string): string {

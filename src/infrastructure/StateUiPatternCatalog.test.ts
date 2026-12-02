@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InvalidSearchArgumentError } from '../application/ports/ComponentCatalog.js';
+import { InvalidSearchArgumentError } from '@punyts/statenet/stateui';
 import type { PatternEntry } from '../application/ports/PatternCatalog.js';
 import { StateUiPatternCatalog } from './StateUiPatternCatalog.js';
 import { loadCatalogFile } from './stateUiLibrary.js';

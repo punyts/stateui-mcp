@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { JsonObject } from '../../domain/JsonValue.js';
+import type { JsonObject } from '@punyts/statenet/stateui';
 import { MAX_OUTLINE_LINES, formatOutline } from './formatOutline.js';
 import type { OutlineSource } from './formatOutline.js';
 

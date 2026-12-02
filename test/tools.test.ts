@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PreviewBrowser } from '../src/infrastructure/preview/BrowserPreview.js';
 import { BrowserUnavailableError } from '../src/infrastructure/preview/BrowserPreview.js';
-import type { ViewMessage } from '../src/infrastructure/preview/PreviewHub.js';
+import type { ViewMessage } from '@punyts/statenet/stateui';
 import { call, createApp, inMemoryHarness, noBrowser, rootOf, tempData } from './helpers.js';
 import type { CreatedApp, InMemoryHarness, TempData } from './helpers.js';
 

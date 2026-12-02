@@ -1,14 +1,6 @@
-import type { JsonObject } from '../../domain/JsonValue.js';
-import { isJsonObject } from '../../domain/JsonValue.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import { isBlockingError, isValid } from '../../domain/UiBuildError.js';
-import type { UiPartBodies } from '../../domain/UiPart.js';
-import { loadPartSource } from '../partSource.js';
-import type { InstanceStates } from '../ports/InstanceStates.js';
+import { isBlockingError, isJsonObject, isValid, loadPartSource } from '@punyts/statenet/stateui';
+import type { InstanceStates, JsonObject, UiBuildError, UiInstanceRepository, UiPartBodies, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 import type { UiAppValidator } from '../ports/UiAppValidator.js';
-import type { UiInstanceRepository } from '../ports/UiInstanceRepository.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
 
 export interface WritePersonDataInput {
     /** The app's name */

@@ -2,15 +2,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { IndexedUiPartRepository } from '../application/IndexedUiPartRepository.js';
+import { FileUiInstanceRepository, IndexedUiPartRepository, KeyedLock, PartFolders, createStatenetParts } from '@punyts/statenet/stateui';
+import type { PartKind, StatenetParts, UiPartBodies } from '@punyts/statenet/stateui';
 import { RenamePart } from '../application/use-cases/RenamePart.js';
-import type { PartKind } from '../domain/partName.js';
-import type { UiPartBodies } from '../domain/UiPart.js';
-import { FileUiInstanceRepository } from '../infrastructure/storage/FileUiInstanceRepository.js';
-import { KeyedLock } from '../infrastructure/storage/KeyedLock.js';
-import { PartFolders } from '../infrastructure/storage/PartFolders.js';
-import { createStatenetParts } from './statenetParts.js';
-import type { StatenetParts } from './statenetParts.js';
 function deepFreeze<T>(value: T): T {
     if (typeof value === 'object' && value !== null) {
         for (const child of Object.values(value)) deepFreeze(child);

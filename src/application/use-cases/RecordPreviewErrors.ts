@@ -1,7 +1,5 @@
-import { MAX_PREVIEW_ERRORS } from '../../domain/limits.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import type { UiPreviewLog, UiViewLoad } from '../ports/UiPreviewLog.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
+import { MAX_PREVIEW_ERRORS } from '@punyts/statenet/stateui';
+import type { UiBuildError, UiPreviewLog, UiViewLoad, UseCaseReport } from '@punyts/statenet/stateui';
 
 export type RecordPreviewErrorsResult =
     | { readonly kind: 'recorded'; readonly appId: string; readonly count: number }

@@ -1,8 +1,8 @@
 import type { UiBuilderUseCases } from '../../config/createUiBuilder.js';
 import { LOGIC_GROUPS } from '../../application/use-cases/WriteLogic.js';
 import type { LogicGroup, LogicOperation, LogicTarget } from '../../application/use-cases/WriteLogic.js';
-import type { JsonObject } from '../../domain/JsonValue.js';
-import { MAX_OPERATIONS_PER_WRITE } from '../../domain/limits.js';
+import { MAX_OPERATIONS_PER_WRITE } from '@punyts/statenet/stateui';
+import type { JsonObject } from '@punyts/statenet/stateui';
 import { WRITES, defineInput, fail, succeed, withGuides } from './toolKit.js';
 import type { ParsedArguments, ToolOutcome, UiToolDefinition } from './toolKit.js';
 

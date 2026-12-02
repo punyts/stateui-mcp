@@ -1,13 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { IndexedUiPartRepository } from '../../application/IndexedUiPartRepository.js';
-import type { ComponentCatalog } from '../../application/ports/ComponentCatalog.js';
-import type { InstanceShape } from '../../application/ports/InstanceStates.js';
-import type { UiPart, UiPartBodies } from '../../domain/UiPart.js';
+import { IndexedUiPartRepository, InstanceViews, PreviewHub } from '@punyts/statenet/stateui';
+import type { ComponentCatalog, InstanceShape, UiPart, UiPartBodies, ViewConnection, ViewMessage } from '@punyts/statenet/stateui';
 import { InMemoryUiPartRepository } from '../../testing/InMemoryUiPartRepository.js';
-import { InstanceViews } from './InstanceViews.js';
 import { LiveViews } from './LiveViews.js';
-import { PreviewHub } from './PreviewHub.js';
-import type { ViewConnection, ViewMessage } from './PreviewHub.js';
 
 function deepFreeze<T>(value: T): T {
     if (typeof value === 'object' && value !== null) {

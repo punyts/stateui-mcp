@@ -1,23 +1,11 @@
-import { testPersonOf } from '../domain/InstanceKey.js';
+import { AppAuthorities, AuthorityInstanceStates, FileUiInstanceRepository, IndexedUiPartRepository, KeyedLock, PartFolders, createStatenetParts, testPersonOf, userStateAddress } from '@punyts/statenet/stateui';
+import type { InstancePlacement, InstanceWriteFence, JsonObject, PersonDataset, StatenetParts, UiInstanceRepository, UiPart, UiPartBodies } from '@punyts/statenet/stateui';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Access, Authority, AuthorityConnection, AuthoritySession, Upstream } from '@punyts/state-sync/authority';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { IndexedUiPartRepository } from '../application/IndexedUiPartRepository.js';
-import type { InstancePlacement } from '../application/ports/InstancePlacement.js';
-import type { InstanceWriteFence, PersonDataset, UiInstanceRepository } from '../application/ports/UiInstanceRepository.js';
 import { WritePart } from '../application/use-cases/WritePart.js';
-import type { JsonObject } from '../domain/JsonValue.js';
-import { userStateAddress } from '../domain/StateAddress.js';
-import type { UiPart, UiPartBodies } from '../domain/UiPart.js';
-import { createStatenetParts } from './statenetParts.js';
-import type { StatenetParts } from './statenetParts.js';
-import { FileUiInstanceRepository } from '../infrastructure/storage/FileUiInstanceRepository.js';
-import { KeyedLock } from '../infrastructure/storage/KeyedLock.js';
-import { PartFolders } from '../infrastructure/storage/PartFolders.js';
-import { AppAuthorities } from '../infrastructure/sync/AppAuthorities.js';
-import { AuthorityInstanceStates } from '../infrastructure/sync/AuthorityInstanceStates.js';
 import { createStateUiAdapters } from './createStateUiAdapters.js';
 
 const OWNER = '00000000-0000-4000-8000-0000000000bb';

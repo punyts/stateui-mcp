@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { localeOperations, SYSTEM_PAGES, systemSeed } from '../scripts/buildSystemSeed.mjs';
-import { starterId } from '../src/domain/starterId.js';
+import { starterId } from '@punyts/statenet/stateui';
 
 describe('the system seed', () => {
     it('should match the pages the system sources build (run npm run system:build after changing them)', async () => {

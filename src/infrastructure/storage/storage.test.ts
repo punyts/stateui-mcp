@@ -3,11 +3,7 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { MAX_PREVIEW_ERRORS } from '../../domain/limits.js';
-import { PartFolders } from './PartFolders.js';
-import { writeFileAtomic } from './atomicFile.js';
-import { FileUiErrorLog } from './FileUiErrorLog.js';
-import { KeyedLock } from './KeyedLock.js';
+import { FileUiErrorLog, KeyedLock, MAX_PREVIEW_ERRORS, PartFolders, writeFileAtomic } from '@punyts/statenet/stateui';
 
 let dir: string;
 let folders: PartFolders;

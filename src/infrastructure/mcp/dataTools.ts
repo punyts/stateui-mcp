@@ -1,8 +1,7 @@
 import type { UiBuilderUseCases } from '../../config/createUiBuilder.js';
 import type { DataOperation } from '../../application/use-cases/WriteData.js';
-import { isJsonObject } from '../../domain/JsonValue.js';
-import { MAX_OPERATIONS_PER_WRITE } from '../../domain/limits.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
+import { MAX_OPERATIONS_PER_WRITE, isJsonObject } from '@punyts/statenet/stateui';
+import type { UiBuildError } from '@punyts/statenet/stateui';
 import { READ_ONLY, WRITES, defineInput, fail, succeed } from './toolKit.js';
 import type { ParsedArguments, ToolOutcome, UiToolDefinition } from './toolKit.js';
 

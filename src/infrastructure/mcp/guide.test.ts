@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LOGIC_FUNCTION_NAMES } from '@punyts/stateui-app/core';
 import type { FunctionEntry } from '@punyts/stateui-app/core';
-import type { CategoryIndexEntry } from '../../application/ports/ComponentCatalog.js';
+import type { CategoryIndexEntry } from '@punyts/statenet/stateui';
 import { EXPECTED_TOOLS } from '../../../test/expectedTools.js';
 import { GUIDE_TOPIC_NAMES, GUIDE_TOPICS, MAX_TOPIC_CHARS, guideText, guideTopic } from './guide.js';
 import type { GuideContext, GuideTopic } from './guide.js';

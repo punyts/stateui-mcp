@@ -1,12 +1,8 @@
 import { APP_COMPONENT, buildError, checkPattern, checkRecord, composedSourceProblems, lensTargets, sensitiveFields, localPartName, modelTargets, nearestNames, readBlueprint, readLens, readModel, readModule, readPattern, readReference, isSubstitute, resolveModel, validateApp, versionProblems } from '@punyts/stateui-app/core';
 import type { AppBlueprint, ComponentLibrary, JsonObject as LibraryJsonObject, FunctionLookup, JsonValue as LibraryJsonValue, LibraryEntry, Node, PartSource, PatternKind } from '@punyts/stateui-app/core';
 import type { UiPartError } from '../application/ports/UiAppValidator.js';
-import { isJsonObject } from '../domain/JsonValue.js';
-import type { PartKind } from '../domain/partName.js';
-import { PART_KIND_WORDS } from '../domain/partReferences.js';
-import type { UiBuildError } from '../domain/UiBuildError.js';
-import { PART_SHAPE_CODE } from '../domain/UiPart.js';
-import type { UiPartBodies } from '../domain/UiPart.js';
+import { PART_KIND_WORDS, PART_SHAPE_CODE, isJsonObject } from '@punyts/statenet/stateui';
+import type { PartKind, UiBuildError, UiPartBodies } from '@punyts/statenet/stateui';
 
 
 export interface PartCheckContext {

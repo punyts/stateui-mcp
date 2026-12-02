@@ -3,8 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { allowsIn, chainOf, checkNewEntry, passedOnFrom } from '../../application/permissions.js';
 import type { NewPermission, PermissionEntry, PermissionRight, PermissionStore } from '../../application/ports/PermissionStore.js';
-import { writeFileAtomic } from './atomicFile.js';
-import { KeyedLock } from './KeyedLock.js';
+import { KeyedLock, writeFileAtomic } from '@punyts/statenet/stateui';
 
 const OWNER_NAME = /^[A-Za-z0-9_-]{1,64}$/;
 

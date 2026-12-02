@@ -1,7 +1,4 @@
-import type { UiPreviewLog, UiPreviewStatus, UiViewLoad } from '../../application/ports/UiPreviewLog.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import type { UiErrorLog } from '../../application/ports/UiErrorLog.js';
-import type { PreviewHub } from './PreviewHub.js';
+import type { PreviewHub, UiBuildError, UiErrorLog, UiPreviewLog, UiPreviewStatus, UiViewLoad } from '@punyts/statenet/stateui';
 
 /**
  * The preview log over the live views. Presence is real: an app is attached while a view holds its event stream

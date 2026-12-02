@@ -1,9 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { PartKind } from '../../domain/partName.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import type { UiPartBodies } from '../../domain/UiPart.js';
+import { IndexedUiPartRepository } from '@punyts/statenet/stateui';
+import type { PartKind, UiBuildError, UiPartBodies } from '@punyts/statenet/stateui';
 import { InMemoryUiPartRepository } from '../../testing/InMemoryUiPartRepository.js';
-import { IndexedUiPartRepository } from '../IndexedUiPartRepository.js';
 import type { UiAppValidator, UiPartError } from '../ports/UiAppValidator.js';
 import { MAX_WARNED_APPS, WritePart } from './WritePart.js';
 

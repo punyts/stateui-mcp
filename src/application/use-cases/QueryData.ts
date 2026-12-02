@@ -1,8 +1,6 @@
-import { isJsonObject } from '../../domain/JsonValue.js';
-import type { JsonObject, JsonValue } from '../../domain/JsonValue.js';
+import { isJsonObject } from '@punyts/statenet/stateui';
+import type { JsonObject, JsonValue, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 import { queryRecords } from '../../domain/recordQuery.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
 
 export interface QueryDataInput {
     /** The dataset part's name */

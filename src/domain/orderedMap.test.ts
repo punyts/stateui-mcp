@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { isIntegerLikeKey, orderedMapKeyErrors } from './orderedMap.js';
-import type { JsonObject } from './JsonValue.js';
+import type { JsonObject } from '@punyts/statenet/stateui';
 
 const text = Object.freeze({ component: 'text' });
 

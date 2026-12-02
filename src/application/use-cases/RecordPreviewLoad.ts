@@ -1,5 +1,4 @@
-import type { UiPreviewLog, UiViewLoad } from '../ports/UiPreviewLog.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
+import type { UiPreviewLog, UiViewLoad, UseCaseReport } from '@punyts/statenet/stateui';
 
 export type RecordPreviewLoadResult = { readonly kind: 'recorded'; readonly appId: string } | { readonly kind: 'not-found'; readonly appId: string };
 

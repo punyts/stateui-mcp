@@ -2,10 +2,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { PatternCatalog, PatternEntry } from '../src/application/ports/PatternCatalog.js';
 import { CreateScreen } from '../src/application/use-cases/CreateScreen.js';
 import { createStateUiAdapters } from '../src/config/createStateUiAdapters.js';
-import type { PartKind } from '../src/domain/partName.js';
-import type { UiPartBodies } from '../src/domain/UiPart.js';
+import { createStatenetParts } from '@punyts/statenet/stateui';
+import type { PartKind, UiPartBodies } from '@punyts/statenet/stateui';
 import { loadCatalogFile } from '../src/infrastructure/stateUiLibrary.js';
-import { createStatenetParts } from '../src/config/statenetParts.js';
 import { call, inMemoryHarness, silentReport, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
 

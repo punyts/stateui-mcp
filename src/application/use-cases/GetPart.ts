@@ -1,15 +1,6 @@
-import { parseDocumentPath, resolveDocumentPath } from '../../domain/DocumentPath.js';
-import { isJsonObject } from '../../domain/JsonValue.js';
-import type { JsonValue } from '../../domain/JsonValue.js';
-import { nearestNames } from '../../domain/nearestNames.js';
-import { limitNodeDepth } from '../../domain/nodeDepth.js';
-import type { PartKind } from '../../domain/partName.js';
-import { partReferences } from '../../domain/partReferences.js';
-import { loadPartSource } from '../partSource.js';
+import { isJsonObject, limitNodeDepth, loadPartSource, nearestNames, parseDocumentPath, partReferences, resolveDocumentPath } from '@punyts/statenet/stateui';
+import type { JsonValue, PartKind, UiPartLink, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 import type { UiAppValidator } from '../ports/UiAppValidator.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UiPartLink } from '../../domain/UiPart.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
 
 interface ReadOptions {
     /** A dotted path inside the body; absent or empty is the whole body */

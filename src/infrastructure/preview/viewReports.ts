@@ -1,8 +1,6 @@
 import type { UiBuilderUseCases } from '../../config/createUiBuilder.js';
-import { isJsonObject } from '../../domain/JsonValue.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import { isAppId } from '../storage/PartFolders.js';
-import type { PreviewHub } from './PreviewHub.js';
+import { isAppId, isJsonObject } from '@punyts/statenet/stateui';
+import type { PreviewHub, UiBuildError } from '@punyts/statenet/stateui';
 
 /** The most runtime errors one report may carry; earlier ones are dropped */
 const MAX_REPORTED_ERRORS = 50;

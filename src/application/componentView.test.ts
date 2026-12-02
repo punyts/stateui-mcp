@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { toComponentView } from './componentView.js';
-import type { ComposedComponentEntry, RootComponentEntry, ShapeComponentEntry } from './ports/ComponentCatalog.js';
+import type { ComposedComponentEntry, RootComponentEntry, ShapeComponentEntry } from '@punyts/statenet/stateui';
 
 const FILLER = Object.freeze({ required: false, validators: Object.freeze({}), runtime: false, reflect: false, row: false, exposed: false });
 

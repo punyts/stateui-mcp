@@ -1,16 +1,11 @@
 import type { UiBuilderUseCases } from '../../config/createUiBuilder.js';
-import type { RunCommandInput, RunCommandResult } from '../../application/use-cases/RunCommand.js';
-import { NO_PREVIEW_MESSAGE } from '../../application/use-cases/RunCommand.js';
+import { NO_PREVIEW_MESSAGE } from '@punyts/statenet/stateui';
+import type { AgentEffectAnswer, AppAuthorities, AppCalls, AppEffects, InstanceViews, PreviewHub, RunCommandInput, RunCommandResult } from '@punyts/statenet/stateui';
 import { BrowserUnavailableError, INTERACT_ACTIONS, MAX_FULL_PAGE_HEIGHT, MAX_HOLD_MS, PATHLESS_ACTIONS } from '../preview/BrowserPreview.js';
 import type { InteractStep, PreviewBrowser, PreviewScreen } from '../preview/BrowserPreview.js';
 import { DRAG_OFFSET_FORM, dragTargetOf } from '../preview/dragTarget.js';
-import type { InstanceViews } from '../preview/InstanceViews.js';
 import type { LiveViews } from '../preview/LiveViews.js';
-import type { PreviewHub } from '../preview/PreviewHub.js';
 import type { LogicAnswer, LogicEffectAnswer } from '@punyts/stateui-app/core';
-import type { AppCalls } from '../sync/AppCalls.js';
-import type { AgentEffectAnswer, AppEffects } from '../sync/AppEffects.js';
-import type { AppAuthorities } from '../sync/AppAuthorities.js';
 import { isRunTarget, RUN_APP_FIELDS, runName, runTargets } from './runTarget.js';
 import type { RunTarget } from './runTarget.js';
 import { defineInput, documentPath, fail, READ_ONLY, SHOWS, succeed, WRITES } from './toolKit.js';

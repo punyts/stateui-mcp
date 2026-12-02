@@ -1,24 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import type {
-    CreateUiPartInput,
-    CreateUiPartResult,
-    CreateUiPartsResult,
-    UiPartDeleteResult,
-    UiPartRenameResult,
-    UiPartRepository,
-    UiPartRewrite,
-    UiPartSummary,
-    UiPartWriteResult
-} from '../application/ports/UiPartRepository.js';
-import { PART_ID_PROBLEM, PART_ID_TAKEN } from '../application/ports/UiPartRepository.js';
+import { PART_BODY_PROBLEM, PART_ID_PROBLEM, PART_ID_TAKEN, createUiPart, isJsonObject, isPartBody, isRevisionCurrent, partInputProblem, partNameProblem, releasedBodyOf, renameUiPart, reviseUiPart } from '@punyts/statenet/stateui';
+import type { CreateUiPartInput, CreateUiPartResult, CreateUiPartsResult, PartKind, UiPart, UiPartBodies, UiPartDeleteResult, UiPartRenameResult, UiPartRepository, UiPartRewrite, UiPartSummary, UiPartWriteResult } from '@punyts/statenet/stateui';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-import type { PartKind } from '../domain/partName.js';
-import { PART_BODY_PROBLEM, createUiPart, isPartBody, partInputProblem, partNameProblem, renameUiPart, reviseUiPart } from '../domain/UiPart.js';
-import type { UiPart, UiPartBodies } from '../domain/UiPart.js';
-import { isRevisionCurrent } from '../domain/revision.js';
-import { isJsonObject } from '../domain/JsonValue.js';
-import { releasedBodyOf } from '../domain/releasedBody.js';
 
 export interface InMemoryUiPartRepositoryOptions {
     readonly newId?: () => string;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { JsonObject } from './JsonValue.js';
+import type { JsonObject } from '@punyts/statenet/stateui';
 import { applyNodeOperation, childKey, removePruning, treePath, treeStatePath, withTreeStatePath } from './nodeOperations.js';
 
 function deepFreeze<T>(value: T): T {

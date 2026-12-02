@@ -1,5 +1,4 @@
-import type { PartKind } from './partName.js';
-import type { UiPartBodies } from './UiPart.js';
+import type { PartKind, UiPartBodies } from '@punyts/statenet/stateui';
 
 type Json = unknown;
 

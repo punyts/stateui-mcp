@@ -1,13 +1,7 @@
 import type { PatternKind } from '@punyts/stateui-app/core';
-import type { JsonObject } from '../../domain/JsonValue.js';
-import { isJsonObject } from '../../domain/JsonValue.js';
-import { nearestNames } from '../../domain/nearestNames.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import { partNameProblem } from '../../domain/UiPart.js';
-import type { UiPartBodies } from '../../domain/UiPart.js';
+import { isJsonObject, nearestNames, partNameProblem } from '@punyts/statenet/stateui';
+import type { JsonObject, UiBuildError, UiPartBodies, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 import type { PatternCatalog } from '../ports/PatternCatalog.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
 import type { WritePart } from './WritePart.js';
 
 type PatternBody = UiPartBodies['patterns'];

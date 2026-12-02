@@ -1,6 +1,5 @@
 import type { UiBuilderUseCases } from '../../config/createUiBuilder.js';
-import type { UiPart } from '../../domain/UiPart.js';
-import type { InstanceViews } from '../preview/InstanceViews.js';
+import type { InstanceViews, UiPart } from '@punyts/statenet/stateui';
 import { fail } from './toolKit.js';
 import type { ToolOutcome } from './toolKit.js';
 

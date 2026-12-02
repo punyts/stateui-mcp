@@ -4,13 +4,9 @@ import type { AppDocument, CatalogSource, FunctionCatalog, FunctionCode, LogicCo
 import { createAuthority, createMemoryNamespaceStorage } from '@punyts/state-sync/authority';
 import type { Authority } from '@punyts/state-sync/authority';
 import { describe, expect, it, vi } from 'vitest';
-import type { JsonObject, JsonValue } from '../../domain/JsonValue.js';
-import type { UiDocument } from '../../domain/UiApp.js';
+import { AppEffects, AppLogic, recordsReason } from '@punyts/statenet/stateui';
+import type { DataGate, JsonObject, JsonValue, UiDocument } from '@punyts/statenet/stateui';
 import { loadCatalogFile } from '../stateUiLibrary.js';
-import { AppEffects } from './AppEffects.js';
-import { AppLogic } from './AppLogic.js';
-import type { DataGate } from './AppLogic.js';
-import { recordsReason } from './DatasetModels.js';
 
 const NAMESPACE = 'apps.contacts';
 const library = libraryFromCatalog(loadCatalogFile() as unknown as CatalogSource);

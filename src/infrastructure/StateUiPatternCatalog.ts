@@ -1,6 +1,7 @@
 import { PATTERN_KINDS, createSearchIndex, patternComponents } from '@punyts/stateui-app/core';
 import type { ComponentLibrary, SearchEntry, SearchIndex } from '@punyts/stateui-app/core';
-import { InvalidSearchArgumentError } from '../application/ports/ComponentCatalog.js';
+import { InvalidSearchArgumentError } from '@punyts/statenet/stateui';
+import type { CatalogMeaning } from '@punyts/statenet/stateui';
 import type {
     OwnerPattern,
     PatternCatalog,
@@ -11,7 +12,6 @@ import type {
     PatternSearchResult,
     ThemePresetEntry
 } from '../application/ports/PatternCatalog.js';
-import type { CatalogMeaning } from '../application/ports/CatalogMeanings.js';
 import { fuseRanks } from './fuseRanks.js';
 import { DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT } from './StateUiComponentCatalog.js';
 import type { CatalogFile } from './stateUiLibrary.js';

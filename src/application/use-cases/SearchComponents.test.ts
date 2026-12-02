@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { InvalidSearchArgumentError } from '../ports/ComponentCatalog.js';
-import type { ComponentSearchResult } from '../ports/ComponentCatalog.js';
+import { InvalidSearchArgumentError } from '@punyts/statenet/stateui';
+import type { ComponentSearchResult } from '@punyts/statenet/stateui';
 import { SearchComponents } from './SearchComponents.js';
 
 const RESULT: ComponentSearchResult = Object.freeze({ results: Object.freeze([]), weak: true });

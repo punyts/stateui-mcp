@@ -1,4 +1,4 @@
-import type { UiBuildError } from '../domain/UiBuildError.js';
+import type { UiBuildError } from '@punyts/statenet/stateui';
 
 /**
  * Keeps the first error of each code, state path and message, so two checks that find the same problem do not say it

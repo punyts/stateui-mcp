@@ -1,8 +1,6 @@
 import type { Seed } from '@punyts/statenet';
-import type { CreateUiPartInput } from '../application/ports/UiPartRepository.js';
-import type { PartKind } from '../domain/partName.js';
-import { partStateAddress } from '../domain/StateAddress.js';
-import { createStatenetParts } from './statenetParts.js';
+import { createStatenetParts, partStateAddress } from '@punyts/statenet/stateui';
+import type { CreateUiPartInput, PartKind } from '@punyts/statenet/stateui';
 
 /**
  * The seed of a set of parts: each made through the owner's parts as one step (`createAll`, the tools' own storage), at

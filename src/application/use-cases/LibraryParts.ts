@@ -1,19 +1,7 @@
 import { VERSION_KEY, applyDefaults, applyLensToRecords, composeRecords, createSearchIndex, localPartName, planRelease, resolveModel } from '@punyts/stateui-app/core';
 import type { JsonObject as LibraryJsonObject, ModelPart, ReferencePart, ReleasePlan, SearchEntry, VersionChange } from '@punyts/stateui-app/core';
-import type { JsonObject, JsonValue } from '../../domain/JsonValue.js';
-import { isJsonObject } from '../../domain/JsonValue.js';
-import { nearestNames } from '../../domain/nearestNames.js';
-import type { PartKind } from '../../domain/partName.js';
-import { partReferences } from '../../domain/partReferences.js';
-import { releasedBodyOf } from '../../domain/releasedBody.js';
-import type { ReleasedBody } from '../../domain/releasedBody.js';
-import { libraryAddressOf } from '../LibraryReleases.js';
-import type { LibraryReleases } from '../LibraryReleases.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import { partNameProblem } from '../../domain/UiPart.js';
-import type { UiPartBodies } from '../../domain/UiPart.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
+import { isJsonObject, libraryAddressOf, nearestNames, partNameProblem, partReferences, releasedBodyOf } from '@punyts/statenet/stateui';
+import type { JsonObject, JsonValue, LibraryReleases, PartKind, ReleasedBody, UiBuildError, UiPartBodies, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 import type { WritePart, WritePartResult } from './WritePart.js';
 
 /** The kinds `ui_parts_search` reads: the owner's first three by default, the library's all six */

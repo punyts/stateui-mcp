@@ -39,7 +39,8 @@ function releasedAsIs(core, kind, body, released) {
  * and the parts it released, by kind and name with their new version
  */
 export async function librarySeed() {
-    const { createServices, createStateUiTools, LOCAL_OWNER_ID, starterId } = await import('../dist/index.js');
+    const { createServices, createStateUiTools } = await import('../dist/index.js');
+    const { LOCAL_OWNER_ID, starterId } = await import('@punyts/statenet/stateui');
     const { fileSeedSource, readSeed, seedOf } = await import('@punyts/statenet');
     const core = await import('@punyts/stateui-app/core');
     const root = await mkdtemp(join(tmpdir(), 'library-seed-'));

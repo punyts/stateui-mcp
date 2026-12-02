@@ -2,8 +2,8 @@ import { MODEL_FIELD_TYPES, VALIDATORS } from '@punyts/stateui-app/core';
 import type { UiBuilderUseCases } from '../../config/createUiBuilder.js';
 import { MODEL_HEADER_KEYS } from '../../application/use-cases/WriteModel.js';
 import type { ModelHeaderKey, ModelOperation } from '../../application/use-cases/WriteModel.js';
-import type { JsonObject, JsonValue } from '../../domain/JsonValue.js';
-import { MAX_OPERATIONS_PER_WRITE } from '../../domain/limits.js';
+import { MAX_OPERATIONS_PER_WRITE } from '@punyts/statenet/stateui';
+import type { JsonObject, JsonValue } from '@punyts/statenet/stateui';
 import { WRITES, defineInput, fail, succeed, withGuides } from './toolKit.js';
 import type { ParsedArguments, ToolOutcome, UiToolDefinition } from './toolKit.js';
 

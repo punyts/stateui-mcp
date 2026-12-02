@@ -1,4 +1,4 @@
-import type { ComponentCatalog } from './ports/ComponentCatalog.js';
+import type { ComponentCatalog } from '@punyts/statenet/stateui';
 
 /** The components a written token reaches */
 export interface TokenReach {

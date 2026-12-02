@@ -1,9 +1,8 @@
-import { InvalidSearchArgumentError } from '../ports/ComponentCatalog.js';
+import { InvalidSearchArgumentError } from '@punyts/statenet/stateui';
+import type { CatalogMeanings, CatalogText, UiPartRepository } from '@punyts/statenet/stateui';
 import { withOwnerPatterns } from '../ownerPatterns.js';
 import type { PatternCatalog, PatternSearchQuery, PatternSearchResult } from '../ports/PatternCatalog.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
 import { patternTexts } from '../catalogTexts.js';
-import type { CatalogMeanings, CatalogText } from '../ports/CatalogMeanings.js';
 import type { PatternEntry } from '../ports/PatternCatalog.js';
 
 /** How many library entries the meaning ranks, the most a search returns */

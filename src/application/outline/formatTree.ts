@@ -1,6 +1,5 @@
-import { isJsonObject } from '../../domain/JsonValue.js';
-import type { JsonObject } from '../../domain/JsonValue.js';
-import { childCount, isNodeValue } from '../../domain/nodeDepth.js';
+import { childCount, isJsonObject, isNodeValue } from '@punyts/statenet/stateui';
+import type { JsonObject } from '@punyts/statenet/stateui';
 import { APP_NODE, MAX_OUTLINE_LINES } from './formatOutline.js';
 
 /** A screen drawn below the app node: its resolved root and the state path of the root (`$.screens.{name}`) */

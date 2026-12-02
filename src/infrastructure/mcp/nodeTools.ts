@@ -3,11 +3,10 @@ import type { UiBuilderUseCases } from '../../config/createUiBuilder.js';
 import type { MissingPart } from '../../application/partAppCheck.js';
 import type { IconOperation } from '../../application/use-cases/WriteIcons.js';
 import type { LocaleOperation } from '../../application/use-cases/WriteLocale.js';
-import { MAX_OPERATIONS_PER_WRITE } from '../../domain/limits.js';
+import { MAX_OPERATIONS_PER_WRITE, PART_KIND_WORDS } from '@punyts/statenet/stateui';
+import type { UiBuildError } from '@punyts/statenet/stateui';
 import { treePath, APP_TREE } from '../../domain/nodeOperations.js';
 import type { NodeOperation, TreeTarget } from '../../domain/nodeOperations.js';
-import { PART_KIND_WORDS } from '../../domain/partReferences.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
 import { WRITES, defineInput, fail, succeed, withGuides } from './toolKit.js';
 import type { ParsedArguments, ToolOutcome, UiToolDefinition } from './toolKit.js';
 

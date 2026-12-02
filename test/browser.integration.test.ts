@@ -11,7 +11,7 @@ import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
-import { PartFolders } from '../src/infrastructure/storage/PartFolders.js';
+import { PartFolders } from '@punyts/statenet/stateui';
 
 const installed = await BrowserPreview.isInstalled();
 

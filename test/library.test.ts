@@ -9,11 +9,11 @@ import type { JsonObject as LibraryJsonObject, LensPart, ModelPart, ReferencePar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LIBRARY_SEED_DIR, recordedDigest, seedFolderDigest, sourcesDigest } from '../scripts/library/digest.mjs';
 import { createServices } from '../src/config/createServices.js';
-import { installSeedOwners, LIBRARY_OWNER_ID } from '../src/config/seeds.js';
-import { starterId } from '../src/domain/starterId.js';
+import { LIBRARY_OWNER_ID } from '@punyts/statenet/stateui';
+import { installSeedOwners } from '../src/config/seeds.js';
+import { seedReleaseProblem, starterId } from '@punyts/statenet/stateui';
+import type { UseCaseReport } from '@punyts/statenet/stateui';
 import { createStateUiTools } from '../src/index.js';
-import { seedReleaseProblem } from '../src/infrastructure/statenet/StatenetPartRepository.js';
-import type { UseCaseReport } from '../src/application/ports/UseCaseReport.js';
 import { inMemoryHarness, silentReport, tempData } from './helpers.js';
 import type { TempData } from './helpers.js';
 

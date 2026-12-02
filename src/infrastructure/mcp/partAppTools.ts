@@ -3,10 +3,8 @@ import type { MissingPart, TreeChoice } from '../../application/partAppCheck.js'
 import type { CreatePartApp, CreatePartAppResult } from '../../application/use-cases/CreateApp.js';
 import type { ScreenEntry } from '../../application/use-cases/ConfigureApp.js';
 import type { CreateScreenResult } from '../../application/use-cases/CreateScreen.js';
-import type { JsonObject } from '../../domain/JsonValue.js';
-import { isJsonObject } from '../../domain/JsonValue.js';
-import { PART_KIND_WORDS } from '../../domain/partReferences.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
+import { PART_KIND_WORDS, isJsonObject } from '@punyts/statenet/stateui';
+import type { JsonObject, UiBuildError } from '@punyts/statenet/stateui';
 import { WRITES, defineInput, fail, succeed, withGuides } from './toolKit.js';
 import type { ToolOutcome, UiToolDefinition } from './toolKit.js';
 

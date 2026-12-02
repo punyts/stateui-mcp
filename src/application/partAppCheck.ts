@@ -1,16 +1,9 @@
 import { applyPattern } from '@punyts/stateui-app/core';
 import type { PartSource } from '@punyts/stateui-app/core';
-import type { JsonObject } from '../domain/JsonValue.js';
-import { nearestNames } from '../domain/nearestNames.js';
-import type { PartKind } from '../domain/partName.js';
-import { partReferences } from '../domain/partReferences.js';
-import { isBlockingError, isValid } from '../domain/UiBuildError.js';
-import type { UiBuildError } from '../domain/UiBuildError.js';
-import type { UiPartBodies } from '../domain/UiPart.js';
-import { loadPartSource } from './partSource.js';
+import { isBlockingError, isValid, loadPartSource, nearestNames, partReferences } from '@punyts/statenet/stateui';
+import type { JsonObject, PartKind, UiBuildError, UiPartBodies, UiPartRepository } from '@punyts/statenet/stateui';
 import type { PatternCatalog } from './ports/PatternCatalog.js';
 import type { UiAppValidator } from './ports/UiAppValidator.js';
-import type { UiPartRepository } from './ports/UiPartRepository.js';
 
 /** A part an app names that the owner does not have, with the owner's names of that kind closest to it */
 export interface MissingPart {

@@ -1,10 +1,8 @@
 import { functionPaths } from '@punyts/stateui-app/core';
 import type { FunctionEntry, PartRef } from '@punyts/stateui-app/core';
-import { partReferences } from '../domain/partReferences.js';
+import { partReferences } from '@punyts/statenet/stateui';
+import type { CreateUiPartInput, PartKind, UiPart, UiPartBodies, UiPartRepository } from '@punyts/statenet/stateui';
 import { bodyWithRenamedPart } from '../domain/renameReferences.js';
-import type { PartKind } from '../domain/partName.js';
-import type { UiPart, UiPartBodies } from '../domain/UiPart.js';
-import type { CreateUiPartInput, UiPartRepository } from './ports/UiPartRepository.js';
 
 /** A part the copy made in the target, and the name it had in the source when it got another one */
 export interface CopiedPart {

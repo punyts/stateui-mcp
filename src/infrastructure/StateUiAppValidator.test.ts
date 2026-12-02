@@ -5,9 +5,8 @@ import { hostCatalog, parseShape } from '@punyts/stateui-app/core';
 import type { FunctionCode } from '@punyts/stateui-app/core';
 import { StateUiAppValidator } from './StateUiAppValidator.js';
 import type { CatalogFile } from './stateUiLibrary.js';
-import { MAX_DOCUMENT_BYTES, documentBytes } from '../domain/limits.js';
-import type { UiDocument } from '../domain/UiApp.js';
-import { isValid } from '../domain/UiBuildError.js';
+import { MAX_DOCUMENT_BYTES, documentBytes, isValid } from '@punyts/statenet/stateui';
+import type { UiDocument } from '@punyts/statenet/stateui';
 import { SAMPLE_FORM_AND_LIST_APP } from '../testing/sampleFormAndListApp.fixture.js';
 
 const { validator } = createStateUiAdapters();

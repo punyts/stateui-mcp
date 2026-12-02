@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { PartKind } from '../domain/partName.js';
-import type { UiPartBodies } from '../domain/UiPart.js';
+import { IndexedUiPartRepository, UsageIndex } from '@punyts/statenet/stateui';
+import type { PartKind, UiPartBodies } from '@punyts/statenet/stateui';
 import { InMemoryUiPartRepository } from '../testing/InMemoryUiPartRepository.js';
 import { deleteRule } from './deleteRule.js';
-import { IndexedUiPartRepository } from './IndexedUiPartRepository.js';
-import { UsageIndex } from './UsageIndex.js';
 
 function deepFreeze<T>(value: T): T {
     if (typeof value === 'object' && value !== null) {

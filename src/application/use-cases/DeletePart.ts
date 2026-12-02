@@ -1,18 +1,10 @@
 import type { PartRef } from '@punyts/stateui-app/core';
-import { nearestNames } from '../../domain/nearestNames.js';
-import type { PartKind } from '../../domain/partName.js';
+import { isBlockingError, nearestNames } from '@punyts/statenet/stateui';
+import type { AppFolderStore, InstanceStates, PartKind, UiInstanceRepository, UiPart, UiPartRepository, UsageSource, UseCaseReport } from '@punyts/statenet/stateui';
 import { appWithoutScreen } from '../../domain/renameReferences.js';
-import { isBlockingError } from '../../domain/UiBuildError.js';
 import { deleteRule } from '../deleteRule.js';
 import { checkPartApp } from '../partAppCheck.js';
-import type { AppFolderStore } from '../ports/AppFolderStore.js';
-import type { InstanceStates } from '../ports/InstanceStates.js';
 import type { UiAppValidator } from '../ports/UiAppValidator.js';
-import type { UiInstanceRepository } from '../ports/UiInstanceRepository.js';
-import type { UiPart } from '../../domain/UiPart.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
-import type { UsageSource } from '../UsageIndex.js';
 
 /** A part, or a screen of an app (a write of the app, so it takes the app's revision) */
 export type DeletePartInput =

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { UiPartBodies } from '../src/domain/UiPart.js';
+import type { UiPartBodies } from '@punyts/statenet/stateui';
 import { SAMPLE_FORM_AND_LIST_APP } from '../src/testing/sampleFormAndListApp.fixture.js';
 import { SAMPLE_FORM_AND_LIST_OUTLINE } from '../src/testing/sampleFormAndListApp.outline.fixture.js';
 import { call, inMemoryHarness, noBrowser, tempData } from './helpers.js';

@@ -1,5 +1,5 @@
-import { isJsonObject } from '../../domain/JsonValue.js';
-import type { JsonObject, JsonValue } from '../../domain/JsonValue.js';
+import { isJsonObject } from '@punyts/statenet/stateui';
+import type { JsonObject, JsonValue } from '@punyts/statenet/stateui';
 
 /** Longest expression or value text shown on a line, in characters */
 const MAX_TEXT_CHARS = 60;

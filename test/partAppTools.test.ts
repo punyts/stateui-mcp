@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { PartKind } from '../src/domain/partName.js';
-import type { UiPartBodies } from '../src/domain/UiPart.js';
+import type { PartKind, UiPartBodies } from '@punyts/statenet/stateui';
 import { call, inMemoryHarness, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
 

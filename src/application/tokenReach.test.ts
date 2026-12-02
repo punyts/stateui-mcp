@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ComponentCatalog, ComponentEntry, ThemeToken } from './ports/ComponentCatalog.js';
+import type { ComponentCatalog, ComponentEntry, ThemeToken } from '@punyts/statenet/stateui';
 import { tokenReach } from './tokenReach.js';
 
 function deepFreeze<T>(value: T): T {

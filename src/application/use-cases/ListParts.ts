@@ -1,7 +1,4 @@
-import type { JsonValue } from '../../domain/JsonValue.js';
-import type { PartKind } from '../../domain/partName.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
+import type { JsonValue, PartKind, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 
 /** The parts of one kind, or the screens of one app; `query` keeps the ones whose name or title holds every word */
 export type ListPartsInput =

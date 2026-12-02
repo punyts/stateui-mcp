@@ -1,4 +1,5 @@
-import { testPersonOf } from '../domain/InstanceKey.js';
+import { AppAuthorities, AuthorityInstanceStates, FileUiInstanceRepository, IndexedUiPartRepository, InstanceNamespaceStorage, KeyedLock, NamespaceUiInstanceRepository, PartFolders, appNamespace, createStatenetParts, testPersonOf } from '@punyts/statenet/stateui';
+import type { InstanceStart, JsonObject, StatenetParts, UiPart, UiPartBodies } from '@punyts/statenet/stateui';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -6,21 +7,8 @@ import type { JsonValue as SyncValue } from '@punyts/state-sync';
 import { createMemoryEpochStorage, FencedError } from '@punyts/state-sync/authority';
 import type { StoredNamespace } from '@punyts/state-sync/authority';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { IndexedUiPartRepository } from '../application/IndexedUiPartRepository.js';
 import { SetPartState } from '../application/use-cases/SetState.js';
 import { WritePart } from '../application/use-cases/WritePart.js';
-import type { JsonObject } from '../domain/JsonValue.js';
-import type { UiPart, UiPartBodies } from '../domain/UiPart.js';
-import { createStatenetParts } from './statenetParts.js';
-import type { StatenetParts } from './statenetParts.js';
-import { FileUiInstanceRepository } from '../infrastructure/storage/FileUiInstanceRepository.js';
-import { KeyedLock } from '../infrastructure/storage/KeyedLock.js';
-import { NamespaceUiInstanceRepository } from '../infrastructure/storage/NamespaceUiInstanceRepository.js';
-import { PartFolders } from '../infrastructure/storage/PartFolders.js';
-import { AppAuthorities } from '../infrastructure/sync/AppAuthorities.js';
-import { AuthorityInstanceStates } from '../infrastructure/sync/AuthorityInstanceStates.js';
-import { InstanceNamespaceStorage, appNamespace } from '../infrastructure/sync/FileNamespaceStorage.js';
-import type { InstanceStart } from '../infrastructure/sync/InstanceStart.js';
 import { createStateUiAdapters } from './createStateUiAdapters.js';
 
 function deepFreeze<T>(value: T): T {

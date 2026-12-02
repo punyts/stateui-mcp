@@ -2,11 +2,10 @@ import type { Seed } from '@punyts/statenet';
 import { partHash } from '@punyts/stateui-app/core';
 import type { JsonObject as LibraryJsonObject } from '@punyts/stateui-app/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { LOCAL_OWNER_ID } from '../src/config/createServices.js';
-import { LIBRARY_OWNER_ID } from '../src/config/seeds.js';
-import type { PartKind } from '../src/domain/partName.js';
-import { starterId } from '../src/domain/starterId.js';
-import { PART_KEYS } from '../src/domain/StateAddress.js';
+import { LOCAL_OWNER_ID } from '@punyts/statenet/stateui';
+import { LIBRARY_OWNER_ID } from '@punyts/statenet/stateui';
+import { PART_KEYS, starterId } from '@punyts/statenet/stateui';
+import type { PartKind } from '@punyts/statenet/stateui';
 import { call, inMemoryHarness, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
 

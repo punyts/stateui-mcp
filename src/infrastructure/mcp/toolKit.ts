@@ -1,6 +1,5 @@
-import type { JsonObject } from '../../domain/JsonValue.js';
-import { isJsonObject } from '../../domain/JsonValue.js';
-import type { JsonValue } from '../../domain/JsonValue.js';
+import { isJsonObject } from '@punyts/statenet/stateui';
+import type { JsonObject, JsonValue } from '@punyts/statenet/stateui';
 import { guideFor } from './guide.js';
 
 /**

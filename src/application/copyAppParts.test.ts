@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { UiPartBodies } from '../domain/UiPart.js';
+import type { UiPartBodies } from '@punyts/statenet/stateui';
 import { InMemoryUiPartRepository } from '../testing/InMemoryUiPartRepository.js';
 import { copyAppParts } from './copyAppParts.js';
 

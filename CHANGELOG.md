@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **The per-workspace services left for statenet** (docs/design/statenet-seed.md, stage 5b). Breaking: parts and the
+  part index, instances, instance views, the preview hub, datasets and dataset sessions, the stream edge, library
+  releases, their ports and domain types, `RunPartApp`, `RunCommand`, `LOCAL_OWNER_ID` and `LIBRARY_OWNER_ID` are
+  `@punyts/statenet/stateui`'s and no longer exported here. `createServices` builds on `createWorkspaceServices`
+  and passes it the component library, the icon catalog, `CORE_ICON_NAMES` and the component functions; `Services`
+  extends `WorkspaceServices`. The seed scripts read the moved names from statenet. Their 22 tests moved with them;
+  the rest of the suite covers `createServices`.
 - **A release diffs against the body kept at the last one.** Every released version's body is kept by part id and
   version (`ReleasedBodies`, `ServicesStorage.releases`; `FileReleasedBodies` under `data/releases/`): `PartNamespaces`
   keeps a part's body when a change lands whose `@version` hash is that of its content, and `installSeed` keeps every

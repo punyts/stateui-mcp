@@ -1,5 +1,4 @@
-import type { CatalogText } from './ports/CatalogMeanings.js';
-import type { ComponentSummary } from './ports/ComponentCatalog.js';
+import type { CatalogText, ComponentSummary } from '@punyts/statenet/stateui';
 import type { PatternEntry } from './ports/PatternCatalog.js';
 
 /** The words of a camelCase or hyphenated name: `dateRangeField` is date range field */

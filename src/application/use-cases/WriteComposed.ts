@@ -1,13 +1,7 @@
 import { mergeSearch, isSearchable, searchFieldProblem } from '../../domain/composedSearch.js';
 import type { ComposedSearch } from '../../domain/composedSearch.js';
-import type { JsonObject } from '../../domain/JsonValue.js';
-import { nearestNames } from '../../domain/nearestNames.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import { partNameProblem } from '../../domain/UiPart.js';
-import type { UiPartBodies } from '../../domain/UiPart.js';
-import type { ComponentCatalog } from '../ports/ComponentCatalog.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
+import { nearestNames, partNameProblem } from '@punyts/statenet/stateui';
+import type { ComponentCatalog, JsonObject, UiBuildError, UiPartBodies, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 import type { AppWarning, WritePart } from './WritePart.js';
 
 type ComposedBody = UiPartBodies['components'];

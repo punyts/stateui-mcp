@@ -1,6 +1,6 @@
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
-import type { UseCaseReport } from '../application/ports/UseCaseReport.js';
+import type { UseCaseReport } from '@punyts/statenet/stateui';
 import { createNodeMcpServer } from '../infrastructure/mcp/StateUiMcpServer.js';
 import { NodeClient, SignedOut } from '../infrastructure/statenet/NodeClient.js';
 import type { NodeTools } from '../infrastructure/statenet/NodeClient.js';

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
-import type { UseCaseReport } from '../application/ports/UseCaseReport.js';
+import type { UseCaseReport } from '@punyts/statenet/stateui';
 import { packageRoot } from '../infrastructure/http/packageRoot.js';
 import { createStateUiMcpServer } from '../infrastructure/mcp/StateUiMcpServer.js';
 import type { PreviewBrowser } from '../infrastructure/preview/BrowserPreview.js';

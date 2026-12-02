@@ -1,5 +1,5 @@
 import type { UiBuilderUseCases } from '../../config/createUiBuilder.js';
-import type { InstanceViews } from '../preview/InstanceViews.js';
+import type { InstanceViews } from '@punyts/statenet/stateui';
 import { isRunTarget, RUN_APP_FIELDS, runName, runTargets } from './runTarget.js';
 import { defineInput, fail, READ_ONLY, statePath, succeed, WRITES } from './toolKit.js';
 import type { ToolOutcome, UiToolDefinition } from './toolKit.js';

@@ -5,7 +5,7 @@
  * pointer line, and the agent reads it with ui_guide before the step it names
  */
 
-import type { CategoryIndexEntry } from '../../application/ports/ComponentCatalog.js';
+import type { CategoryIndexEntry } from '@punyts/statenet/stateui';
 import { GUIDE_TOPICS, guideText } from './guide.js';
 import type { GuideContext, GuideTopic } from './guide.js';
 

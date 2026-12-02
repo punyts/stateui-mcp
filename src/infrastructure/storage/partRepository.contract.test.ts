@@ -1,9 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { PART_ID_PROBLEM, PART_ID_TAKEN } from '../../application/ports/UiPartRepository.js';
-import type { UiPartRepository } from '../../application/ports/UiPartRepository.js';
-import type { UiPartBodies } from '../../domain/UiPart.js';
+import { PART_ID_PROBLEM, PART_ID_TAKEN, createStatenetParts } from '@punyts/statenet/stateui';
+import type { UiPartBodies, UiPartRepository } from '@punyts/statenet/stateui';
 import { InMemoryUiPartRepository } from '../../testing/InMemoryUiPartRepository.js';
-import { createStatenetParts } from '../../config/statenetParts.js';
 
 const NOW = new Date('2026-11-04T10:00:00.000Z');
 

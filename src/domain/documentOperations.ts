@@ -1,9 +1,5 @@
-import { parseDocumentPath, resolveDocumentPath, toStatePath } from './DocumentPath.js';
-import type { DocumentPath } from './DocumentPath.js';
-import { isJsonObject } from './JsonValue.js';
-import type { JsonObject, JsonValue } from './JsonValue.js';
-import type { UiDocument } from './UiApp.js';
-import type { UiBuildError } from './UiBuildError.js';
+import { isJsonObject, parseDocumentPath, resolveDocumentPath, toStatePath } from '@punyts/statenet/stateui';
+import type { DocumentPath, JsonObject, JsonValue, UiBuildError, UiDocument } from '@punyts/statenet/stateui';
 
 /** `value` replaces whatever is at `path`; a new key is appended to its object */
 export interface SetOperation {

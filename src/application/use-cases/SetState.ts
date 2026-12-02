@@ -1,17 +1,9 @@
 import { appIconNames } from '@punyts/stateui-app/core';
 import { setCreatingParents } from '../../domain/documentOperations.js';
-import { parseDocumentPath } from '../../domain/DocumentPath.js';
-import { isJsonObject } from '../../domain/JsonValue.js';
-import type { JsonObject, JsonValue } from '../../domain/JsonValue.js';
-import { isNodeValue } from '../../domain/nodeDepth.js';
+import { isJsonObject, isNodeValue, isRevisionCurrent, parseDocumentPath } from '@punyts/statenet/stateui';
+import type { InstanceShape, InstanceStates, JsonObject, JsonValue, UiBuildError, UiDocument, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 import { orderedMapKeyErrors } from '../../domain/orderedMap.js';
-import { isRevisionCurrent } from '../../domain/revision.js';
-import type { UiDocument } from '../../domain/UiApp.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import type { InstanceShape, InstanceStates } from '../ports/InstanceStates.js';
 import type { UiAppValidator } from '../ports/UiAppValidator.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
 
 export interface SetStateInput {
     /** `$.data...` or `$.app...<node path>.<property>` */

@@ -1,4 +1,4 @@
-import type { UiDocument } from '../domain/UiApp.js';
+import type { UiDocument } from '@punyts/statenet/stateui';
 import { deepFreeze } from './sampleFormAndListApp.fixture.js';
 
 /**

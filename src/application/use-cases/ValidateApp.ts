@@ -1,12 +1,8 @@
 import type { PartRef } from '@punyts/stateui-app/core';
-import { partReferences } from '../../domain/partReferences.js';
-import { isBlockingError } from '../../domain/UiBuildError.js';
-import { loadPartSource } from '../partSource.js';
+import { isBlockingError, loadPartSource, partReferences } from '@punyts/statenet/stateui';
+import type { UiPartRepository, UsageSource, UseCaseReport } from '@punyts/statenet/stateui';
 import type { AppFunction, UiPartError } from '../ports/UiAppValidator.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UsageSource } from '../UsageIndex.js';
 import type { UiAppValidator } from '../ports/UiAppValidator.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
 
 export type ValidatePartAppResult =
     | {

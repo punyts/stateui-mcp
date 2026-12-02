@@ -1,6 +1,6 @@
 import type { UiBuilderUseCases } from '../../config/createUiBuilder.js';
-import { PART_KINDS } from '../../domain/partName.js';
-import type { PartKind } from '../../domain/partName.js';
+import { PART_KINDS } from '@punyts/statenet/stateui';
+import type { PartKind } from '@punyts/statenet/stateui';
 import type { LiveViews } from '../preview/LiveViews.js';
 import { DESTROYS, READ_ONLY, defineInput, documentPath, fail, succeed } from './toolKit.js';
 import type { ToolOutcome, UiToolDefinition } from './toolKit.js';

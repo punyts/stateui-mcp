@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { IndexedUiPartRepository } from '../application/IndexedUiPartRepository.js';
+import { IndexedUiPartRepository } from '@punyts/statenet/stateui';
+import type { UiPartBodies } from '@punyts/statenet/stateui';
 import { ValidatePartApp } from '../application/use-cases/ValidateApp.js';
 import { WritePart } from '../application/use-cases/WritePart.js';
-import type { UiPartBodies } from '../domain/UiPart.js';
 import { InMemoryUiPartRepository } from '../testing/InMemoryUiPartRepository.js';
 import { createStateUiAdapters } from './createStateUiAdapters.js';
 

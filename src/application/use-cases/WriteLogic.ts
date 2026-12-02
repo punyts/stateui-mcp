@@ -1,17 +1,10 @@
 import { logicRunOrder } from '@punyts/stateui-app/core';
 import type { LogicDocument, LogicSide, LogicUnitPlace } from '@punyts/stateui-app/core';
-import type { JsonObject, JsonValue } from '../../domain/JsonValue.js';
-import { isJsonObject } from '../../domain/JsonValue.js';
-import { checkOperationLimit } from '../../domain/limits.js';
-import { nearestNames } from '../../domain/nearestNames.js';
-import type { UiBuildError } from '../../domain/UiBuildError.js';
-import { PART_SHAPE_CODE, partNameProblem } from '../../domain/UiPart.js';
-import type { UiPartBodies } from '../../domain/UiPart.js';
+import { PART_SHAPE_CODE, checkOperationLimit, isJsonObject, nearestNames, partNameProblem } from '@punyts/statenet/stateui';
+import type { JsonObject, JsonValue, UiBuildError, UiPartBodies, UiPartRepository, UseCaseReport } from '@punyts/statenet/stateui';
 import { checkPartApp } from '../partAppCheck.js';
 import type { MissingPart } from '../partAppCheck.js';
 import type { UiAppValidator } from '../ports/UiAppValidator.js';
-import type { UiPartRepository } from '../ports/UiPartRepository.js';
-import type { UseCaseReport } from '../ports/UseCaseReport.js';
 import type { AppWarning, WritePart } from './WritePart.js';
 
 /** The groups of a logic document that hold units by name */

@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
-import { starterId } from '../dist/domain/starterId.js';
+import { starterId } from '@punyts/statenet/stateui';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 

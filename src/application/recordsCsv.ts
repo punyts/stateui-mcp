@@ -1,7 +1,6 @@
 import { EXPORT_NAME_PATTERN, EXPORT_SOURCE_PATTERN, exportRecords, readExportRequest, toCsv } from '@punyts/stateui-app/core';
-import type { JsonValue } from '../domain/JsonValue.js';
-import { isJsonObject } from '../domain/JsonValue.js';
-import type { UseCaseReport } from './ports/UseCaseReport.js';
+import { isJsonObject } from '@punyts/statenet/stateui';
+import type { JsonValue, UseCaseReport } from '@punyts/statenet/stateui';
 
 /** The outcome of a CSV export: the file, or a refusal with an HTTP status and a code */
 export type RecordsCsv =

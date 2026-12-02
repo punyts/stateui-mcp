@@ -1,7 +1,5 @@
-import { resolveDocumentPath } from '../../domain/DocumentPath.js';
-import { isJsonObject } from '../../domain/JsonValue.js';
-import type { JsonObject, JsonValue } from '../../domain/JsonValue.js';
-import { childCount, isNodeValue } from '../../domain/nodeDepth.js';
+import { childCount, isJsonObject, isNodeValue, resolveDocumentPath } from '@punyts/statenet/stateui';
+import type { JsonObject, JsonValue } from '@punyts/statenet/stateui';
 
 /** Most lines an outline returns; the rest is counted, not shown */
 export const MAX_OUTLINE_LINES = 400;
