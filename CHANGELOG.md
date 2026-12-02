@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+- **A release diffs against the body kept at the last one.** Every released version's body is kept by part id and
+  version (`ReleasedBodies`, `ServicesStorage.releases`; `FileReleasedBodies` under `data/releases/`): `PartNamespaces`
+  keeps a part's body when a change lands whose `@version` hash is that of its content, and `installSeed` keeps every
+  release of a seed. `ReleasePart` reads it (`UiPartRepository.released(kind, id, version)`). Breaking: `bodyAt` is
+  gone, and a rename keeps `@version` whole. Tests: `test/libraryTake.test.ts` ("should diff a release against the body
+  kept at the last one…"), `src/infrastructure/storage/releasedBodyStores.test.ts`.
+- **Library parts are linked or copied across owners.** `ui_version` takes `take` (`link` or `copy`) and `from` (a
+  library address with a range, `4/<key>/<name>`, or a name); `ui_parts_search` takes `library: true` and answers
+  `from` and `version`. A link stores `@link` and reads as the newest library release in its range (`UiPart.link`,
+  `ui_get`'s `link`) and refuses writes; a copy is released as derived from the release and merged over a newer one
+  when taken again; what a part names is linked too (a dataset copied). `TakeLibraryPart`, `LibraryReleases`. No new
+  tool. Test: `test/libraryTake.test.ts`.
 - **An agent's part writes name the agent.** `createServices({ agent })` and `statenetParts({ agent })` take a function
   that answers the agent acting at the moment; each part write and step device then goes as `{ subject: owner, agent }`,
   so the node logs the agent as the actor (the owner while it answers undefined). Test:

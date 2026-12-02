@@ -4,6 +4,7 @@ import type { PartKind } from '../../domain/partName.js';
 import { partReferences } from '../../domain/partReferences.js';
 import type { UiBuildError } from '../../domain/UiBuildError.js';
 import { isBlockingError, isValid } from '../../domain/UiBuildError.js';
+import { LINKED_PART_PROBLEM } from '../../domain/partLink.js';
 import { PART_SHAPE_CODE } from '../../domain/UiPart.js';
 import type { UiPartBodies } from '../../domain/UiPart.js';
 import { loadPartSource } from '../partSource.js';
@@ -81,6 +82,11 @@ export class WritePart {
     ) {}
 
     async execute<K extends PartKind>(given: WritePartInput<K>): Promise<WritePartResult> {
+        // a linked part is the library's release: only taking it again (a copy) replaces it
+        if (given.expectedRevision !== undefined && (await this.parts.findByName(given.kind, given.name))?.link !== undefined) {
+            this.report.info('Part write', { kind: given.kind, name: given.name, outcome: 'linked' });
+            return { kind: 'invalid', errors: [{ code: PART_SHAPE_CODE, message: LINKED_PART_PROBLEM }] };
+        }
         const versioned = given.release === true ? given : await this.withStoredVersion(given);
         if ('errors' in versioned) {
             this.report.info('Part write', { kind: given.kind, name: given.name, outcome: 'invalid', errorCount: 1 });

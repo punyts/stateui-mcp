@@ -137,7 +137,7 @@ describe('RenamePart over part namespaces', () => {
         expect(((await body(parts, 'apps', 'kiosk')) as { screens: { main: { root: unknown } } }).screens.main.root).toEqual({ component: 'banner' });
     });
 
-    it('should drop the namespace revision a renamed part was released at, and keep the rest of its version', async () => {
+    it('should keep the whole version of a renamed part, so its released body still reads as released', async () => {
         // Arrange
         const { parts, rename } = repository();
         const order = await parts.findByName('models', 'order');
@@ -147,7 +147,7 @@ describe('RenamePart over part namespaces', () => {
         await rename.execute({ kind: 'models', name: 'order', to: 'sale' });
 
         // Assert
-        expect(((await body(parts, 'models', 'sale')) as { '@version': unknown })['@version']).toEqual({ version: '1.0.0' });
+        expect(((await body(parts, 'models', 'sale')) as { '@version': unknown })['@version']).toEqual({ version: '1.0.0', revision: 1 });
     });
 
     it('should change only the renamed part when nothing names it', async () => {

@@ -5,6 +5,10 @@ import { isJsonObject } from '../../domain/JsonValue.js';
 import { nearestNames } from '../../domain/nearestNames.js';
 import type { PartKind } from '../../domain/partName.js';
 import { partReferences } from '../../domain/partReferences.js';
+import { releasedBodyOf } from '../../domain/releasedBody.js';
+import type { ReleasedBody } from '../../domain/releasedBody.js';
+import { libraryAddressOf } from '../LibraryReleases.js';
+import type { LibraryReleases } from '../LibraryReleases.js';
 import type { UiBuildError } from '../../domain/UiBuildError.js';
 import { partNameProblem } from '../../domain/UiPart.js';
 import type { UiPartBodies } from '../../domain/UiPart.js';
@@ -12,8 +16,11 @@ import type { UiPartRepository } from '../ports/UiPartRepository.js';
 import type { UseCaseReport } from '../ports/UseCaseReport.js';
 import type { WritePart, WritePartResult } from './WritePart.js';
 
-/** The kinds the library search reads */
-export const LIBRARY_KINDS = ['models', 'references', 'lenses'] as const;
+/** The kinds `ui_parts_search` reads: the owner's first three by default, the library's all six */
+export const LIBRARY_KINDS = ['models', 'references', 'lenses', 'logic', 'patterns', 'components'] as const;
+
+/** The kinds an owner's own search reads by default */
+const OWN_KINDS: readonly LibraryKind[] = ['models', 'references', 'lenses'];
 
 export type LibraryKind = (typeof LIBRARY_KINDS)[number];
 
@@ -143,9 +150,9 @@ const RELEASE_TARGET_KINDS: readonly PartKind[] = ['models', 'references', 'data
  * Plans or publishes a release of a part of any kind (`planRelease`): its content hash, the version it gets and the
  * changes since the last release, by what each does to data written against it. Publishing writes the part with the new
  * `@version` through `WritePart`; an unchanged part is not written, and a part that names a model, reference set or
- * dataset the owner lacks is not released (writing it only warns). The release records the revision of the part's
- * namespace it released (`@version.revision`), and the next release diffs against the body at that revision in the
- * namespace's history; one the history no longer has makes the next release a major one
+ * dataset the owner lacks is not released (writing it only warns). The next release diffs against the body kept at the
+ * last release, by the part's id and version (`released`, docs/design/statenet-library.md, "Released bodies"); a
+ * release whose body was never kept and has changed since makes the next release a major one
  */
 export class ReleasePart {
     constructor(
@@ -161,8 +168,11 @@ export class ReleasePart {
         let plan: ReleasePlan;
         try {
             const last = (part.body as unknown as JsonObject)[VERSION_KEY];
-            const releasedAt = isJsonObject(last) && typeof last['revision'] === 'number' ? last['revision'] : undefined;
-            const released = releasedAt === undefined ? undefined : await this.parts.bodyAt(input.kind, input.name, releasedAt);
+            const version = isJsonObject(last) && typeof last['version'] === 'string' ? last['version'] : undefined;
+            // the body kept at the last release; a part released before bodies were kept is its own when unchanged
+            const kept = version === undefined ? undefined : await this.parts.released(input.kind, part.id, version);
+            const unchanged = version !== undefined && releasedBodyOf(input.kind, part.id, part.name, part.body as unknown as JsonObject) !== undefined;
+            const released = kept ?? (unchanged ? part.body : undefined);
             plan = planRelease(input.kind, part.body as unknown as LibraryJsonObject, {
                 revision: part.revision,
                 ...(released !== undefined && { released: released as unknown as LibraryJsonObject }),
@@ -216,6 +226,9 @@ export interface PartHit {
     readonly summary?: string;
     readonly score: number;
     readonly matched: readonly string[];
+    /** A library hit: what `ui_version` takes it from, its address (or name) at its newest version */
+    readonly from?: string;
+    readonly version?: string;
 }
 
 function strings(value: unknown): string[] {
@@ -245,14 +258,22 @@ function entryOf(kind: LibraryKind, name: string, body: JsonObject): SearchEntry
     };
 }
 
-/** Searches the owner's models, reference sets and lenses by need in plain words (BM25 over purposes, names, summaries and fields) */
+/**
+ * Searches the owner's models, reference sets and lenses by need in plain words (BM25 over purposes, names, summaries
+ * and fields); with `library`, the newest releases of the library's parts instead. Undefined when there is no library
+ * to search
+ */
 export class SearchParts {
-    constructor(private readonly parts: UiPartRepository) {}
+    constructor(
+        private readonly parts: UiPartRepository,
+        private readonly library?: LibraryReleases
+    ) {}
 
-    async execute(input: { readonly need: string; readonly kinds?: readonly LibraryKind[]; readonly limit?: number }): Promise<readonly PartHit[]> {
+    async execute(input: { readonly need: string; readonly kinds?: readonly LibraryKind[]; readonly limit?: number; readonly library?: boolean }): Promise<readonly PartHit[] | undefined> {
+        if (input.library === true) return this.searchLibrary(input);
         const entries: SearchEntry[] = [];
         const summaries = new Map<string, string | undefined>();
-        for (const kind of input.kinds ?? LIBRARY_KINDS) {
+        for (const kind of input.kinds ?? OWN_KINDS) {
             for (const summary of await this.parts.list(kind)) {
                 const part = await this.parts.findByName(kind, summary.name);
                 if (part === undefined) continue;
@@ -267,6 +288,22 @@ export class SearchParts {
                 const [kind, name] = hit.id.split('/') as [LibraryKind, string];
                 const summary = summaries.get(hit.id);
                 return { kind, name, ...(summary !== undefined && { summary }), score: Math.round(hit.score * 1000) / 1000, matched: hit.matched };
+            });
+    }
+
+    private async searchLibrary(input: { readonly need: string; readonly kinds?: readonly LibraryKind[]; readonly limit?: number }): Promise<readonly PartHit[] | undefined> {
+        if (this.library === undefined) return undefined;
+        const releases = new Map<string, ReleasedBody>();
+        for (const release of await this.library.latest(input.kinds ?? LIBRARY_KINDS)) releases.set(`${release.kind}/${release.name}`, release);
+        const entries = [...releases.values()].map((release) => entryOf(release.kind as LibraryKind, release.name, release.body));
+        return createSearchIndex(entries)
+            .search(input.need, input.limit ?? 10)
+            .flatMap((hit) => {
+                const release = releases.get(hit.id);
+                if (release === undefined) return [];
+                const summary = typeof release.body['summary'] === 'string' ? release.body['summary'] : undefined;
+                const from = `${libraryAddressOf(release.kind, release.name) ?? release.name}@${release.version}`;
+                return [{ kind: release.kind as LibraryKind, name: release.name, ...(summary !== undefined && { summary }), score: Math.round(hit.score * 1000) / 1000, matched: hit.matched, from, version: release.version }];
             });
     }
 }

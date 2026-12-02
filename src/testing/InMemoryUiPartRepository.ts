@@ -17,6 +17,8 @@ import type { PartKind } from '../domain/partName.js';
 import { PART_BODY_PROBLEM, createUiPart, isPartBody, partInputProblem, partNameProblem, renameUiPart, reviseUiPart } from '../domain/UiPart.js';
 import type { UiPart, UiPartBodies } from '../domain/UiPart.js';
 import { isRevisionCurrent } from '../domain/revision.js';
+import { isJsonObject } from '../domain/JsonValue.js';
+import { releasedBodyOf } from '../domain/releasedBody.js';
 
 export interface InMemoryUiPartRepositoryOptions {
     readonly newId?: () => string;
@@ -30,8 +32,8 @@ export interface InMemoryUiPartRepositoryOptions {
 export class InMemoryUiPartRepository implements UiPartRepository {
     private readonly parts = new Map<string, UiPart>();
     private readonly names = new Map<PartKind, Map<string, string>>();
-    /** Every body a part had, by id and revision */
-    private readonly history = new Map<string, Map<number, unknown>>();
+    /** The content of every version a part was released at, by `<kind>/<id>/<version>` */
+    private readonly releases = new Map<string, unknown>();
     private readonly newId: () => string;
     private readonly now: () => Date;
 
@@ -75,9 +77,8 @@ export class InMemoryUiPartRepository implements UiPartRepository {
         return part === undefined ? undefined : (structuredClone(part) as UiPart<K>);
     }
 
-    async bodyAt<K extends PartKind>(kind: K, name: string, revision: number): Promise<UiPartBodies[K] | undefined> {
-        const part = this.byName(kind, name);
-        const body = part === undefined ? undefined : this.history.get(part.id)?.get(revision);
+    async released<K extends PartKind>(kind: K, id: string, version: string): Promise<UiPartBodies[K] | undefined> {
+        const body = this.releases.get(`${kind}/${id}/${version}`);
         return body === undefined ? undefined : (structuredClone(body) as UiPartBodies[K]);
     }
 
@@ -155,8 +156,8 @@ export class InMemoryUiPartRepository implements UiPartRepository {
 
     private keep(part: UiPart): void {
         this.parts.set(part.id, part);
-        const bodies = this.history.get(part.id) ?? new Map<number, unknown>();
-        bodies.set(part.revision, structuredClone(part.body));
-        this.history.set(part.id, bodies);
+        const released = isJsonObject(part.body) ? releasedBodyOf(part.kind, part.id, part.name, part.body) : undefined;
+        const key = released === undefined ? undefined : `${part.kind}/${part.id}/${released.version}`;
+        if (released !== undefined && key !== undefined && !this.releases.has(key)) this.releases.set(key, structuredClone(released.body));
     }
 }

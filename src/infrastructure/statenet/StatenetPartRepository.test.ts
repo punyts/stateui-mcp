@@ -76,7 +76,7 @@ describe('StatenetPartRepository', () => {
         expect(themes.map((part) => part.name)).toEqual(['night']);
     });
 
-    it('should create every part of a batch or none, and keep the stored @version without its revision on a rename', async () => {
+    it('should create every part of a batch or none, and keep the stored @version whole on a rename', async () => {
         // Arrange
         const made = parts();
         await made.parts.create({ kind: 'models', name: 'order', body: MODEL });
@@ -97,7 +97,7 @@ describe('StatenetPartRepository', () => {
         expect(refused).toEqual({ kind: 'duplicate-name', part: { kind: 'models', name: 'order' } });
         expect(created.kind).toBe('created');
         expect((await made.parts.list('models')).map((part) => part.name)).toEqual(['order', 'price', 'product']);
-        expect(((await made.parts.findByName('themes', 'morning'))?.body as unknown as Record<string, unknown>)['@version']).toEqual({ version: '1.0.0' });
+        expect(((await made.parts.findByName('themes', 'morning'))?.body as unknown as Record<string, unknown>)['@version']).toEqual({ version: '1.0.0', revision: 3 });
     });
 
     it("should check a new dataset's records against the model it names, read before the write and not loaded before", async () => {

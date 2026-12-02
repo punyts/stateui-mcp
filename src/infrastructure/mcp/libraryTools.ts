@@ -1,6 +1,7 @@
 import type { UiBuilderUseCases } from '../../config/createUiBuilder.js';
 import { LIBRARY_KINDS } from '../../application/use-cases/LibraryParts.js';
 import type { LibraryKind, WriteLibraryPartResult } from '../../application/use-cases/LibraryParts.js';
+import type { TakeLibraryPartResult } from '../../application/use-cases/TakeLibraryPart.js';
 import type { JsonObject } from '../../domain/JsonValue.js';
 import { isJsonObject } from '../../domain/JsonValue.js';
 import { PART_KINDS } from '../../domain/partName.js';
@@ -36,8 +37,10 @@ const LENS_APPLY = defineInput({
 });
 
 const VERSION = defineInput({
-    kind: { type: 'string', required: true, enum: PART_KINDS, description: `The kind of the part: ${PART_KINDS.join(', ')}` },
-    name: { type: 'string', required: true, description: 'The part name' },
+    kind: { type: 'string', enum: PART_KINDS, description: `The kind of the part: ${PART_KINDS.join(', ')}. Required but with take` },
+    name: { type: 'string', description: 'The part name; with take, the name it gets here (the library name by default)' },
+    take: { type: 'string', enum: ['link', 'copy'], description: 'Take a library part: link (read-only, follows the range) or copy (your own, a derived version); give from' },
+    from: { type: 'string', description: 'With take: the library part, as ui_parts_search with library: true gives it, with a range: library.model.common.party.person@^1.0.0' },
     publish: { type: 'boolean', description: 'true writes the part with its new @version; leave it out to see the plan only' },
     base: { type: 'string', description: 'A derived part only: what it was taken from, <address>@<exact version>' },
     owner: { type: 'string', description: 'A derived part only: the owner its derived versions name (<base>+<owner>.<n>)' },
@@ -46,7 +49,8 @@ const VERSION = defineInput({
 
 const PARTS_SEARCH = defineInput({
     need: { type: 'string', required: true, description: 'What the records are for, in plain words ("the people a company deals with", "units of length")' },
-    kinds: { type: 'json', schema: { type: 'array', items: { type: 'string', enum: LIBRARY_KINDS } }, description: 'The kinds to search; all three by default' },
+    kinds: { type: 'json', schema: { type: 'array', items: { type: 'string', enum: LIBRARY_KINDS } }, description: 'The kinds to search; models, references and lenses by default, every kind in the library' },
+    library: { type: 'boolean', description: 'true searches the library\'s released parts (any owner may take them with ui_version take) instead of your own' },
     limit: { type: 'integer', minimum: 1, maximum: 50, description: 'At most this many hits (10 by default)' }
 });
 
@@ -75,9 +79,27 @@ function writeOutcome(result: WriteLibraryPartResult, name: string, created: boo
     }
 }
 
+/** What `ui_version` with take answers */
+function takeOutcome(result: TakeLibraryPartResult, from: string | undefined): ToolOutcome {
+    switch (result.kind) {
+        case 'taken':
+            return succeed({ parts: result.parts, version: result.version, conflicts: result.conflicts, warnings: result.warnings });
+        case 'invalid':
+            return fail('invalid-argument', from === undefined && result.argument === 'from' ? 'from is required with take' : result.reason, { argument: result.argument });
+        case 'not-found':
+            return fail('not-found', result.reason, { argument: 'from' });
+        case 'name-taken':
+            return fail('duplicate-name', `The name "${result.part.name}" (${result.part.kind}) is used by another part here; take the part under another name, or rename yours. Nothing was written`, { part: result.part });
+        case 'conflict':
+            return fail('conflict', `The part is at revision ${result.currentRevision}, not the revision read; nothing more was written`, { currentRevision: result.currentRevision });
+        case 'invalid-part':
+            return fail('invalid-part', 'The merged copy has blocking errors; nothing was written', { errors: result.errors });
+    }
+}
+
 /** `ui_reference_write`, `ui_lens_write`, `ui_lens_apply`, `ui_version`, `ui_parts_search` and `ui_model_records`, when the server has parts */
-export function createLibraryTools(useCases: Pick<UiBuilderUseCases, 'writeLibraryPart' | 'applyLens' | 'releasePart' | 'searchParts' | 'readComposed'>): readonly UiToolDefinition[] {
-    const { writeLibraryPart, applyLens, releasePart, searchParts, readComposed } = useCases;
+export function createLibraryTools(useCases: Pick<UiBuilderUseCases, 'writeLibraryPart' | 'applyLens' | 'releasePart' | 'searchParts' | 'readComposed' | 'takeLibraryPart'>): readonly UiToolDefinition[] {
+    const { writeLibraryPart, applyLens, releasePart, searchParts, readComposed, takeLibraryPart } = useCases;
     if (writeLibraryPart === undefined) return [];
     return [
         {
@@ -133,13 +155,17 @@ export function createLibraryTools(useCases: Pick<UiBuilderUseCases, 'writeLibra
         {
             name: 'ui_version',
             description:
-                'Build time: plan or publish a release of a part of any kind. The version follows what the change does to data written against the last release: a removed or retyped field, a removed code or a changed lens is major; an optional field or a code added minor; words a patch. A first release is 1.0.0 with first: true and no bump; a part derived from a base (base, owner) gets <base version>+<owner>.<n>. Publishing is refused while the part names a model, reference set or dataset the owner lacks. Returns { version, hash, bump?, first?, unchanged, changes, previous?, revision, released }.',
+                'Build time: plan or publish a release of a part of any kind, or take a library part (take, from). The version follows what the change does to data written against the last release: a removed or retyped field, a removed code or a changed lens is major; an optional field or a code added minor; words a patch. A first release is 1.0.0 with first: true and no bump; a part derived from a base (base, owner) gets <base version>+<owner>.<n>. Publishing is refused while the part names a model, reference set or dataset the owner lacks. Returns { version, hash, bump?, first?, unchanged, changes, previous?, revision, released }. With take: link makes a read-only part that reads the newest library release in the range; copy makes your own part, released as <version>+<owner>.1, and taken again merges the newer release into your edits; what the part needs is linked too. Returns { parts: [{ kind, name, take, from, version, kept? }], version, conflicts, warnings }.',
             inputSchema: VERSION.schema,
             annotations: WRITES,
             run: async (args) => {
                 const parsed = VERSION.parse(args);
                 if (!parsed.ok) return fail('invalid-argument', parsed.message, { argument: parsed.argument });
-                const { kind, name, publish, base, owner, expectedRevision } = parsed.value;
+                const { kind, name, publish, base, owner, expectedRevision, take, from } = parsed.value;
+                if (take !== undefined) return takeOutcome(await takeLibraryPart.execute({ take, from: from ?? '', ...(kind !== undefined && { kind }), ...(name !== undefined && { name }) }), from);
+                if (from !== undefined) return fail('invalid-argument', 'from takes a library part: give take (link or copy) with it', { argument: 'take' });
+                if (kind === undefined) return fail('invalid-argument', 'kind is required', { argument: 'kind' });
+                if (name === undefined) return fail('invalid-argument', 'name is required', { argument: 'name' });
                 const result = await releasePart.execute({
                     kind,
                     name,
@@ -169,14 +195,15 @@ export function createLibraryTools(useCases: Pick<UiBuilderUseCases, 'writeLibra
         },
         {
             name: 'ui_parts_search',
-            description: 'Build time: search the owner\'s models, reference sets and lenses by need in plain words, before writing a new one. Returns { hits: [{ kind, name, summary?, score, matched }] }, best first.',
+            description: 'Build time: search the owner\'s models, reference sets and lenses by need in plain words, before writing a new one; library: true searches the library\'s released models, reference sets, lenses, logic, patterns and components, to take with ui_version. Returns { hits: [{ kind, name, summary?, score, matched, from?, version? }] }, best first; a library hit\'s from is what ui_version takes.',
             inputSchema: PARTS_SEARCH.schema,
             annotations: READ_ONLY,
             run: async (args) => {
                 const parsed = PARTS_SEARCH.parse(args);
                 if (!parsed.ok) return fail('invalid-argument', parsed.message, { argument: parsed.argument });
-                const { need, kinds, limit } = parsed.value;
-                const hits = await searchParts.execute({ need, ...(kinds !== undefined && { kinds: kinds as readonly LibraryKind[] }), ...(limit !== undefined && { limit }) });
+                const { need, kinds, limit, library } = parsed.value;
+                const hits = await searchParts.execute({ need, ...(kinds !== undefined && { kinds: kinds as readonly LibraryKind[] }), ...(limit !== undefined && { limit }), ...(library !== undefined && { library }) });
+                if (hits === undefined) return fail('invalid-argument', 'This owner is the library: search its parts without library', { argument: 'library' });
                 return succeed({ hits });
             }
         },

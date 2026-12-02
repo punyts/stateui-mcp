@@ -43,6 +43,8 @@ import { WriteLocale } from '../application/use-cases/WriteLocale.js';
 import { WriteNodes } from '../application/use-cases/WriteNodes.js';
 import { WritePart } from '../application/use-cases/WritePart.js';
 import { ApplyLens, ReadComposed, ReleasePart, SearchParts, WriteLibraryPart } from '../application/use-cases/LibraryParts.js';
+import { TakeLibraryPart } from '../application/use-cases/TakeLibraryPart.js';
+import type { LibraryAccess } from '../application/use-cases/TakeLibraryPart.js';
 import { WritePersonData } from '../application/use-cases/WritePersonData.js';
 import type { UsageSource } from '../application/UsageIndex.js';
 import { msSince } from '../infrastructure/msSince.js';
@@ -71,6 +73,8 @@ export interface UiBuilderPorts {
     readonly removeApp?: (appId: string) => Promise<void>;
     /** Ranks the library by meaning when a catalog search is weak; none: keywords only */
     readonly meanings?: CatalogMeanings;
+    /** The library's released parts, which the owner links and copies; none for the library itself */
+    readonly library?: LibraryAccess;
 }
 
 /** What the use cases need besides ports: the clock, ids and the reporter */
@@ -98,6 +102,7 @@ export interface UiBuilderUseCases {
     readonly applyLens: ApplyLens;
     readonly releasePart: ReleasePart;
     readonly searchParts: SearchParts;
+    readonly takeLibraryPart: TakeLibraryPart;
     readonly readComposed: ReadComposed;
     readonly writeLogic: WriteLogic;
     readonly writeComposed: WriteComposed;
@@ -130,6 +135,7 @@ export function createUiBuilderUseCases(ports: UiBuilderPorts, options: UiBuilde
     const { now, newId, report } = options;
     const runCommand = new RunCommand(catalog, previewLog, now, newId, report);
     const writePart = new WritePart(parts, parts, validator, report);
+    const releasePart = new ReleasePart(parts, writePart, report);
     return reportedUseCases({
         searchComponents: new SearchComponents(catalog, parts, ports.meanings),
         searchPatterns: new SearchPatterns(patterns, parts, ports.meanings),
@@ -143,8 +149,9 @@ export function createUiBuilderUseCases(ports: UiBuilderPorts, options: UiBuilde
         writeModel: new WriteModel(parts, parts, writePart, report),
         writeLibraryPart: new WriteLibraryPart(parts, writePart, report),
         applyLens: new ApplyLens(parts, report),
-        releasePart: new ReleasePart(parts, writePart, report),
-        searchParts: new SearchParts(parts),
+        releasePart,
+        searchParts: new SearchParts(parts, ports.library?.releases),
+        takeLibraryPart: new TakeLibraryPart(parts, writePart, releasePart, ports.library, report),
         readComposed: new ReadComposed(parts, report),
         writeLogic: new WriteLogic(parts, validator, writePart, report),
         writeComposed: new WriteComposed(parts, writePart, catalog, report),

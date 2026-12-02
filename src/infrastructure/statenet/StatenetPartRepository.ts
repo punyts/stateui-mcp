@@ -29,7 +29,10 @@ import { OWNER_IDS, PART_KEYS, partStateAddress } from '../../domain/StateAddres
 import type { OwnerNames } from '../../domain/StateAddress.js';
 import { SeedPartError, starterId } from '../../domain/starterId.js';
 import type { SeedInstallOptions } from '../../domain/starterId.js';
+import { LINKED_PART_PROBLEM, partLinkOf } from '../../domain/partLink.js';
+import { releasedBodyOf } from '../../domain/releasedBody.js';
 import { partInputProblem } from '../../domain/UiPart.js';
+import type { LinkedReleases, ReleasedBodies } from '../../application/ports/ReleasedBodies.js';
 import type { UiPart, UiPartBodies } from '../../domain/UiPart.js';
 import type { PartNamespaces } from './PartNamespaces.js';
 import { STALE_PART } from './PartNamespaces.js';
@@ -72,6 +75,10 @@ export interface StatenetPartRepositoryOptions {
      * is ordered, since the dataset's authority checks synchronously and refuses a model it has not read
      */
     readonly models?: ModelReads;
+    /** Where the owner's released bodies are kept, read by `released` */
+    readonly releases?: ReleasedBodies;
+    /** Reads the library release a linked part follows; without it a link reads as its stored body */
+    readonly links?: LinkedReleases;
 }
 
 /** What the part store needs of the datasets' models */
@@ -141,7 +148,7 @@ export class StatenetPartRepository implements UiPartRepository {
         const revision = revisionOf(outcome, authority);
         await this.saved(authority, revision);
         report(STORAGE_CATEGORY, 'Part created', { kind: input.kind, id: header.id, revision });
-        return { kind: 'created', part: { id: header.id, kind: input.kind, name: input.name, revision, body: input.body, createdAt: now, updatedAt: now } };
+        return { kind: 'created', part: await this.withLink({ id: header.id, kind: input.kind, name: input.name, revision, body: input.body, createdAt: now, updatedAt: now }) };
     }
 
     async createAll(inputs: readonly CreateUiPartInput<PartKind>[]): Promise<CreateUiPartsResult> {
@@ -187,7 +194,7 @@ export class StatenetPartRepository implements UiPartRepository {
         const parts: UiPart[] = [];
         for (const { input, header, address } of made) {
             const revision = (await this.node.authority(address)).revision();
-            parts.push({ id: header.id, kind: input.kind, name: input.name, revision, body: input.body, createdAt: now, updatedAt: now } as UiPart);
+            parts.push(await this.withLink({ id: header.id, kind: input.kind, name: input.name, revision, body: input.body, createdAt: now, updatedAt: now } as UiPart));
         }
         report(STORAGE_CATEGORY, 'Parts created together', { count: parts.length });
         return { kind: 'created', parts };
@@ -199,15 +206,13 @@ export class StatenetPartRepository implements UiPartRepository {
         return this.partOf(kind, name, authority);
     }
 
-    async bodyAt<K extends PartKind>(kind: K, name: string, revision: number): Promise<UiPartBodies[K] | undefined> {
-        if (partInputProblem(kind, name, {}) !== undefined) return undefined;
-        const authority = await this.node.authority(this.address(kind, name));
-        if (authority.revision() === revision) return (await this.partOf(kind, name, authority))?.body;
-        // each write of a part replaces its namespace's state, so the change at a revision is the whole part then
-        const change = authority.changesSince(revision - 1)?.find((entry) => entry.revision === revision);
-        if (change === undefined || change.path !== '$' || change.op !== 'replace' || typeof change.value !== 'object' || change.value === null) return undefined;
-        const header = partHeaderOf(change.value);
-        return header === undefined || header.kind !== kind ? undefined : (partBodyOf(kind, change.value as JsonObject) as unknown as UiPartBodies[K]);
+    async released<K extends PartKind>(kind: K, id: string, version: string): Promise<UiPartBodies[K] | undefined> {
+        const releases = this.options.releases;
+        if (releases === undefined) return undefined;
+        // the node may still be keeping a release that just landed
+        await this.namespaces.settled();
+        const [found] = await releases.bodies(this.ownerId, [{ kind, id, version }]);
+        return found === undefined ? undefined : (found.body as unknown as UiPartBodies[K]);
     }
 
     async findById<K extends PartKind>(kind: K, id: string): Promise<UiPart<K> | undefined> {
@@ -287,6 +292,12 @@ export class StatenetPartRepository implements UiPartRepository {
             throw error instanceof SeedReleaseError ? new SeedPartError(error.message) : error;
         });
         if (installed.result === 'present') forget();
+        // every release of the seed is kept, those that landed before the store kept releases too
+        await this.namespaces.keepReleases(seed.flatMap((namespace) => {
+            const header = partHeaderOf(namespace.state) as PartHeader;
+            const released = releasedBodyOf(header.kind, header.id, namespace.path.split('/')[1] as string, partBodyOf(header.kind, namespace.state as JsonObject));
+            return released === undefined ? [] : [released];
+        }));
         await this.namespaces.settled();
         return installed;
     }
@@ -327,11 +338,13 @@ export class StatenetPartRepository implements UiPartRepository {
             const found = partHeaderOf(authority.state());
             if (found === undefined || found.kind !== rewrite.kind) return { kind: 'conflict', part: { kind: rewrite.kind, name: rewrite.name }, currentRevision: 0 };
             if (authority.revision() !== rewrite.expectedRevision) return { kind: 'conflict', part: { kind: rewrite.kind, name: rewrite.name }, currentRevision: authority.revision() };
+            // a linked part's stored body is its link: a rewrite would write the release over it
+            if (partLinkOf(partBodyOf(found.kind, authority.state() as JsonObject)) !== undefined) return { kind: 'invalid', reason: LINKED_PART_PROBLEM };
             read.push({ rewrite, address, header: found, revision: authority.revision() });
         }
         const own = read.find((entry) => entry.address === source);
-        // the body keeps its `@version` but the revision it was released at, which names the old namespace's history
-        const moved = withoutReleaseRevision(own === undefined ? partBodyOf(kind, renamed.state() as JsonObject) : (own.rewrite.body as JsonObject));
+        // the body keeps its `@version`: its released bodies are kept by the part's id, which the rename keeps
+        const moved = own === undefined ? partBodyOf(kind, renamed.state() as JsonObject) : (own.rewrite.body as JsonObject);
         // every change is built before any is ordered: the target first and the emptied source last
         const steps: BatchStep[] = [{ address: target, read: targetAuthority.revision(), empty: source !== target, state: partState(header, moved) }];
         for (const entry of read) {
@@ -476,7 +489,21 @@ export class StatenetPartRepository implements UiPartRepository {
         const entry = (await this.namespaces.index()).get(header.id);
         const updatedAt = entry === undefined ? createdAt : new Date(entry.updatedAt);
         if (isReported(STORAGE_CATEGORY)) report(STORAGE_CATEGORY, 'Part read', { kind, id: header.id, revision: authority.revision() });
-        return { id: header.id, kind, name, revision: authority.revision(), body: partBodyOf(kind, state) as unknown as UiPartBodies[K], createdAt, updatedAt };
+        return this.withLink({ id: header.id, kind, name, revision: authority.revision(), body: partBodyOf(kind, state) as unknown as UiPartBodies[K], createdAt, updatedAt });
+    }
+
+    /**
+     * A part as readers see it: a linked part's body is the library release it reads now, with that release's
+     * `@version` at the link's own revision, so assembly, checks and search read an ordinary part; a link with no
+     * release in its range keeps its stored body
+     */
+    private async withLink<K extends PartKind>(part: UiPart<K>): Promise<UiPart<K>> {
+        const link = partLinkOf(part.body);
+        if (link === undefined) return part;
+        const found = await this.options.links?.resolve(part.kind, link);
+        if (found === undefined) return { ...part, link: { name: link.name, range: link.range } };
+        const stamp: JsonObject = { version: found.version, hash: found.hash, ...(found.base !== undefined && { base: found.base }), revision: part.revision };
+        return { ...part, body: { ...found.body, [VERSION_KEY]: stamp } as unknown as UiPartBodies[K], link: { name: link.name, range: link.range, version: found.version } };
     }
 }
 
@@ -488,12 +515,4 @@ function revisionOf(outcome: WriteOutcome, authority: Authority): number {
 /** The reserved key in a body, which only the namespace's own header may use */
 function keyProblem(body: unknown): string | undefined {
     return typeof body === 'object' && body !== null && PART_KEY in body ? PART_KEY_PROBLEM : undefined;
-}
-
-/** A body with the `revision` of its `@version` dropped: a renamed part's namespace starts a history of its own */
-function withoutReleaseRevision(body: JsonObject): JsonObject {
-    const version = body['@version'];
-    if (typeof version !== 'object' || version === null || Array.isArray(version) || !('revision' in version)) return body;
-    const { revision: _revision, ...kept } = version;
-    return { ...body, '@version': kept };
 }

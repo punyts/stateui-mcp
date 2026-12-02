@@ -8,6 +8,7 @@ import { partReferences } from '../../domain/partReferences.js';
 import { loadPartSource } from '../partSource.js';
 import type { UiAppValidator } from '../ports/UiAppValidator.js';
 import type { UiPartRepository } from '../ports/UiPartRepository.js';
+import type { UiPartLink } from '../../domain/UiPart.js';
 import type { UseCaseReport } from '../ports/UseCaseReport.js';
 
 interface ReadOptions {
@@ -40,6 +41,8 @@ export type GetPartResult =
           readonly value: JsonValue;
           readonly resolved: boolean;
           readonly note?: string;
+          /** A linked part: the library part it follows, its range and the release read */
+          readonly link?: UiPartLink;
       }
     /** `nearest`: the names closest to the one asked for: of the kind, the app's screens, or the apps when `missingApp` (a screen's app) is set */
     | { readonly kind: 'not-found'; readonly nearest: readonly string[]; readonly missingApp?: string }
@@ -77,6 +80,7 @@ export class GetPart {
         let id: string;
         let revision: number;
         let body: JsonValue;
+        let link: UiPartLink | undefined;
         if (input.kind === 'screens') {
             const app = await this.parts.findByName('apps', input.app);
             if (app === undefined) return { kind: 'not-found', missingApp: input.app, nearest: nearestNames(input.app, (await this.parts.list('apps')).map((part) => part.name)) };
@@ -88,6 +92,7 @@ export class GetPart {
             const part = await this.parts.findByName(input.kind, input.name);
             if (part === undefined) return { kind: 'not-found', nearest: nearestNames(input.name, (await this.parts.list(input.kind)).map((summary) => summary.name)) };
             ({ id, revision } = part);
+            link = part.link;
             body = part.body as unknown as JsonValue;
             if (input.resolved === true && input.kind === 'apps') {
                 const app = part.body as Parameters<UiAppValidator['assembleApp']>[0];
@@ -99,6 +104,6 @@ export class GetPart {
         if (!found.found) return { kind: 'missing-path', path: input.path ?? '', missingAt: parsed.path.slice(0, found.missingAt + 1).join('.') };
         const value = depth !== undefined && isJsonObject(found.value) ? limitNodeDepth(found.value, depth) : found.value;
         const resolved = input.resolved === true;
-        return { kind: 'found', id, revision, path: input.path ?? '', value, resolved, ...(resolved && { note: ASSEMBLED_READ_NOTE }) };
+        return { kind: 'found', id, revision, path: input.path ?? '', value, resolved, ...(resolved && { note: ASSEMBLED_READ_NOTE }), ...(link !== undefined && { link }) };
     }
 }

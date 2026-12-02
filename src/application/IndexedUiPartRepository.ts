@@ -121,8 +121,8 @@ export class IndexedUiPartRepository implements UiPartRepository {
         return this.inner.list(kind);
     }
 
-    bodyAt<K extends PartKind>(kind: K, name: string, revision: number): Promise<UiPartBodies[K] | undefined> {
-        return this.inner.bodyAt(kind, name, revision);
+    released<K extends PartKind>(kind: K, id: string, version: string): Promise<UiPartBodies[K] | undefined> {
+        return this.inner.released(kind, id, version);
     }
 
     async write<K extends PartKind>(kind: K, name: string, body: UiPartBodies[K], expectedRevision: number): Promise<UiPartWriteResult> {

@@ -28,6 +28,19 @@ export interface UiPart<K extends PartKind = PartKind> {
     readonly body: UiPartBodies[K];
     readonly createdAt: Date;
     readonly updatedAt: Date;
+    /**
+     * Set when the part links a library release (docs/design/statenet-library.md, "Library reading across owners"): its
+     * body is that release's, read-only. `version` is the release read, absent when none is in the range
+     */
+    readonly link?: UiPartLink;
+}
+
+/** What a linked part follows, and the release it reads now */
+export interface UiPartLink {
+    /** The library part's name */
+    readonly name: string;
+    readonly range: string;
+    readonly version?: string;
 }
 
 /** True for one of `PART_KINDS` */

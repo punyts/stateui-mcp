@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { createAuthorityUpstream, createMemoryOwnershipStore, createRelay } from '@punyts/state-sync/authority';
 import type { Access, Authority, EpochStorage, GrantContext, OwnerNode, RequestOptions, Upstream } from '@punyts/state-sync/authority';
 import type { TokenDevice } from '@punyts/state-sync';
-import { createFileEpochStorage, createLocalNode, createLocalOwnershipStore } from '@punyts/statenet';
+import { createFileEpochStorage, createLocalNode, createLocalOwnershipStore, SEED_OWNERS } from '@punyts/statenet';
 import type { LocalNode } from '@punyts/statenet';
 import type { InstancePlacement } from '../application/ports/InstancePlacement.js';
 import type { CatalogMeanings } from '../application/ports/CatalogMeanings.js';
@@ -32,6 +32,10 @@ import { FileUiInstanceRepository } from '../infrastructure/storage/FileUiInstan
 import { DatasetNamespaces } from '../infrastructure/sync/DatasetNamespaces.js';
 import { StreamAdmissions } from '../infrastructure/sync/streamGuard.js';
 import { PartNamespaces } from '../infrastructure/statenet/PartNamespaces.js';
+import { FileReleasedBodies } from '../infrastructure/storage/releasedBodyStores.js';
+import { LIBRARY_ADDRESS_OWNER, LibraryReleases } from '../application/LibraryReleases.js';
+import type { ReleasedBodies } from '../application/ports/ReleasedBodies.js';
+import { LIBRARY_OWNER_ID } from './seeds.js';
 import { partNodeOf } from '../infrastructure/statenet/partNode.js';
 import { StatenetPartRepository } from '../infrastructure/statenet/StatenetPartRepository.js';
 import { PartFolders } from '../infrastructure/storage/PartFolders.js';
@@ -247,6 +251,11 @@ export interface ServicesStorage {
     readonly errorLog: UiErrorLog;
     readonly appFolders: AppFolderStore;
     /**
+     * The bodies of released versions, of this owner and of the seed owners beside it (docs/design/statenet-library.md,
+     * "Released bodies"): the library's are read by every other owner
+     */
+    readonly releases: ReleasedBodies;
+    /**
      * Removes every person's stored instance of an app (the people it was shared with, an org's members), called while
      * the app's instances are stopped as it is deleted. File storage keeps no other person's instance by app, so it has none
      */
@@ -264,7 +273,8 @@ function fileStorage(dataDir: string, ownerId: string, now: () => Date, appStore
         // every JSON file of the data folder: parts, datasets, instances and their logs, more than holds a record, never less
         streams: { store: createFileStreamStore(join(dataDir, 'streams')), states: () => jsonStatesUnder(dataDir, ['streams']) },
         errorLog: new FileUiErrorLog(folders, lock, appStored),
-        appFolders: new FsAppFolderStore(folders, lock)
+        appFolders: new FsAppFolderStore(folders, lock),
+        releases: new FileReleasedBodies(join(dataDir, 'releases'))
     };
 }
 
@@ -290,7 +300,9 @@ export function createServices(options: ServicesOptions): Services {
      * by the owner's node, and the index the node derives from them. A dataset is the part with its records, checked
      * against its model by its authority (docs/design/statenet-requests.md, R3a, R3b)
      */
-    const partNamespaces = new PartNamespaces(storage.namespaces, ownerId, owners, now);
+    const partNamespaces = new PartNamespaces(storage.namespaces, ownerId, owners, now, storage.releases);
+    // every owner but the library reads the library's releases: links resolve to them, and ui_version takes them
+    const libraryReleases = ownerId === LIBRARY_OWNER_ID ? undefined : new LibraryReleases(storage.releases, LIBRARY_OWNER_ID);
     const models = new DatasetModels({ findByName: (kind, name) => (partStore as StatenetPartRepository).findByName(kind, name) });
     const access = options.datasetAccess;
     // the records the upload edge writes, let through by the stream guards of instances and datasets
@@ -336,7 +348,7 @@ export function createServices(options: ServicesOptions): Services {
     const partNode = partNodeOf(statenet.node, (agent) => statenet.device(ownerName, agent), ownerName, options.agent);
     partNamespaces.use(partNode);
     datasetNamespaces.use(partNode);
-    partStore = new StatenetPartRepository(partNode, partNamespaces, ownerId, { newId: randomUUID, now, owners, models });
+    partStore = new StatenetPartRepository(partNode, partNamespaces, ownerId, { newId: randomUUID, now, owners, models, releases: storage.releases, ...(libraryReleases !== undefined && { links: libraryReleases }) });
     const parts = new IndexedUiPartRepository(partStore, partStore);
     models.watch((listener) => parts.onChange(listener));
     /** A session with a dataset's namespace, here or tunnelled to the server that holds it */
@@ -411,7 +423,7 @@ export function createServices(options: ServicesOptions): Services {
     instanceRelease = (address) => instanceStates.release(address);
     const previewLog = new LivePreviewLog(hub, storage.errorLog, async (appId) => (await parts.findById('apps', appId)) !== undefined);
     const useCases = createUiBuilderUseCases(
-        { parts, instances: instancesOf(testPersonOf(ownerId)), ownInstances: instances, instanceStates, validator, previewLog, catalog, patterns, appFolders: storage.appFolders, ...(storage.removeApp !== undefined && { removeApp: (appId: string) => (storage.removeApp as (id: string) => Promise<void>).call(storage, appId) }), ...(options.catalogMeanings !== undefined && { meanings: options.catalogMeanings }) },
+        { parts, instances: instancesOf(testPersonOf(ownerId)), ownInstances: instances, instanceStates, validator, previewLog, catalog, patterns, appFolders: storage.appFolders, ...(storage.removeApp !== undefined && { removeApp: (appId: string) => (storage.removeApp as (id: string) => Promise<void>).call(storage, appId) }), ...(options.catalogMeanings !== undefined && { meanings: options.catalogMeanings }), ...(libraryReleases !== undefined && { library: { releases: libraryReleases, addressOwners: [LIBRARY_ADDRESS_OWNER, SEED_OWNERS.library, owners.of(LIBRARY_OWNER_ID)], ownerName: owners.of(ownerId) } }) },
         { now, newId: randomUUID, report: options.report }
     );
     const viewPage = options.viewPage ?? ((appId: string) => `${options.origin()}/apps/${appId}`);
@@ -470,6 +482,7 @@ export function createServices(options: ServicesOptions): Services {
                     ownerId: seedOwnerId,
                     owners,
                     storage: storage.namespaces,
+                    releases: storage.releases,
                     now,
                     ...(namespaceEpochs !== undefined && { ownership: createLocalOwnershipStore(namespaceEpochs) })
                 });

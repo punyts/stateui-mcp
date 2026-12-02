@@ -11,6 +11,8 @@ import { partNodeOf } from '../infrastructure/statenet/partNode.js';
 import { StatenetPartRepository } from '../infrastructure/statenet/StatenetPartRepository.js';
 import { DatasetModels } from '../infrastructure/sync/DatasetModels.js';
 import { DatasetNamespaces } from '../infrastructure/sync/DatasetNamespaces.js';
+import { MemoryReleasedBodies } from '../infrastructure/storage/releasedBodyStores.js';
+import type { ReleasedBodies } from '../application/ports/ReleasedBodies.js';
 
 export interface StatenetPartsOptions {
     readonly ownerId?: string;
@@ -26,6 +28,8 @@ export interface StatenetPartsOptions {
     readonly requests?: RequestOptions;
     /** The agent acting at the moment, the actor of the part writes; the owner acts while it answers undefined */
     readonly agent?: () => string | undefined;
+    /** Where the owner's released bodies are kept; in memory by default */
+    readonly releases?: ReleasedBodies;
 }
 
 /**
@@ -48,7 +52,8 @@ export function createStatenetParts(options: StatenetPartsOptions = {}): Statene
     const owners = options.owners ?? OWNER_IDS;
     const storage = options.storage ?? createMemoryEpochStorage();
     const now = options.now ?? (() => new Date());
-    const namespaces = new PartNamespaces(storage, ownerId, owners, now);
+    const releases = options.releases ?? new MemoryReleasedBodies();
+    const namespaces = new PartNamespaces(storage, ownerId, owners, now, releases);
     let parts: StatenetPartRepository | undefined;
     const models = new DatasetModels({ findByName: (kind, name) => (parts as StatenetPartRepository).findByName(kind, name) });
     const datasets = new DatasetNamespaces(storage, ownerId, {
@@ -72,7 +77,7 @@ export function createStatenetParts(options: StatenetPartsOptions = {}): Statene
     const node = partNodeOf(local.node, (agent) => local.device(owner, agent), owner, options.agent);
     namespaces.use(node);
     datasets.use(node);
-    parts = new StatenetPartRepository(node, namespaces, ownerId, { newId: options.newId ?? randomUUID, now, owners, models });
+    parts = new StatenetPartRepository(node, namespaces, ownerId, { newId: options.newId ?? randomUUID, now, owners, models, releases });
     return {
         parts,
         namespaces,

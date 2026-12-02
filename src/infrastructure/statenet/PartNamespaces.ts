@@ -4,13 +4,18 @@ import { createAuthority } from '@punyts/state-sync/authority';
 import type { Authority, EpochStorage } from '@punyts/state-sync/authority';
 import type { Change, JsonValue as SyncValue } from '@punyts/state-sync';
 import type { PartNode } from '../../application/ports/PartNode.js';
-import { PART_KEY, partHeaderOf, partIndexOf, partIndexState } from '../../domain/PartNamespace.js';
+import { VERSION_KEY } from '@punyts/stateui-app/core';
+import type { ReleasedBodies, ReleasedBody } from '../../application/ports/ReleasedBodies.js';
+import { isJsonObject } from '../../domain/JsonValue.js';
+import type { JsonObject } from '../../domain/JsonValue.js';
+import { PART_KEY, partBodyOf, partHeaderOf, partIndexOf, partIndexState } from '../../domain/PartNamespace.js';
 import type { PartHeader, PartIndexEntry } from '../../domain/PartNamespace.js';
+import { releasedBodyOf } from '../../domain/releasedBody.js';
 import { isPartAddress, OWNER_IDS, PART_KEYS, parseAddress, partIndexAddress } from '../../domain/StateAddress.js';
 import type { OwnerNames } from '../../domain/StateAddress.js';
 import { syncNamespaceOf } from '../sync/DatasetNamespaces.js';
 
-/** How many changes a part's namespace keeps: a release finds the body it was made at among them */
+/** How many changes a part's namespace keeps, for sync; a released body is kept apart, by version (`ReleasedBodies`) */
 export const PART_LOG_LENGTH = 50;
 
 /** The reason a part's authority refuses a replace made from a revision that moved on */
@@ -28,6 +33,9 @@ const STALE_INDEX = 'the part index changed since it was read';
 /** The category of the index's reports: an entry derived again, a derive retried or given up, the index rebuilt */
 const INDEX_CATEGORY = 'stateui-mcp.index';
 
+/** The category of the released bodies' reports: releases not kept */
+const RELEASE_CATEGORY = 'stateui-mcp.releases';
+
 /** How long a failed derive waits before each next try */
 const RETRY_MS = [50, 250, 1_000, 4_000];
 
@@ -41,7 +49,9 @@ export type PartStorage = EpochStorage & { addresses?(prefix: string): Promise<r
  * `DatasetNamespaces`', given the same handlers here (`attach`). A part's authority refuses a replace made from a
  * revision that moved on (`STALE_PART`) and any change of its `@part` (`PART_HEADER_FIXED`). The index refuses every
  * change but this node's own derived ones (`INDEX_DERIVED`), each a compare-and-set of one entry, so an older derive
- * never overwrites a newer entry; it is rebuilt from the stored parts before its first read
+ * never overwrites a newer entry; it is rebuilt from the stored parts before its first read. With `releases`, a part whose
+ * state is a release (`@version` with the hash of its content) has its body kept under that version as it lands
+ * (docs/design/statenet-library.md, "Released bodies")
  */
 export class PartNamespaces {
     private readonly authorities = new Map<string, Promise<Authority>>();
@@ -53,12 +63,18 @@ export class PartNamespaces {
     private closed = false;
     private readonly owners: OwnerNames;
     private node: PartNode | undefined;
+    /** The versions kept by this node, `<kind>/<id>/<version>`, so a part's later changes do not keep one again */
+    private readonly kept = new Set<string>();
+    /** Released bodies waiting for the next keep, and whether one is chained */
+    private readonly toKeep: ReleasedBody[] = [];
+    private keeping = false;
 
     constructor(
         private readonly store: PartStorage,
         private readonly ownerId: string,
         owners: OwnerNames = OWNER_IDS,
-        private readonly now: () => Date = () => new Date()
+        private readonly now: () => Date = () => new Date(),
+        private readonly releases?: ReleasedBodies
     ) {
         this.owners = owners;
     }
@@ -112,7 +128,9 @@ export class PartNamespaces {
             return headerProblem(change, get(`$.${PART_KEY}`)) === undefined ? undefined : { result: 'reject', reason: PART_HEADER_FIXED };
         });
         // changes that land together are derived once, from the state after them
-        authority.onChanges(() => {
+        authority.onChanges((changes) => {
+            // a release always writes `@version`: the state is checked only after a change that could have
+            if (changes.some((change) => change.path === '$' || change.path.startsWith(`$.${VERSION_KEY}`))) this.keepRelease(address, authority.state() as JsonObject);
             if (this.pending.has(address)) return;
             this.pending.add(address);
             this.deriving = this.deriving
@@ -124,7 +142,45 @@ export class PartNamespaces {
         });
     }
 
-    /** Resolves when the index caught up with every part change made so far */
+    /**
+     * Keeps the released bodies given (a seed's, installed as one batch) after the part changes made so far, so
+     * `settled` waits for them too; the releases that land together are kept in one call
+     */
+    keepReleases(bodies: readonly ReleasedBody[]): Promise<void> {
+        const releases = this.releases;
+        if (releases === undefined) return this.deriving;
+        for (const body of bodies) {
+            if (this.kept.has(keptKey(body))) continue;
+            this.kept.add(keptKey(body));
+            this.toKeep.push(body);
+        }
+        if (this.toKeep.length === 0 || this.keeping) return this.deriving;
+        this.keeping = true;
+        this.deriving = this.deriving.then(() => {
+            this.keeping = false;
+            const fresh = this.toKeep.splice(0);
+            return releases.keep(this.ownerId, fresh).catch((error: unknown) => {
+                for (const body of fresh) this.kept.delete(keptKey(body));
+                report(RELEASE_CATEGORY, 'Released bodies not kept', { count: fresh.length, error: error instanceof Error ? error.name : typeof error });
+            });
+        });
+        return this.deriving;
+    }
+
+    /** Keeps the body of a part whose state is a release, unless this node kept that version already */
+    private keepRelease(address: string, state: JsonObject): void {
+        if (this.releases === undefined) return;
+        const header = partHeaderOf(state);
+        const name = parseAddress(address)?.key;
+        if (header === undefined || name === undefined) return;
+        const stamp = state[VERSION_KEY];
+        // a part edited since its release keeps that release's `@version`: one kept here is not hashed again
+        if (!isJsonObject(stamp) || typeof stamp['version'] !== 'string' || this.kept.has(`${header.kind}/${header.id}/${stamp['version']}`)) return;
+        const released = releasedBodyOf(header.kind, header.id, name, partBodyOf(header.kind, state));
+        if (released !== undefined) void this.keepReleases([released]);
+    }
+
+    /** Resolves when the index caught up with every part change made so far, and the released bodies are kept */
     settled(): Promise<void> {
         return this.deriving;
     }
@@ -287,6 +343,10 @@ export class PartNamespaces {
         }
         report(INDEX_CATEGORY, 'Part index rebuilt', { parts: found.size, changed });
     }
+}
+
+function keptKey(body: ReleasedBody): string {
+    return `${body.kind}/${body.id}/${body.version}`;
 }
 
 /** Why a change would alter a part's `@part`, given the stored one; undefined when it keeps it */

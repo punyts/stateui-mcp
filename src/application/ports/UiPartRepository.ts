@@ -109,10 +109,10 @@ export interface UiPartRepository {
     findByName<K extends PartKind>(kind: K, name: string): Promise<UiPart<K> | undefined>;
     findById<K extends PartKind>(kind: K, id: string): Promise<UiPart<K> | undefined>;
     /**
-     * The body the part had at a revision, read from its history (a release diffs against the body it released);
-     * undefined when the history no longer has that revision
+     * The content a part had at a version it was released at, by its id, so a rename keeps it (a release diffs against
+     * the body it released); undefined when that version was never kept
      */
-    bodyAt<K extends PartKind>(kind: K, name: string, revision: number): Promise<UiPartBodies[K] | undefined>;
+    released<K extends PartKind>(kind: K, id: string, version: string): Promise<UiPartBodies[K] | undefined>;
     /** The parts of a kind by name, in name order */
     list(kind: PartKind): Promise<readonly UiPartSummary[]>;
     write<K extends PartKind>(kind: K, name: string, body: UiPartBodies[K], expectedRevision: number): Promise<UiPartWriteResult>;

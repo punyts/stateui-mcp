@@ -79,6 +79,8 @@ export type {
 } from './application/ports/UiPartRepository.js';
 export type { InstanceDiff, InstanceRead, InstanceWriteFence, PersonDataset, UiInstanceRepository, WholeInstance } from './application/ports/UiInstanceRepository.js';
 export type { InstancePlacement } from './application/ports/InstancePlacement.js';
+export type { ReleasedBodies, ReleasedBody, ReleasedEntry, ReleasedFilter, ReleasedRef } from './application/ports/ReleasedBodies.js';
+export { MemoryReleasedBodies } from './infrastructure/storage/releasedBodyStores.js';
 export type { AppFolderStore } from './application/ports/AppFolderStore.js';
 export type { UiErrorLog } from './application/ports/UiErrorLog.js';
 export type { UiViewLoad } from './application/ports/UiPreviewLog.js';

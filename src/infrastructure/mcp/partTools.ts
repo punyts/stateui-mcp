@@ -136,7 +136,8 @@ export function createPartTools(
                             path: result.path,
                             value: result.value,
                             resolved: result.resolved,
-                            ...(result.note !== undefined && { note: result.note })
+                            ...(result.note !== undefined && { note: result.note }),
+                            ...(result.link !== undefined && { link: result.link })
                         });
                     case 'not-found':
                         return notFound(kind, name, result.nearest, target.app, result.missingApp);
