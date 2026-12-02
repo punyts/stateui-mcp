@@ -1,7 +1,7 @@
 import { addListener, createReporter, removeListener, setCategories } from '@punyts/core';
 import type { ListenerFn, Reporter } from '@punyts/core';
 
-/** The categories `PUNYTS_REPORT` names, a comma-separated list such as `stateui-mcp.*,stateui-app.*`; none when unset */
+/** The categories `PUNYTS_REPORT` names, a comma-separated list such as `statenet.*,stateui-app.*`; none when unset */
 export function reportCategories(env: Readonly<Record<string, string | undefined>> = process.env): string[] {
     return (env['PUNYTS_REPORT'] ?? '')
         .split(',')
@@ -21,7 +21,7 @@ export function createStderrReporter(categories: string[] = ['info', 'warning', 
 }
 
 /**
- * Listens to `@punyts/core`'s default reporter, where the libraries and stateui-mcp's `stateui-mcp.*` areas report:
+ * Listens to `@punyts/core`'s default reporter, where the libraries and statenet's `statenet.*` areas report:
  * warnings, errors and the categories of `PUNYTS_REPORT` go to stderr in the line format of `createStderrReporter`.
  * Returns the function that stops listening
  */

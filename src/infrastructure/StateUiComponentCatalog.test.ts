@@ -1,12 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { toComponentView } from '../application/componentView.js';
+import { createStateUiAdapters, DEFAULT_ICON_LIMIT, hasSearchKeys, MAX_ICON_LIMIT, MAX_SEARCH_LIMIT, StateUiComponentCatalog, toComponentView, WEAK_SCORE_FLOOR } from '@punyts/statenet/stateui';
 import { InvalidSearchArgumentError } from '@punyts/statenet/stateui';
-import { createStateUiAdapters } from '../config/createStateUiAdapters.js';
-import { hasSearchKeys, loadCatalogFile, loadIconsFile } from './stateUiLibrary.js';
-import { DEFAULT_ICON_LIMIT, MAX_ICON_LIMIT, MAX_SEARCH_LIMIT, StateUiComponentCatalog, WEAK_SCORE_FLOOR } from './StateUiComponentCatalog.js';
+import { loadCatalogFile, loadIconsFile, loadStateUiLibrary } from './componentLibrary.js';
 
-const catalog = new StateUiComponentCatalog(loadCatalogFile(), loadIconsFile());
+const catalog = new StateUiComponentCatalog(loadCatalogFile(), loadIconsFile(), loadStateUiLibrary().iconNames);
 
 describe('StateUiComponentCatalog', () => {
     describe('list', () => {
@@ -167,7 +165,7 @@ describe('StateUiComponentCatalog', () => {
         });
 
         it('should give the validator and the catalog the same icon list', () => {
-            const adapters = createStateUiAdapters();
+            const adapters = createStateUiAdapters(loadStateUiLibrary());
 
             expect(adapters.catalog.iconPaths(['trash'])).toEqual(catalog.iconPaths(['trash']));
         });
@@ -338,7 +336,7 @@ describe('StateUiComponentCatalog shape components', () => {
         tokens: [{ path: 'bar.fill', group: 'bar', type: 'color', default: '{color.accent.base}' }]
     };
     const file = loadCatalogFile();
-    const withShape = new StateUiComponentCatalog({ ...file, components: [...file.components, SHAPE_ENTRY] }, loadIconsFile());
+    const withShape = new StateUiComponentCatalog({ ...file, components: [...file.components, SHAPE_ENTRY] }, loadIconsFile(), loadStateUiLibrary().iconNames);
 
     it('should give a shape entry with tier shape, its shape, events and tokens and no slots or commands', () => {
         const entry = withShape.get('chartBar');

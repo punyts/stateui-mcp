@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { InvalidSearchArgumentError } from '@punyts/statenet/stateui';
-import type { PatternEntry } from '../application/ports/PatternCatalog.js';
-import { StateUiPatternCatalog } from './StateUiPatternCatalog.js';
-import { loadCatalogFile } from './stateUiLibrary.js';
+import { InvalidSearchArgumentError, StateUiPatternCatalog } from '@punyts/statenet/stateui';
+import type { PatternEntry } from '@punyts/statenet/stateui';
+import { loadCatalogFile } from './componentLibrary.js';
 
 const TOP_NAV: PatternEntry = Object.freeze({
     name: 'top-nav',

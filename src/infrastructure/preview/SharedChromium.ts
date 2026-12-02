@@ -1,7 +1,6 @@
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { report } from '@punyts/core';
-import { msSince } from '../msSince.js';
-import { BrowserUnavailableError } from './BrowserPreview.js';
+import { BrowserUnavailableError, msSince } from '@punyts/statenet/stateui';
 
 const CATEGORY = 'preview';
 

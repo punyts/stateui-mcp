@@ -456,7 +456,7 @@ export function showcaseInputs(files = buildShowcase()) {
 }
 
 if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-    const { partsSeed } = await import('../dist/index.js');
+    const { partsSeed } = await import('@punyts/statenet/stateui');
     const { SEED_OWNERS, seedDirOf, writeSeed } = await import('@punyts/statenet');
     const seed = await partsSeed(showcaseInputs(), BUILT_AT);
     await writeSeed(seedDirOf(SEED_OWNERS.showcase), seed, { streams: showcaseStreams() });

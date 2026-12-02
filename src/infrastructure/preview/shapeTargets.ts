@@ -5,7 +5,7 @@
  * copy) and `data-shape-kind` (its component). The page code of `BrowserPreview` takes the selectors made here
  */
 
-import type { InteractAction } from './BrowserPreview.js';
+import type { InteractAction } from '@punyts/statenet/stateui';
 
 /** The actions `ui_interact` takes on a shape; `drag` moves a draggable one (G1.10b) */
 export const SHAPE_ACTIONS: readonly InteractAction[] = ['click', 'press', 'hover', 'focus', 'key', 'drag'];

@@ -1,12 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { PatternCatalog, PatternEntry } from '../src/application/ports/PatternCatalog.js';
-import { CreateScreen } from '../src/application/use-cases/CreateScreen.js';
-import { createStateUiAdapters } from '../src/config/createStateUiAdapters.js';
+import { CreateScreen, createStateUiAdapters } from '@punyts/statenet/stateui';
+import type { PartKind, PatternCatalog, PatternEntry, UiPartBodies } from '@punyts/statenet/stateui';
 import { createStatenetParts } from '@punyts/statenet/stateui';
-import type { PartKind, UiPartBodies } from '@punyts/statenet/stateui';
-import { loadCatalogFile } from '../src/infrastructure/stateUiLibrary.js';
 import { call, inMemoryHarness, silentReport, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
+import { loadCatalogFile, loadStateUiLibrary } from '../src/infrastructure/componentLibrary.js';
 
 const CATALOG_PATTERNS = loadCatalogFile().patterns as readonly PatternEntry[];
 const SCREENS = CATALOG_PATTERNS.filter((pattern) => pattern.kind === 'screen');
@@ -223,7 +221,7 @@ describe('a copied pattern is ordinary nodes', () => {
         // Arrange
         const made = createStatenetParts();
         const parts = made.parts;
-        const { validator } = createStateUiAdapters();
+        const { validator } = createStateUiAdapters(loadStateUiLibrary());
         let tree: object = { component: 'panel', _title: 'First' };
         const patterns: PatternCatalog = {
             get: (name) => (name === 'note' ? ({ name, kind: 'screen', summary: 'A note', purposes: ['note'], tree, slots: {}, params: {} } as unknown as PatternEntry) : undefined),

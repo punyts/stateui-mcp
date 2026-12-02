@@ -1,10 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { IndexedUiPartRepository } from '@punyts/statenet/stateui';
+import { createStateUiAdapters, IndexedUiPartRepository, ValidatePartApp, WritePart } from '@punyts/statenet/stateui';
 import type { UiPartBodies } from '@punyts/statenet/stateui';
-import { ValidatePartApp } from '../application/use-cases/ValidateApp.js';
-import { WritePart } from '../application/use-cases/WritePart.js';
-import { InMemoryUiPartRepository } from '../testing/InMemoryUiPartRepository.js';
-import { createStateUiAdapters } from './createStateUiAdapters.js';
+import { InMemoryUiPartRepository } from '@punyts/statenet/stateui/testing';
+import { loadStateUiLibrary } from '../infrastructure/componentLibrary.js';
 
 function deepFreeze<T>(value: T): T {
     if (typeof value === 'object' && value !== null) {
@@ -14,7 +12,7 @@ function deepFreeze<T>(value: T): T {
     return value;
 }
 
-const { validator } = createStateUiAdapters();
+const { validator } = createStateUiAdapters(loadStateUiLibrary());
 const REPORT = Object.freeze({ info: (): void => undefined });
 
 const STORE_THEME = deepFreeze({ tokens: { color: { accent: { base: '#204080' } } } }) as unknown as UiPartBodies['themes'];

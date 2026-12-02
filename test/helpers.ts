@@ -5,14 +5,10 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServices } from '../src/config/createServices.js';
 import type { Services } from '../src/config/createServices.js';
-import { installStarters } from '../src/config/seeds.js';
-import { loadHostScript } from '../src/config/startServer.js';
-import { startHttpServer } from '../src/infrastructure/http/HttpServer.js';
-import type { HttpServerOptions } from '../src/infrastructure/http/HttpServer.js';
-import { loadChunk3d, loadRuntimeBundle } from '../src/infrastructure/http/runtimeBundle.js';
-import { loadCatalogFile } from '../src/infrastructure/stateUiLibrary.js';
+import { installStarters, loadChunk3d, loadHostScript, loadRuntimeBundle, type PreviewBrowser, startHttpServer } from '@punyts/statenet/stateui';
+import type { HttpServerOptions } from '@punyts/statenet/stateui';
 import { createStateUiMcpServer } from '../src/infrastructure/mcp/StateUiMcpServer.js';
-import type { PreviewBrowser } from '../src/infrastructure/preview/BrowserPreview.js';
+import { loadCatalogFile } from '../src/infrastructure/componentLibrary.js';
 
 /** A reporter that says nothing: tests read results, not logs */
 export const silentReport = { info: (): void => undefined };

@@ -1,10 +1,7 @@
-import type { UseCaseReport } from '@punyts/statenet/stateui';
-import { startHttpServer } from '../infrastructure/http/HttpServer.js';
-import type { RunningHttpServer } from '../infrastructure/http/HttpServer.js';
-import { loadRuntimeBundle } from '../infrastructure/http/runtimeBundle.js';
-import { loadCatalogFile } from '../infrastructure/stateUiLibrary.js';
+import { loadHostScript, loadRuntimeBundle, startHttpServer } from '@punyts/statenet/stateui';
+import type { RunningHttpServer, UseCaseReport } from '@punyts/statenet/stateui';
 import type { Services } from './createServices.js';
-import { loadHostScript } from './startServer.js';
+import { loadCatalogFile } from '../infrastructure/componentLibrary.js';
 
 /**
  * Starts the view pages of a set of services on a free loopback port, as stateui-mcp serves them: the app pages,

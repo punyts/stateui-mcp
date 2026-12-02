@@ -1,12 +1,11 @@
-import { testWire } from '../src/testing/syncWire.js';
+import { testWire } from '@punyts/statenet/stateui/testing';
+import { loadChunk3d, runtimeCsp } from '@punyts/statenet/stateui';
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { request as httpRequest } from 'node:http';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
-import { loadChunk3d } from '../src/infrastructure/http/runtimeBundle.js';
-import { runtimeCsp } from '../src/infrastructure/http/security.js';
 import { FORM_ROOT, call, createApp, httpHarness, noBrowser, rootOf, tempData } from './helpers.js';
 import type { HttpHarness, TempData } from './helpers.js';
 

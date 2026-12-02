@@ -21,8 +21,8 @@ beforeEach(async () => {
     data = await tempData();
     harness = await inMemoryHarness(data.dir);
     lines = [];
-    setCategories(['stateui-mcp.*']);
-    addListener((_timestamp, category, message, details) => lines.push({ category, message, details: details as Record<string, unknown> }), ['stateui-mcp.*']);
+    setCategories(['statenet.*']);
+    addListener((_timestamp, category, message, details) => lines.push({ category, message, details: details as Record<string, unknown> }), ['statenet.*']);
 });
 
 afterEach(async () => {
@@ -33,7 +33,7 @@ afterEach(async () => {
 });
 
 describe('reporting', () => {
-    it('should report tool calls, use cases, storage and views under stateui-mcp.*, with names and durations and no value', async () => {
+    it('should report tool calls, use cases, storage and views under statenet.*, with names and durations and no value', async () => {
         // Arrange
         const app = await createApp(harness.client, 'form');
 
@@ -45,14 +45,14 @@ describe('reporting', () => {
         // Assert
         expect(set.isError).toBe(false);
         expect(refused.isError).toBe(true);
-        const tools = lines.filter((line) => line.category === 'stateui-mcp.tool');
-        expect(tools).toContainEqual({ category: 'stateui-mcp.tool', message: 'Tool call', details: { tool: 'ui_app_create', ms: expect.any(Number), outcome: 'ok' } });
-        expect(tools).toContainEqual({ category: 'stateui-mcp.tool', message: 'Tool call', details: { tool: 'ui_state_set', ms: expect.any(Number), outcome: 'ok' } });
-        expect(tools).toContainEqual({ category: 'stateui-mcp.tool', message: 'Tool call', details: { tool: 'ui_get', ms: expect.any(Number), outcome: 'refused', code: refused.body['error'] } });
-        expect(lines).toContainEqual({ category: 'stateui-mcp.usecase', message: 'Use case run', details: { useCase: 'setPartState', ms: expect.any(Number), outcome: 'written' } });
-        expect(lines).toContainEqual({ category: 'stateui-mcp.storage', message: 'Part created', details: { kind: 'apps', id: app.id, revision: 1 } });
-        expect(lines).toContainEqual({ category: 'stateui-mcp.preview', message: 'View attached', details: { appId: app.id, viewId: 'view-1', viewKind: 'browser', views: 1 } });
-        expect(lines).toContainEqual({ category: 'stateui-mcp.preview', message: 'View detached', details: { appId: app.id, viewId: 'view-1', views: 0 } });
+        const tools = lines.filter((line) => line.category === 'statenet.tool');
+        expect(tools).toContainEqual({ category: 'statenet.tool', message: 'Tool call', details: { tool: 'ui_app_create', ms: expect.any(Number), outcome: 'ok' } });
+        expect(tools).toContainEqual({ category: 'statenet.tool', message: 'Tool call', details: { tool: 'ui_state_set', ms: expect.any(Number), outcome: 'ok' } });
+        expect(tools).toContainEqual({ category: 'statenet.tool', message: 'Tool call', details: { tool: 'ui_get', ms: expect.any(Number), outcome: 'refused', code: refused.body['error'] } });
+        expect(lines).toContainEqual({ category: 'statenet.usecase', message: 'Use case run', details: { useCase: 'setPartState', ms: expect.any(Number), outcome: 'written' } });
+        expect(lines).toContainEqual({ category: 'statenet.storage', message: 'Part created', details: { kind: 'apps', id: app.id, revision: 1 } });
+        expect(lines).toContainEqual({ category: 'statenet.preview', message: 'View attached', details: { appId: app.id, viewId: 'view-1', viewKind: 'browser', views: 1 } });
+        expect(lines).toContainEqual({ category: 'statenet.preview', message: 'View detached', details: { appId: app.id, viewId: 'view-1', views: 0 } });
         expect(JSON.stringify(lines)).not.toContain(SECRET);
     });
 
@@ -60,12 +60,12 @@ describe('reporting', () => {
         // Arrange
         clearListeners();
         const write = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
-        const stop = listenToLibraries({ PUNYTS_REPORT: ' stateui-mcp.tool , state-sync.* ' });
+        const stop = listenToLibraries({ PUNYTS_REPORT: ' statenet.tool , state-sync.* ' });
 
         // Act
-        report('stateui-mcp.tool', 'Tool call', { tool: 'ui_get', ms: 1.5, outcome: 'ok' });
+        report('statenet.tool', 'Tool call', { tool: 'ui_get', ms: 1.5, outcome: 'ok' });
         report('state-sync.client', 'Connected');
-        report('stateui-mcp.storage', 'Part read', { kind: 'apps' });
+        report('statenet.storage', 'Part read', { kind: 'apps' });
         report.warning('A library warning', { path: '$.app' });
         stop();
         report.warning('After stopping');
@@ -73,9 +73,9 @@ describe('reporting', () => {
         write.mockRestore();
 
         // Assert
-        expect(reportCategories({ PUNYTS_REPORT: ' stateui-mcp.tool , state-sync.* ' })).toEqual(['stateui-mcp.tool', 'state-sync.*']);
+        expect(reportCategories({ PUNYTS_REPORT: ' statenet.tool , state-sync.* ' })).toEqual(['statenet.tool', 'state-sync.*']);
         expect(written).toEqual([
-            '[stateui-mcp] stateui-mcp.tool Tool call {"tool":"ui_get","ms":1.5,"outcome":"ok"}\n',
+            '[stateui-mcp] statenet.tool Tool call {"tool":"ui_get","ms":1.5,"outcome":"ok"}\n',
             '[stateui-mcp] state-sync.client Connected\n',
             '[stateui-mcp] warning A library warning {"path":"$.app"}\n'
         ]);

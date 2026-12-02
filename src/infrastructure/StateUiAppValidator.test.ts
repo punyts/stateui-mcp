@@ -1,15 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import type { AppBlueprint, PartSource } from '@punyts/stateui-app/core';
-import { createStateUiAdapters } from '../config/createStateUiAdapters.js';
+import { createStateUiAdapters, StateUiAppValidator } from '@punyts/statenet/stateui';
+import type { CatalogFile, UiDocument } from '@punyts/statenet/stateui';
+import { SAMPLE_FORM_AND_LIST_APP } from '@punyts/statenet/stateui/testing';
 import { hostCatalog, parseShape } from '@punyts/stateui-app/core';
 import type { FunctionCode } from '@punyts/stateui-app/core';
-import { StateUiAppValidator } from './StateUiAppValidator.js';
-import type { CatalogFile } from './stateUiLibrary.js';
 import { MAX_DOCUMENT_BYTES, documentBytes, isValid } from '@punyts/statenet/stateui';
-import type { UiDocument } from '@punyts/statenet/stateui';
-import { SAMPLE_FORM_AND_LIST_APP } from '../testing/sampleFormAndListApp.fixture.js';
+import { loadStateUiLibrary, loadComponentOverlay } from './componentLibrary.js';
 
-const { validator } = createStateUiAdapters();
+const { validator } = createStateUiAdapters(loadStateUiLibrary());
 
 const NO_PARTS: PartSource = Object.freeze({});
 
@@ -33,7 +32,7 @@ function pair(error: { code: string; statePath?: string }): [string, string | un
 describe('StateUiAppValidator', () => {
     describe('functions', () => {
         const taxId = crypto.randomUUID();
-        const { validator: withFunctions } = createStateUiAdapters({
+        const { validator: withFunctions } = createStateUiAdapters(loadStateUiLibrary(), {
             functions: [
                 hostCatalog({
                     tax: {
@@ -239,7 +238,7 @@ describe('StateUiAppValidator', () => {
             theme: { tokens: [], overlays: {} },
             patterns: []
         } as unknown as CatalogFile;
-        const shapes = new StateUiAppValidator(catalog, () => true);
+        const shapes = new StateUiAppValidator(catalog, () => true, loadComponentOverlay);
 
         it('should check a property of a shape node against its shape', () => {
             expect(shapes.checkProperty('dot', 'r', 2, '$.app.mark')).toEqual({ kind: 'ok', content: false });

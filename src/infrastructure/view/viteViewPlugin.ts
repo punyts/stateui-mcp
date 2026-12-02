@@ -2,11 +2,9 @@ import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Plugin, ViteDevServer } from 'vite';
-import { PAGE_CSS } from '../http/pages.js';
-import { loadChunk3d, loadRuntimeBundle, RUNTIME_CSS, runtimePage } from '../http/runtimeBundle.js';
-import type { RuntimeBundle, RuntimeChunk } from '../http/runtimeBundle.js';
-import { COMMON_HEADERS, requestHostName, runtimeCsp } from '../http/security.js';
-import { loadCatalogFile } from '../stateUiLibrary.js';
+import { COMMON_HEADERS, loadChunk3d, loadRuntimeBundle, PAGE_CSS, requestHostName, RUNTIME_CSS, runtimeCsp, runtimePage } from '@punyts/statenet/stateui';
+import type { RuntimeBundle, RuntimeChunk } from '@punyts/statenet/stateui';
+import { loadCatalogFile } from '../componentLibrary.js';
 
 /** The runtime frame's page, under the runtime origin and in a build */
 export const RUNTIME_PAGE_PATH = '/runtime/runtime.html';
@@ -34,7 +32,7 @@ export interface StateUiViewPluginOptions {
  *   chunk) on a second port, so the sandboxed frame keeps an origin of its own and cannot reach the page, under the
  *   runtime policy (no network, framed by the page's origin only); and `/page.css`.
  * - In a build, `runtime/` and `page.css` beside the pages, for a CDN.
- * - The page's body gets `data-runtime-url` and `data-chunk-3d`, which `src/browser/statenetView.ts` reads.
+ * - The page's body gets `data-runtime-url` and `data-chunk-3d`, which statenet's view page (`@punyts/statenet/stateui/view`) reads.
  */
 export function stateuiView(options: StateUiViewPluginOptions = {}): Plugin {
     let runtime: RuntimeBundle | undefined;

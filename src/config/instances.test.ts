@@ -4,13 +4,10 @@ import { join } from 'node:path';
 import { assembleApp, layInstance } from '@punyts/stateui-app/core';
 import type { AppInstance, JsonObject as LibraryJsonObject } from '@punyts/stateui-app/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { FileUiInstanceRepository, IndexedUiPartRepository, KeyedLock, PartFolders, createStatenetParts, loadPartSource, partReferences } from '@punyts/statenet/stateui';
+import { createStatenetParts, createStateUiAdapters, FileUiInstanceRepository, IndexedUiPartRepository, KeyedLock, loadPartSource, PartFolders, partReferences, ResetInstance, WritePart, WritePersonData } from '@punyts/statenet/stateui';
 import type { JsonObject, StatenetParts, UiPartBodies } from '@punyts/statenet/stateui';
-import { ResetInstance } from '../application/use-cases/ResetState.js';
-import { WritePart } from '../application/use-cases/WritePart.js';
-import { WritePersonData } from '../application/use-cases/WritePersonData.js';
-import { createStateUiAdapters } from './createStateUiAdapters.js';
 import { LOCAL_OWNER_ID } from '@punyts/statenet/stateui';
+import { loadStateUiLibrary } from '../infrastructure/componentLibrary.js';
 
 function deepFreeze<T>(value: T): T {
     if (typeof value === 'object' && value !== null) {
@@ -20,7 +17,7 @@ function deepFreeze<T>(value: T): T {
     return value;
 }
 
-const { validator } = createStateUiAdapters();
+const { validator } = createStateUiAdapters(loadStateUiLibrary());
 const REPORT = Object.freeze({ info: (): void => undefined });
 
 const NOTE = deepFreeze({ fields: { text: { type: 'string', required: true } } }) as UiPartBodies['models'];

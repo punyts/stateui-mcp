@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ERROR_CATALOG, ERROR_PREFIXES } from '@punyts/stateui-app/core';
-import { GUIDE_TOPIC_NAMES, TOOL_CODE_TOPICS, VALIDATION_PREFIX_TOPICS, guideFor } from './guide.js';
-import { fail, withGuides } from './toolKit.js';
+import { TOOL_CODE_TOPICS, VALIDATION_PREFIX_TOPICS, fail, guideFor, withGuides } from '@punyts/statenet/stateui';
+import { GUIDE_TOPIC_NAMES } from './guide.js';
 
 const CATALOG_CODES = Object.keys(ERROR_CATALOG);
 

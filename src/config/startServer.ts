@@ -1,14 +1,10 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
+import { installSeedOwners, installStarters, type PreviewBrowser } from '@punyts/statenet/stateui';
 import type { UseCaseReport } from '@punyts/statenet/stateui';
-import { packageRoot } from '../infrastructure/http/packageRoot.js';
 import { createStateUiMcpServer } from '../infrastructure/mcp/StateUiMcpServer.js';
-import type { PreviewBrowser } from '../infrastructure/preview/BrowserPreview.js';
 import { StatenetViews } from '../infrastructure/statenet/StatenetViews.js';
 import { createServices } from './createServices.js';
-import { installSeedOwners, installStarters } from './seeds.js';
 import type { ServicesOptions } from './createServices.js';
 import type { Services } from './createServices.js';
 
@@ -61,13 +57,6 @@ export interface RunningServer {
     viewOf(appId: string): string;
     /** Closes the MCP transport, the statenet connections and the headless browser. Safe to call twice */
     stop(): Promise<void>;
-}
-
-/** The compiled host script of a page that its own server serves (`startHttpServer`'s `/assets/host.js`) */
-export function loadHostScript(): Buffer {
-    const path = join(packageRoot(), 'dist', 'browser', 'host.js');
-    if (!existsSync(path)) throw new Error('The browser host script is not built. Run "npm run build" first');
-    return readFileSync(path);
 }
 
 /** `<viewUrl>?app=<id>&statenet=<url>`, keeping any query the view URL has */

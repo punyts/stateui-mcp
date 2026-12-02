@@ -1,15 +1,14 @@
-import { AppAuthorities, AuthorityInstanceStates, FileUiInstanceRepository, IndexedUiPartRepository, KeyedLock, PartFolders, createStatenetParts, testPersonOf, userStateAddress } from '@punyts/statenet/stateui';
+import { AppAuthorities, AuthorityInstanceStates, createStatenetParts, createStateUiAdapters, FileUiInstanceRepository, IndexedUiPartRepository, KeyedLock, PartFolders, testPersonOf, userStateAddress, WritePart } from '@punyts/statenet/stateui';
 import type { InstancePlacement, InstanceWriteFence, JsonObject, PersonDataset, StatenetParts, UiInstanceRepository, UiPart, UiPartBodies } from '@punyts/statenet/stateui';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Access, Authority, AuthorityConnection, AuthoritySession, Upstream } from '@punyts/state-sync/authority';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { WritePart } from '../application/use-cases/WritePart.js';
-import { createStateUiAdapters } from './createStateUiAdapters.js';
+import { loadStateUiLibrary } from '../infrastructure/componentLibrary.js';
 
 const OWNER = '00000000-0000-4000-8000-0000000000bb';
-const { validator, library } = createStateUiAdapters();
+const { validator, library } = createStateUiAdapters(loadStateUiLibrary());
 const QUIET = Object.freeze({ info: (): void => undefined });
 const APP = {
     start: 'home',

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { aggregate, isWriteTool, parseLog, summarize } from '../../scripts/summarizeToolLog.mjs';
-import { loadCatalogFile } from '../../src/infrastructure/stateUiLibrary.js';
+import { loadCatalogFile } from '../../src/infrastructure/componentLibrary.js';
 
 const here = (name: string): string => fileURLToPath(new URL(name, import.meta.url));
 

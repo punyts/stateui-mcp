@@ -1,4 +1,4 @@
-import { AppAuthorities, AuthorityInstanceStates, FileUiInstanceRepository, IndexedUiPartRepository, InstanceNamespaceStorage, KeyedLock, NamespaceUiInstanceRepository, PartFolders, appNamespace, createStatenetParts, testPersonOf } from '@punyts/statenet/stateui';
+import { AppAuthorities, appNamespace, AuthorityInstanceStates, createStatenetParts, createStateUiAdapters, FileUiInstanceRepository, IndexedUiPartRepository, InstanceNamespaceStorage, KeyedLock, NamespaceUiInstanceRepository, PartFolders, SetPartState, testPersonOf, WritePart } from '@punyts/statenet/stateui';
 import type { InstanceStart, JsonObject, StatenetParts, UiPart, UiPartBodies } from '@punyts/statenet/stateui';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -7,9 +7,7 @@ import type { JsonValue as SyncValue } from '@punyts/state-sync';
 import { createMemoryEpochStorage, FencedError } from '@punyts/state-sync/authority';
 import type { StoredNamespace } from '@punyts/state-sync/authority';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SetPartState } from '../application/use-cases/SetState.js';
-import { WritePart } from '../application/use-cases/WritePart.js';
-import { createStateUiAdapters } from './createStateUiAdapters.js';
+import { loadStateUiLibrary } from '../infrastructure/componentLibrary.js';
 
 function deepFreeze<T>(value: T): T {
     if (typeof value === 'object' && value !== null) {
@@ -22,7 +20,7 @@ function deepFreeze<T>(value: T): T {
 const OWNER = '00000000-0000-4000-8000-0000000000aa';
 /** The owner's test runs, whose instance the tools use */
 const TESTER = testPersonOf(OWNER);
-const { validator, library } = createStateUiAdapters();
+const { validator, library } = createStateUiAdapters(loadStateUiLibrary());
 const QUIET = Object.freeze({ info: (): void => undefined });
 
 const PARTS = deepFreeze([

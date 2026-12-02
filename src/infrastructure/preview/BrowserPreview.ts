@@ -1,22 +1,11 @@
 import type { Browser, ElementHandle, Frame, Page } from 'playwright';
 import { report } from '@punyts/core';
-import { KeyedLock } from '@punyts/statenet/stateui';
-import type { PreviewHub, UiBuildError, UiEvent } from '@punyts/statenet/stateui';
+import { BrowserUnavailableError, KeyedLock, MAX_FULL_PAGE_HEIGHT, MAX_HOLD_MS, msSince, screenQuery } from '@punyts/statenet/stateui';
+import type { InteractAction, InteractResult, InteractStep, InteractStepResult, PreviewBrowser, PreviewHub, PreviewOpenResult, PreviewScreen, RenderedNode, ScreenshotOptions, ScreenshotResult, UiBuildError, UiEvent } from '@punyts/statenet/stateui';
 import type { PageSource } from './SharedChromium.js';
-import { msSince } from '../msSince.js';
 import { DRAG_OFFSET_FORM, dragTargetOf, formatDragOffset } from './dragTarget.js';
 import type { DragOffset } from './dragTarget.js';
 import { DRAGGABLE_ATTRIBUTE, INTERACTIVE_SHAPE_SELECTOR, isAtOrBelow, notDraggableError, shapeActionError, shapeSelector } from './shapeTargets.js';
-
-/** Chromium could not be started: not installed, or the sandbox refused. The message says what to run */
-export class BrowserUnavailableError extends Error {
-    constructor(reason: string) {
-        super(
-            `The headless browser could not be started (${reason}). Install Chromium once with "npx playwright install chromium" and try again.`
-        );
-        this.name = 'BrowserUnavailableError';
-    }
-}
 
 /** A path that names no rendered element, or an action the element cannot take */
 export class InteractionError extends Error {
@@ -26,93 +15,15 @@ export class InteractionError extends Error {
     }
 }
 
-export const INTERACT_ACTIONS = ['click', 'fill', 'press', 'hover', 'select', 'choose', 'focus', 'key', 'drag'] as const;
-
-/** The actions that need no path: `key` presses on whatever has focus */
-export const PATHLESS_ACTIONS: readonly InteractAction[] = ['key'];
-export type InteractAction = (typeof INTERACT_ACTIONS)[number];
-
-/** The longest a `key` or `press` may hold its key down, in milliseconds */
-export const MAX_HOLD_MS = 5000;
 /** How long an interaction waits for the games it started to come to rest (`data-play="moving"`) */
 const REST_TIMEOUT_MS = 5000;
-
-export interface InteractStep {
-    readonly action: InteractAction;
-    /** The state path of a node, such as `$.app.children.form.children.email` (the leading `$.` is optional); `key` takes none */
-    readonly path?: string;
-    /**
-     * The text for `fill`, the key for `press` and `key` (`Enter`, `Space`), the option value or label for `select`
-     * and `choose`, the state path of the drop target for `drag` or an offset `+dx,+dy` in page pixels (`dragTarget.ts`)
-     */
-    readonly value?: string;
-    /** For `key` and `press`: hold the key down this many milliseconds before letting go, as a player steering a game does */
-    readonly hold?: number;
-}
-
-export interface InteractStepResult {
-    readonly index: number;
-    readonly action: InteractAction;
-    readonly path?: string;
-    readonly ok: boolean;
-    readonly error?: string;
-}
-
-export interface InteractResult {
-    readonly results: readonly InteractStepResult[];
-    readonly errors: readonly UiBuildError[];
-    readonly events: readonly UiEvent[];
-    readonly cursor: number;
-    /** The drawings and scenes (by state path) still marked `data-render="pending"` when the wait for them ran out */
-    readonly pending?: readonly string[];
-    /** The scenes (by state path) whose game still moved when the wait for it to rest ran out */
-    readonly moving?: readonly string[];
-}
-
-export interface ScreenshotOptions {
-    readonly path?: string;
-    readonly width?: number;
-    readonly height?: number;
-    /** A `mode` overlay name from `ui_tokens_list`, such as `dark` */
-    readonly mode?: string;
-    /** Grow the viewport to the height of the content, up to `MAX_FULL_PAGE_HEIGHT`; page captures only */
-    readonly fullPage?: boolean;
-}
-
-export interface ScreenshotResult {
-    readonly png: Buffer;
-    readonly width: number;
-    readonly height: number;
-    readonly target: string;
-    /** The drawings and scenes (by state path) still marked `data-render="pending"` when the wait for them ran out; the capture was taken anyway */
-    readonly pending?: readonly string[];
-}
-
-export interface PreviewOpenResult {
-    readonly rendered: boolean;
-}
-
-/** A screen of an app with screens, and its params, that `open` shows instead of the one the instance is on */
-export interface PreviewScreen {
-    readonly screen: string;
-    readonly params?: Readonly<Record<string, unknown>>;
-}
-
-/** The query of a view URL that opens a screen: `?screen=<name>&params=<json>` */
-export function screenQuery(at: PreviewScreen | undefined): string {
-    if (at === undefined) return '';
-    const query = new URLSearchParams({ screen: at.screen });
-    if (at.params !== undefined) query.set('params', JSON.stringify(at.params));
-    return `?${query.toString()}`;
-}
 
 const DEFAULT_VIEWPORT = { width: 1280, height: 800 } as const;
 const RENDER_TIMEOUT_MS = 10_000;
 const SETTLE_MS = 300;
 /** A visible element is captured at once; this bounds the wait for one that never becomes stable */
 const ELEMENT_SHOT_TIMEOUT_MS = 5_000;
-/** The tallest viewport a full-page capture grows to, and how often it measures again while the content grows (a virtual list drawing more rows) */
-export const MAX_FULL_PAGE_HEIGHT = 16_000;
+/** How often a full-page capture measures again while the content grows (a virtual list drawing more rows) */
 const FULL_PAGE_PASSES = 3;
 
 /** Where the controls of a component are: the first native control in its shadow root, else the element */
@@ -138,19 +49,6 @@ interface ScopedElement extends HTMLElement {
     scope?: { basePath?: string };
 }
 
-/** What the tools and the live views need of the headless browser. `BrowserPreview` is the Playwright implementation */
-export type PreviewBrowser = Pick<BrowserPreview, 'open' | 'screenshot' | 'interact' | 'rendered' | 'closePage' | 'close'>;
-
-/** A node the headless page draws: one per state path, in page order */
-export interface RenderedNode {
-    /** The state path of the node, such as `$.app.children.board.cols.k_open.body.main.slots.0` */
-    readonly path: string;
-    /** The component, from the element name: `ui-record-list` is `recordList` */
-    readonly component: string;
-    /** False when the node is drawn but has no box on screen (an inactive tab, a closed drawer) */
-    readonly visible: boolean;
-}
-
 /** What the page code reports of an element it found: a node's host, or the element or proxy of an interactive shape */
 export interface FoundNode extends RenderedNode {
     readonly shape: boolean;
@@ -163,7 +61,7 @@ export interface FoundNode extends RenderedNode {
 type ShapeTarget = { readonly kind: string; readonly via: 'svg' | 'proxy' };
 
 /** The category of the preview's reports: the browser started and closed, pages loaded, previews, screenshots and interactions with their durations */
-const PREVIEW_CATEGORY = 'stateui-mcp.preview';
+const PREVIEW_CATEGORY = 'statenet.preview';
 
 /**
  * One page per app that was asked for, from a headless Chromium of its own (started on first use and closed with the
@@ -180,7 +78,7 @@ export interface BrowserPreviewOptions {
     readonly pages?: PageSource;
 }
 
-export class BrowserPreview {
+export class BrowserPreview implements PreviewBrowser {
     private browser: Promise<Browser> | undefined;
     private readonly pages = new Map<string, Page>();
     private readonly lock = new KeyedLock();

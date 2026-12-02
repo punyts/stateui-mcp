@@ -1,8 +1,8 @@
 import { GUIDE_TOPIC_NAMES, GUIDE_TOPICS } from './guide.js';
 import type { GuideContext } from './guide.js';
 import { buildServerInstructions } from './instructions.js';
-import { READ_ONLY, defineInput, fail, succeed } from './toolKit.js';
-import type { UiToolDefinition } from './toolKit.js';
+import { defineInput, fail, READ_ONLY, succeed } from '@punyts/statenet/stateui';
+import type { UiToolDefinition } from '@punyts/statenet/stateui';
 
 /**
  * The topic that answers the whole server instructions. It is the one answer longer than a topic's cap: it is the

@@ -2,57 +2,32 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { isReported, report as reportArea } from '@punyts/core';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import type { FunctionEntry } from '@punyts/stateui-app/core';
-import { PartsUnavailableError } from '@punyts/statenet/stateui';
-import type { AppAuthorities, AppCalls, AppEffects, CategoryIndexEntry, InstanceViews, PreviewHub, UseCaseReport } from '@punyts/statenet/stateui';
-import type { ThemePresetSummary } from '../../application/ports/PatternCatalog.js';
-import type { UiBuilderUseCases } from '../../config/createUiBuilder.js';
-import type { ToolCallEntry, ToolCallLog } from '../../application/ports/ToolCallLog.js';
-import type { PreviewBrowser } from '../preview/BrowserPreview.js';
-import type { LiveViews } from '../preview/LiveViews.js';
+import { createWorkspaceTools, fail, msSince, outcomeOf, PartsUnavailableError, reportedTool, TOOL_CATEGORY } from '@punyts/statenet/stateui';
+import type {
+    CategoryIndexEntry,
+    PreviewBrowser,
+    ToolCallEntry,
+    ToolCallLog,
+    ToolOutcome,
+    UiToolDefinition,
+    UseCaseReport,
+    WorkspaceToolDependencies
+} from '@punyts/statenet/stateui';
 import type { NodeClient, NodeTools } from '../statenet/NodeClient.js';
-import { createAppTools } from './appTools.js';
-import { createCatalogTools } from './catalogTools.js';
+import { createBrowserTools } from './browserTools.js';
 import { createGuideTools } from './guideTools.js';
 import { buildServerInstructions, START_HERE } from './instructions.js';
-import { createLiveTools } from './liveTools.js';
-import { createNodeTools } from './nodeTools.js';
-import { createThemeTools } from './themeTools.js';
-import { createLibraryTools } from './libraryTools.js';
-import { createModelTools } from './modelTools.js';
-import { createDataTools } from './dataTools.js';
-import { createLogicTools } from './logicTools.js';
-import { createComposedTools } from './composedTools.js';
-import { createPatternTools } from './patternTools.js';
-import { createPartAppTools } from './partAppTools.js';
-import { msSince } from '../msSince.js';
-import { createPartTools } from './partTools.js';
-import { createStateTools } from './stateTools.js';
-import { fail } from './toolKit.js';
-import type { ToolOutcome, UiToolDefinition } from './toolKit.js';
 
 export const STATEUI_MCP_SERVER_NAME = 'stateui-mcp';
 export const STATEUI_MCP_VERSION = '0.1.0';
 
-/** What the tools run on: the use cases, the live views and the headless browser */
-export interface StateUiToolDependencies {
-    readonly useCases: UiBuilderUseCases;
+/** What the tools run on: the workspace's tools' dependencies, the catalog's index for the guide and the headless browser */
+export interface StateUiToolDependencies extends WorkspaceToolDependencies {
     /** The catalog's category index, which the server instructions list */
     readonly categoryIndex: readonly CategoryIndexEntry[];
-    /** The library's theme presets, which the server instructions and ui_theme_create list; none until the catalog has presets */
-    readonly presets?: readonly ThemePresetSummary[];
     /** The functions the operator installed, which the guide topic functions lists; none when absent */
     readonly functions?: readonly FunctionEntry[];
-    readonly hub: PreviewHub;
-    readonly liveViews: LiveViews;
     readonly browser: PreviewBrowser;
-    /** The calls of Full-mode logic that wait for the agent's answer */
-    readonly calls: Pick<AppCalls, 'answer'>;
-    /** The effects of Full-mode logic that wait for the agent's answer; absent: ui_effect_answer finds none waiting */
-    readonly effects?: Pick<AppEffects, 'answer'>;
-    /** The apps' server-side logic, for ui_logic_trace */
-    readonly authorities?: Pick<AppAuthorities, 'traceOf' | 'clearTraceOf' | 'effectsOf'>;
-    /** The views of app parts: the run-time tools run on their instances */
-    readonly instanceViews: Pick<InstanceViews, 'view' | 'namespace'>;
     /** The address a person opens for an app */
     readonly viewUrl: (appId: string) => string;
     readonly report: UseCaseReport;
@@ -67,57 +42,15 @@ function presetNames(dependencies: StateUiToolDependencies): readonly string[] {
 
 const START_HERE_TOOLS = new Set(['ui_list', 'ui_theme_create', 'ui_app_create', 'ui_components_search']);
 
-/** Every tool of the server: the guide, the build-time tools (catalog, the generic part tools, one create and write tool per kind), the owner's data tools and the run-time tools */
+/** Every tool of the server: the guide, statenet's workspace tools and the browser's tools (preview, screenshot, interact) */
 export function createStateUiTools(dependencies: StateUiToolDependencies): readonly UiToolDefinition[] {
-    const { useCases, hub, liveViews, browser, viewUrl, calls, effects, authorities, instanceViews } = dependencies;
+    const { useCases, browser, viewUrl, instanceViews } = dependencies;
     const tools = [
-        ...createGuideTools({ index: dependencies.categoryIndex, presets: presetNames(dependencies), ...(dependencies.functions !== undefined && { functions: dependencies.functions }) }),
-        ...createCatalogTools(useCases),
-        ...createAppTools(useCases, browser, instanceViews),
-        ...createPartTools(useCases, liveViews),
-        ...createPartAppTools(useCases),
-        ...createNodeTools(useCases),
-        ...createThemeTools(useCases, dependencies.presets ?? []),
-        ...createModelTools(useCases),
-        ...createLibraryTools(useCases),
-        ...createDataTools(useCases),
-        ...createLogicTools(useCases),
-        ...createComposedTools(useCases),
-        ...createPatternTools(useCases),
-        ...createStateTools({ useCases, instanceViews }),
-        ...createLiveTools({ useCases, hub, liveViews, browser, viewUrl, calls, ...(effects !== undefined && { effects }), instanceViews, ...(authorities !== undefined && { logic: authorities }) }),
-        
+        ...createGuideTools({ index: dependencies.categoryIndex, presets: presetNames(dependencies), ...(dependencies.functions !== undefined && { functions: dependencies.functions }) }).map(reportedTool),
+        ...createWorkspaceTools(dependencies),
+        ...createBrowserTools({ useCases, browser, instanceViews, viewUrl }).map(reportedTool)
     ];
-    return tools.map((tool) => reportedTool(START_HERE_TOOLS.has(tool.name) ? { ...tool, description: `${tool.description} ${START_HERE}` } : tool));
-}
-
-const TOOL_CATEGORY = 'stateui-mcp.tool';
-
-/** The outcome of a tool call as a report names it: ok, or refused with the error code of the body; never the body */
-function outcomeOf(outcome: ToolOutcome): { readonly outcome: 'ok' | 'refused'; readonly code?: string } {
-    if (!outcome.isError) return { outcome: 'ok' };
-    const code = (outcome.body as Record<string, unknown>)['error'];
-    return { outcome: 'refused', ...(typeof code === 'string' && { code }) };
-}
-
-/**
- * The tool, its run reported under `stateui-mcp.tool`: the tool's name, the duration and the outcome (ok, refused with
- * the error code, or failed when it threw). Never its arguments or its answer. Off, it adds one check per call
- */
-function reportedTool(tool: UiToolDefinition): UiToolDefinition {
-    const run = async (args: Readonly<Record<string, unknown>>): Promise<ToolOutcome> => {
-        if (!isReported(TOOL_CATEGORY)) return tool.run(args);
-        const start = performance.now();
-        try {
-            const outcome = await tool.run(args);
-            reportArea(TOOL_CATEGORY, 'Tool call', { tool: tool.name, ms: msSince(start), ...outcomeOf(outcome) });
-            return outcome;
-        } catch (error) {
-            reportArea(TOOL_CATEGORY, 'Tool call', { tool: tool.name, ms: msSince(start), outcome: 'failed' });
-            throw error;
-        }
-    };
-    return { ...tool, run };
+    return tools.map((tool) => (START_HERE_TOOLS.has(tool.name) ? { ...tool, description: `${tool.description} ${START_HERE}` } : tool));
 }
 
 const MAX_TARGET = 80;

@@ -1,15 +1,13 @@
-import { wiredSession } from '../testing/syncWire.js';
+import { wiredSession } from '@punyts/statenet/stateui/testing';
+import { AppAuthorities, AuthorityInstanceStates, createStatenetParts, createStateUiAdapters, DatasetHub, DatasetNamespaces, DatasetSession, DECIDE_EMIT, FileUiInstanceRepository, IndexedUiPartRepository, KeyedLock, PartFolders, REQUESTS_EMIT, WriteData, WritePart } from '@punyts/statenet/stateui';
+import type { JsonValue, StatenetParts, UiPart, UiPartBodies } from '@punyts/statenet/stateui';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createMemoryEpochStorage, generateGrantKey, RevocationList, signGrant } from '@punyts/state-sync/authority';
 import type { Access, Authority, GrantKey, GrantRight, StoredNamespace } from '@punyts/state-sync/authority';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppAuthorities, AuthorityInstanceStates, DECIDE_EMIT, DatasetHub, DatasetNamespaces, DatasetSession, FileUiInstanceRepository, IndexedUiPartRepository, KeyedLock, PartFolders, REQUESTS_EMIT, createStatenetParts } from '@punyts/statenet/stateui';
-import type { JsonValue, StatenetParts, UiPart, UiPartBodies } from '@punyts/statenet/stateui';
-import { WriteData } from '../application/use-cases/WriteData.js';
-import { WritePart } from '../application/use-cases/WritePart.js';
-import { createStateUiAdapters } from './createStateUiAdapters.js';
+import { loadStateUiLibrary } from '../infrastructure/componentLibrary.js';
 
 function deepFreeze<T>(value: T): T {
     if (typeof value === 'object' && value !== null) {
@@ -20,7 +18,7 @@ function deepFreeze<T>(value: T): T {
 }
 
 const OWNER = '00000000-0000-4000-8000-0000000000bb';
-const { validator, library } = createStateUiAdapters();
+const { validator, library } = createStateUiAdapters(loadStateUiLibrary());
 const QUIET = Object.freeze({ info: (): void => undefined });
 
 const PARTS = deepFreeze([

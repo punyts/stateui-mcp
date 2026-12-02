@@ -1,12 +1,12 @@
-import { wiredSession } from '../../testing/syncWire.js';
+import { wiredSession } from '@punyts/statenet/stateui/testing';
+import { AppEffects, AppLogic, recordsReason } from '@punyts/statenet/stateui';
+import type { DataGate, JsonObject, JsonValue, UiDocument } from '@punyts/statenet/stateui';
 import { FunctionTable, hostCatalog, libraryFromCatalog, metadataPaths, readModel } from '@punyts/stateui-app/core';
 import type { AppDocument, CatalogSource, FunctionCatalog, FunctionCode, LogicComputeFunction, LogicEffectFunction, ModelPart } from '@punyts/stateui-app/core';
 import { createAuthority, createMemoryNamespaceStorage } from '@punyts/state-sync/authority';
 import type { Authority } from '@punyts/state-sync/authority';
 import { describe, expect, it, vi } from 'vitest';
-import { AppEffects, AppLogic, recordsReason } from '@punyts/statenet/stateui';
-import type { DataGate, JsonObject, JsonValue, UiDocument } from '@punyts/statenet/stateui';
-import { loadCatalogFile } from '../stateUiLibrary.js';
+import { loadCatalogFile } from '../componentLibrary.js';
 
 const NAMESPACE = 'apps.contacts';
 const library = libraryFromCatalog(loadCatalogFile() as unknown as CatalogSource);

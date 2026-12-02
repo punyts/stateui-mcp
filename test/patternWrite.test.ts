@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { PatternCatalog, PatternEntry } from '../src/application/ports/PatternCatalog.js';
-import { WritePattern } from '../src/application/use-cases/WritePattern.js';
+import { WritePattern } from '@punyts/statenet/stateui';
+import type { PatternCatalog, PatternEntry } from '@punyts/statenet/stateui';
 import { call, inMemoryHarness, silentReport, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
 

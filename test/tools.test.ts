@@ -1,12 +1,11 @@
-import { wiredSession } from '../src/testing/syncWire.js';
+import { wiredSession } from '@punyts/statenet/stateui/testing';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PreviewBrowser } from '../src/infrastructure/preview/BrowserPreview.js';
-import { BrowserUnavailableError } from '../src/infrastructure/preview/BrowserPreview.js';
 import type { ViewMessage } from '@punyts/statenet/stateui';
 import { call, createApp, inMemoryHarness, noBrowser, rootOf, tempData } from './helpers.js';
 import type { CreatedApp, InMemoryHarness, TempData } from './helpers.js';
+import { type PreviewBrowser, BrowserUnavailableError } from '@punyts/statenet/stateui';
 
 const PNG = Buffer.from('89504e470d0a1a0a', 'hex');
 const EMAIL = '$.screens.home.children.form.children.email.value';

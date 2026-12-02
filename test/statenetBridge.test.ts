@@ -1,4 +1,5 @@
-import { testWire } from '../src/testing/syncWire.js';
+import { testWire } from '@punyts/statenet/stateui/testing';
+import { DIRECTORY_NAMESPACE, isRelayEnvelope, OPEN_EMIT, RelayAssembler, SERVER_EMIT, toEnvelopes, VIEW_EMIT } from '@punyts/statenet/stateui';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -9,7 +10,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import { startServer } from '../src/config/startServer.js';
 import type { RunningServer } from '../src/config/startServer.js';
-import { DIRECTORY_NAMESPACE, isRelayEnvelope, OPEN_EMIT, RelayAssembler, SERVER_EMIT, toEnvelopes, VIEW_EMIT } from '../src/domain/viewRelay.js';
 import { call, createApp, noBrowser, silentReport, tempData } from './helpers.js';
 import type { TempData } from './helpers.js';
 

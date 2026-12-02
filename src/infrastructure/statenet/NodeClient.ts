@@ -5,8 +5,7 @@ import { createServer, request as httpRequest } from 'node:http';
 import type { IncomingMessage } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { join } from 'node:path';
-import type { UseCaseReport } from '@punyts/statenet/stateui';
-import type { InputSchema, ToolAnnotations, ToolOutcome } from '../mcp/toolKit.js';
+import type { InputSchema, ToolAnnotations, ToolOutcome, UseCaseReport } from '@punyts/statenet/stateui';
 
 /** How long the person has to sign in and allow the agent in the browser; the node keeps an ask as long */
 export const NODE_SIGN_IN_MS = 10 * 60 * 1000;
