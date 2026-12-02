@@ -395,6 +395,22 @@ ${START_HERE}`;
         for (const topic of pointed) expect(text).not.toContain(topic.text({ index: INDEX, presets: PRESETS }));
     });
 
+    it('should describe key release bindings in shortcuts and plural forms in texts, each under the topic cap', () => {
+        // Act
+        const shortcuts = guideTopic('shortcuts')?.text({ index: INDEX, presets: PRESETS }) ?? '';
+        const texts = guideTopic('texts')?.text({ index: INDEX, presets: PRESETS }) ?? '';
+
+        // Assert
+        expect(shortcuts).toContain('An on entry keyup.<chord> runs when the key is released');
+        expect(shortcuts).toContain('$.raised.app.keyup.<chord>');
+        expect(shortcuts).toContain('release: true for a keyup binding');
+        expect(texts).toContain('forms from zero, one, two, few, many, other, other required');
+        expect(texts).toContain('The value named count chooses the form by Intl.PluralRules in the language of $.locale');
+        expect(texts).toContain('de: one, other; es and fr: one, many, other');
+        expect(shortcuts.length).toBeLessThan(2000);
+        expect(texts.length).toBeLessThan(2000);
+    });
+
     it('should leave out the pointer block when every topic is always on', () => {
         // Act
         const text = buildServerInstructions(INDEX, PRESETS, GUIDE_TOPICS.map((topic) => ({ ...topic, alwaysOn: true })));

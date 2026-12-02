@@ -1,6 +1,19 @@
 # Changelog
 
 ## Unreleased
+- **Magnetic's settings in the system seed.** `scripts/system/settings.mjs` defines the model `magnetic-settings` and
+  the dataset `settings` with one record `site` at its defaults; `buildSystemSeed.mjs` writes them and marks
+  `data/settings` kept (`statenet/seed/1/kept.json`), so the seed fills it only while it is empty. The admin page has a
+  Settings tab (`/admin/settings`): a field per setting with a hint, and Save, which posts the whole record. Test:
+  `test/systemSeed.test.ts`, stateui-pg `server/admin.test.ts`.
+- **Your apps keeps the tab shown.** `home.mjs` has `tabNow` and `tabKept`: a tab changed by the person (not the one
+  the server opened on) posts to `/home/tab`. Test: e2e `home.spec.ts` ("keeps the tab last shown").
+- **The screens board pans while Space is held.** The canvas links `<-hand` to `$.data.screens.hand`, set by the
+  bindings `key.space` and `keyup.space`; `SCREENS_HEARING` hears both as `hand`. Test: `test/systemSeed.test.ts`.
+- **Fix: `hearingIds` (`scripts/system/editor/common.mjs`) cuts an id at its first dot**, so an event such as
+  `key.space` leaves the id whole. Test: `test/systemSeed.test.ts`.
+- **The `shortcuts` and `texts` guide topics cover key release and plural forms.** Test:
+  `src/infrastructure/mcp/instructions.test.ts`.
 - **Your apps' Profile edits and resets Your apps again.** Its Your pages panel has Edit Your apps (`POST /home`, then
   the editor on the person's copy) and Reset Your apps, asked first in a dialog (`POST /home/reset`, then `/`), before
   the editor's two buttons; texts in en, de, fr and es. `statenet/seed/1` rebuilt. Tests: `test/systemSeed.test.ts`, e2e

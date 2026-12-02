@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { localeOperations, SYSTEM_PAGES, systemSeed } from '../scripts/buildSystemSeed.mjs';
+import { SCREENS, SCREENS_APP, SCREENS_HEARING, SCREENS_KEYS } from '@punyts/statenet/edge';
 import { starterId } from '@punyts/statenet/stateui';
 
 describe('the system seed', () => {
@@ -47,6 +48,24 @@ describe('the system seed', () => {
 
         // Assert
         for (const page of pages) for (const translated of page.languages) expect(translated, page.name).toEqual(page.all);
+    });
+
+    it('should pan the screens board while Space is held: the canvas binds key.space and keyup.space to its hand, and the page script hears both', () => {
+        // Arrange
+        const page = SYSTEM_PAGES().find((candidate) => candidate.name === SCREENS_APP);
+
+        // Act
+        const canvas = (page?.create['home'] as { children: Record<string, unknown> }).children[SCREENS_KEYS.canvas] as { component: string; '<-hand': string; on: Record<string, unknown>; '@id': string };
+
+        // Assert
+        expect(canvas).toMatchObject({ component: 'viewport', '<-hand': '$.data.screens.hand', '@id': 'canvas' });
+        expect(canvas.on).toMatchObject({
+            'key.space': { command: 'set', target: '$.data.screens.hand', value: true },
+            'keyup.space': { command: 'set', target: '$.data.screens.hand', value: false }
+        });
+        expect(SCREENS_HEARING).toMatchObject({ 'canvas.key.space': { name: 'hand', send: 'on' }, 'canvas.keyup.space': { name: 'hand', send: 'off' } });
+        expect(SCREENS.required).toContain('canvas');
+        expect(SCREENS.required).not.toContain('canvas.key');
     });
 
     it('should need only the core runtime package for sign-in and the share link page', () => {

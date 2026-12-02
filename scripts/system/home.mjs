@@ -20,6 +20,8 @@ const confirmed = (modal, button) => `${node(modal).replace(/^\$\./, '$.raised.'
 const MODEL = {
     'magnetic-home': [
         field('tab', 'string', 'apps'),
+        // The tab the server knows the person last showed: a change from it is kept in their instance
+        field('tabNow', 'string', ''),
         field('make', 'string', ''),
         field('nameMissing', 'boolean', false),
         field('error', 'string', ''),
@@ -52,6 +54,7 @@ const MODEL = {
         field('editorReset', 'object', {}),
         field('homeEdit', 'object', {}),
         field('homeReset', 'object', {}),
+        field('tabKept', 'object', {}),
         field('signout', 'object', {})
     ],
     // A card: an app, an org or an invite. No defaults: a binding starts as its model's defaults, which on a map of
@@ -382,6 +385,9 @@ export function homeApp() {
             'rules.mode': { when: { path: `${H}.mode`, if: `!empty(${H}.modeNow) && $trigger != ${H}.modeNow` }, do: [set(`${H}.prefs.request`, { mode: '{{ $trigger }}', at: AT })] },
             'rules.language': { when: { path: `${H}.language`, if: `!empty(${H}.languageNow) && $trigger != ${H}.languageNow` }, do: [set(`${H}.prefs.request`, { language: '{{ $trigger }}', at: AT })] },
             ...posted('prefs', H, '/prefs'),
+            // The tab shown is kept in the person's instance of the page, so Your apps opens on it next time
+            'rules.tab': { when: { path: `${H}.tab`, if: `!empty(${H}.tabNow) && $trigger != ${H}.tabNow` }, do: [set(`${H}.tabNow`, '{{ $trigger }}'), set(`${H}.tabKept.request`, { tab: '{{ $trigger }}', at: AT })] },
+            ...posted('tabKept', H, '/home/tab'),
             ...whenThere('chosen', `${H}.prefs.value`, go('/')),
             // The person's editor: opened in the editor, or put back to Magnetic's once they confirm
             ...onPress('edit-editor', ['tabs', 'profile', 'editor', 'buttons', 'edit'], set(`${H}.editor.request`, { at: AT })),

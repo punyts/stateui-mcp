@@ -25,9 +25,9 @@ export function textsOf(language) {
     );
 }
 
-/** The ids of the nodes a page script hears: each `<id>.<event>` of a hearing table without its event */
+/** The ids of the nodes a page script hears: each `<id>.<event>` of a hearing table without its event (which may hold a dot: `key.space`) */
 export function hearingIds(hearing) {
-    return [...new Set(Object.keys(hearing).map((key) => key.slice(0, key.lastIndexOf('.'))))];
+    return [...new Set(Object.keys(hearing).map((key) => key.slice(0, key.indexOf('.'))))];
 }
 
 /** Magnetic's logo, the same as `scripts/system/logo.svg` */

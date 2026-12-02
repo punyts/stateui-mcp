@@ -1,5 +1,5 @@
-// Magnetic's admin pages (`/admin`, `/admin/feedback`, `/admin/people`, `/admin/pages`; docs/design/magnetic-admin.md)
-// as one app over four tabs, in English only (admin pages are). The server writes the numbers, the feedback, the
+// Magnetic's admin pages (`/admin`, `/admin/feedback`, `/admin/people`, `/admin/pages`, `/admin/settings`; docs/design/magnetic-admin.md)
+// as one app over five tabs, in English only (admin pages are). The server writes the numbers, the feedback, the
 // people and Magnetic's editable pages into $.data (Magnetic's src/server/adminRoutes.ts, `adminData`) with the tab of
 // the address; the page acts alone: a filter leaves for the Feedback page with it, and Done, Reopen, Give, Edit, Publish
 // and Reset are requests to the server, whose answers say where to go.
@@ -20,6 +20,16 @@ const AT = '{{ now() }}';
 const pressWrites = (target, value = '$row.id') => ({ press: { command: 'set', target, value } });
 
 const text = (name) => field(name, 'string', '');
+/** The Settings tab's fields: the admin data's field, its label and its hint */
+const SITE_FIELDS = [
+    ['siteName', 'Name', "The service's name in its texts, and who an invite from the server comes from."],
+    ['sitePlaces', 'Beta places', 'Only the first this many people get the free agent use; 0 for everyone.'],
+    ['siteTopUps', 'Agent use to buy', 'The dollar amounts people may buy, comma-separated, such as 10, 25, 50.'],
+    ['siteBetaOrg', 'Beta org name', 'The name the beta org is made with.'],
+    ['siteCompanyOrg', 'Company org name', "The name the company's own org is made with; empty for its slug."],
+    ['siteOperator', 'Operator', 'Who runs this server, on the privacy page.'],
+    ['siteContact', 'Privacy contact', 'Where privacy requests and feedback go. With the operator, the privacy page shows.']
+];
 const MODEL = {
     'magnetic-admin': [
         field('section', 'string', 'overview'),
@@ -27,6 +37,7 @@ const MODEL = {
         field('feedback', 'object', {}),
         field('give', 'object', {}),
         field('page', 'object', {}),
+        field('settings', 'object', {}),
         text('notice'),
         text('error'),
         text('people'),
@@ -52,7 +63,9 @@ const MODEL = {
         text('reopen'),
         text('editPage'),
         text('publishPage'),
-        text('resetPage')
+        text('resetPage'),
+        // Magnetic's settings as the Settings tab edits them (the dataset 1/data/settings), each as text
+        ...SITE_FIELDS.map(([name]) => text(name))
     ],
     'magnetic-feedback': ['id', 'title', 'note', 'text', 'open', 'closed', 'handled'].map((name) => ({ op: 'set', field: name, type: name === 'open' || name === 'closed' ? 'boolean' : 'string' })),
     'magnetic-person': ['id', 'place', 'name', 'email', 'joined', 'free', 'paid', 'given', 'used', 'left'].map((name) => ({ op: 'set', field: name, type: 'string' })),
@@ -194,6 +207,18 @@ function screen() {
                                     }
                                 }
                             }),
+                            settings: tab('Settings', 'settings', {
+                                about: { component: 'text', textRole: 'caption', _text: "Magnetic's settings, kept as data across new versions of Magnetic. Keys and passwords stay in the server's environment, never here." },
+                                form: {
+                                    component: 'panel',
+                                    bordered: true,
+                                    layout: { type: 'column', gap: 'md' },
+                                    children: {
+                                        ...Object.fromEntries(SITE_FIELDS.map(([name, label, hint]) => [name, { component: 'textField', _label: label, _help: hint, '<-value': `${A}.${name}` }])),
+                                        save: { component: 'button', _title: 'Save settings' }
+                                    }
+                                }
+                            }),
                             pages: tab('Pages', 'layout', {
                                 about: {
                                     component: 'text',
@@ -273,16 +298,19 @@ export function adminApp() {
             ...whenThere('publish', `${A}.publishPage`, set(`${A}.page.request`, { name: '{{ $trigger }}', what: 'publish', at: AT })),
             ...whenThere('reset', `${A}.resetPage`, set(`${A}.page.request`, { name: '{{ $trigger }}', what: 'reset', at: AT })),
             ...posted('page', A, '/admin/pages/{name}/{what}'),
+            // Settings: saved whole
+            'rules.settings': { when: { path: pressed('tabs', 'settings', 'form', 'save') }, do: [set(`${A}.settings.request`, { ...Object.fromEntries(SITE_FIELDS.map(([name]) => [name, `{{ ${A}.${name} }}`])), at: AT })] },
+            ...posted('settings', A, '/admin/settings'),
             // Each answer says where to go; a refusal says why, and the same press works again
             ...Object.assign(
                 {},
-                ...['feedback', 'give', 'page'].map((name) => ({
+                ...['feedback', 'give', 'page', 'settings'].map((name) => ({
                     ...whenThere(`${name}-next`, `${A}.${name}.value.next`, go(`${A}.${name}.value.next`)),
                     ...whenThere(`${name}-error`, `${A}.${name}.error`, set(`${A}.error`, '{{ $trigger.reason }}'), set(`${A}.done`, ''), set(`${A}.reopen`, ''), set(`${A}.editPage`, ''), set(`${A}.publishPage`, ''), set(`${A}.resetPage`, ''))
                 }))
             )
         },
-        views: { feedback: { [`${A}.section`]: 'feedback' }, people: { [`${A}.section`]: 'people' }, pages: { [`${A}.section`]: 'pages' } },
+        views: { feedback: { [`${A}.section`]: 'feedback' }, people: { [`${A}.section`]: 'people' }, pages: { [`${A}.section`]: 'pages' }, settings: { [`${A}.section`]: 'settings' } },
         sample: {
             [A]: {
                 section: 'overview',
@@ -301,7 +329,14 @@ export function adminApp() {
                 kind: 'all',
                 kindNow: 'all',
                 back: '/admin/feedback?status=open',
-                peopleLine: 'In the order they first signed in. That is the order free agent use goes by.'
+                peopleLine: 'In the order they first signed in. That is the order free agent use goes by.',
+                siteName: 'Magnetic',
+                sitePlaces: '100',
+                siteTopUps: '10, 25, 50',
+                siteBetaOrg: 'Magnetic beta',
+                siteCompanyOrg: '',
+                siteOperator: 'Example Ltd',
+                siteContact: 'privacy@example.com'
             },
             '$.data.feedback': {
                 'f-one': { id: 'f-one', title: 'Bug · Hana', note: '2026-11-29 14:02 UTC · in habit-tracker · 1280×800 · en', text: 'The chart does not redraw after I add a record.', open: true, closed: false, handled: '' },

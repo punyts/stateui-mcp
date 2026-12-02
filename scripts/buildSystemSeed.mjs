@@ -4,7 +4,8 @@
 // owner, then exported from it. Each part gets its starter id (`starterId("<kind>/<name>")`) and the fixed time the
 // showcase uses, so the same sources always give the same seed. Run it with `npm run system:build` (after
 // `npm run build`) when a page's sources change; `-- --shots <dir>` also writes a screenshot of each page with its
-// sample data, at full page and at 375 px.
+// sample data, at full page and at 375 px. Magnetic's settings are the dataset `settings`, which the seed keeps
+// (`kept.json`): it fills it only while it is empty.
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -16,6 +17,7 @@ import { EDITOR_TEXTS } from './system/editor/texts.mjs';
 import { homeApp } from './system/home.mjs';
 import { linkApp } from './system/link.mjs';
 import { THEME, THEME_TOKENS } from './system/pages.mjs';
+import { SETTINGS_DATASET, SETTINGS_DEFAULTS, SETTINGS_FIELDS, SETTINGS_MODEL, SETTINGS_RECORD } from './system/settings.mjs';
 import { signInApp } from './system/signin.mjs';
 import { LANGUAGES, TEXTS } from './system/texts.mjs';
 
@@ -76,6 +78,10 @@ export async function buildSystem(tools, shots) {
             ...Object.entries(THEME_TOKENS.dark).map(([path, value]) => ({ op: 'set', path, value, overlay: 'dark' }))
         ]
     });
+
+    // Magnetic's settings: a dataset the seed fills only while it is empty (`kept`)
+    await step('ui_model_write', { model: SETTINGS_MODEL, operations: SETTINGS_FIELDS });
+    await step('ui_data_write', { dataset: SETTINGS_DATASET, model: SETTINGS_MODEL, operations: [{ op: 'set', path: SETTINGS_RECORD, value: SETTINGS_DEFAULTS }] });
 
     for (const app of SYSTEM_PAGES()) {
         for (const [model, operations] of Object.entries(app.models)) {
@@ -139,7 +145,7 @@ export async function systemSeed(shots) {
         const seed = await seedOf(fileSeedSource(join(dataDir, 'state')), LOCAL_OWNER_ID);
         return seed.map(({ path, state }) => {
             const part = state['@part'];
-            return { path, state: { ...state, '@part': { ...part, id: starterId(`${part.kind}/${path.split('/')[1]}`), createdAt: BUILT_AT } } };
+            return { path, state: { ...state, '@part': { ...part, id: starterId(`${part.kind}/${path.split('/')[1]}`), createdAt: BUILT_AT } }, ...(path === `data/${SETTINGS_DATASET}` && { kept: true }) };
         });
     } finally {
         await rm(dataDir, { recursive: true, force: true });

@@ -18,7 +18,9 @@ export const SCREENS_HEARING = {
     'add.press': { name: 'add' },
     'canvas.change': { name: 'view' },
     'canvas.press': { name: 'canvas' },
-    'board.move': { name: 'move' }
+    'board.move': { name: 'move' },
+    'canvas.key.space': { name: 'hand', send: 'on' },
+    'canvas.keyup.space': { name: 'hand', send: 'off' }
 };
 const field = (name, type, value) => ({ op: 'set', field: name, type, default: value });
 /**
@@ -116,7 +118,8 @@ function tile(addFirst) {
  * - It hears `press` and `menu` for a tile ({ app, screen }, or the screen's name from its ⋯), `navigated` when the
  *   live app moves itself ({ screen }), `move` when a card is dragged to another place ({ key, from, to, index }),
  *   `deselect` from the × of the screen chosen in names, `add` from Add a screen, `view` with the view once a pan or
- *   zoom ends, and `canvas` for a press on the empty canvas.
+ *   zoom ends, `canvas` for a press on the empty canvas, and `hand` (`on`, `off`) when Space is pressed and released
+ *   on the canvas, whose own bindings set `hand`: while it is held every press pans the canvas.
  * - The editor's zoom runs the commands of the node keyed `canvas` (`SCREENS_KEYS`), wherever it is.
  */
 export const SCREENS = pageSpec({
@@ -141,7 +144,8 @@ export const SCREENS = pageSpec({
             field('lanes', 'object', {}),
             field('view', 'object', { x: 0, y: 0, zoom: 1 }),
             field('names', 'boolean', false),
-            field('inset', 'object', { top: 0, right: 0, bottom: 0, left: 0 })
+            field('inset', 'object', { top: 0, right: 0, bottom: 0, left: 0 }),
+            field('hand', 'boolean', false)
         ]
     },
     definition: () => {
@@ -164,6 +168,12 @@ export const SCREENS = pageSpec({
                         '<-y': `${S}.view.y`,
                         '<-zoom': `${S}.view.zoom`,
                         '<-inset': `${S}.inset`,
+                        // Space held pans: every press on the canvas drags it, the live app and the cards included
+                        '<-hand': `${S}.hand`,
+                        on: {
+                            'key.space': { command: 'set', target: `${S}.hand`, value: true },
+                            'keyup.space': { command: 'set', target: `${S}.hand`, value: false }
+                        },
                         '@id': 'canvas',
                         content: {
                             component: 'board',
