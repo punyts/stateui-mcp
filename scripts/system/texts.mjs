@@ -410,6 +410,90 @@ export const TEXTS = {
         "de": "Español",
         "fr": "Español",
         "es": "Español"
+    },
+    "prefs.motion": {
+        "en": "Motion",
+        "de": "Bewegung",
+        "fr": "Animations",
+        "es": "Movimiento"
+    },
+    "prefs.reduced": {
+        "en": "Reduced",
+        "de": "Reduziert",
+        "fr": "Réduites",
+        "es": "Reducido"
+    },
+    "prefs.full": {
+        "en": "Full",
+        "de": "Voll",
+        "fr": "Complètes",
+        "es": "Completo"
+    },
+    "prefs.inUse": {
+        "en": "This device uses a persona: what it sets wins over these settings.",
+        "de": "Dieses Gerät nutzt eine Persona: Was sie festlegt, gilt vor diesen Einstellungen.",
+        "fr": "Cet appareil utilise une persona : ce qu’elle définit l’emporte sur ces réglages.",
+        "es": "Este dispositivo usa una persona: lo que define prevalece sobre estos ajustes."
+    },
+    "personas.title": {
+        "en": "Personas",
+        "de": "Personas",
+        "fr": "Personas",
+        "es": "Personas"
+    },
+    "personas.text": {
+        "en": "A persona is a named set of these settings, such as work or home. Each device uses one persona, or the base settings.",
+        "de": "Eine Persona ist ein benannter Satz dieser Einstellungen, etwa Arbeit oder Zuhause. Jedes Gerät nutzt eine Persona oder die Grundeinstellungen.",
+        "fr": "Une persona est un ensemble nommé de ces réglages, comme travail ou maison. Chaque appareil utilise une persona, ou les réglages de base.",
+        "es": "Una persona es un conjunto con nombre de estos ajustes, como trabajo o casa. Cada dispositivo usa una persona o los ajustes básicos."
+    },
+    "personas.device": {
+        "en": "This device uses",
+        "de": "Dieses Gerät nutzt",
+        "fr": "Cet appareil utilise",
+        "es": "Este dispositivo usa"
+    },
+    "personas.new": {
+        "en": "New persona",
+        "de": "Neue Persona",
+        "fr": "Nouvelle persona",
+        "es": "Nueva persona"
+    },
+    "personas.none": {
+        "en": "No personas yet.",
+        "de": "Noch keine Personas.",
+        "fr": "Aucune persona pour l’instant.",
+        "es": "Aún no hay personas."
+    },
+    "personas.nameHelp": {
+        "en": "Start with a letter, then letters, digits, - or _.",
+        "de": "Beginne mit einem Buchstaben, dann Buchstaben, Ziffern, - oder _.",
+        "fr": "Commencez par une lettre, puis des lettres, des chiffres, - ou _.",
+        "es": "Empieza con una letra y sigue con letras, dígitos, - o _."
+    },
+    "personas.asBase": {
+        "en": "As in the base settings",
+        "de": "Wie in den Grundeinstellungen",
+        "fr": "Comme dans les réglages de base",
+        "es": "Como en los ajustes básicos"
+    },
+    "personas.save": {
+        "en": "Save",
+        "de": "Speichern",
+        "fr": "Enregistrer",
+        "es": "Guardar"
+    },
+    "personas.cancel": {
+        "en": "Cancel",
+        "de": "Abbrechen",
+        "fr": "Annuler",
+        "es": "Cancelar"
+    },
+    "personas.delete": {
+        "en": "Delete",
+        "de": "Löschen",
+        "fr": "Supprimer",
+        "es": "Eliminar"
     }
 };
 

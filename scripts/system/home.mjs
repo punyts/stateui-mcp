@@ -1,10 +1,12 @@
 // Magnetic's Your apps (`GET /`): Magnetic over four tabs. Apps: make an app, and the person's apps and the apps shared
 // with them (a waiting share with Accept and Reject). Orgs: the invites waiting, their orgs, Make an org. Usage: the ring
-// of agent use. Profile: who they are, appearance, language and persona (the person's settings), the settings pages, Admin, Sign out, and their own
+// of agent use. Profile: who they are, their appearance, motion and language (the person's settings), their personas (the
+// one this device uses, and a form to make, rename, set or delete one), the settings pages, Admin, Sign out, and their own
 // pages, Your apps and the editor (edit one, reset one). The server writes the lists and the person into $.data (Magnetic's src/server/startMagnetic.ts,
 // `homeRoute`, through src/home/HomeApp.ts `homeData`); the page acts alone: a card or a settings button leaves for its
 // page, and making an app, answering a share or an invite, the editor and signing out are requests to the
-// server, whose answers say where to go. A choice of appearance, language or persona the page writes to the person's settings.
+// server, whose answers say where to go. A choice of appearance, motion, language or persona the page writes to the person's
+// settings; the persona form posts its edit to them and loads the page again.
 import { answered, brand, field, posted, shownWhile } from './pages.mjs';
 import { t } from './texts.mjs';
 
@@ -35,6 +37,17 @@ const MODEL = {
         field('persona', 'string', '-'),
         field('personas', 'object', {}),
         field('noPersonas', 'boolean', true),
+        // The personas as cards (name, what each sets in words, and each setting or '-'), and the persona form: the
+        // persona pressed, the form's fields, a refusal, and its request to the settings
+        field('personaSets', 'object', {}),
+        field('editing', 'string', ''),
+        field('personaWas', 'string', ''),
+        field('personaName', 'string', ''),
+        field('personaMode', 'string', '-'),
+        field('personaMotion', 'string', '-'),
+        field('personaLanguage', 'string', '-'),
+        field('personaError', 'string', ''),
+        field('personaSave', 'object', {}),
         field('usageLine', 'string', ''),
         field('usageToday', 'string', ''),
         field('usedCents', 'number', 0),
@@ -147,6 +160,48 @@ const confirm = (question, go, keep) => ({
     body: { component: 'text', _text: question },
     footer: { component: 'panel', padding: 'none', layout: { type: 'row', gap: 'sm' }, children: { keep: { component: 'button', variant: 'ghost', _title: keep }, go: { component: 'button', tone: 'danger', _title: go } } }
 });
+
+/** The settings' closed lists (statenet's src/edge/person/settings.ts) as menus' options */
+const MODES = Object.fromEntries(['system', 'light', 'dark'].map((mode) => [mode, { _label: t(`prefs.${mode}`) }]));
+const MOTIONS = Object.fromEntries(['system', 'reduced', 'full'].map((motion) => [motion, { _label: t(`prefs.${motion}`) }]));
+const LANGUAGES_MENU = Object.fromEntries(['en', 'de', 'fr', 'es'].map((code) => [code, { _label: t(`language.${code}`) }]));
+/** A persona's menu of one setting: '-' leaves it to the base settings */
+const personaMenu = (label, value, options) => menu(label, value, { '-': { _label: t('personas.asBase') }, ...options });
+
+/**
+ * The persona form, over the page: a new persona or the one pressed, its name (checked by the route: a letter, then
+ * letters, digits, - or _) and its own mode, motion and language, each of which may be left to the base settings
+ */
+function personaForm() {
+    return {
+        component: 'modal',
+        width: 'sm',
+        _title: t('prefs.persona'),
+        body: {
+            component: 'panel',
+            padding: 'none',
+            layout: { type: 'column', gap: 'md' },
+            children: {
+                name: { component: 'textField', required: true, maxLength: 40, _label: t('home.name'), _help: t('personas.nameHelp'), '<-value': `${H}.personaName` },
+                mode: personaMenu(t('prefs.mode'), `${H}.personaMode`, MODES),
+                motion: personaMenu(t('prefs.motion'), `${H}.personaMotion`, MOTIONS),
+                language: personaMenu(t('prefs.language'), `${H}.personaLanguage`, LANGUAGES_MENU),
+                error: { component: 'alert', tone: 'danger', '<-_text': `${H}.personaError`, hidden: true }
+            }
+        },
+        footer: {
+            component: 'panel',
+            padding: 'none',
+            layout: { type: 'row', gap: 'sm', align: 'center' },
+            children: {
+                delete: { component: 'button', variant: 'ghost', tone: 'danger', _title: t('personas.delete'), hidden: true },
+                space: { component: 'panel', padding: 'none', placement: { grow: 1 } },
+                cancel: { component: 'button', variant: 'ghost', _title: t('personas.cancel') },
+                save: { component: 'button', _title: t('personas.save') }
+            }
+        }
+    };
+}
 
 /** The settings pages a Profile button leaves for, by the button's key */
 const SETTINGS = { connections: '/settings/connections', data: '/settings/data', requests: '/requests', device: '/settings/device', admin: '/admin' };
@@ -264,11 +319,12 @@ function homeScreen() {
                                             children: {
                                                 // The person's settings (docs/design/person-settings.md): the page writes a
                                                 // choice (its `@id`) to them, and the app shows them as any app does
-                                                mode: { ...shows(t('prefs.mode'), '{{ $.theme.active.mode }}', Object.fromEntries(['system', 'light', 'dark'].map((mode) => [mode, { _label: t(`prefs.${mode}`) }]))), '@id': 'settingsMode' },
-                                                language: { ...shows(t('prefs.language'), '{{ $.locale }}', Object.fromEntries(['en', 'de', 'fr', 'es'].map((code) => [code, { _label: t(`language.${code}`) }]))), '@id': 'settingsLanguage' },
-                                                persona: { ...menu(t('prefs.persona'), `${H}.persona`, {}), '<-options': `${H}.personas`, '<-hidden': `${H}.noPersonas`, '@id': 'settingsPersona' }
+                                                mode: { ...shows(t('prefs.mode'), '{{ $.theme.active.mode }}', MODES), '@id': 'settingsMode' },
+                                                motion: { ...shows(t('prefs.motion'), '{{ $.theme.active.motion }}', MOTIONS), '@id': 'settingsMotion' },
+                                                language: { ...shows(t('prefs.language'), '{{ $.locale }}', LANGUAGES_MENU), '@id': 'settingsLanguage' }
                                             }
                                         },
+                                        inUse: { component: 'text', textRole: 'caption', _text: t('prefs.inUse'), hidden: true },
                                         settings: {
                                             component: 'panel',
                                             padding: 'none',
@@ -282,6 +338,27 @@ function homeScreen() {
                                                 signout: button(t('home.signOut'), { variant: 'ghost' })
                                             }
                                         }
+                                    }
+                                },
+                                personas: {
+                                    component: 'panel',
+                                    bordered: true,
+                                    _title: t('personas.title'),
+                                    _description: t('personas.text'),
+                                    layout: { type: 'column', gap: 'md' },
+                                    children: {
+                                        head: {
+                                            component: 'panel',
+                                            padding: 'none',
+                                            layout: { type: 'row', align: 'end', gap: 'sm', wrap: true },
+                                            children: {
+                                                // The persona this device uses, or the base settings ('-'): the page writes it to the device
+                                                device: { ...menu(t('personas.device'), `${H}.persona`, {}), '<-options': `${H}.personas`, '<-hidden': `${H}.noPersonas`, '@id': 'settingsPersona' },
+                                                new: button(t('personas.new'), { icon: 'plus' })
+                                            }
+                                        },
+                                        none: { component: 'text', textRole: 'caption', _text: t('personas.none'), hidden: true },
+                                        list: grid(`${H}.personaSets`, `${H}.editing`)
                                     }
                                 },
                                 editor: {
@@ -310,7 +387,8 @@ function homeScreen() {
                     },
                     rejectShare: confirm(t('home.rejectConfirm'), t('home.reject'), t('home.keepShare')),
                     resetEditor: confirm(t('home.resetConfirm'), t('home.resetEditor'), t('home.keepEditor')),
-                    resetHome: confirm(t('home.resetHomeConfirm'), t('home.resetHome'), t('home.keepEditor'))
+                    resetHome: confirm(t('home.resetHomeConfirm'), t('home.resetHome'), t('home.keepEditor')),
+                    personaEdit: personaForm()
                 }
             }
         }
@@ -333,6 +411,10 @@ const AT = '{{ now() }}';
 
 export function homeApp() {
     const PROFILE = ['tabs', 'profile', 'who', 'settings'];
+    const PERSONAS = ['tabs', 'profile', 'personas'];
+    const FORM = node('personaEdit');
+    // The form's fields of the settings, by their names in the model (`personaMode`)
+    const SETTING_KEYS = ['Mode', 'Motion', 'Language'];
     return {
         name: 'magnetic-home',
         models: MODEL,
@@ -406,6 +488,51 @@ export function homeApp() {
             ...onConfirm('reset-home-keep', 'resetHome', 'keep', set(`${node('resetHome')}.open`, false)),
             ...posted('homeReset', H, '/home/reset'),
             ...whenThere('home-reset', `${H}.homeReset.value.id`, go('/')),
+            // The person's personas (docs/design/person-settings.md): a note while this device uses one, a line while
+            // there are none, and the form, for a new persona or the one pressed. Saved or deleted, the page loads again
+            // with the personas the settings hold now; a refusal says why in the form
+            'rules.show-in-use': { when: { path: `${H}.persona` }, onLoad: true, do: [set(`${node('tabs', 'profile', 'who', 'inUse')}.hidden`, "{{ $trigger == '-' }}")] },
+            ...shownWhile('no-personas', `${H}.noPersonas`, node(...PERSONAS, 'none')),
+            ...shownWhile('persona-delete', `${H}.personaWas`, `${FORM}.footer.children.delete`),
+            ...shownWhile('persona-error', `${H}.personaError`, `${FORM}.body.children.error`),
+            ...onPress(
+                'persona-new',
+                [...PERSONAS, 'head', 'new'],
+                set(`${H}.personaWas`, ''),
+                set(`${H}.personaName`, ''),
+                ...SETTING_KEYS.map((key) => set(`${H}.persona${key}`, '-')),
+                set(`${H}.personaError`, ''),
+                set(`${FORM}.open`, true)
+            ),
+            ...whenThere(
+                'persona-edit',
+                `${H}.editing`,
+                set(`${H}.personaWas`, '{{ $trigger }}'),
+                set(`${H}.personaName`, '{{ $trigger }}'),
+                ...SETTING_KEYS.map((key) => set(`${H}.persona${key}`, { record: `${H}.personaSets.{{ $trigger }}.${key.toLowerCase()}` })),
+                set(`${H}.personaError`, ''),
+                set(`${H}.editing`, ''),
+                set(`${FORM}.open`, true)
+            ),
+            ...onConfirm(
+                'persona-save',
+                'personaEdit',
+                'save',
+                set(`${H}.personaError`, ''),
+                set(`${H}.personaSave.request`, {
+                    edit: {
+                        was: `{{ ${H}.personaWas }}`,
+                        name: `{{ trim(${H}.personaName) }}`,
+                        ...Object.fromEntries(SETTING_KEYS.map((key) => [key.toLowerCase(), `{{ ${H}.persona${key} == '-' ? '' : ${H}.persona${key} }}`]))
+                    },
+                    at: AT
+                })
+            ),
+            ...onConfirm('persona-delete', 'personaEdit', 'delete', set(`${H}.personaError`, ''), set(`${H}.personaSave.request`, { edit: { was: `{{ ${H}.personaWas }}`, name: '' }, at: AT })),
+            ...onConfirm('persona-cancel', 'personaEdit', 'cancel', set(`${FORM}.open`, false)),
+            ...posted('personaSave', H, '/settings/person'),
+            ...whenThere('persona-saved', `${H}.personaSave.value`, go('/')),
+            ...whenThere('persona-refused', `${H}.personaSave.error`, set(`${H}.personaError`, '{{ $trigger.reason }}')),
             // Sign out: the server ends the session and answers the sign-in page
             ...onPress('signout', [...PROFILE, 'signout'], set(`${H}.signout.request`, { at: AT })),
             ...posted('signout', H, '/signout'),
@@ -419,7 +546,12 @@ export function homeApp() {
             )
         },
         /** The other tabs, each shown in screenshots of its own */
-        views: { orgs: { [`${H}.tab`]: 'orgs' }, usage: { [`${H}.tab`]: 'usage' }, profile: { [`${H}.tab`]: 'profile' } },
+        views: {
+            orgs: { [`${H}.tab`]: 'orgs' },
+            usage: { [`${H}.tab`]: 'usage' },
+            profile: { [`${H}.tab`]: 'profile' },
+            persona: { [`${H}.editing`]: 'work' }
+        },
         /** What the screenshots show: a person with a share waiting, an invite, requests and the admin's button */
         sample: {
             '$.data.apps': {
@@ -439,7 +571,14 @@ export function homeApp() {
                 usageToday: 'Today: $0.20',
                 usedCents: 120,
                 totalCents: 500,
-                usageTone: 'accent'
+                usageTone: 'accent',
+                persona: 'work',
+                personas: { '-': { _label: 'The base settings' }, work: { _label: 'work' }, home: { _label: 'home' } },
+                noPersonas: false,
+                personaSets: {
+                    work: { id: 'work', name: 'work', note: 'Appearance: Light · Motion: Reduced · English', mode: 'light', motion: 'reduced', language: 'en' },
+                    home: { id: 'home', name: 'home', note: 'Appearance: Dark', mode: 'dark', motion: '-', language: '-' }
+                }
             }
         }
     };

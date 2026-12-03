@@ -3,8 +3,8 @@ import type { Seed } from '@punyts/statenet';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
-import { localeOperations, SYSTEM_PAGES, systemSeed } from '../scripts/buildSystemSeed.mjs';
-import { SCREENS, SCREENS_APP, SCREENS_HEARING, SCREENS_KEYS } from '@punyts/statenet/edge';
+import { EDITOR_OWN, localeOperations, SYSTEM_PAGES, systemSeed } from '../scripts/buildSystemSeed.mjs';
+import { contractOf, SCREENS, SCREENS_APP, SCREENS_HEARING, SCREENS_KEYS } from '@punyts/statenet/edge';
 import { starterId } from '@punyts/statenet/stateui';
 
 describe('the system seed', () => {
@@ -19,6 +19,14 @@ describe('the system seed', () => {
         expect(committed.map((namespace) => namespace.path)).toEqual(built.map((namespace) => namespace.path).sort());
         for (const namespace of built) expect(committed.find((candidate) => candidate.path === namespace.path)?.state, namespace.path).toEqual(namespace.state);
     }, 60_000);
+
+    it("should give the editor's page script the own map the seed's editor was built with", () => {
+        // Act
+        const contract = contractOf('magnetic-editor', 'Editor', []);
+
+        // Assert
+        expect(contract.own).toEqual(EDITOR_OWN);
+    });
 
     it('should give every part of the system seed the starter id of its kind and name', async () => {
         // Act

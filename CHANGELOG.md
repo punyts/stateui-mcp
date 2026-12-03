@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- **Motion and personas on Your apps' Profile tab** (statenet's docs/design/person-settings.md). Beside Appearance and
+  Language, a Motion menu (`settingsMotion`), and a note while this device uses a persona. A Personas section has the
+  menu "This device uses" (`settingsPersona`, moved from the settings row), New persona and a card per persona; a card
+  or New persona opens a form for the name and the persona's own mode, motion and language ("As in the base settings"
+  leaves one to the base), which posts `edit` to `/settings/person` and loads the page again. Texts in en, de, fr,
+  es. Test: `test/systemSeed.test.ts`; e2e `personas.spec.ts`.
+- **The editor page script's own map is checked against the seed's editor**: `buildSystemSeed.mjs` exports
+  `EDITOR_OWN`, and a test compares it with statenet's `contractOf('magnetic-editor', …).own`. Test:
+  `test/systemSeed.test.ts`.
 - **The editor's Team defaults switch** (statenet's docs/design/instance-layers-and-history.md). The Share sheet of an
   org's app has a switch that runs the preview over the org's team defaults (`teamDefaults.change`), with a note,
   in en, de, fr and es. The system seed is rebuilt.

@@ -12,6 +12,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { adminApp } from './system/admin.mjs';
 import { appsApp } from './system/apps.mjs';
+import { EDITOR } from './system/editor/editor.mjs';
 import { EDITOR_PAGES } from './system/editor/pages.mjs';
 import { EDITOR_TEXTS } from './system/editor/texts.mjs';
 import { homeApp } from './system/home.mjs';
@@ -27,6 +28,9 @@ export const BUILT_AT = '2026-11-06T00:00:00.000Z';
 
 /** The pages, in the order the build makes them */
 export const SYSTEM_PAGES = () => [homeApp(), signInApp(), linkApp(), adminApp(), appsApp(), ...EDITOR_PAGES()];
+
+/** Where the editor's page script writes each field of a node's own state: statenet's `PAGE_OWN` must match it */
+export const EDITOR_OWN = EDITOR.own;
 
 /** Each English text by its words, in a table of texts */
 const keysOf = (texts) => new Map(Object.entries(texts).map(([key, text]) => [text.en, key]));
