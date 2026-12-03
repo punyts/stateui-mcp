@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The node client keeps the workspace the agent chose.** `NodeClient`: a successful `ui_workspace` call keeps the
+  chosen id beside the tokens (`workspace`), and `tools()` and `call()` send it. Test: stateui-pg `agent.test.ts`
+  ("should let a standalone stateui-mcp sign in as the person in their browser and change their app").
 - **The Share sheet shares a branch with a person, and the Appearance sheet's menus show the look in use.**
   `editor.mjs`: `shareSheet` puts the links on a Links tab and adds a People tab, "Share part of your state with a
   person": a note, the person (`branchPerson`), the path (`branchPath`), Read or Read and write (`branchRight`),

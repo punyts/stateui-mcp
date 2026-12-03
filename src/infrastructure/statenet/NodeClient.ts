@@ -50,7 +50,12 @@ interface KeptTokens {
     readonly refreshToken: string;
     /** Milliseconds since the epoch */
     readonly accessExpiresAt: number;
+    /** The workspace the agent chose with `ui_workspace`; absent for the node's default */
+    readonly workspace?: string;
 }
+
+/** The node's tool that lists the person's workspaces and chooses one */
+export const NODE_WORKSPACE_TOOL = 'ui_workspace';
 
 interface Answer {
     readonly status: number;
@@ -94,9 +99,16 @@ export class NodeClient {
         return this.signingIn;
     }
 
+    /** The workspace the agent works in, as chosen with `ui_workspace`; undefined for the node's default */
+    get workspace(): string | undefined {
+        return this.tokens?.workspace;
+    }
+
     /** The node's tools for this person */
     async tools(): Promise<NodeTools> {
-        const answer = await this.authorized('GET', '/agent/tools');
+        await this.ready();
+        const chosen = this.workspace;
+        const answer = await this.authorized('GET', chosen === undefined ? '/agent/tools' : `/agent/tools?workspace=${encodeURIComponent(chosen)}`);
         if (answer.status !== 200) throw new Error(`The node answered ${answer.status} for its tools: ${messageOf(answer.body)}`);
         return answer.body as NodeTools;
     }
@@ -105,13 +117,21 @@ export class NodeClient {
     async call(name: string, args: Readonly<Record<string, unknown>>): Promise<ToolOutcome> {
         let answer: Answer;
         try {
-            answer = await this.authorized('POST', '/agent/call', { name, arguments: args });
+            await this.ready();
+            const chosen = this.workspace;
+            answer = await this.authorized('POST', '/agent/call', { name, arguments: args, ...(chosen !== undefined && { workspace: chosen }) });
         } catch (error) {
             if (!(error instanceof SignedOut)) throw error;
             void this.signIn().catch((reason: unknown) => this.options.report.info('Signing in to the node did not finish', { node: this.origin, error: reason instanceof Error ? reason.message : String(reason) }));
             return { isError: true, body: { error: 'signed-out', message: `The node ${this.origin} no longer takes this agent's sign-in, so nothing was changed. Sign in again in the browser page that opened, then call the tool again` } };
         }
-        if (typeof answer.body === 'object' && answer.body !== null && 'isError' in answer.body) return answer.body as ToolOutcome;
+        if (typeof answer.body === 'object' && answer.body !== null && 'isError' in answer.body) {
+            const outcome = answer.body as ToolOutcome;
+            // the node chose a workspace: every later call goes there, and so do the next runs
+            const id = name === NODE_WORKSPACE_TOOL && !outcome.isError ? (outcome.body as { workspace?: { id?: unknown } }).workspace?.id : undefined;
+            if (typeof id === 'string') await this.choose(id);
+            return outcome;
+        }
         return { isError: true, body: { error: 'node-error', message: `The node answered ${answer.status}: ${messageOf(answer.body)}` } };
     }
 
@@ -134,6 +154,15 @@ export class NodeClient {
         const answer = await this.form('/agent/token', { grant_type: 'refresh_token', refresh_token: kept.refreshToken });
         if (answer.status !== 200) throw await this.forget();
         await this.keep(answer.body);
+    }
+
+    /** Keeps the workspace the agent works in beside the tokens */
+    private async choose(workspace: string): Promise<void> {
+        if (this.tokens === undefined) return;
+        this.tokens = { ...this.tokens, workspace };
+        const all = await this.readKept();
+        all[this.origin] = this.tokens;
+        await this.writeKept(all);
     }
 
     /** Drops the tokens the node refused; answers the error to throw */
@@ -191,7 +220,8 @@ export class NodeClient {
     private async keep(body: unknown): Promise<void> {
         const answer = body as { access_token?: unknown; refresh_token?: unknown; expires_in?: unknown };
         if (typeof answer.access_token !== 'string' || typeof answer.refresh_token !== 'string' || typeof answer.expires_in !== 'number') throw new Error('The node answered tokens it should not');
-        this.tokens = { accessToken: answer.access_token, refreshToken: answer.refresh_token, accessExpiresAt: Date.now() + answer.expires_in * 1000 };
+        const workspace = this.tokens?.workspace;
+        this.tokens = { accessToken: answer.access_token, refreshToken: answer.refresh_token, accessExpiresAt: Date.now() + answer.expires_in * 1000, ...(workspace !== undefined && { workspace }) };
         const all = await this.readKept();
         all[this.origin] = this.tokens;
         await this.writeKept(all);
