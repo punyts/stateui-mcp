@@ -80,6 +80,13 @@ export class NodeClient {
     readonly origin: string;
     private tokens: KeptTokens | undefined;
     private signingIn: Promise<void> | undefined;
+    /**
+     * The cookies the node's answers set, sent back with every request while the process runs: a node behind a
+     * balancer that is sticky by cookie (Magnetic's Caddy, `magnetic_server`) then runs every call on one server, so
+     * the namespaces of the parts, the instances and the agent's headless page stay there instead of moving between
+     * servers on each call
+     */
+    private readonly cookies = new Map<string, string>();
 
     constructor(private readonly options: NodeClientOptions) {
         this.origin = new URL(options.url).origin;
@@ -256,14 +263,29 @@ export class NodeClient {
         return this.request(method, path, { Authorization: `Bearer ${accessToken}`, ...(body !== undefined && { 'Content-Type': 'application/json' }) }, body === undefined ? undefined : JSON.stringify(body));
     }
 
+    /** Keeps each cookie's name and value; one the node expires (`Max-Age=0`, or an empty value) is dropped */
+    private keepCookies(set: readonly string[] | undefined): void {
+        for (const header of set ?? []) {
+            const [pair = '', ...attributes] = header.split(';');
+            const at = pair.indexOf('=');
+            if (at <= 0) continue;
+            const name = pair.slice(0, at).trim();
+            const value = pair.slice(at + 1).trim();
+            const expired = attributes.some((attribute) => /^\s*max-age\s*=\s*(0|-\d+)\s*$/i.test(attribute));
+            if (value === '' || expired) this.cookies.delete(name);
+            else this.cookies.set(name, value);
+        }
+    }
+
     private request(method: string, path: string, headers: Record<string, string>, body: string | undefined): Promise<Answer> {
         const url = new URL(path, this.origin);
         const send = url.protocol === 'https:' ? httpsRequest : httpRequest;
         return new Promise((resolve, reject) => {
             const outgoing = send(
                 url,
-                { method, headers: { Accept: 'application/json', ...headers }, ...(this.options.ca !== undefined && url.protocol === 'https:' && { ca: [this.options.ca] }) },
+                { method, headers: { Accept: 'application/json', ...headers, ...(this.cookies.size > 0 && { Cookie: [...this.cookies].map(([name, value]) => `${name}=${value}`).join('; ') }) }, ...(this.options.ca !== undefined && url.protocol === 'https:' && { ca: [this.options.ca] }) },
                 (response: IncomingMessage) => {
+                    this.keepCookies(response.headers['set-cookie']);
                     const chunks: Buffer[] = [];
                     let size = 0;
                     response.on('data', (chunk: Buffer) => {

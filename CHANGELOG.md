@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **The node client sends back the cookies the node sets, so its calls stay on one server.** Fix: `NodeClient` sent
+  no cookies, so behind Magnetic's balancer (Caddy, sticky by the `magnetic_server` cookie) each tool call landed on
+  either server; the parts' and instances' namespaces and the agent's headless page then moved between servers on
+  each call, which made `ui_screenshot` answer `not-rendered` and some calls "The part is busy on another server". It
+  keeps each cookie an answer sets for the life of the process and sends them with every request. Test:
+  `NodeClient.test.ts` ("should send the cookie the node set back with every later call").
 - **The editor's Preview / Code switch and Code pane.** `editor.mjs`: a `codeMode` segmented control beside the view
   selector and `codePanel` over the views' area (part, Stored/Expanded, Format, Reload, Save, status and a
   `codeEditor`), the `code` record of the editor's data and its texts; the system seed is rebuilt. The showcase's

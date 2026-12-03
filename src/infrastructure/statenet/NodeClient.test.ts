@@ -13,11 +13,13 @@ import { NODE_TOKENS_FILE } from './NodeClient.js';
  * A stand-in for a node's agent endpoints (Magnetic's `/agent/*`): the person allows every ask at once, and the test
  * can expire an access token or end every sign-in
  */
-function standInNode(): { server: Server; origin: () => string; expireAccess: () => void; endAll: () => void; calls: string[] } {
+function standInNode(): { server: Server; origin: () => string; expireAccess: () => void; endAll: () => void; calls: string[]; cookies: (string | undefined)[] } {
     const asks = new Map<string, { challenge: string; redirect: string }>();
     const access = new Set<string>();
     const refresh = new Set<string>();
     const calls: string[] = [];
+    /** The Cookie header of each tool call */
+    const cookies: (string | undefined)[] = [];
     let issued = 0;
     const issue = (): { access_token: string; refresh_token: string; token_type: string; expires_in: number } => {
         issued += 1;
@@ -28,7 +30,9 @@ function standInNode(): { server: Server; origin: () => string; expireAccess: ()
     const server = createServer((request, response) => {
         const url = new URL(request.url ?? '/', 'http://127.0.0.1');
         const json = (status: number, body: unknown): void => {
-            response.writeHead(status, { 'Content-Type': 'application/json' });
+            // a balancer sticky by cookie, as Magnetic's Caddy: an answer to a request without one names a server
+            const sticky = request.headers.cookie === undefined ? { 'Set-Cookie': 'magnetic_server=s1; Path=/; HttpOnly; Secure' } : {};
+            response.writeHead(status, { 'Content-Type': 'application/json', ...sticky });
             response.end(JSON.stringify(body));
         };
         let body = '';
@@ -60,6 +64,7 @@ function standInNode(): { server: Server; origin: () => string; expireAccess: ()
             if (url.pathname === '/agent/tools') return json(200, { instructions: 'The node\'s instructions', tools: [{ name: 'ui_list', description: 'Lists parts', inputSchema: { type: 'object', properties: { kind: { type: 'string' } } } }] });
             const call = JSON.parse(body) as { name: string; arguments: Record<string, unknown> };
             calls.push(call.name);
+            cookies.push(request.headers.cookie);
             json(200, { isError: false, body: { tool: call.name, kind: call.arguments['kind'] } });
         });
     });
@@ -71,7 +76,8 @@ function standInNode(): { server: Server; origin: () => string; expireAccess: ()
             access.clear();
             refresh.clear();
         },
-        calls
+        calls,
+        cookies
     };
 }
 
@@ -129,6 +135,20 @@ describe('stateui-mcp signed in to a node', () => {
         const kept = JSON.parse(await readFile(join(dataDir, NODE_TOKENS_FILE), 'utf8')) as Record<string, { refreshToken: string }>;
         expect(Object.keys(kept)).toEqual([node.origin()]);
         if (process.platform !== 'win32') expect((await stat(join(dataDir, NODE_TOKENS_FILE))).mode & 0o077).toBe(0);
+    });
+
+    it('should send the cookie the node set back with every later call, so a sticky balancer keeps them on one server', async () => {
+        // Arrange
+        const opened: string[] = [];
+        const running = await connect(opened);
+
+        // Act
+        await running.client.callTool({ name: 'ui_list', arguments: { kind: 'apps' } });
+        await running.client.callTool({ name: 'ui_list', arguments: { kind: 'themes' } });
+        await running.stop();
+
+        // Assert
+        expect(node.cookies).toEqual(['magnetic_server=s1', 'magnetic_server=s1']);
     });
 
     it('should renew a refused access token with the refresh token', async () => {
