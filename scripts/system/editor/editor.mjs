@@ -65,6 +65,11 @@ export const EDITOR_HEARING = {
     'mountDown.press': { name: 'mountDown', from: 'row.id' },
     'mountRemove.press': { name: 'mountRemove', from: 'row.id' },
     'mountAdd.press': { name: 'mountAdd', from: 'row.id' },
+    'branchPerson.change': { name: 'branchPerson' },
+    'branchPath.change': { name: 'branchPath', from: 'value.value' },
+    'branchRight.change': { name: 'branchRight' },
+    'branchShare.press': { name: 'branchShare' },
+    'branchRevoke.press': { name: 'branchRevoke', from: 'row.id' },
     'language.change': { name: 'language' },
     'feedbackKind.change': { name: 'feedbackKind' },
     'feedbackText.change': { name: 'feedbackText' },
@@ -139,7 +144,7 @@ export const EDITOR_HEARING = {
 const HIDDEN_AT_FIRST = [
     'noSelection', 'noDetail', 'noFocus', 'noDataLine', 'noNotice', 'cannotRemove', 'notWorking', 'notBlank', 'noStatus', 'noModels', 'noMessages', 'noContinue',
     'isHome', 'notHome', 'noScreensStatus', 'notInOrg', 'noConnectionsStatus', 'cannotManage', 'noSharedStatus', 'cannotManageData', 'noBudget', 'noShownIn',
-    'noPersonas', 'noPersonaNote'
+    'noPersonas', 'noPersonaNote', 'noBranchPeople', 'hasBranchPeople'
 ];
 /**
  * The editor's panes, each shown and hidden by its own `hidden` (docs/design/state-definitions-and-instances.md, the
@@ -182,12 +187,26 @@ const RECORDS = {
         ...flags('noSelection', 'cannotRemove', 'noDetail')
     ],
     // The Share sheet: what a new link allows, whether the org may open the app, and what the last change said
-    sharing: [...texts('shareStatus'), { op: 'set', field: 'shareRight', type: 'string', default: 'use' }, ...flags('orgOpen', 'teamDefaults', 'notInOrg')],
-    // The Appearance and language sheet: what the last choice said. The choices are the person's settings, which the
-    // editor shows as any app does (`$.theme.active.mode`, `.motion`, `$.locale`, docs/design/person-settings.md), and
-    // the persona this device uses ('-' for the base settings) among the person's personas, with the note shown while one is
+    sharing: [
+        ...texts('shareStatus', 'branchPerson'),
+        { op: 'set', field: 'shareRight', type: 'string', default: 'use' },
+        ...flags('orgOpen', 'teamDefaults', 'notInOrg'),
+        // A branch of the person's own state shared with a person of the app's org: who, the path and the right, and
+        // the people to choose from (docs/design/instance-layers-and-history.md, "Mounts")
+        { op: 'set', field: 'branchPeople', type: 'object', default: {} },
+        { op: 'set', field: 'branchPath', type: 'string', default: '$.screens.home' },
+        { op: 'set', field: 'branchRight', type: 'string', default: 'read' },
+        ...flags('noBranchPeople', 'hasBranchPeople')
+    ],
+    // The Appearance and language sheet: what the last choice said, the look in use that its menus show (the person's
+    // settings, docs/design/person-settings.md; the shell writes it, since the editor's own `$.theme.active` and
+    // `$.locale` are not set while a setting is the system's), and the persona this device uses ('-' for the base
+    // settings) among the person's personas, with the note shown while one is
     appearance: [
         ...texts('prefsStatus'),
+        { op: 'set', field: 'lookMode', type: 'string', default: 'system' },
+        { op: 'set', field: 'lookMotion', type: 'string', default: 'system' },
+        { op: 'set', field: 'lookLanguage', type: 'string', default: 'en' },
         { op: 'set', field: 'persona', type: 'string', default: '-' },
         { op: 'set', field: 'personas', type: 'object', default: {} },
         ...flags('noPersonas', 'noPersonaNote')
@@ -906,8 +925,10 @@ function inspector(t) {
     }, { hidden: true, '@id': 'inspectorPane' });
 }
 /**
- * Share, under its button: for an app in an org, whether everyone in the org may open and use it (org public); who may
- * do what with a new link; and the links made, each with Copy and Revoke
+ * Share, under its button: for an app in an org, whether everyone in the org may open and use it (org public) and
+ * whether the preview runs the org's team defaults; then two tabs. Links: who may do what with a new link, and the
+ * links made, each with Copy and Revoke. People: a branch of the person's own state of the app shared with a person of
+ * the app's org, who mounts it, and the branches shared, each with Revoke
  */
 function shareSheet(t) {
     return float({ right: '12px', y: BELOW_RAIL, width: fit('352px') }, {
@@ -916,44 +937,107 @@ function shareSheet(t) {
         // The org's team defaults: the preview runs them, and what it changes is every member's starting value
         defaults: { component: 'switchField', size: 'sm', _label: t['shell.teamDefaults'], '<-checked': e('teamDefaults'), 'own:hidden': e('notInOrg'), '@id': 'teamDefaults' },
         defaultsNote: caption(t['shell.teamDefaultsNote'], { 'own:hidden': e('notInOrg') }),
-        make: {
-            component: 'panel',
-            padding: 'none',
-            layout: { type: 'row', gap: 'sm', align: 'end' },
+        shareTabs: {
+            component: 'tabs',
             children: {
-                right: {
-                    component: 'selectField',
-                    size: 'sm',
-                    placement: { grow: 1 },
-                    _label: t['shell.shareCan'],
-                    options: { use: { _label: t['shell.right.use'] }, view: { _label: t['shell.right.view'] }, remix: { _label: t['shell.right.remix'] } },
-                    '<-value': e('shareRight'),
-                    '@id': 'shareRight'
+                linksTab: {
+                    component: 'panel',
+                    placement: { _tab: t['share.linksTab'] },
+                    padding: 'none',
+                    layout: { type: 'column', gap: 'sm' },
+                    children: {
+                        make: {
+                            component: 'panel',
+                            padding: 'none',
+                            layout: { type: 'row', gap: 'sm', align: 'end' },
+                            children: {
+                                right: {
+                                    component: 'selectField',
+                                    size: 'sm',
+                                    placement: { grow: 1 },
+                                    _label: t['shell.shareCan'],
+                                    options: { use: { _label: t['shell.right.use'] }, view: { _label: t['shell.right.view'] }, remix: { _label: t['shell.right.remix'] } },
+                                    '<-value': e('shareRight'),
+                                    '@id': 'shareRight'
+                                },
+                                make: { component: 'button', size: 'sm', _title: t['shell.makeLink'], '@id': 'shareMake' }
+                            }
+                        },
+                        note: caption(t['shell.shareNote']),
+                        links: {
+                            component: 'list',
+                            '<-items': '$.data.links',
+                            divided: true,
+                            rowHeight: 'xl',
+                            placement: { height: '200px' },
+                            _empty: t['share.none'],
+                            row: row({
+                                text: {
+                                    component: 'panel',
+                                    padding: 'none',
+                                    placement: { grow: 1 },
+                                    layout: { type: 'column', gap: 'none' },
+                                    children: { title: { component: 'text', textRole: 'label', '<-_text': '$row.title' }, note: { component: 'text', textRole: 'caption', truncate: 1, '<-_text': '$row.note' } }
+                                },
+                                copy: { component: 'button', size: 'sm', variant: 'soft', _title: t['share.copy'], '<-hidden': '$row.revoked', '@id': 'linkCopy' },
+                                revoke: { component: 'button', size: 'sm', variant: 'ghost', tone: 'danger', _title: t['share.revoke'], '<-hidden': '$row.revoked', '@id': 'linkRevoke' }
+                            })
+                        }
+                    }
                 },
-                make: { component: 'button', size: 'sm', _title: t['shell.makeLink'], '@id': 'shareMake' }
+                peopleTab: {
+                    component: 'panel',
+                    placement: { _tab: t['branch.tab'] },
+                    padding: 'none',
+                    layout: { type: 'column', gap: 'sm' },
+                    children: {
+                        // A branch of the person's own state of the app, shared with a person of the app's org, who mounts it
+                        branchTitle: { component: 'text', textRole: 'label', _text: t['branch.title'] },
+                        branchNote: caption(t['branch.note'], { muted: true }),
+                        branchNone: caption(t['branch.noPeople'], { muted: true, 'own:hidden': e('hasBranchPeople') }),
+                        branchPerson: { component: 'selectField', size: 'sm', _label: t['branch.person'], '<-options': e('branchPeople'), '<-value': e('branchPerson'), 'own:hidden': e('noBranchPeople'), '@id': 'branchPerson' },
+                        branchPath: { component: 'textField', size: 'sm', _label: t['branch.path'], '<-value': e('branchPath'), 'own:hidden': e('noBranchPeople'), '@id': 'branchPath' },
+                        branchMake: {
+                            component: 'panel',
+                            padding: 'none',
+                            layout: { type: 'row', gap: 'sm', align: 'end' },
+                            'own:hidden': e('noBranchPeople'),
+                            children: {
+                                right: {
+                                    component: 'selectField',
+                                    size: 'sm',
+                                    placement: { grow: 1 },
+                                    _label: t['branch.right'],
+                                    options: { read: { _label: t['branch.read'] }, write: { _label: t['branch.write'] } },
+                                    '<-value': e('branchRight'),
+                                    '@id': 'branchRight'
+                                },
+                                share: { component: 'button', size: 'sm', _title: t['branch.share'], '@id': 'branchShare' }
+                            }
+                        },
+                        branches: {
+                            component: 'list',
+                            '<-items': '$.data.branches',
+                            divided: true,
+                            rowHeight: 'xl',
+                            placement: { height: '112px' },
+                            _empty: t['branch.none'],
+                            row: row({
+                                text: {
+                                    component: 'panel',
+                                    padding: 'none',
+                                    placement: { grow: 1 },
+                                    layout: { type: 'column', gap: 'none' },
+                                    children: { title: { component: 'text', textRole: 'label', '<-_text': '$row.title' }, note: { component: 'text', textRole: 'caption', truncate: 1, '<-_text': '$row.note' } }
+                                },
+                                revoke: { component: 'button', size: 'sm', variant: 'ghost', tone: 'danger', _title: t['branch.revoke'], '@id': 'branchRevoke' }
+                            })
+                        }
+                    }
+                }
             }
         },
-        note: caption(t['shell.shareNote']),
-        status: bound(e('shareStatus'), { textRole: 'caption' }),
-        links: {
-            component: 'list',
-            '<-items': '$.data.links',
-            divided: true,
-            rowHeight: 'xl',
-            placement: { height: '200px' },
-            _empty: t['share.none'],
-            row: row({
-                text: {
-                    component: 'panel',
-                    padding: 'none',
-                    placement: { grow: 1 },
-                    layout: { type: 'column', gap: 'none' },
-                    children: { title: { component: 'text', textRole: 'label', '<-_text': '$row.title' }, note: { component: 'text', textRole: 'caption', truncate: 1, '<-_text': '$row.note' } }
-                },
-                copy: { component: 'button', size: 'sm', variant: 'soft', _title: t['share.copy'], '<-hidden': '$row.revoked', '@id': 'linkCopy' },
-                revoke: { component: 'button', size: 'sm', variant: 'ghost', tone: 'danger', _title: t['share.revoke'], '<-hidden': '$row.revoked', '@id': 'linkRevoke' }
-            })
-        }
+        status: bound(e('shareStatus'), { textRole: 'caption' })
     }, { hidden: true, '@id': 'sharePane', padding: 'md' });
 }
 /** The settings' motions (statenet's src/edge/person/settings.ts), as on Your apps' Profile tab */
@@ -966,9 +1050,9 @@ const MOTIONS = ['system', 'reduced', 'full'];
 function prefsSheet(t) {
     return float({ right: '12px', y: BELOW_RAIL, width: fit('240px') }, {
         head: row({ title: { component: 'text', textRole: 'label', placement: { grow: 1 }, _text: t['prefs.title'] }, close: icon(t['editor.close'], 'prefsClose', 'x') }),
-        mode: { component: 'selectField', size: 'sm', _label: t['prefs.mode'], options: Object.fromEntries(MODES.map((mode) => [mode, { _label: t[`prefs.${mode}`] }])), value: '{{ $.theme.active.mode }}', '@id': 'mode' },
-        motion: { component: 'selectField', size: 'sm', _label: t['prefs.motion'], options: Object.fromEntries(MOTIONS.map((motion) => [motion, { _label: t[`prefs.${motion}`] }])), value: '{{ $.theme.active.motion }}', '@id': 'motion' },
-        language: { component: 'selectField', size: 'sm', _label: t['prefs.language'], options: Object.fromEntries(LANGUAGES.map((language) => [language, { _label: LANGUAGE_NAMES[language] }])), value: '{{ $.locale }}', '@id': 'language' },
+        mode: { component: 'selectField', size: 'sm', _label: t['prefs.mode'], options: Object.fromEntries(MODES.map((mode) => [mode, { _label: t[`prefs.${mode}`] }])), '<-value': e('lookMode'), '@id': 'mode' },
+        motion: { component: 'selectField', size: 'sm', _label: t['prefs.motion'], options: Object.fromEntries(MOTIONS.map((motion) => [motion, { _label: t[`prefs.${motion}`] }])), '<-value': e('lookMotion'), '@id': 'motion' },
+        language: { component: 'selectField', size: 'sm', _label: t['prefs.language'], options: Object.fromEntries(LANGUAGES.map((language) => [language, { _label: LANGUAGE_NAMES[language] }])), '<-value': e('lookLanguage'), '@id': 'language' },
         persona: { component: 'selectField', size: 'sm', _label: t['personas.device'], '<-options': e('personas'), '<-value': e('persona'), 'own:hidden': e('noPersonas'), '@id': 'persona' },
         inUse: caption(t['prefs.inUse'], { muted: true, 'own:hidden': e('noPersonaNote') }),
         status: bound(e('prefsStatus'), { textRole: 'caption' })
@@ -1099,6 +1183,7 @@ function definition() {
         shared: { model: 'magnetic-connection', scope: 'person' },
         mounts: { model: 'magnetic-mount', scope: 'person' },
         mountable: { model: 'magnetic-mount', scope: 'person' },
+        branches: { model: 'magnetic-link', scope: 'person' },
         paths: { model: 'inspector-path', scope: 'person' },
         feed: { model: 'inspector-change', scope: 'person' }
     };

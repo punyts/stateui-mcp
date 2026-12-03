@@ -358,6 +358,84 @@ export const EDITOR_TEXTS = {
         "fr": "Couches et montages",
         "es": "Capas y montajes"
     },
+    "branch.title": {
+        "en": "Share part of your state with a person",
+        "de": "Einen Teil Ihres Zustands mit einer Person teilen",
+        "fr": "Partager une partie de votre état avec une personne",
+        "es": "Compartir parte de su estado con una persona"
+    },
+    "branch.note": {
+        "en": "What you set in this app, from the path down, shows to the person when they mount it on their Mounts sheet. Read and write lets them change it in your state.",
+        "de": "Was Sie in dieser App ab dem Pfad abwärts festlegen, sieht die Person, wenn sie es in ihrem Blatt Ebenen und Einbindungen einbindet. Mit Lesen und schreiben kann sie es in Ihrem Zustand ändern.",
+        "fr": "Ce que vous réglez dans cette app, à partir du chemin, apparaît à la personne quand elle le monte depuis sa feuille Couches et montages. Lecture et écriture lui permet de le modifier dans votre état.",
+        "es": "Lo que usted fija en esta app, desde la ruta hacia abajo, lo ve la persona cuando lo monta en su hoja Capas y montajes. Lectura y escritura le permite cambiarlo en su estado."
+    },
+    "branch.noPeople": {
+        "en": "A branch is shared with the other people of the app’s org. There is no one to choose.",
+        "de": "Ein Zweig wird mit den anderen Personen der Organisation der App geteilt. Es gibt niemanden zur Auswahl.",
+        "fr": "Une branche se partage avec les autres personnes de l’organisation de l’app. Il n’y a personne à choisir.",
+        "es": "Una rama se comparte con las demás personas de la organización de la app. No hay nadie para elegir."
+    },
+    "branch.person": {
+        "en": "Person",
+        "de": "Person",
+        "fr": "Personne",
+        "es": "Persona"
+    },
+    "branch.path": {
+        "en": "Path",
+        "de": "Pfad",
+        "fr": "Chemin",
+        "es": "Ruta"
+    },
+    "branch.right": {
+        "en": "They can",
+        "de": "Die Person kann",
+        "fr": "Elle peut",
+        "es": "Puede"
+    },
+    "branch.read": {
+        "en": "Read",
+        "de": "Lesen",
+        "fr": "Lire",
+        "es": "Leer"
+    },
+    "branch.write": {
+        "en": "Read and write",
+        "de": "Lesen und schreiben",
+        "fr": "Lire et écrire",
+        "es": "Leer y escribir"
+    },
+    "branch.share": {
+        "en": "Share the branch",
+        "de": "Zweig teilen",
+        "fr": "Partager la branche",
+        "es": "Compartir la rama"
+    },
+    "branch.none": {
+        "en": "No branches shared yet.",
+        "de": "Noch keine Zweige geteilt.",
+        "fr": "Aucune branche partagée pour l’instant.",
+        "es": "Todavía no hay ramas compartidas."
+    },
+    "branch.revoke": {
+        "en": "Revoke",
+        "de": "Widerrufen",
+        "fr": "Révoquer",
+        "es": "Revocar"
+    },
+    "branch.tab": {
+        "en": "People",
+        "de": "Personen",
+        "fr": "Personnes",
+        "es": "Personas"
+    },
+    "share.linksTab": {
+        "en": "Links",
+        "de": "Links",
+        "fr": "Liens",
+        "es": "Enlaces"
+    },
     "mounts.title": {
         "en": "Layers and mounts",
         "de": "Ebenen und Einbindungen",

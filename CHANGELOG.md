@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **The Share sheet shares a branch with a person, and the Appearance sheet's menus show the look in use.**
+  `editor.mjs`: `shareSheet` puts the links on a Links tab and adds a People tab, "Share part of your state with a
+  person": a note, the person (`branchPerson`), the path (`branchPath`), Read or Read and write (`branchRight`),
+  Share the branch (`branchShare`) and the branches shared now (`$.data.branches`) with Revoke (`branchRevoke`), or a
+  note when there is no one to choose; `prefsSheet`'s menus are bound to `lookMode`, `lookMotion` and `lookLanguage`
+  of the `appearance` record instead of `$.theme.active` and `$.locale`. `texts.mjs`: the `branch.*` and
+  `share.linksTab` texts in en, de, fr and es. The system seed (`statenet/seed/1`) rebuilt. Test: `test/systemSeed.test.ts`, e2e `mounts.spec.ts` and `personas.spec.ts`.
 - **The editor's Mounts sheet and its Appearance sheet's Motion and persona menus** (statenet's
   docs/design/instance-layers-and-history.md, "Mounts", and person-settings.md). `editor.mjs`: a layers button
   (`mounts`, its own three-layer icon) beside Share opens `mountsSheet`: a note, the layers lowest first
