@@ -322,6 +322,90 @@ export const EDITOR_TEXTS = {
         "fr": "Apparence",
         "es": "Apariencia"
     },
+    "prefs.motion": {
+        "en": "Motion",
+        "de": "Bewegung",
+        "fr": "Animations",
+        "es": "Movimiento"
+    },
+    "prefs.reduced": {
+        "en": "Reduced",
+        "de": "Reduziert",
+        "fr": "Réduites",
+        "es": "Reducido"
+    },
+    "prefs.full": {
+        "en": "Full",
+        "de": "Voll",
+        "fr": "Complètes",
+        "es": "Completo"
+    },
+    "prefs.inUse": {
+        "en": "This device uses a persona: what it sets wins over these settings.",
+        "de": "Dieses Gerät nutzt eine Persona: Was sie festlegt, gilt vor diesen Einstellungen.",
+        "fr": "Cet appareil utilise une persona : ce qu’elle définit l’emporte sur ces réglages.",
+        "es": "Este dispositivo usa una persona: lo que define prevalece sobre estos ajustes."
+    },
+    "personas.device": {
+        "en": "This device uses",
+        "de": "Dieses Gerät nutzt",
+        "fr": "Cet appareil utilise",
+        "es": "Este dispositivo usa"
+    },
+    "mounts.open": {
+        "en": "Layers and mounts",
+        "de": "Ebenen und Einbindungen",
+        "fr": "Couches et montages",
+        "es": "Capas y montajes"
+    },
+    "mounts.title": {
+        "en": "Layers and mounts",
+        "de": "Ebenen und Einbindungen",
+        "fr": "Couches et montages",
+        "es": "Capas y montajes"
+    },
+    "mounts.note": {
+        "en": "Your state of this app is laid over these layers, lowest first. A branch someone shares with you goes on top once you mount it.",
+        "de": "Ihr Stand dieser App liegt über diesen Ebenen, die unterste zuerst. Ein Zweig, den jemand mit Ihnen teilt, kommt obenauf, sobald Sie ihn einbinden.",
+        "fr": "Votre état de cette app est posé sur ces couches, la plus basse d’abord. Une branche qu’on partage avec vous passe dessus une fois montée.",
+        "es": "Su estado de esta app se coloca sobre estas capas, la más baja primero. Una rama que alguien comparte con usted va encima en cuanto la monta."
+    },
+    "mounts.up": {
+        "en": "Move up",
+        "de": "Nach oben",
+        "fr": "Vers le haut",
+        "es": "Subir"
+    },
+    "mounts.down": {
+        "en": "Move down",
+        "de": "Nach unten",
+        "fr": "Vers le bas",
+        "es": "Bajar"
+    },
+    "mounts.remove": {
+        "en": "Remove",
+        "de": "Entfernen",
+        "fr": "Retirer",
+        "es": "Quitar"
+    },
+    "mounts.shared": {
+        "en": "Shared with you",
+        "de": "Mit Ihnen geteilt",
+        "fr": "Partagé avec vous",
+        "es": "Compartido con usted"
+    },
+    "mounts.noneShared": {
+        "en": "Nothing of this app is shared with you yet.",
+        "de": "Von dieser App ist noch nichts mit Ihnen geteilt.",
+        "fr": "Rien de cette app n’est encore partagé avec vous.",
+        "es": "Todavía no se ha compartido nada de esta app con usted."
+    },
+    "mounts.add": {
+        "en": "Mount",
+        "de": "Einbinden",
+        "fr": "Monter",
+        "es": "Montar"
+    },
     "prefs.open": {
         "en": "Appearance and language",
         "de": "Darstellung und Sprache",

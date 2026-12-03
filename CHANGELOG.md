@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **The editor's Mounts sheet and its Appearance sheet's Motion and persona menus** (statenet's
+  docs/design/instance-layers-and-history.md, "Mounts", and person-settings.md). `editor.mjs`: a layers button
+  (`mounts`, its own three-layer icon) beside Share opens `mountsSheet`: a note, the layers lowest first
+  (`$.data.mounts`, model `magnetic-mount`) with Move up, Move down and Remove per row, and "Shared with you"
+  (`$.data.mountable`) with Mount per share. `prefsSheet` gains Motion and "This device uses" with the persona note,
+  using the Profile tab's texts. `texts.mjs` holds the new texts in en, de, fr and es; the system seed is rebuilt.
+  Test: `systemSeed.test.ts`.
 - **Motion and personas on Your apps' Profile tab** (statenet's docs/design/person-settings.md). Beside Appearance and
   Language, a Motion menu (`settingsMotion`), and a note while this device uses a persona. A Personas section has the
   menu "This device uses" (`settingsPersona`, moved from the settings row), New persona and a card per persona; a card

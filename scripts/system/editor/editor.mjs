@@ -17,8 +17,9 @@ export const EDITOR_APP = 'magnetic-editor';
  * the agent) can move, restyle, add or drop any panel and the rest keeps working:
  *
  * - The page writes the editor's data, a record per namespace (`$.data.app`, `chat`, `inspector`, `sharing`,
- *   `appearance`, `feedback`, `canvas`, `rail`, `screensPanel`, `connectionsPanel`, `sharedPanel`: `RECORDS`), and the
- *   lists `messages`, `calls`, `links`, `components`, `screens`, `connections`, `shared`, `paths` and `feed`.
+ *   `appearance`, `mounting`, `feedback`, `canvas`, `rail`, `screensPanel`, `connectionsPanel`, `sharedPanel`: `RECORDS`),
+ *   and the lists `messages`, `calls`, `links`, `components`, `screens`, `connections`, `shared`, `mounts`,
+ *   `mountable`, `paths` and `feed`.
  * - The page hears what the person does through the ids of the editor's nodes (`EDITOR_HEARING`) and acts on it.
  * - Two parts are found by their key wherever they are: `stage`, the full-window area whose children float (each is
  *   let through), and `propertyFields`, the panel the page fills with a field per property of the selected node. The
@@ -56,6 +57,14 @@ export const EDITOR_HEARING = {
     'linkCopy.press': { name: 'linkCopy', from: 'row.id' },
     'linkRevoke.press': { name: 'linkRevoke', from: 'row.id' },
     'mode.change': { name: 'mode' },
+    'motion.change': { name: 'motion' },
+    'persona.change': { name: 'persona' },
+    'mounts.press': { name: 'mounts' },
+    'mountsClose.press': { name: 'mountsClose' },
+    'mountUp.press': { name: 'mountUp', from: 'row.id' },
+    'mountDown.press': { name: 'mountDown', from: 'row.id' },
+    'mountRemove.press': { name: 'mountRemove', from: 'row.id' },
+    'mountAdd.press': { name: 'mountAdd', from: 'row.id' },
     'language.change': { name: 'language' },
     'feedbackKind.change': { name: 'feedbackKind' },
     'feedbackText.change': { name: 'feedbackText' },
@@ -129,14 +138,15 @@ export const EDITOR_HEARING = {
 /** The fields of the editor's data that are true until the page says otherwise: what starts hidden */
 const HIDDEN_AT_FIRST = [
     'noSelection', 'noDetail', 'noFocus', 'noDataLine', 'noNotice', 'cannotRemove', 'notWorking', 'notBlank', 'noStatus', 'noModels', 'noMessages', 'noContinue',
-    'isHome', 'notHome', 'noScreensStatus', 'notInOrg', 'noConnectionsStatus', 'cannotManage', 'noSharedStatus', 'cannotManageData', 'noBudget', 'noShownIn'
+    'isHome', 'notHome', 'noScreensStatus', 'notInOrg', 'noConnectionsStatus', 'cannotManage', 'noSharedStatus', 'cannotManageData', 'noBudget', 'noShownIn',
+    'noPersonas', 'noPersonaNote'
 ];
 /**
  * The editor's panes, each shown and hidden by its own `hidden` (docs/design/state-definitions-and-instances.md, the
  * editor's record): whether a panel is open is the panel's state, kept in the person's instance, not data. The page
  * script still names them by the flag it sets (`chatHidden`), and writes the pane's `hidden` by its `@id`
  */
-export const EDITOR_PANES = Object.fromEntries(['chat', 'inspector', 'share', 'prefs', 'hint', 'drawer', 'narrow', 'library', 'screens', 'connections', 'shared', 'feedback', 'side', 'statenet', 'theme', 'logic', 'locale', 'wide', 'board'].map((name) => [`${name}Hidden`, `${name}Pane`]));
+export const EDITOR_PANES = Object.fromEntries(['chat', 'inspector', 'share', 'prefs', 'mounts', 'hint', 'drawer', 'narrow', 'library', 'screens', 'connections', 'shared', 'feedback', 'side', 'statenet', 'theme', 'logic', 'locale', 'wide', 'board'].map((name) => [`${name}Hidden`, `${name}Pane`]));
 const texts = (...fields) => fields.map((field) => ({ op: 'set', field, type: 'string', default: '' }));
 const flags = (...fields) => fields.map((field) => ({ op: 'set', field, type: 'boolean', default: HIDDEN_AT_FIRST.includes(field) }));
 /**
@@ -174,8 +184,16 @@ const RECORDS = {
     // The Share sheet: what a new link allows, whether the org may open the app, and what the last change said
     sharing: [...texts('shareStatus'), { op: 'set', field: 'shareRight', type: 'string', default: 'use' }, ...flags('orgOpen', 'teamDefaults', 'notInOrg')],
     // The Appearance and language sheet: what the last choice said. The choices are the person's settings, which the
-    // editor shows as any app does (`$.theme.active.mode`, `$.locale`, docs/design/person-settings.md)
-    appearance: [...texts('prefsStatus')],
+    // editor shows as any app does (`$.theme.active.mode`, `.motion`, `$.locale`, docs/design/person-settings.md), and
+    // the persona this device uses ('-' for the base settings) among the person's personas, with the note shown while one is
+    appearance: [
+        ...texts('prefsStatus'),
+        { op: 'set', field: 'persona', type: 'string', default: '-' },
+        { op: 'set', field: 'personas', type: 'object', default: {} },
+        ...flags('noPersonas', 'noPersonaNote')
+    ],
+    // The Mounts sheet: what the last change said (docs/design/instance-layers-and-history.md, "Mounts")
+    mounting: [...texts('mountsStatus')],
     // The feedback sheet: what is being written, and what sending it said
     feedback: [...texts('feedbackText', 'feedbackStatus'), { op: 'set', field: 'feedbackKind', type: 'string', default: 'bug' }],
     // The canvas: the view it shows (Screens, Statenet, Theme, Logic, Locale), the frame's device and size, the zoom, and
@@ -261,6 +279,15 @@ const MODELS = {
         { op: 'set', field: 'url', type: 'string' },
         { op: 'set', field: 'revoked', type: 'boolean' }
     ],
+    // A layer of what the app's state is laid over, lowest first, and which way it may move
+    'magnetic-mount': [
+        { op: 'set', field: 'id', type: 'string', required: true },
+        { op: 'set', field: 'title', type: 'string', required: true },
+        { op: 'set', field: 'note', type: 'string' },
+        { op: 'set', field: 'noUp', type: 'boolean' },
+        { op: 'set', field: 'noDown', type: 'boolean' },
+        { op: 'set', field: 'noRemove', type: 'boolean' }
+    ],
     'magnetic-connection': [
         { op: 'set', field: 'id', type: 'string', required: true },
         { op: 'set', field: 'title', type: 'string', required: true },
@@ -310,7 +337,8 @@ export const EDITOR_ICONS = {
     connections: { outline: ['M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0z', 'M12 16v5'] },
     'shared-data': { outline: ['M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z', 'M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6', 'M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3'] },
     bug: { outline: ['M9 9h6a3 3 0 0 1 3 3v3a6 6 0 0 1-12 0v-3a3 3 0 0 1 3-3z', 'M9 9V8a3 3 0 0 1 6 0v1M12 12v9M6 13H3M21 13h-3M6.5 18L4 20M17.5 18l2.5 2M7 10L5 8M17 10l2-2'] },
-    prefs: { outline: ['M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0', { d: 'M12 4a8 8 0 0 0 0 16z', fill: true }] }
+    prefs: { outline: ['M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0', { d: 'M12 4a8 8 0 0 0 0 16z', fill: true }] },
+    mounts: { outline: ['M12 3l9 5-9 5-9-5z', 'M3 12.5l9 5 9-5', 'M3 17l9 5 9-5'] }
 };
 /** A small ghost button the page hears by `id` */
 const button = (title, id, extra = {}) => ({ component: 'button', size: 'sm', variant: 'ghost', _title: title, '@id': id, ...extra });
@@ -442,8 +470,8 @@ function frameDimensions(t, id, extra) {
 /** The corner at the top left: Magnetic's logo (back to the apps), the app's name, the frame size, its turn and Open, on one line; below 760px only the logo, the name and Open */
 function nameCorner(t) {
     // Up to half the window, or all but the share corner when that is more; below 760px all but the share corner (its
-    // bug, appearance and Share buttons, about 140px, and the gaps)
-    return float({ x: '12px', y: '12px', maxWidth: 'clamp(calc(100% - 176px), (100vw - 760px) * 1000, max(calc(50% - 32px), calc(100% - 120px)))' }, {
+    // bug, appearance, mounts and Share buttons, about 176px, and the gaps)
+    return float({ x: '12px', y: '12px', maxWidth: 'clamp(calc(100% - 212px), (100vw - 760px) * 1000, max(calc(50% - 32px), calc(100% - 120px)))' }, {
         bar: row({
             home: { component: 'image', src: LOGO, _alt: t['shell.allApps'], interactive: true, backdrop: false, ratio: '1:1', fit: 'contain', placement: { height: '28px' }, '@id': 'home' },
             name: bound(e('appName'), { textRole: 'heading', truncate: 1, placement: { grow: 1 } }),
@@ -463,7 +491,7 @@ function nameCorner(t) {
 export const EDITOR_VIEWS = ['screens', 'statenet', 'theme', 'logic', 'locale'];
 /**
  * The corner at the top right: the view selector (a segmented control; below 760px a menu on the top rail instead),
- * the bug button (feedback), the person's choices and Share
+ * the bug button (feedback), the person's choices, the layers the app's state is laid over (mounts) and Share
  */
 function shareCorner(t) {
     return float({ right: '12px', y: '12px' }, {
@@ -471,6 +499,7 @@ function shareCorner(t) {
             views: { component: 'segmented', size: 'sm', _label: t['shell.view'], options: viewOptions(t), '<-value': e('view'), 'own:hidden': e('isNarrow'), '@id': 'views' },
             feedback: icon(t['feedback.open'], 'feedback', 'bug'),
             prefs: icon(t['prefs.open'], 'prefs', 'prefs'),
+            mounts: icon(t['mounts.open'], 'mounts', 'mounts'),
             share: { component: 'button', size: 'sm', _title: t['shell.share'], '@id': 'share' }
         }, CORNER_ROW)
     });
@@ -927,14 +956,60 @@ function shareSheet(t) {
         }
     }, { hidden: true, '@id': 'sharePane', padding: 'md' });
 }
-/** The person's choices, under their button: light, dark or the system's, and the language Magnetic speaks */
+/** The settings' motions (statenet's src/edge/person/settings.ts), as on Your apps' Profile tab */
+const MOTIONS = ['system', 'reduced', 'full'];
+/**
+ * The person's choices, under their button: light, dark or the system's, the motion, the language Magnetic speaks,
+ * and the persona this device uses (shown once the person has one), as on Your apps' Profile tab; the note says when a
+ * persona is in use
+ */
 function prefsSheet(t) {
     return float({ right: '12px', y: BELOW_RAIL, width: fit('240px') }, {
         head: row({ title: { component: 'text', textRole: 'label', placement: { grow: 1 }, _text: t['prefs.title'] }, close: icon(t['editor.close'], 'prefsClose', 'x') }),
         mode: { component: 'selectField', size: 'sm', _label: t['prefs.mode'], options: Object.fromEntries(MODES.map((mode) => [mode, { _label: t[`prefs.${mode}`] }])), value: '{{ $.theme.active.mode }}', '@id': 'mode' },
+        motion: { component: 'selectField', size: 'sm', _label: t['prefs.motion'], options: Object.fromEntries(MOTIONS.map((motion) => [motion, { _label: t[`prefs.${motion}`] }])), value: '{{ $.theme.active.motion }}', '@id': 'motion' },
         language: { component: 'selectField', size: 'sm', _label: t['prefs.language'], options: Object.fromEntries(LANGUAGES.map((language) => [language, { _label: LANGUAGE_NAMES[language] }])), value: '{{ $.locale }}', '@id': 'language' },
+        persona: { component: 'selectField', size: 'sm', _label: t['personas.device'], '<-options': e('personas'), '<-value': e('persona'), 'own:hidden': e('noPersonas'), '@id': 'persona' },
+        inUse: caption(t['prefs.inUse'], { muted: true, 'own:hidden': e('noPersonaNote') }),
         status: bound(e('prefsStatus'), { textRole: 'caption' })
     }, { hidden: true, '@id': 'prefsPane', padding: 'md' });
+}
+/**
+ * What the app's state is laid over, under the layers button (docs/design/instance-layers-and-history.md, "Mounts"):
+ * the layers, lowest first, from the definition to the person's own state of the app and the branches others shared
+ * that they mounted, each mount with whether it is read only; the person's state and the mounts move up and down, and
+ * a mount is removed. Below, the shares of this app held that are not mounted, each with Mount
+ */
+function mountsSheet(t) {
+    const text = { component: 'panel', padding: 'none', placement: { grow: 1 }, layout: { type: 'column', gap: 'none' }, children: { title: { component: 'text', textRole: 'label', truncate: 1, '<-_text': '$row.title' }, note: { component: 'text', textRole: 'caption', truncate: 1, muted: true, '<-_text': '$row.note' } } };
+    return float({ right: '12px', y: BELOW_RAIL, width: fit('352px') }, {
+        head: row({ title: { component: 'text', textRole: 'label', placement: { grow: 1 }, _text: t['mounts.title'] }, close: icon(t['editor.close'], 'mountsClose', 'x') }),
+        note: caption(t['mounts.note'], { muted: true }),
+        layers: {
+            component: 'list',
+            '<-items': '$.data.mounts',
+            divided: true,
+            rowHeight: 'xl',
+            placement: { height: '200px' },
+            row: row({
+                text,
+                up: icon(t['mounts.up'], 'mountUp', 'chevron-up', { '<-hidden': '$row.noUp' }),
+                down: icon(t['mounts.down'], 'mountDown', 'chevron-down', { '<-hidden': '$row.noDown' }),
+                remove: icon(t['mounts.remove'], 'mountRemove', 'x', { tone: 'danger', '<-hidden': '$row.noRemove' })
+            })
+        },
+        sharedTitle: { component: 'text', textRole: 'label', _text: t['mounts.shared'] },
+        shared: {
+            component: 'list',
+            '<-items': '$.data.mountable',
+            divided: true,
+            rowHeight: 'xl',
+            placement: { height: '112px' },
+            _empty: t['mounts.noneShared'],
+            row: row({ text, mount: { component: 'button', size: 'sm', variant: 'soft', _title: t['mounts.add'], '@id': 'mountAdd' } })
+        },
+        status: bound(e('mountsStatus'), { textRole: 'caption' })
+    }, { hidden: true, '@id': 'mountsPane', padding: 'md' });
 }
 /**
  * Feedback, under the bug button: a bug, a comment or a feature request, in the person's words, sent to whoever runs
@@ -1002,6 +1077,7 @@ function editorScreen(t) {
                     inspector: inspector(t),
                     share: shareSheet(t),
                     prefs: prefsSheet(t),
+                    mounts: mountsSheet(t),
                     feedback: feedbackSheet(t),
                     notice: float({ center: 'x', y: '12px', width: fit('480px') }, { text: bound(e('notice'), { tone: 'danger' }) }, { 'own:hidden': e('noNotice') })
                 }
@@ -1021,6 +1097,8 @@ function definition() {
         screens: { model: 'magnetic-screen', scope: 'person' },
         connections: { model: 'magnetic-connection', scope: 'person' },
         shared: { model: 'magnetic-connection', scope: 'person' },
+        mounts: { model: 'magnetic-mount', scope: 'person' },
+        mountable: { model: 'magnetic-mount', scope: 'person' },
         paths: { model: 'inspector-path', scope: 'person' },
         feed: { model: 'inspector-change', scope: 'person' }
     };
