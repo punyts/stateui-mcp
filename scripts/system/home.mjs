@@ -104,10 +104,29 @@ function appGrid() {
             component: 'card',
             elevation: 'flat',
             '<-interactive': '$row.answered',
-            '<-_title': '$row.name',
-            '<-_subtitle': '$row.note',
             on: pressWrites(`${H}.open`),
-            actions: { component: 'badge', size: 'sm', tone: 'accent', icon: 'users', _text: t('home.shared'), '<-hidden': '$row.own' },
+            // The app's initials, its name and note, and the Shared mark at the row's end
+            children: {
+                head: {
+                    component: 'panel',
+                    padding: 'none',
+                    layout: { type: 'row', gap: 'sm', align: 'start' },
+                    children: {
+                        mark: { component: 'avatar', shape: 'square', size: 'md', '<-_name': '$row.name' },
+                        words: {
+                            component: 'panel',
+                            padding: 'none',
+                            layout: { type: 'column', gap: 'none' },
+                            placement: { grow: 1 },
+                            children: {
+                                name: { component: 'text', textRole: 'body', truncate: 2, '<-_text': '$row.name' },
+                                note: { component: 'text', textRole: 'caption', muted: true, truncate: 1, '<-_text': '$row.note' }
+                            }
+                        },
+                        shared: { component: 'badge', size: 'sm', tone: 'accent', icon: 'users', _text: t('home.shared'), '<-hidden': '$row.own' }
+                    }
+                }
+            },
             footer: {
                 component: 'panel',
                 padding: 'none',
