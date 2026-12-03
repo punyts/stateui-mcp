@@ -1,7 +1,7 @@
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { assembleApp, layInstance } from '@punyts/stateui-app/core';
+import { assembleApp, layInstances } from '@punyts/stateui-app/core';
 import type { AppInstance, JsonObject as LibraryJsonObject } from '@punyts/stateui-app/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createStatenetParts, createStateUiAdapters, FileUiInstanceRepository, IndexedUiPartRepository, KeyedLock, loadPartSource, PartFolders, partReferences, ResetInstance, WritePart, WritePersonData } from '@punyts/statenet/stateui';
@@ -50,13 +50,13 @@ async function files(root: string): Promise<Map<string, string>> {
 }
 
 /** The view a person sees: the assembled app with the stored instance laid over it */
-async function view(): Promise<ReturnType<typeof layInstance>> {
+async function view(): Promise<ReturnType<typeof layInstances>> {
     const part = await parts.findByName('apps', 'notebook');
     if (part === undefined) throw new Error('no app');
     const { document } = assembleApp(part.body, await loadPartSource(parts, partReferences('apps', part.body)));
     const screens = Object.fromEntries(Object.entries(document.screens ?? {}).map(([name, screen]) => [name, screen.root as unknown as LibraryJsonObject]));
     const instance = (await instances.get(appId)).value as unknown as AppInstance;
-    return layInstance({ app: document.app as unknown as LibraryJsonObject, screens, data: {} }, { ...instance, app: instance.app ?? {}, screens: instance.screens ?? {} }, document);
+    return layInstances({ app: document.app as unknown as LibraryJsonObject, screens, data: {} }, [{ ...instance, app: instance.app ?? {}, screens: instance.screens ?? {} }], document);
 }
 
 let statenetParts: StatenetParts | undefined;

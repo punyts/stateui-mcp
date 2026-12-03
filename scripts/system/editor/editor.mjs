@@ -50,6 +50,7 @@ export const EDITOR_HEARING = {
     'ask.press': { name: 'ask' },
     'tab.change': { name: 'tab' },
     'orgOpen.change': { name: 'orgOpen' },
+    'teamDefaults.change': { name: 'teamDefaults' },
     'shareRight.change': { name: 'shareRight' },
     'shareMake.press': { name: 'shareMake' },
     'linkCopy.press': { name: 'linkCopy', from: 'row.id' },
@@ -171,7 +172,7 @@ const RECORDS = {
         ...flags('noSelection', 'cannotRemove', 'noDetail')
     ],
     // The Share sheet: what a new link allows, whether the org may open the app, and what the last change said
-    sharing: [...texts('shareStatus'), { op: 'set', field: 'shareRight', type: 'string', default: 'use' }, ...flags('orgOpen', 'notInOrg')],
+    sharing: [...texts('shareStatus'), { op: 'set', field: 'shareRight', type: 'string', default: 'use' }, ...flags('orgOpen', 'teamDefaults', 'notInOrg')],
     // The Appearance and language sheet: what the last choice said. The choices are the person's settings, which the
     // editor shows as any app does (`$.theme.active.mode`, `$.locale`, docs/design/person-settings.md)
     appearance: [...texts('prefsStatus')],
@@ -883,6 +884,9 @@ function shareSheet(t) {
     return float({ right: '12px', y: BELOW_RAIL, width: fit('352px') }, {
         head: row({ title: { component: 'text', textRole: 'label', placement: { grow: 1 }, _text: t['shell.shareThis'] }, close: icon(t['editor.close'], 'shareClose', 'x') }),
         org: { component: 'switchField', size: 'sm', _label: t['shell.orgOpen'], '<-checked': e('orgOpen'), 'own:hidden': e('notInOrg'), '@id': 'orgOpen' },
+        // The org's team defaults: the preview runs them, and what it changes is every member's starting value
+        defaults: { component: 'switchField', size: 'sm', _label: t['shell.teamDefaults'], '<-checked': e('teamDefaults'), 'own:hidden': e('notInOrg'), '@id': 'teamDefaults' },
+        defaultsNote: caption(t['shell.teamDefaultsNote'], { 'own:hidden': e('notInOrg') }),
         make: {
             component: 'panel',
             padding: 'none',

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The editor's Team defaults switch** (statenet's docs/design/instance-layers-and-history.md). The Share sheet of an
+  org's app has a switch that runs the preview over the org's team defaults (`teamDefaults.change`), with a note,
+  in en, de, fr and es. The system seed is rebuilt.
 - **The `personSettings` model and the pages' settings menus.** The system seed holds `personSettings`
   (`scripts/system/personSettings.mjs`): `mode`, `motion` and `language` from closed lists, and `persona`, marked
   `@local` on export. Your apps' Profile menus show `$.theme.active.mode` and `$.locale` and raise their change

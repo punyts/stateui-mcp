@@ -652,6 +652,18 @@ export const EDITOR_TEXTS = {
         "fr": "Tous les membres de l’organisation peuvent l’ouvrir et l’utiliser",
         "es": "Todos en la organización pueden abrirla y usarla"
     },
+    "shell.teamDefaults": {
+        "en": "Edit the team defaults",
+        "de": "Team-Vorgaben bearbeiten",
+        "fr": "Modifier les valeurs par défaut de l’équipe",
+        "es": "Editar los valores predeterminados del equipo"
+    },
+    "shell.teamDefaultsNote": {
+        "en": "In this mode what you change in the app becomes every member's starting value. Members keep what they changed themselves.",
+        "de": "In diesem Modus wird, was du in der App änderst, zum Startwert aller Mitglieder. Was Mitglieder selbst geändert haben, bleibt.",
+        "fr": "Dans ce mode, ce que vous changez dans l’app devient la valeur de départ de chaque membre. Les membres gardent ce qu’ils ont changé eux-mêmes.",
+        "es": "En este modo, lo que cambias en la app pasa a ser el valor inicial de cada miembro. Los miembros conservan lo que cambiaron ellos mismos."
+    },
     "shell.placeholder": {
         "en": "What shall we build?",
         "de": "Was sollen wir bauen?",
