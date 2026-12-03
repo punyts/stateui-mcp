@@ -1455,5 +1455,71 @@ export const EDITOR_TEXTS = {
         "de": "Wert",
         "fr": "Valeur",
         "es": "Valor"
+    },
+    "code.mode": {
+        "en": "Mode",
+        "de": "Modus",
+        "fr": "Mode",
+        "es": "Modo"
+    },
+    "code.preview": {
+        "en": "Preview",
+        "de": "Vorschau",
+        "fr": "Aperçu",
+        "es": "Vista previa"
+    },
+    "code.code": {
+        "en": "Code",
+        "de": "Code",
+        "fr": "Code",
+        "es": "Código"
+    },
+    "code.part": {
+        "en": "Part",
+        "de": "Teil",
+        "fr": "Partie",
+        "es": "Parte"
+    },
+    "code.shown": {
+        "en": "Shown",
+        "de": "Anzeige",
+        "fr": "Affichage",
+        "es": "Mostrar"
+    },
+    "code.stored": {
+        "en": "Stored",
+        "de": "Gespeichert",
+        "fr": "Enregistré",
+        "es": "Guardado"
+    },
+    "code.expanded": {
+        "en": "Expanded",
+        "de": "Erweitert",
+        "fr": "Développé",
+        "es": "Expandido"
+    },
+    "code.format": {
+        "en": "Format",
+        "de": "Formatieren",
+        "fr": "Mettre en forme",
+        "es": "Formatear"
+    },
+    "code.reload": {
+        "en": "Reload",
+        "de": "Neu laden",
+        "fr": "Recharger",
+        "es": "Recargar"
+    },
+    "code.save": {
+        "en": "Save",
+        "de": "Speichern",
+        "fr": "Enregistrer",
+        "es": "Guardar"
+    },
+    "code.editor": {
+        "en": "JSON of the part",
+        "de": "JSON des Teils",
+        "fr": "JSON de la partie",
+        "es": "JSON de la parte"
     }
 };

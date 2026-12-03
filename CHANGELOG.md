@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **The editor's Preview / Code switch and Code pane.** `editor.mjs`: a `codeMode` segmented control beside the view
+  selector and `codePanel` over the views' area (part, Stored/Expanded, Format, Reload, Save, status and a
+  `codeEditor`), the `code` record of the editor's data and its texts; the system seed is rebuilt. The showcase's
+  forms screen shows `codeEditor`. Test: `systemSeed.test.ts`, `showcase.test.ts`.
 - **The node client keeps the workspace the agent chose.** `NodeClient`: a successful `ui_workspace` call keeps the
   chosen id beside the tokens (`workspace`), and `tools()` and `call()` send it. Test: stateui-pg `agent.test.ts`
   ("should let a standalone stateui-mcp sign in as the person in their browser and change their app").

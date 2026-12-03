@@ -78,6 +78,15 @@ export const EDITOR_HEARING = {
     'frame.change': { name: 'frame' },
     'frameTop.change': { name: 'frame' },
     'views.change': { name: 'view' },
+    'codeMode.change': { name: 'codeMode' },
+    'codePart.change': { name: 'codePart' },
+    'codeShown.change': { name: 'codeShown' },
+    'codeFormat.press': { name: 'codeFormat' },
+    'codeReload.press': { name: 'codeReload' },
+    'codeSave.press': { name: 'codeSave' },
+    'codeEditor.save': { name: 'codeSave' },
+    'codeEditor.input': { name: 'codeInput' },
+    'codeEditor.pathChange': { name: 'codeCursor' },
     'viewMenu.change': { name: 'view' },
     'toolUse.press': { name: 'tool', send: 'use' },
     'toolMove.press': { name: 'tool', send: 'move' },
@@ -144,14 +153,14 @@ export const EDITOR_HEARING = {
 const HIDDEN_AT_FIRST = [
     'noSelection', 'noDetail', 'noFocus', 'noDataLine', 'noNotice', 'cannotRemove', 'notWorking', 'notBlank', 'noStatus', 'noModels', 'noMessages', 'noContinue',
     'isHome', 'notHome', 'noScreensStatus', 'notInOrg', 'noConnectionsStatus', 'cannotManage', 'noSharedStatus', 'cannotManageData', 'noBudget', 'noShownIn',
-    'noPersonas', 'noPersonaNote', 'noBranchPeople', 'hasBranchPeople'
+    'noPersonas', 'noPersonaNote', 'noBranchPeople', 'hasBranchPeople', 'noCodeStatus'
 ];
 /**
  * The editor's panes, each shown and hidden by its own `hidden` (docs/design/state-definitions-and-instances.md, the
  * editor's record): whether a panel is open is the panel's state, kept in the person's instance, not data. The page
  * script still names them by the flag it sets (`chatHidden`), and writes the pane's `hidden` by its `@id`
  */
-export const EDITOR_PANES = Object.fromEntries(['chat', 'inspector', 'share', 'prefs', 'mounts', 'hint', 'drawer', 'narrow', 'library', 'screens', 'connections', 'shared', 'feedback', 'side', 'statenet', 'theme', 'logic', 'locale', 'wide', 'board'].map((name) => [`${name}Hidden`, `${name}Pane`]));
+export const EDITOR_PANES = Object.fromEntries(['chat', 'inspector', 'share', 'prefs', 'mounts', 'hint', 'drawer', 'narrow', 'library', 'screens', 'connections', 'shared', 'feedback', 'side', 'statenet', 'theme', 'logic', 'locale', 'wide', 'board', 'code'].map((name) => [`${name}Hidden`, `${name}Pane`]));
 const texts = (...fields) => fields.map((field) => ({ op: 'set', field, type: 'string', default: '' }));
 const flags = (...fields) => fields.map((field) => ({ op: 'set', field, type: 'boolean', default: HIDDEN_AT_FIRST.includes(field) }));
 /**
@@ -225,6 +234,18 @@ const RECORDS = {
         { op: 'set', field: 'frame', type: 'string', default: '1280x800' },
         { op: 'set', field: 'frames', type: 'object', default: {} },
         ...flags('notScreensView', 'noBoard', 'noShownIn')
+    ],
+    // Code mode (docs/design/magnetic-code-mode.md): Preview or Code, the part shown ("<kind>:<name>") among the app's
+    // parts, Stored or Expanded, the text, the path at the cursor, the problems of the last refused write, and what the
+    // pane says
+    code: [
+        ...texts('codeText', 'codePath', 'codeStatus'),
+        { op: 'set', field: 'codeMode', type: 'string', default: 'preview' },
+        { op: 'set', field: 'codePart', type: 'string', default: '' },
+        { op: 'set', field: 'codeParts', type: 'object', default: {} },
+        { op: 'set', field: 'codeShown', type: 'string', default: 'stored' },
+        { op: 'set', field: 'codeProblems', type: 'object', default: {} },
+        ...flags('codeReadonly', 'noCodeStatus')
     ],
     // The rail: the pointer tool, the layers on the screen tiles, and how its buttons look: solid while on, ghost while
     // off, the accent while on, the ink while off (the page writes the looks with the tool, the layers and the panels)
@@ -515,6 +536,7 @@ export const EDITOR_VIEWS = ['screens', 'statenet', 'theme', 'logic', 'locale'];
 function shareCorner(t) {
     return float({ right: '12px', y: '12px' }, {
         bar: row({
+            codeMode: { component: 'segmented', size: 'sm', _label: t['code.mode'], options: { preview: { _label: t['code.preview'] }, code: { _label: t['code.code'] } }, '<-value': e('codeMode'), 'own:hidden': e('isNarrow'), '@id': 'codeMode' },
             views: { component: 'segmented', size: 'sm', _label: t['shell.view'], options: viewOptions(t), '<-value': e('view'), 'own:hidden': e('isNarrow'), '@id': 'views' },
             feedback: icon(t['feedback.open'], 'feedback', 'bug'),
             prefs: icon(t['prefs.open'], 'prefs', 'prefs'),
@@ -522,6 +544,26 @@ function shareCorner(t) {
             share: { component: 'button', size: 'sm', _title: t['shell.share'], '@id': 'share' }
         }, CORNER_ROW)
     });
+}
+/**
+ * The Code pane (docs/design/magnetic-code-mode.md): in Code mode, over the area the panels leave, the JSON of one part
+ * of the app (a screen, the app node, its logic, or a module, theme or model it uses) in a codeEditor. The head chooses
+ * the part, Stored (edited) or Expanded (what the app runs, read only), lays the JSON out, reads it again and saves it;
+ * the page script (/assets/code.js) fills it and writes through the editor's view routes
+ */
+function codePanel(t) {
+    return float(VIEW_PLACEMENT, {
+        head: row({
+            part: { component: 'selectField', size: 'sm', variant: 'soft', width: 24, titlePosition: 'hidden', _label: t['code.part'], '<-options': e('codeParts'), '<-value': e('codePart'), '@id': 'codePart' },
+            shown: { component: 'segmented', size: 'sm', _label: t['code.shown'], options: { stored: { _label: t['code.stored'] }, expanded: { _label: t['code.expanded'] } }, '<-value': e('codeShown'), '@id': 'codeShown' },
+            gap: spacer(),
+            format: button(t['code.format'], 'codeFormat'),
+            reload: button(t['code.reload'], 'codeReload'),
+            save: button(t['code.save'], 'codeSave', { variant: 'solid', tone: 'accent', '<-disabled': e('codeReadonly') })
+        }, { layout: { type: 'row', gap: 'sm', align: 'center', wrap: true } }),
+        status: bound(e('codeStatus'), { textRole: 'caption', 'own:hidden': e('noCodeStatus') }),
+        codeEditor: { component: 'codeEditor', fill: true, _label: t['code.editor'], '<-value': e('codeText'), '<-path': e('codePath'), '<-problems': e('codeProblems'), '<-readonly': e('codeReadonly'), placement: { grow: 1 }, '@id': 'codeEditor' }
+    }, { hidden: true, '@id': 'codePane', padding: 'sm' });
 }
 /** The views by name, for the selector */
 const viewOptions = (t) => Object.fromEntries(EDITOR_VIEWS.map((name) => [name, { _label: t[`shell.view.${name}`] }]));
@@ -1159,6 +1201,7 @@ function editorScreen(t) {
                     shared: sharedPanel(t),
                     side: sidePanel(t),
                     inspector: inspector(t),
+                    code: codePanel(t),
                     share: shareSheet(t),
                     prefs: prefsSheet(t),
                     mounts: mountsSheet(t),

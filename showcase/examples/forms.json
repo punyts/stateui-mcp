@@ -230,6 +230,9 @@
         },
         "pinField": {
             "example": { "component": "pinField", "_label": "Verification code", "length": 6, "_help": "We sent a six-digit code to your phone" }
+        },
+        "codeEditor": {
+            "example": { "component": "codeEditor", "_label": "Settings as JSON", "rows": 8, "value": "{\n    \"title\": \"Settings\",\n    \"theme\": {\n        \"mode\": \"dark\"\n    },\n    \"retries\": 3\n}" }
         }
     }
 }
