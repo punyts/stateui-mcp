@@ -141,7 +141,7 @@ describe('the server instructions', () => {
         const instructions = harness.client.getInstructions() ?? '';
 
         // Assert
-        for (const text of ['Build steps', 'Icon names come from ui_icons_list', 'must not be integer-like', 'A set through a missing parent fails']) {
+        for (const text of ['Build steps', 'Icon names come from ui_icons_list', 'must not be integer-like', 'A set through a missing parent fails', 'call ui_preview and open its url in a browser for the user']) {
             expect(instructions, text).toContain(text);
         }
         for (const topic of ['parts', 'paths', 'modules', 'revisions', 'live-view', 'logic']) expect(instructions, topic).toContain(`read ui_guide topic ${topic}.`);

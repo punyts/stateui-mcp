@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The server instructions tell the agent to open the live view for the person.** From statenet's build steps: once
+  the app exists, call `ui_preview` and open its url in a browser for the user if the client can. Covered by
+  `test/toolSet.test.ts` (the instructions name it and stay under their size cap).
 - **The editor's rail stays clear of the top corners and the chat bar on a short window.** Fix: the rail is centred
   on the left, so on a window under about 600px high it ran up over the name corner and down under the chat bar. It
   now has `maxHeight: calc(100% - 148px)` and scrolls (`scripts/system/editor/editor.mjs`). Covered by
