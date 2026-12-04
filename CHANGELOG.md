@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **The editor's rail stays clear of the top corners and the chat bar on a short window.** Fix: the rail is centred
+  on the left, so on a window under about 600px high it ran up over the name corner and down under the chat bar. It
+  now has `maxHeight: calc(100% - 148px)` and scrolls (`scripts/system/editor/editor.mjs`). Covered by
+  `test/systemSeed.test.ts` (the seed matches its source).
 - **The node client sends back the cookies the node sets, so its calls stay on one server.** Fix: `NodeClient` sent
   no cookies, so behind Magnetic's balancer (Caddy, sticky by the `magnetic_server` cookie) each tool call landed on
   either server; the parts' and instances' namespaces and the agent's headless page then moved between servers on

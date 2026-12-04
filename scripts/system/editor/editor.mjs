@@ -598,7 +598,8 @@ function rail(t, narrow = false) {
     const line = narrow ? 'row' : 'column';
     // Below 760px, the rail's tools are the Screens view's; the view menu shows in every view
     const screensOnly = narrow ? { 'own:hidden': e('notScreensView') } : {};
-    return float(narrow ? { x: '12px', y: '64px', maxWidth: 'calc(100% - 24px)' } : { x: '12px', center: 'y' }, {
+    // Centred on a short window, the rail keeps clear of the top corners and the chat bar and scrolls
+    return float(narrow ? { x: '12px', y: '64px', maxWidth: 'calc(100% - 24px)' } : { x: '12px', center: 'y', maxHeight: 'calc(100% - 148px)' }, {
         ...(narrow && {
             viewMenu: { component: 'selectField', size: 'sm', variant: 'soft', width: 'auto', titlePosition: 'hidden', _label: t['shell.view'], options: viewOptions(t), '<-value': e('view'), '@id': 'viewMenu' }
         }),
@@ -630,7 +631,7 @@ function rail(t, narrow = false) {
         // Below 760px the name corner has no room for the workspace and the frame size
         ...(narrow && { workspace: bound(e('workspaceName'), { textRole: 'caption', muted: true, truncate: 1 }), size: frameSize(t, 'sizeTop', screensOnly), frame: frameDimensions(t, 'frameTop', screensOnly) })
         // The divider and the Layers label get the room the buttons' own padding gives their icons, not the tools' tight gap
-    }, narrow ? { hidden: true, '@id': 'narrowPane', layout: { type: 'row', gap: 'sm', align: 'center' } } : { hidden: false, '@id': 'widePane', layout: { type: 'column', gap: 'md' } });
+    }, narrow ? { hidden: true, '@id': 'narrowPane', layout: { type: 'row', gap: 'sm', align: 'center' } } : { hidden: false, scroll: true, '@id': 'widePane', layout: { type: 'column', gap: 'md' } });
 }
 /** The zoom at the bottom right, above the chat bar when the window is too narrow for both; hidden in the views without the board (Theme, Logic) */
 function zoom(t) {
