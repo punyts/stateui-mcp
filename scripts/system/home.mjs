@@ -242,6 +242,8 @@ function homeScreen() {
                     tabs: {
                         component: 'tabs',
                         '<-active': `${H}.tab`,
+                        // on a phone the tabs that do not fit move into a more menu
+                        overflow: 'collapse',
                         children: {
                             apps: tab(t('home.tabApps'), 'apps', {
                                 invitesWaiting: { component: 'alert', tone: 'info', icon: 'mail', _text: t('home.invitesWaiting'), hidden: true },

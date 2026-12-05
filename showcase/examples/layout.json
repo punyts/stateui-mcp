@@ -19,19 +19,33 @@
             }
         },
         "toolbar": {
-            "example": {
-                "component": "toolbar",
-                "align": "between",
-                "overflow": "wrap",
-                "children": {
-                    "search": { "component": "searchBox", "_placeholder": "Filter orders" },
-                    "actions": {
-                        "component": "toolbar",
-                        "align": "end",
-                        "children": {
-                            "export": { "component": "button", "variant": "outline", "icon": "download", "_title": "Export" },
-                            "add": { "component": "button", "icon": "plus", "_title": "New order" }
+            "children": {
+                "orders": {
+                    "component": "toolbar",
+                    "align": "between",
+                    "overflow": "wrap",
+                    "children": {
+                        "search": { "component": "searchBox", "_placeholder": "Filter orders" },
+                        "actions": {
+                            "component": "toolbar",
+                            "align": "end",
+                            "children": {
+                                "export": { "component": "button", "variant": "outline", "icon": "download", "_title": "Export" },
+                                "add": { "component": "button", "icon": "plus", "_title": "New order" }
+                            }
                         }
+                    }
+                },
+                "editor": {
+                    "component": "toolbar",
+                    "overflow": "collapse",
+                    "children": {
+                        "search": { "component": "searchBox", "_placeholder": "Find" },
+                        "bold": { "component": "toggleButton", "icon": "bold", "_text": "Bold" },
+                        "italic": { "component": "toggleButton", "icon": "italic", "_text": "Italic" },
+                        "link": { "component": "button", "variant": "ghost", "icon": "link", "_title": "Insert link" },
+                        "image": { "component": "button", "variant": "ghost", "icon": "photo", "_title": "Insert image" },
+                        "table": { "component": "button", "variant": "ghost", "icon": "table", "_title": "Insert table" }
                     }
                 }
             }

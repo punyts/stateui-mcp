@@ -44,10 +44,14 @@
             "example": {
                 "component": "tabs",
                 "active": "overview",
+                "overflow": "collapse",
                 "children": {
                     "overview": { "component": "panel", "placement": { "_tab": "Overview" }, "children": { "text": { "component": "text", "_text": "A summary of the project: three open tasks and one release this month." } } },
                     "activity": { "component": "panel", "placement": { "_tab": "Activity" }, "children": { "text": { "component": "text", "_text": "Grace moved \"Review the date picker\" to In progress." } } },
-                    "settings": { "component": "panel", "placement": { "_tab": "Settings" }, "children": { "public": { "component": "switchField", "_label": "Public project" } } }
+                    "settings": { "component": "panel", "placement": { "_tab": "Settings" }, "children": { "public": { "component": "switchField", "_label": "Public project" } } },
+                    "files": { "component": "panel", "placement": { "_tab": "Files" }, "children": { "text": { "component": "text", "_text": "Four files, the latest a design review from Tuesday." } } },
+                    "members": { "component": "panel", "placement": { "_tab": "Members" }, "children": { "text": { "component": "text", "_text": "Grace, Ada and Linus work on this project." } } },
+                    "billing": { "component": "panel", "placement": { "_tab": "Billing" }, "children": { "text": { "component": "text", "_text": "The team plan renews on the first of the month." } } }
                 }
             }
         },

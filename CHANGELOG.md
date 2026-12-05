@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **The showcase and Your apps use overflow collapse.** The showcase's `tabs` card has six tabs with
+  `overflow: collapse`, and its `toolbar` card adds an editor toolbar whose buttons collapse beside a search box that
+  stays. Magnetic's Your apps tab strip collapses on a phone instead of scrolling. The system and showcase seeds are
+  rebuilt. Tests: the seed staleness checks (`test/showcase.test.ts`); e2e's `HomePage.openTab` opens a tab from the
+  more menu when the strip has no room for it.
 - **The theme org's themes set spacing and fonts** (docs/design/shared-themes.md). Material, Fluent and Cupertino set
   `space.inset`, `space.gap` and `space.stack` to their platform's values, still scaled by `density.factor`, and
   shadcn/ui's themes set Tailwind's. Every theme names a sans and a mono family: the platforms their system fonts, the
