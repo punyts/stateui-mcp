@@ -16,20 +16,18 @@ const TOP_NAV: PatternEntry = Object.freeze({
 const real = (): StateUiPatternCatalog => new StateUiPatternCatalog(loadCatalogFile());
 
 describe('StateUiPatternCatalog', () => {
-    describe('get and preset', () => {
-        it('should find the library patterns of the built catalog by name, and no preset yet', () => {
+    describe('get', () => {
+        it('should find the library patterns of the built catalog by name', () => {
             // Arrange
             const catalog = real();
 
             // Act
             const pattern = catalog.get('product-detail');
             const missing = catalog.get('checkout');
-            const preset = catalog.preset('halo');
 
             // Assert
             expect(pattern?.kind).toBe('screen');
             expect(missing).toBeUndefined();
-            expect(preset).toBeUndefined();
         });
 
         it('should find a pattern of a patterns section by name', () => {

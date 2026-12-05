@@ -3,7 +3,8 @@ import { partHash } from '@punyts/stateui-app/core';
 import type { JsonObject as LibraryJsonObject } from '@punyts/stateui-app/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { LOCAL_OWNER_ID } from '@punyts/statenet/stateui';
-import { LIBRARY_OWNER_ID } from '@punyts/statenet/stateui';
+import { LIBRARY_OWNER_ID, THEMES_OWNER_ID } from '@punyts/statenet/stateui';
+import { readSeed, SEED_OWNERS, seedDirOf } from '@punyts/statenet';
 import { PART_KEYS, starterId } from '@punyts/statenet/stateui';
 import type { PartKind } from '@punyts/statenet/stateui';
 import { call, inMemoryHarness, tempData } from './helpers.js';
@@ -140,5 +141,28 @@ describe('ui_version take', () => {
         // Assert
         expect([otherOwner.body['error'], otherOwner.body['argument']]).toEqual(['invalid-argument', 'from']);
         expect(noRelease.body['error']).toBe('not-found');
+    });
+});
+
+describe('the theme org', () => {
+    it('should link a theme org theme by its address and copy another, an app using either', async () => {
+        // Arrange
+        const install = harness.services.installSeedOwner;
+        if (install === undefined) throw new Error('The services install no seed owners');
+        await install(THEMES_OWNER_ID, async () => readSeed(seedDirOf(SEED_OWNERS.themes)));
+
+        // Act
+        const linked = await ok('ui_version', { take: 'link', from: 'themes.theme.universal.editor.nord@^1.0.0' });
+        const copied = await ok('ui_version', { take: 'copy', from: 'themes.theme.universal.platform.material' });
+        const hits = (await ok('ui_parts_search', { need: 'Windows 11 Fluent theme', library: true }))['hits'] as Array<Record<string, unknown>>;
+        const nord = await get('themes', 'universal.editor.nord');
+        const app = await call(harness.client, 'ui_app_create', { name: 'notes', themes: ['universal.editor.nord', 'universal.platform.material'], home: { component: 'text', _text: 'Notes' } });
+
+        // Assert
+        expect((linked['parts'] as Array<Record<string, unknown>>).map((part) => [part['kind'], part['name'], part['take']])).toEqual([['themes', 'universal.editor.nord', 'link']]);
+        expect((copied['parts'] as Array<Record<string, unknown>>).map((part) => part['take'])).toEqual(['copy']);
+        expect(hits.map((hit) => hit['from'])).toContain('themes.theme.universal.platform.fluent@1.0.0');
+        expect((nord['value'] as { overlays: Record<string, unknown> }).overlays).toHaveProperty('dark');
+        expect(app.isError, JSON.stringify(app.body)).toBe(false);
     });
 });

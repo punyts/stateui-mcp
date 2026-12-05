@@ -61,7 +61,7 @@ describe('ui_theme_create', () => {
 
         // Assert
         expect(preset.body).toMatchObject({ error: 'invalid-argument', argument: 'preset' });
-        expect(preset.body['message']).toContain('one of: clean, moody, playful, professional');
+        expect(preset.body['message']).toContain('one of: zinc, cupertino, fluent, material, blue');
         expect(neither.body).toMatchObject({ error: 'invalid-argument' });
         expect(both.body).toMatchObject({ error: 'invalid-argument' });
         expect(missing.body).toMatchObject({ error: 'not-found', nearest: ['store'] });

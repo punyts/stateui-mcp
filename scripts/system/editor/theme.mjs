@@ -1,10 +1,21 @@
 import { hearingIds, hiddenBy, pageSpec, textsOf } from './common.mjs';
+import { THEMES } from '../../themes/sources.mjs';
 /** The app name of the Theme view's page, in every workspace that has it */
 export const THEME_APP = 'magnetic-theme';
 /** The modes the page shows a column and a specimen for: the modes every theme has */
 export const THEME_MODES = ['light', 'dark', 'contrast'];
-/** The presets a new theme starts from, as `ui_theme_create` takes them */
-export const THEME_PRESETS = ['clean', 'moody', 'playful', 'professional'];
+/**
+ * The theme org's themes a new theme starts from: the preset name `ui_theme_create` takes (the last segment of the
+ * theme's name) and its title (its summary up to the colon), a proper noun in every language. zinc, the neutral one,
+ * comes first, as the edge's default, then the platforms, shadcn/ui's and the editors' themes, as the edge lists them
+ */
+function rankOf(preset) {
+    return preset.name === 'zinc' ? -1 : ['platform', 'shadcn', 'editor'].indexOf(preset.subject);
+}
+export const THEME_PRESETS = THEMES.map((theme) => {
+    const [, subject, name] = theme.name.split('.');
+    return { name, subject, title: theme.summary.slice(0, theme.summary.indexOf(':')) };
+}).sort((a, b) => rankOf(a) - rankOf(b) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 const T = '$.data.theme';
 /**
  * What the page script hears of the Theme view (src/http/raised.ts): a token's value cell sends its row with the new
@@ -111,7 +122,7 @@ export const THEME = pageSpec({
             field('others', 'object', {}),
             field('adding', 'string', ''),
             field('newName', 'string', ''),
-            field('preset', 'string', THEME_PRESETS[0]),
+            field('preset', 'string', THEME_PRESETS[0].name),
             field('specimens', 'object', Object.fromEntries(THEME_MODES.map((mode) => [mode, { surface: '#ffffff', border: '#d0d0d0', text: '#111111', accent: '#3d5afe', accentOn: '#ffffff' }]))),
             field('tokens', 'array', []),
             field('notShared', 'boolean', true),
@@ -176,7 +187,7 @@ export const THEME = pageSpec({
                                 _label: t['views.preset'],
                                 width: 16,
                                 size: 'sm',
-                                options: Object.fromEntries(THEME_PRESETS.map((name) => [name, { _label: t[`views.preset.${name}`] }])),
+                                options: Object.fromEntries(THEME_PRESETS.map((preset) => [preset.name, { _label: preset.title }])),
                                 '<-value': `${T}.preset`,
                                 '@id': 'preset'
                             },

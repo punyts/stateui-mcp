@@ -227,8 +227,6 @@ describe('a copied pattern is ordinary nodes', () => {
             get: (name) => (name === 'note' ? ({ name, kind: 'screen', summary: 'A note', purposes: ['note'], tree, slots: {}, params: {} } as unknown as PatternEntry) : undefined),
             names: () => ['note'],
             search: () => ({ results: [], weak: true }),
-            preset: () => undefined,
-            presets: () => [],
             withOwner: () => patterns
         };
         await parts.create({ kind: 'apps', name: 'notes', body: { start: 'home', app: { component: 'app' }, screens: { home: { root: { component: 'panel' } } } } as unknown as UiPartBodies['apps'] });

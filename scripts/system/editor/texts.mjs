@@ -1324,30 +1324,6 @@ export const EDITOR_TEXTS = {
         "fr": "Modèle",
         "es": "Plantilla"
     },
-    "views.preset.clean": {
-        "en": "Clean",
-        "de": "Klar",
-        "fr": "Épuré",
-        "es": "Limpio"
-    },
-    "views.preset.moody": {
-        "en": "Moody",
-        "de": "Stimmungsvoll",
-        "fr": "Feutré",
-        "es": "Atmosférico"
-    },
-    "views.preset.playful": {
-        "en": "Playful",
-        "de": "Verspielt",
-        "fr": "Ludique",
-        "es": "Juguetón"
-    },
-    "views.preset.professional": {
-        "en": "Professional",
-        "de": "Professionell",
-        "fr": "Professionnel",
-        "es": "Profesional"
-    },
     "views.removeTheme": {
         "en": "Remove from the app",
         "de": "Aus der App entfernen",

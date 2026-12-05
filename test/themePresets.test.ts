@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { call, inMemoryHarness, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
 
-const PRESETS = ['clean', 'moody', 'playful', 'professional'] as const;
+/** The theme org's themes by preset name, in the order ui_theme_create lists them: zinc first, then by subject and name */
+const PRESETS = [
+    'zinc', 'cupertino', 'fluent', 'material',
+    'blue', 'green', 'orange', 'rose', 'slate', 'stone', 'violet',
+    'ayu', 'catppuccin', 'dracula', 'everforest', 'gruvbox', 'kanagawa', 'nightOwl', 'nord', 'one', 'rosePine', 'solarized', 'tokyoNight'
+] as const;
 
 /** The pairs the 4.5 rule is for: body text on the surface and each tone's `on` on its `base` (inverse and disabled text are not body text) */
 const BODY_PAIRS = /^color\.(text\.(base|muted)|(neutral|accent|danger|warning|success|info)\.on)$/;
@@ -35,8 +40,8 @@ afterEach(async () => {
 
 /** Creates a theme from the preset and reads it back */
 async function fromPreset(preset: string): Promise<{ created: Record<string, unknown>; value: ThemeValue }> {
-    const created = await call(harness.client, 'ui_theme_create', { name: `my-${preset}`, preset });
-    const read = await call(harness.client, 'ui_get', { kind: 'themes', name: `my-${preset}` });
+    const created = await call(harness.client, 'ui_theme_create', { name: `my-${preset.toLowerCase()}`, preset });
+    const read = await call(harness.client, 'ui_get', { kind: 'themes', name: `my-${preset.toLowerCase()}` });
     return { created: created.body, value: read.body['value'] as ThemeValue };
 }
 
@@ -44,8 +49,8 @@ function at(tree: unknown, path: string): unknown {
     return path.split('.').reduce<unknown>((node, key) => (typeof node === 'object' && node !== null ? (node as Record<string, unknown>)[key] : undefined), tree);
 }
 
-describe('the library theme presets', () => {
-    it('should offer the four presets in ui_theme_create, moody described as dark first', async () => {
+describe("the theme org's themes as presets", () => {
+    it('should offer every theme org theme in ui_theme_create, each described, with the address to link it by', async () => {
         // Act
         const { tools } = await harness.client.listTools();
         const create = tools.find((tool) => tool.name === 'ui_theme_create');
@@ -53,7 +58,8 @@ describe('the library theme presets', () => {
 
         // Assert
         expect(preset.enum).toEqual([...PRESETS]);
-        expect(preset.description).toMatch(/moody \(Moody: dark first[^)]*set the app mode to dark\)/);
+        expect(preset.description).toContain('material (Material: Android Material Design 3');
+        expect(preset.description).toContain('themes.theme.universal.<subject>.<name>');
     });
 
     it.each(PRESETS)('should create a valid theme from %s with its own light and dark modes, body text passing 4.5 in every mode', async (preset) => {
@@ -62,7 +68,7 @@ describe('the library theme presets', () => {
         const contrast = created['contrast'] as Pair[];
 
         // Assert
-        expect(created).toMatchObject({ theme: `my-${preset}`, revision: 1, warnings: [] });
+        expect(created).toMatchObject({ theme: `my-${preset.toLowerCase()}`, revision: 1, warnings: [] });
         expect(value.overlays['light']).toMatchObject({ kind: 'mode' });
         expect(value.overlays['dark']).toMatchObject({ kind: 'mode' });
         expect(at(value.tokens, 'color')).toBeUndefined();
@@ -73,26 +79,24 @@ describe('the library theme presets', () => {
 
     it('should name the overlays a theme made from a preset already has, with their kind', async () => {
         // Act
-        const { created, value } = await fromPreset('clean');
+        const { created, value } = await fromPreset('zinc');
 
         // Assert
         expect(Object.keys(created['overlays'] as object)).toEqual(Object.keys((value as unknown as { overlays?: object }).overlays ?? {}));
         expect((created['overlays'] as Record<string, string>)['dark']).toBe('mode');
     });
 
-    it('should make any two presets differ in the accent, a surface and a spacing or shape token', async () => {
+    it('should make any two presets differ in the accent or a surface', async () => {
         // Arrange
         const values = await Promise.all(PRESETS.map(async (preset) => (await fromPreset(preset)).value));
         const light = (value: ThemeValue, path: string): unknown => at(value.overlays['light']?.tokens, path);
         const SURFACES = ['color.surface.base', 'color.surface.raised', 'color.surface.sunken'];
-        const SHAPE = ['density.factor', 'radius.sm', 'radius.md', 'radius.lg', 'text.body.size'];
 
         // Act / Assert
         for (const [i, a] of values.entries()) {
             for (const b of values.slice(i + 1)) {
-                expect(light(a, 'color.accent.base')).not.toEqual(light(b, 'color.accent.base'));
-                expect(SURFACES.some((path) => light(a, path) !== light(b, path))).toBe(true);
-                expect(SHAPE.some((path) => at(a.tokens, path) !== at(b.tokens, path))).toBe(true);
+                const differs = light(a, 'color.accent.base') !== light(b, 'color.accent.base') || SURFACES.some((path) => light(a, path) !== light(b, path));
+                expect(differs).toBe(true);
             }
         }
     });

@@ -1,5 +1,5 @@
 // Builds Magnetic's pages into the system seed (docs/design/statenet-seed.md, stage 4: owner 1, @punyts/statenet's
-// seed/1): Magnetic's theme, and each page as an app with its models, its English definition, its de/fr/es locales and
+// seed/1): Magnetic's theme (its base in system/magneticTheme.json), and each page as an app with its models, its English definition, its de/fr/es locales and
 // its logic, made through the tools as an agent would (scripts/system), in a statenet of files of a fresh temporary
 // owner, then exported from it. Each part gets its starter id (`starterId("<kind>/<name>")`) and the fixed time the
 // showcase uses, so the same sources always give the same seed. Run it with `npm run system:build` (after
@@ -10,6 +10,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { adminApp } from './system/admin.mjs';
 import { appsApp } from './system/apps.mjs';
 import { EDITOR } from './system/editor/editor.mjs';
@@ -62,6 +63,25 @@ export function localeOperations(tree, language, at = 'root', texts = TEXTS) {
     return operations;
 }
 
+/**
+ * Magnetic's base theme tokens and overlays (`system/magneticTheme.json`, the look Magnetic's pages were made in), as
+ * theme operations: each overlay added, then every token set
+ */
+function magneticThemeOperations() {
+    const theme = JSON.parse(readFileSync(resolve(import.meta.dirname, 'system/magneticTheme.json'), 'utf8'));
+    const operations = Object.entries(theme.overlays ?? {}).map(([overlay, { kind }]) => ({ op: 'add-overlay', overlay, kind }));
+    const leaves = (tree, at, overlay) => {
+        for (const [key, value] of Object.entries(tree)) {
+            const path = at === '' ? key : `${at}.${key}`;
+            if (typeof value === 'object' && value !== null) leaves(value, path, overlay);
+            else operations.push({ op: 'set', path, value, ...(overlay !== undefined && { overlay }) });
+        }
+    };
+    leaves(theme.tokens, '');
+    for (const [overlay, { tokens }] of Object.entries(theme.overlays ?? {})) leaves(tokens, '', overlay);
+    return operations;
+}
+
 /** A list in parts of at most 50, as a tool call takes its operations */
 const chunks = (list) => Array.from({ length: Math.ceil(list.length / 50) }, (_, index) => list.slice(index * 50, index * 50 + 50));
 
@@ -74,10 +94,13 @@ export async function buildSystem(tools, shots) {
         return outcome;
     };
 
-    await step('ui_theme_create', { name: THEME, preset: 'clean' });
+    let themeRevision;
+    for (const part of chunks(magneticThemeOperations())) {
+        themeRevision = (await step('ui_theme_write', { theme: THEME, operations: part, ...(themeRevision !== undefined && { expectedRevision: themeRevision }) })).body.revision;
+    }
     await step('ui_theme_write', {
         theme: THEME,
-        expectedRevision: 1,
+        expectedRevision: themeRevision,
         operations: [
             ...Object.entries(THEME_TOKENS.light).map(([path, value]) => ({ op: 'set', path, value })),
             ...Object.entries(THEME_TOKENS.dark).map(([path, value]) => ({ op: 'set', path, value, overlay: 'dark' }))

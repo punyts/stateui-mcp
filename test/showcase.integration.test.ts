@@ -59,11 +59,11 @@ describe.skipIf(!installed)('the component showcase in the headless browser', ()
         const picked = await call(harness.client, 'ui_interact', {
             app: SHOWCASE_APP,
             actions: [
-                { action: 'choose', path: `${at}.theme`, value: 'Moody' },
+                { action: 'choose', path: `${at}.theme`, value: 'Dracula' },
                 { action: 'choose', path: `${at}.mode`, value: 'dark' }
             ]
         });
-        await expect.poll(active).toEqual({ theme: 'showcase-moody', mode: 'dark' });
+        await expect.poll(active).toEqual({ theme: 'showcase-dracula', mode: 'dark' });
         await call(harness.client, 'ui_screenshot', { app: SHOWCASE_APP, mode: 'light' });
         const afterCapture = await active();
         await call(harness.client, 'ui_preview', { app: SHOWCASE_APP });
@@ -71,8 +71,8 @@ describe.skipIf(!installed)('the component showcase in the headless browser', ()
 
         // Assert
         expect(picked.isError, JSON.stringify(picked.body)).toBe(false);
-        expect(afterCapture).toEqual({ theme: 'showcase-moody', mode: 'dark' });
-        expect(afterReload).toEqual({ theme: 'showcase-moody', mode: 'dark' });
+        expect(afterCapture).toEqual({ theme: 'showcase-dracula', mode: 'dark' });
+        expect(afterReload).toEqual({ theme: 'showcase-dracula', mode: 'dark' });
     });
 
     it("should unassign a task moved back to To do, by the showcase's logic module", async () => {

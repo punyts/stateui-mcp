@@ -30,8 +30,8 @@ export async function buildTide(tools) {
         return outcome.body;
     };
 
-    // The theme: the professional preset, with the brand's deep teal and warm paper
-    await step('ui_theme_create', { name: 'tide', preset: 'professional' });
+    // The theme: the theme org's slate (shadcn/ui), with the brand's deep teal and warm paper
+    await step('ui_theme_create', { name: 'tide', preset: 'slate' });
     await step('ui_theme_write', {
         theme: 'tide',
         expectedRevision: 1,

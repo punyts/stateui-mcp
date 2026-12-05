@@ -215,7 +215,7 @@ describe('installing the starter seeds', () => {
             // Assert
             expect(installed).toBe(true);
             expect(apps.sort()).toEqual([SHOWCASE_APP, ...DEMO_APPS].sort());
-            expect(themes.filter((name) => name.startsWith('showcase-'))).toHaveLength(4);
+            expect(themes.filter((name) => name.startsWith('showcase-'))).toHaveLength(8);
             expect(validated.isError, JSON.stringify(validated.body)).toBe(false);
             expect(validated.body['errors']).toEqual([]);
             expect(validated.body['warnings']).toEqual([]);

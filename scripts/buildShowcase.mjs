@@ -6,6 +6,7 @@
 // changes; a test checks that the committed seed is up to date. The files the examples use (showcase/files) are stream
 // records in the seed (`{ type, size, source, name }`), and their bytes go into the seed's `streams/<hash>`.
 import { createHash } from 'node:crypto';
+import { themeParts } from './themes/themeParts.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -31,8 +32,15 @@ export const EXCLUDED = Object.freeze({ app: 'the root of an app, which places i
 /** The categories in the order of the category index (COMPONENT_CATEGORIES of @punyts/stateui-app) */
 export const CATEGORY_ORDER = Object.freeze(['layout', 'navigation', 'forms', 'data', 'feedback', 'overlays', 'content', 'conversation', 'graphics']);
 
-/** The theme presets the header switches between; the first is the default */
-const PRESET_ORDER = Object.freeze(['clean', 'professional', 'playful', 'moody']);
+/** The theme org's themes the header switches between, by preset name; the first is the default */
+const PRESET_ORDER = Object.freeze(['zinc', 'material', 'fluent', 'cupertino', 'catppuccin', 'dracula', 'nord', 'solarized']);
+
+/** A theme org theme by preset name (the last segment of its name), as a theme part with its summary */
+function themeOrgPart(name) {
+    const part = themeParts().find((candidate) => candidate.name.split('.').at(-1) === name);
+    if (part === undefined) throw new Error(`The theme org has no theme ${name}`);
+    return part.body;
+}
 
 /** The time every part and file was made, so a rebuild writes the same bytes */
 export const BUILT_AT = '2026-11-06T00:00:00.000Z';
@@ -273,7 +281,7 @@ function framed(content) {
  */
 function headerPart() {
     const presets = {};
-    for (const preset of PRESET_ORDER) presets[`showcase-${preset}`] = { _label: titleOf(preset) };
+    for (const preset of PRESET_ORDER) presets[`showcase-${preset}`] = { _label: themeOrgPart(preset).summary.split(':')[0] };
     const picker = (kind) => [
         { command: 'set', target: `$.theme.active.${kind}`, from: '.value' }
     ];
@@ -375,12 +383,10 @@ export function buildShowcase(catalog = loadCatalog(), examplesDir = EXAMPLES_DI
     const counts = Object.fromEntries(CATEGORY_ORDER.map((category) => [category, (byCategory[category] ?? []).length]));
     const total = catalog.components.length;
 
-    // Themes: one per preset of the library, so the header switches between them
+    // Themes: copies of some of the theme org's, so the header switches between them
     const themes = [];
     for (const name of PRESET_ORDER) {
-        const preset = catalog.themePresets.find((candidate) => candidate.name === name);
-        if (preset === undefined) throw new Error(`The catalog has no theme preset ${name}`);
-        const { name: _name, summary: _summary, ...body } = structuredClone(preset);
+        const { summary: _summary, ...body } = structuredClone(themeOrgPart(name));
         const part = partFile('themes', `showcase-${name}`, body);
         output.set(`themes/${part.id}.json`, json(part));
         themes.push(part.name);

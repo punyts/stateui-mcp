@@ -1,6 +1,21 @@
 # Changelog
 
 ## Unreleased
+- **The library has its 15 industry verticals** (docs/design/statenet-library.md, "`industry`").
+  `scripts/library/industry/` defines software, retail, manufacturing, healthcare, travel, hospitality, education,
+  construction, real estate, agriculture, legal, finance, insurance, professional services and the public sector: 56
+  subjects, each with reference sets, models over the common and business ones, sample datasets, a logic module and
+  screen patterns, and a lens per vertical (software excepted) to a business or common model. Part names are
+  `industry.<vertical>.<subject>.<part>`. Sensitive fields stay empty in the samples. Tests: `test/library.test.ts`
+  (the seed is current; the lens check now covers the industry lenses).
+- **The theme org's seed is built here** (docs/design/shared-themes.md). `scripts/themes/sources.mjs` holds the 23
+  themes' published palettes and `themeParts.mjs` makes each a theme part, deriving the soft tones, the text on each
+  tone and the chart ramps and moving any colour short of 4.5:1 (text) or 3:1 (charts) until it passes.
+  `npm run themes:build` releases changed themes into statenet's `seed/5`; `themes:check` fails when it is stale.
+  The showcase switches between eight of the org's themes, Tide & Timber starts from slate, and Magnetic's own theme
+  keeps its base in `scripts/system/magneticTheme.json`, unchanged. Breaking: the old presets are gone. Tests:
+  `test/themePresets.test.ts` (every theme valid, body text passing 4.5 in light, dark and contrast),
+  `test/libraryTake.test.ts` (link, copy and find a theme org theme), `test/showcase.test.ts`.
 - **The server instructions tell the agent to open the live view for the person.** From statenet's build steps: once
   the app exists, call `ui_preview` and open its url in a browser for the user if the client can. Covered by
   `test/toolSet.test.ts` (the instructions name it and stay under their size cap).
