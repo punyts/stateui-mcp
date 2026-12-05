@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **The theme org's themes set spacing and fonts** (docs/design/shared-themes.md). Material, Fluent and Cupertino set
+  `space.inset`, `space.gap` and `space.stack` to their platform's values, still scaled by `density.factor`, and
+  shadcn/ui's themes set Tailwind's. Every theme names a sans and a mono family: the platforms their system fonts, the
+  editor themes the pair their project uses or suits it. 22 themes are released at 1.1.0; the showcase and Tide &
+  Timber seeds are rebuilt. Test: `test/themePresets.test.ts`.
 - **The seed sources use the behaviour vocabulary** (docs/design/component-behaviour-vocabulary.md): toolbars
   `overflow: wrap`, buttons `width: fill`, lists and panels `overflow`, field widths in `ch`. The system, demo, showcase
   and library seeds are rebuilt. Tests: the seed staleness checks (`test/showcase.test.ts`, `test/library.test.ts`).

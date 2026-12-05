@@ -77,6 +77,24 @@ describe("the theme org's themes as presets", () => {
         expect(body.filter((pair) => pair.passesAA !== true)).toEqual([]);
     });
 
+    it.each(PRESETS)('should give %s its own sans and mono fonts', async (preset) => {
+        // Act
+        const { value } = await fromPreset(preset);
+
+        // Assert
+        expect(at(value.tokens, 'font.family.sans')).toEqual(expect.any(String));
+        expect(at(value.tokens, 'font.family.mono')).toEqual(expect.any(String));
+    });
+
+    it('should give each platform theme its own spacing, scaled by density', async () => {
+        // Act
+        const spaces = await Promise.all(['material', 'fluent', 'cupertino'].map(async (preset) => at((await fromPreset(preset)).value.tokens, 'space')));
+
+        // Assert
+        expect(spaces.map((space) => at(space, 'inset.md'))).toEqual(['calc(16px * {density.factor})', 'calc(12px * {density.factor})', 'calc(16px * {density.factor})']);
+        expect(new Set(spaces.map((space) => JSON.stringify(space))).size).toBe(3);
+    });
+
     it('should name the overlays a theme made from a preset already has, with their kind', async () => {
         // Act
         const { created, value } = await fromPreset('zinc');

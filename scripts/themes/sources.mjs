@@ -26,7 +26,7 @@
 /** A tone: its base colour, and optionally the text on it and its soft fill */
 /** shadcn/ui's type, radius and motion, which all its themes share */
 const SHADCN_TOKENS = {
-    ...type("'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", {
+    ...type("'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", "'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace", {
         display: ['2.25rem', '800', '1.1'],
         title: ['1.5rem', '600', '1.25'],
         heading: ['1.125rem', '600', '1.35'],
@@ -34,6 +34,7 @@ const SHADCN_TOKENS = {
         label: ['0.875rem', '500', '1.4'],
         caption: ['0.75rem', '400', '1.4']
     }),
+    ...spacing([8, 16, 24], [8, 12, 16], [16, 24, 32]),
     radius: { sm: '4px', md: '6px', lg: '8px' },
     motion: { duration: { fast: '100ms', base: '150ms', slow: '300ms' } }
 };
@@ -133,13 +134,28 @@ const DARK_SHADOW = {
     modal: '0 16px 48px 0 rgba(0, 0, 0, 0.6)'
 };
 
-/** The type tokens of a theme: family, and per role size, weight and leading */
-function type(family, roles) {
+/** The type tokens of a theme: its sans and mono families, and per role size, weight and leading */
+function type(family, mono, roles) {
     const text = {};
     for (const [role, [size, weight, leading]] of Object.entries(roles)) {
         text[role] = { size, weight, leading, ...(role === 'code' ? {} : { family: '{font.family.sans}' }) };
     }
-    return { font: { family: { sans: family } }, text };
+    return { font: { family: { sans: family, mono } }, text };
+}
+
+/** A theme's font families only, its type scale left at the default */
+function fonts(sans, mono) {
+    return { font: { family: { sans, mono } } };
+}
+
+/**
+ * A platform's spacing in px for `space.inset` (padding inside a control or card), `space.gap` (between items in a
+ * row) and `space.stack` (between sections), each sm, md and lg; every value stays scaled by `density.factor`
+ */
+function spacing(inset, gap, stack) {
+    const step = (px) => `calc(${px}px * {density.factor})`;
+    const steps = ([sm, md, lg]) => ({ sm: step(sm), md: step(md), lg: step(lg) });
+    return { space: { inset: steps(inset), gap: steps(gap), stack: steps(stack) } };
 }
 
 /** @type {{ name: string, summary: string, tokens: object, modes: Record<'light' | 'dark', object> }[]} */
@@ -181,7 +197,7 @@ export const THEMES = [
         name: 'universal.platform.material',
         summary: 'Material: Android Material Design 3, purple baseline, tonal surfaces, pill buttons, Roboto',
         tokens: {
-            ...type("Roboto, 'Google Sans', system-ui, sans-serif", {
+            ...type("Roboto, 'Google Sans', system-ui, sans-serif", "'Roboto Mono', ui-monospace, Menlo, Consolas, monospace", {
                 display: ['2.25rem', '400', '1.22'],
                 title: ['1.5rem', '400', '1.33'],
                 heading: ['1.375rem', '400', '1.27'],
@@ -189,6 +205,7 @@ export const THEMES = [
                 label: ['0.875rem', '500', '1.43'],
                 caption: ['0.75rem', '400', '1.33']
             }),
+            ...spacing([8, 16, 24], [4, 8, 16], [16, 24, 32]),
             radius: { sm: '8px', md: '12px', lg: '16px' },
             size: { control: { sm: '32px', md: '40px', lg: '56px' } },
             focus: { width: '3px', offset: '2px' },
@@ -236,7 +253,7 @@ export const THEMES = [
         name: 'universal.platform.fluent',
         summary: 'Fluent: Windows 11 Fluent 2, blue accent, layered greys, 4px corners, Segoe UI',
         tokens: {
-            ...type("'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif", {
+            ...type("'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif", "'Cascadia Code', 'Cascadia Mono', Consolas, ui-monospace, monospace", {
                 display: ['2.5rem', '600', '1.3'],
                 title: ['1.75rem', '600', '1.29'],
                 heading: ['1.25rem', '600', '1.4'],
@@ -244,6 +261,7 @@ export const THEMES = [
                 label: ['0.875rem', '400', '1.43'],
                 caption: ['0.75rem', '400', '1.33']
             }),
+            ...spacing([8, 12, 16], [4, 8, 12], [12, 16, 24]),
             radius: { sm: '2px', md: '4px', lg: '8px' },
             size: { control: { sm: '24px', md: '32px', lg: '40px' } },
             border: { width: { thin: '1px', thick: '2px' } },
@@ -289,7 +307,7 @@ export const THEMES = [
         name: 'universal.platform.cupertino',
         summary: 'Cupertino: iOS-style grouped surfaces, system blue, large type, rounded controls',
         tokens: {
-            ...type("-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif", {
+            ...type("-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif", "'SF Mono', ui-monospace, Menlo, monospace", {
                 display: ['2.125rem', '700', '1.21'],
                 title: ['1.75rem', '700', '1.21'],
                 heading: ['1.25rem', '600', '1.25'],
@@ -297,6 +315,7 @@ export const THEMES = [
                 label: ['0.9375rem', '500', '1.33'],
                 caption: ['0.75rem', '400', '1.33']
             }),
+            ...spacing([8, 16, 20], [6, 8, 12], [16, 24, 36]),
             radius: { sm: '8px', md: '12px', lg: '16px' },
             size: { control: { sm: '28px', md: '34px', lg: '50px' } },
             motion: {
@@ -341,6 +360,7 @@ export const THEMES = [
         name: 'universal.editor.catppuccin',
         summary: 'Catppuccin: soothing pastels, mauve accent; Latte in light mode, Mocha in dark',
         tokens: {
+            ...fonts("'Nunito', 'Segoe UI', system-ui, sans-serif", "'JetBrains Mono', ui-monospace, Consolas, monospace"),
             radius: { sm: '6px', md: '10px', lg: '14px' },
             density: { factor: '1.1' }
         },
@@ -376,6 +396,7 @@ export const THEMES = [
         name: 'universal.editor.nord',
         summary: 'Nord: arctic blue-greys, frost accents, calm and low-glare',
         tokens: {
+            ...fonts("'Rubik', 'Segoe UI', system-ui, sans-serif", "'Source Code Pro', ui-monospace, Consolas, monospace"),
             radius: { sm: '3px', md: '5px', lg: '8px' }
         },
         modes: {
@@ -410,6 +431,7 @@ export const THEMES = [
         name: 'universal.editor.rosePine',
         summary: 'Rosé Pine: muted rose, pine and iris on warm paper by day and deep violet by night',
         tokens: {
+            ...fonts("'Nunito Sans', 'Segoe UI', system-ui, sans-serif", "'Victor Mono', ui-monospace, Consolas, monospace"),
             radius: { sm: '6px', md: '10px', lg: '16px' },
             density: { factor: '1.1' }
         },
@@ -445,7 +467,7 @@ export const THEMES = [
         name: 'universal.editor.gruvbox',
         summary: 'Gruvbox: retro warm earth tones, orange accent, cream paper and dark roast',
         tokens: {
-            ...type("'Fira Sans', 'Segoe UI', system-ui, sans-serif", {
+            ...type("'Fira Sans', 'Segoe UI', system-ui, sans-serif", "'Fira Code', ui-monospace, Consolas, monospace", {
                 display: ['2.25rem', '700', '1.2'],
                 title: ['1.5rem', '700', '1.25'],
                 heading: ['1.25rem', '600', '1.3'],
@@ -453,7 +475,6 @@ export const THEMES = [
                 label: ['0.875rem', '500', '1.5'],
                 caption: ['0.75rem', '400', '1.5']
             }),
-            font: { family: { sans: "'Fira Sans', 'Segoe UI', system-ui, sans-serif", mono: "'Fira Code', ui-monospace, Consolas, monospace" } },
             radius: { sm: '2px', md: '4px', lg: '6px' }
         },
         modes: {
@@ -488,6 +509,7 @@ export const THEMES = [
         name: 'universal.editor.solarized',
         summary: 'Solarized: precise low-contrast cream and teal-black with blue, cyan and yellow accents',
         tokens: {
+            ...fonts("'Source Sans 3', 'Source Sans Pro', 'Segoe UI', system-ui, sans-serif", "'Source Code Pro', ui-monospace, Consolas, monospace"),
             radius: { sm: '3px', md: '5px', lg: '8px' }
         },
         modes: {
@@ -522,6 +544,7 @@ export const THEMES = [
         name: 'universal.editor.tokyoNight',
         summary: 'Tokyo Night: neon blues and purples on deep navy by night, cool lavender-grey by day',
         tokens: {
+            ...fonts("'Noto Sans', 'Segoe UI', system-ui, sans-serif", "'JetBrains Mono', ui-monospace, Consolas, monospace"),
             radius: { sm: '4px', md: '8px', lg: '12px' }
         },
         modes: {
@@ -557,6 +580,7 @@ export const THEMES = [
         name: 'universal.editor.dracula',
         summary: "Dracula: purple, pink and cyan on charcoal by night, Alucard's warm cream by day",
         tokens: {
+            ...fonts("'Inter', 'Segoe UI', system-ui, sans-serif", "'Fira Code', ui-monospace, Consolas, monospace"),
             radius: { sm: '4px', md: '6px', lg: '10px' }
         },
         modes: {
@@ -591,6 +615,7 @@ export const THEMES = [
         name: 'universal.editor.everforest',
         summary: 'Everforest: soft green and sand, a forest palette that is easy on the eyes, rounded and roomy',
         tokens: {
+            ...fonts("'Lato', 'Segoe UI', system-ui, sans-serif", "'Iosevka', ui-monospace, Consolas, monospace"),
             radius: { sm: '6px', md: '10px', lg: '14px' },
             density: { factor: '1.1' }
         },
@@ -627,6 +652,7 @@ export const THEMES = [
         name: 'universal.editor.kanagawa',
         summary: "Kanagawa: ink blues, old white and autumn red after Hokusai's wave, with Lotus's parchment by day",
         tokens: {
+            ...fonts("'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif", "'IBM Plex Mono', ui-monospace, Consolas, monospace"),
             radius: { sm: '3px', md: '6px', lg: '10px' }
         },
         modes: {
@@ -661,6 +687,7 @@ export const THEMES = [
         name: 'universal.editor.ayu',
         summary: 'Ayu: bright and simple, a warm orange accent on near-white by day and near-black by night',
         tokens: {
+            ...fonts("'Open Sans', 'Segoe UI', system-ui, sans-serif", "'Roboto Mono', ui-monospace, Consolas, monospace"),
             radius: { sm: '4px', md: '6px', lg: '8px' }
         },
         modes: {
@@ -696,6 +723,7 @@ export const THEMES = [
         name: 'universal.editor.one',
         summary: "One: Atom's One Light and One Dark, a balanced blue accent with clear syntax colours",
         tokens: {
+            ...fonts("system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", "Menlo, Consolas, 'DejaVu Sans Mono', ui-monospace, monospace"),
             radius: { sm: '3px', md: '5px', lg: '8px' }
         },
         modes: {
@@ -731,6 +759,7 @@ export const THEMES = [
         name: 'universal.editor.nightOwl',
         summary: "Night Owl: soft blues and violets on deep ocean navy by night, Light Owl's clean white by day",
         tokens: {
+            ...fonts("'Lato', 'Segoe UI', system-ui, sans-serif", "'Operator Mono', 'Cascadia Code', ui-monospace, Consolas, monospace"),
             radius: { sm: '4px', md: '6px', lg: '10px' }
         },
         modes: {

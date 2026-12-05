@@ -161,7 +161,7 @@ describe('the theme org', () => {
         // Assert
         expect((linked['parts'] as Array<Record<string, unknown>>).map((part) => [part['kind'], part['name'], part['take']])).toEqual([['themes', 'universal.editor.nord', 'link']]);
         expect((copied['parts'] as Array<Record<string, unknown>>).map((part) => part['take'])).toEqual(['copy']);
-        expect(hits.map((hit) => hit['from'])).toContain('themes.theme.universal.platform.fluent@1.0.0');
+        expect(hits.map((hit) => hit['from'])).toContain('themes.theme.universal.platform.fluent@1.1.0');
         expect((nord['value'] as { overlays: Record<string, unknown> }).overlays).toHaveProperty('dark');
         expect(app.isError, JSON.stringify(app.body)).toBe(false);
     });
