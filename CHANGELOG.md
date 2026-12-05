@@ -11,6 +11,12 @@
   shadcn/ui's themes set Tailwind's. Every theme names a sans and a mono family: the platforms their system fonts, the
   editor themes the pair their project uses or suits it. 22 themes are released at 1.1.0; the showcase and Tide &
   Timber seeds are rebuilt. Test: `test/themePresets.test.ts`.
+- **The library has its 8 science verticals** (docs/design/statenet-library.md, "Science verticals").
+  `scripts/library/science/` defines ecology, chemistry, biology, clinical, earth, astronomy, physics and social: 32
+  subjects, each with reference sets, models over the science ones (samples, instruments, observations, taxa,
+  materials), sample datasets, a logic module and three or four screen patterns, and nine lenses into science and common
+  models. Part names are `science.<vertical>.<subject>.<part>`. Test: `test/library.test.ts` (the lens test covers the
+  science vertical lenses).
 - **The seed sources use the behaviour vocabulary** (docs/design/component-behaviour-vocabulary.md): toolbars
   `overflow: wrap`, buttons `width: fill`, lists and panels `overflow`, field widths in `ch`. The system, demo, showcase
   and library seeds are rebuilt. Tests: the seed staleness checks (`test/showcase.test.ts`, `test/library.test.ts`).

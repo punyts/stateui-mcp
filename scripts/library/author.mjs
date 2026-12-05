@@ -2,8 +2,8 @@
 // bundle's reference sets, models, lenses, sample datasets, logic modules, composed components and screen patterns.
 // Every bundle's parts are written before any is released, since a release refuses a part whose models, reference
 // sets or datasets are missing, and a universal bundle names common models. The bundles are defined in universal.mjs,
-// common.mjs, business.mjs, science.mjs, personal.mjs and the industry verticals in industry/ (helpers in lib.mjs and kit.mjs); part names are
-// `<scope>.<subject>.<name>`, the address `library.<kind>.<scope>.<subject>.<name>` (lib.mjs `addressOf`).
+// common.mjs, business.mjs, science.mjs, personal.mjs, the industry verticals in industry/ and the science verticals
+// in science/ (helpers in lib.mjs and kit.mjs); part names are `<scope>.<subject>.<name>`, the address `library.<kind>.<scope>.<subject>.<name>` (lib.mjs `addressOf`).
 // buildLibrarySeed.mjs releases them.
 import { bundles as universal } from './universal.mjs';
 import { bundles as common } from './common.mjs';
@@ -11,12 +11,13 @@ import { bundles as business } from './business.mjs';
 import { bundles as science } from './science.mjs';
 import { bundles as personal } from './personal.mjs';
 import { bundles as industry } from './industry/index.mjs';
+import { bundles as scienceVerticals } from './science/index.mjs';
 import { labelCodes } from './kit.mjs';
 
 /** Every bundle of the library, in the order they are written */
 export const BUNDLES = Object.freeze([...universal, ...common,
-    ...labelCodes([...business, ...science, ...personal, ...industry],
-        [...universal, ...common, ...business, ...science, ...personal, ...industry])]);
+    ...labelCodes([...business, ...science, ...personal, ...industry, ...scienceVerticals],
+        [...universal, ...common, ...business, ...science, ...personal, ...industry, ...scienceVerticals])]);
 
 /** How many operations one write takes at most */
 const CHUNK = 50;
