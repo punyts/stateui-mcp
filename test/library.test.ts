@@ -116,7 +116,7 @@ interface LibraryBundle {
 }
 
 describe('the library lenses', () => {
-    it("should turn every sample record of a business, science or personal lens's source into a valid record of its target", async () => {
+    it("should turn every sample record of a business, science, personal or industry lens's source into a valid record of its target", async () => {
         // Arrange
         const author = '../scripts/library/author.mjs';
         const { BUNDLES } = (await import(author)) as { BUNDLES: readonly LibraryBundle[] };
@@ -132,7 +132,7 @@ describe('the library lenses', () => {
         // Act
         const problems: string[] = [];
         let checked = 0;
-        for (const bundle of BUNDLES.filter((each) => ['business', 'science', 'personal'].includes(each.scope))) {
+        for (const bundle of BUNDLES.filter((each) => ['business', 'science', 'personal'].includes(each.scope) || each.scope.startsWith('industry.'))) {
             for (const lens of bundle.lenses ?? []) {
                 const target = resolved(lens.to);
                 if (target === undefined) {
