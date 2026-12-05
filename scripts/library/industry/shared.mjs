@@ -79,7 +79,7 @@ export const map = (records, label, lat, lng, zoom, extra = {}) => ({ component:
 export const miniTable = (records, cols, extra = {}) => ({ component: 'table', '<-items': records,
     columns: Object.fromEntries(Object.entries(cols).map(([field, v], i) => {
         const [title, more] = Array.isArray(v) ? v : [v, {}];
-        return [field, { _title: title, field, ...(i === 0 ? { minWidth: 120 } : {}), ...more }];
+        return [field, { _title: title, field, ...(i === 0 ? { minWidth: '7.5rem' } : {}), ...more }];
     })), ...extra });
 /** A screen pattern's params for a title and one record path */
 export const titled = (title, records, paths, description) => ({ title: str(title, ['_title'], 'The heading'),

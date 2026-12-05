@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **Library table columns give minWidth in rem.** The library sources write each column's `minWidth` as a rem length
+  (pixels over 16, to a quarter rem), since a bare number no longer validates; the library seed is rebuilt. Test:
+  `test/library.test.ts`.
 - **Library bundles, previews and composed parts** (docs/design/library-bundles.md). `scripts/library/author.mjs`
   writes each bundle's `<scope>.<subject>.bundle` part (title, summary, sources, `fits`, its parts) and its
   `<scope>.<subject>.preview` app: one screen per screen pattern in the new `universal.preview.theme`, binding the

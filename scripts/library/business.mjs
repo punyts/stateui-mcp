@@ -449,7 +449,7 @@ const tax_ = bundle('tax', {
                     format: 'currency', currency: 'USD', '<-records': '$.data.taxTotals',
                     series: { tax: { field: 'tax', _label: 'Tax' } } },
                 table: { component: 'table', '<-items': '$.data.taxTotals', columns: {
-                    period: { _title: 'Period', field: 'period', minWidth: 110 },
+                    period: { _title: 'Period', field: 'period', minWidth: '7rem' },
                     taxable: { _title: 'Taxable', field: 'taxable', align: 'end', format: 'number' },
                     tax: { _title: 'Tax', field: 'tax', align: 'end', format: 'number' } } }
             } },
@@ -628,11 +628,11 @@ const crm_ = bundle('customerRelationship', {
                     fromDate: 'Customer since' }) }),
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'deals', children: {
                     deals: { component: 'table', placement: { _tab: 'Deals' }, '<-items': '$.data.opportunities',
-                        where: { customer: 'acme' }, columns: { name: { _title: 'Deal', field: 'name', minWidth: 120 },
+                        where: { customer: 'acme' }, columns: { name: { _title: 'Deal', field: 'name', minWidth: '7.5rem' },
                             amount: { _title: 'Amount', field: 'amount', align: 'end', format: 'number' },
                             stage: { _title: 'Stage', field: 'stage', hideBelow: 'sm' } } },
                     leads: { component: 'table', placement: { _tab: 'Leads' }, '<-items': '$.data.leads',
-                        columns: { name: { _title: 'Lead', field: 'name', minWidth: 120 },
+                        columns: { name: { _title: 'Lead', field: 'name', minWidth: '7.5rem' },
                             status: { _title: 'Status', field: 'status' } } }
                 } }
             } },
@@ -1002,7 +1002,7 @@ const order_ = bundle('order', {
             tree: { component: 'panel', _title: 'Your bag', layout: grid(3), children: {
                 lines: section('Items', { table: { component: 'table', '<-items': '$.data.orderItems',
                     where: { order: 'so1044' }, columns: {
-                        description: { _title: 'Item', field: 'description', minWidth: 140 },
+                        description: { _title: 'Item', field: 'description', minWidth: '8.75rem' },
                         quantity: { _title: 'Qty', field: 'quantity', align: 'end', edit: 'number' },
                         lineTotal: { _title: 'Total', field: 'lineTotal', align: 'end', format: 'number' } } } },
                 { placement: { span: 2 } }),
@@ -1061,7 +1061,7 @@ const order_ = bundle('order', {
                     total: ['Total', { format: 'number' }] }) }),
                 items: section('Items', { table: { component: 'table', '<-items': '$.data.orderItems',
                     where: { order: 'so1041' }, columns: {
-                        description: { _title: 'Item', field: 'description', minWidth: 140 },
+                        description: { _title: 'Item', field: 'description', minWidth: '8.75rem' },
                         quantity: { _title: 'Qty', field: 'quantity', align: 'end' },
                         lineTotal: { _title: 'Total', field: 'lineTotal', align: 'end', format: 'number',
                             total: 'sum' } } } }, { placement: { span: 3 } })
@@ -1512,7 +1512,7 @@ const procurement_ = bundle('procurement', {
                     legend: 'none', format: 'currency', currency: 'USD', '<-records': '$.data.quotes',
                     series: { amount: { field: 'amount', _label: 'Amount' } } },
                 table: { component: 'table', '<-items': '$.data.quotes', columns: {
-                    supplierName: { _title: 'Supplier', field: 'supplierName', minWidth: 140 },
+                    supplierName: { _title: 'Supplier', field: 'supplierName', minWidth: '8.75rem' },
                     amount: { _title: 'Amount', field: 'amount', align: 'end', format: 'number' },
                     leadTimeDays: { _title: 'Lead time', field: 'leadTimeDays', align: 'end' },
                     best: { _title: 'Best', field: 'best', align: 'center', hideBelow: 'sm' } } }
@@ -1667,7 +1667,7 @@ const payment_ = bundle('payment', {
                     format: 'currency', currency: 'USD', '<-records': '$.data.payouts',
                     series: { amount: { field: 'amount', _label: 'Amount' } } },
                 table: { component: 'table', '<-items': '$.data.payouts', columns: {
-                    date: { _title: 'Date', field: 'date', minWidth: 110 },
+                    date: { _title: 'Date', field: 'date', minWidth: '7rem' },
                     amount: { _title: 'Amount', field: 'amount', align: 'end', format: 'number' },
                     status: { _title: 'Status', field: 'status', hideBelow: 'sm' } } }
             } },
@@ -1887,7 +1887,7 @@ const invoice_ = bundle('invoice', {
                 } },
                 lines: section('Lines', { table: { component: 'table', '<-items': '$.data.invoiceItems',
                     where: { invoice: 'inv1042' }, columns: {
-                        description: { _title: 'Description', field: 'description', minWidth: 140 },
+                        description: { _title: 'Description', field: 'description', minWidth: '8.75rem' },
                         quantity: { _title: 'Quantity', field: 'quantity', align: 'end', format: 'number',
                             hideBelow: 'sm' },
                         unitPrice: { _title: 'Unit price', field: 'unitPrice', align: 'end', format: 'currency',
@@ -1925,7 +1925,7 @@ const invoice_ = bundle('invoice', {
                     due: { component: 'stat', _label: 'Balance due', format: 'currency', currency: 'USD', value: 5200 },
                     overdue: { component: 'stat', _label: 'Overdue', format: 'currency', currency: 'USD', value: 5600, tone: 'danger' } } },
                 table: { component: 'table', '<-items': '$.data.invoices', where: { billToName: 'Globex' }, columns: {
-                    number: { _title: 'Number', field: 'number', minWidth: 120 },
+                    number: { _title: 'Number', field: 'number', minWidth: '7.5rem' },
                     dueOn: { _title: 'Due', field: 'dueOn', hideBelow: 'sm' },
                     balance: { _title: 'Balance', field: 'balance', align: 'end', format: 'currency', currency: 'USD',
                         total: 'sum' } } }
@@ -2865,7 +2865,7 @@ const project_ = bundle('project', {
                         value: 305000 },
                     risk: { component: 'stat', _label: 'At risk or off track', value: 2, tone: 'danger' } } },
                 table: { component: 'table', '<-items': '$.data.projects', columns: {
-                    name: { _title: 'Project', field: 'name', minWidth: 140 },
+                    name: { _title: 'Project', field: 'name', minWidth: '8.75rem' },
                     health: { _title: 'Health', field: 'health', options: options(healthLabels) },
                     status: { _title: 'Status', field: 'status', options: options(projectLabels), hideBelow: 'sm' },
                     spent: { _title: 'Spent', field: 'spent', align: 'end', format: 'currency', currency: 'USD',
@@ -2894,7 +2894,7 @@ const project_ = bundle('project', {
                     name: { _title: 'Name', field: 'name' }, role: { _title: 'Role', field: 'role' } } } }),
                 critical: section('Critical path', { list: { component: 'table', '<-items': '$.data.workEfforts',
                     where: { critical: true }, columns: {
-                        name: { _title: 'Work', field: 'name', minWidth: 140 },
+                        name: { _title: 'Work', field: 'name', minWidth: '8.75rem' },
                         duration: { _title: 'Days', field: 'duration', align: 'end', format: 'number', total: 'sum' },
                         assigneeName: { _title: 'Assignee', field: 'assigneeName', hideBelow: 'sm' },
                         plannedEnd: { _title: 'Ends', field: 'plannedEnd', hideBelow: 'sm' } } } })
@@ -3231,7 +3231,7 @@ const payroll_ = bundle('payroll', {
                         '<-value': '$.data.payRuns.nov2026.net' },
                     people: { component: 'stat', _label: 'Payslips', '<-value': '$.data.payRuns.nov2026.payslips' } } },
                 slips: { component: 'table', '<-items': '$.data.payslips', where: { payRun: 'nov2026' }, columns: {
-                    employeeName: { _title: 'Employee', field: 'employeeName', minWidth: 120 },
+                    employeeName: { _title: 'Employee', field: 'employeeName', minWidth: '7.5rem' },
                     gross: { _title: 'Gross', field: 'gross', align: 'end', format: 'currency', currency: 'USD',
                         hideBelow: 'sm', total: 'sum' },
                     deductions: { _title: 'Deductions', field: 'deductions', align: 'end', format: 'currency',

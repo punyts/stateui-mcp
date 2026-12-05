@@ -91,7 +91,7 @@ export function columns(spec) {
 export function tableScreen({ id, title, records, cols, add = 'Add', description, filter = true, phone, extra = {} }) {
     const spec = phone === undefined ? cols : Object.fromEntries(Object.entries(cols).map(([key, v], i) => {
         const [colTitle, field, more] = Array.isArray(v) ? v : [v, key];
-        const fit = i === 0 ? { minWidth: 140 } : i >= phone ? { hideBelow: 'sm' } : {};
+        const fit = i === 0 ? { minWidth: '8.75rem' } : i >= phone ? { hideBelow: 'sm' } : {};
         return [key, [colTitle, field ?? key, { ...fit, ...(more ?? {}) }]];
     }));
     const tools = {
