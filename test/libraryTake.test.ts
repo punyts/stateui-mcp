@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { LOCAL_OWNER_ID } from '@punyts/statenet/stateui';
 import { LIBRARY_OWNER_ID, THEMES_OWNER_ID } from '@punyts/statenet/stateui';
 import { readSeed, SEED_OWNERS, seedDirOf } from '@punyts/statenet';
-import { PART_KEYS, starterId } from '@punyts/statenet/stateui';
+import { PART_KEYS, partState, starterId } from '@punyts/statenet/stateui';
 import type { PartKind } from '@punyts/statenet/stateui';
 import { call, inMemoryHarness, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
@@ -23,10 +23,10 @@ async function get(kind: string, name: string): Promise<Record<string, unknown>>
     return ok('ui_get', { kind, name });
 }
 
-/** A released library part as its seed holds it: `@version` without the revision the install stamps */
+/** A released library part as its seed holds it (a dataset's records under `data`): `@version` without the revision the install stamps */
 function released(kind: PartKind, name: string, body: Record<string, unknown>, version: string): Seed[number] {
     const hash = partHash(kind, body as LibraryJsonObject);
-    return { path: `${PART_KEYS[kind]}/${name}`, state: { '@part': { id: starterId(`${kind}/${name}`), kind, createdAt: '2026-12-01T00:00:00.000Z' }, ...body, '@version': { version, hash } } as never };
+    return { path: `${PART_KEYS[kind]}/${name}`, state: partState({ id: starterId(`${kind}/${name}`), kind, createdAt: '2026-12-01T00:00:00.000Z' }, { ...body, '@version': { version, hash } }) as never };
 }
 
 const STATES = { summary: 'Party states', values: { active: { label: 'Active' }, closed: { label: 'Closed' } } };
@@ -141,6 +141,45 @@ describe('ui_version take', () => {
         // Assert
         expect([otherOwner.body['error'], otherOwner.body['argument']]).toEqual(['invalid-argument', 'from']);
         expect(noRelease.body['error']).toBe('not-found');
+    });
+});
+
+describe('ui_version take of a bundle', () => {
+    const PEOPLE = { model: 'common.party.person', records: { p1: { name: 'Ann', state: 'active' } } };
+    const BUNDLE = {
+        title: 'Parties',
+        summary: 'The people an owner deals with',
+        sources: ['A data model resource book'],
+        parts: { models: ['common.party.person'], references: ['common.party.state'], data: ['common.party.people'] }
+    };
+
+    async function installBundle(): Promise<void> {
+        const install = harness.services.installSeedOwner;
+        if (install === undefined) throw new Error('The services install no seed owners');
+        const seed = [...librarySeed(), released('data', 'common.party.people', PEOPLE, '1.0.0'), released('bundles', 'common.party.bundle', BUNDLE, '1.0.0')];
+        await install(LIBRARY_OWNER_ID, async () => seed.sort((a, b) => (a.path < b.path ? -1 : 1)));
+    }
+
+    it('should find a bundle by its title in the library and take every part it names, linked, its dataset copied', async () => {
+        // Arrange
+        await installBundle();
+        const hits = (await ok('ui_parts_search', { need: 'parties', library: true, kinds: ['bundles'] }))['hits'] as Array<Record<string, unknown>>;
+
+        // Act
+        const taken = await ok('ui_version', { take: 'link', from: 'library.bundle.common.party.bundle@^1.0.0' });
+        const people = await get('data', 'common.party.people');
+        const person = await get('models', 'common.party.person');
+
+        // Assert
+        expect(hits[0]).toMatchObject({ kind: 'bundles', name: 'common.party.bundle', from: 'library.bundle.common.party.bundle@1.0.0' });
+        expect((taken['parts'] as Array<Record<string, unknown>>).map((part) => `${part['kind']}/${part['name']}:${part['take']}`)).toEqual([
+            'bundles/common.party.bundle:link',
+            'models/common.party.person:link',
+            'references/common.party.state:link',
+            'data/common.party.people:copy'
+        ]);
+        expect(person['link']).toEqual({ name: 'common.party.person', range: '^1.0.0', version: '1.0.0' });
+        expect([people['link'], (people['value'] as Record<string, unknown>)['records']]).toEqual([undefined, PEOPLE.records]);
     });
 });
 

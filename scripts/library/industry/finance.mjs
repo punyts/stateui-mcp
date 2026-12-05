@@ -4,7 +4,7 @@
 // no trading screens. Account numbers are sensitive.
 import { vertical, F, values, PARTY, b, rules, grid, section, terms, options, tableScreen, statusFlow, transitions,
     datesOrdered, str, path, money, currency, keep, unique, stampOn, stat, stats, coded, codedTerm, chart,
-    cardGrid, miniTable } from './shared.mjs';
+    cardGrid, miniTable, sumInto, rollupInto } from './shared.mjs';
 
 const { n, bundle } = vertical('finance');
 const account = n('account', 'account');
@@ -13,6 +13,10 @@ const position = n('position', 'position');
 const transaction = n('transaction', 'transaction');
 const usd = (title, field) => [title, field, { align: 'end', format: 'currency', currency: 'USD' }];
 const cash = (title) => [title, { format: 'currency', currency: 'USD' }];
+
+/** Rules that keep a statement's credits (or debits) as the sum of its transactions' amounts on that side */
+const sideInto = (total, side) => rollupInto('statements', total, 'transactions', 'statement',
+    { amount: 'amount', match: { creditDebit: side }, fields: ['creditDebit'] });
 
 // ---- account
 const ACCOUNT_KIND = { checking: 'Checking', savings: 'Savings', brokerage: 'Brokerage', retirement: 'Retirement',
@@ -84,6 +88,13 @@ const account_ = bundle('account', {
             if: '$.data.financialAccounts.{id}.balance !== 0' },
             do: [{ command: 'reject', reason: 'financialAccounts: an account closes with a zero balance' }] }
     }) }],
+    components: [{ name: n('account', 'account-card'), summary: 'An account on a card: name, institution, masked number and balance',
+        category: 'content', purposes: ['account card', 'balance of an account at a glance', 'bank account tile'],
+        tree: { component: 'card', _title: 'Everyday checking', _subtitle: 'Harbor Savings Bank, •••• 4821', children: {
+            balance: stat('Balance', 3942.17, { format: 'currency', currency: 'USD' }) } },
+        exposes: [{ path: '_title', description: 'The account name' },
+            { path: '_subtitle', description: 'The institution and the masked number, never the full number' },
+            { path: 'children.balance.value', description: 'The balance' }] }],
     patterns: [
         { name: n('account', 'account-list'), summary: 'Every account with its kind, institution, balance and status',
             purposes: ['list of accounts', 'accounts by institution', 'closed accounts'],
@@ -114,10 +125,10 @@ const account_ = bundle('account', {
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'transactions', children: {
                     transactions: miniTable('$.data.transactions', { bookedOn: 'Booked', description: 'Description',
                         amount: ['Amount', { align: 'end', format: 'currency', currency: 'USD' }] },
-                    { placement: { _tab: 'Transactions' } }),
+                    { where: { account: 'everyday' }, placement: { _tab: 'Transactions' } }),
                     holders: miniTable('$.data.accountHolders', { name: 'Name',
                         role: ['Role', { options: options(HOLDER_ROLE) }], fromDate: ['Since', { hideBelow: 'sm' }] },
-                    { placement: { _tab: 'Holders' } })
+                    { where: { to: 'everyday' }, placement: { _tab: 'Holders' } })
                 } }
             } },
             params: { account: path('$.data.financialAccounts.everyday', ['children.about.children.terms.<-record'],
@@ -152,7 +163,19 @@ const position_ = bundle('position', {
             purposes: ['valuation history', 'value of a holding over time', 'month-end valuations'],
             fields: { position: F.ref(position, 'Position', { required: true }), date: F.date('Date', { required: true }),
                 quantity: F.num('Quantity', { required: true }), price: money('Price', { required: true }),
-                value: F.num('Value', { default: 0 }), source: F.str('Price source') } }
+                value: F.num('Value', { default: 0 }), source: F.str('Price source') } },
+        { name: n('position', 'holding-summary'),
+            summary: 'A position joined with its instrument and account: what is held, where, how many and its value',
+            purposes: ['holdings with instrument details', 'what each account holds', 'holding summary'],
+            composes: { position: { model: position, dataset: n('position', 'sample-positions') },
+                instrument: { model: instrument, dataset: n('position', 'sample-instruments'), join: 'position.instrument' },
+                account: { model: account, dataset: n('account', 'sample-accounts'), join: 'position.account' } },
+            fields: { instrumentName: { ...F.str('Instrument'), from: 'instrument.name' },
+                kind: { ...F.str('Kind'), from: 'instrument.kind' }, isin: { ...F.str('ISIN'), from: 'instrument.isin' },
+                accountName: { ...F.str('Account'), from: 'account.name' }, quantity: { ...F.num('Quantity'), from: 'position.quantity' },
+                costBasis: { ...F.num('Cost basis'), from: 'position.costBasis' },
+                marketValue: { ...F.num('Market value'), from: 'position.marketValue' },
+                gain: { ...F.num('Gain'), expression: 'round($.position.marketValue - $.position.costBasis, 2)' } } }
     ],
     data: [
         { binding: 'instruments', dataset: n('position', 'sample-instruments'), model: instrument, records: {
@@ -183,13 +206,14 @@ const position_ = bundle('position', {
         } }
     ],
     logic: [{ name: n('position', 'logic'), needs: { positions: { model: position },
-        valuations: { model: n('position', 'valuation') } }, units: rules({
+        valuations: { model: n('position', 'valuation') }, financialAccounts: { model: account } }, units: rules({
         ...keep('positions', 'marketValue',
             'round(coalesce($.data.positions.{id}.quantity, 0) * coalesce($.data.positions.{id}.price, 0), 2)',
             ['quantity', 'price']),
         ...keep('valuations', 'value',
             'round(coalesce($.data.valuations.{id}.quantity, 0) * coalesce($.data.valuations.{id}.price, 0), 2)',
             ['quantity', 'price']),
+        ...sumInto('financialAccounts', 'balance', 'positions', 'marketValue', 'account'),
         asOfNotAhead: { when: { path: '$.data.positions.{id}.asOf', if: '$trigger && $trigger > today()' },
             do: [{ command: 'reject', reason: 'positions.asOf: a position is recorded as of today or earlier' }] }
     }) }],
@@ -224,7 +248,7 @@ const position_ = bundle('position', {
                     table: miniTable('$.data.valuations', { date: 'Date',
                         price: ['Price', { align: 'end', format: 'currency', currency: 'USD' }],
                         value: ['Value', { align: 'end', format: 'currency', currency: 'USD' }],
-                        source: ['Source', { hideBelow: 'sm' }] })
+                        source: ['Source', { hideBelow: 'sm' }] }, { where: { position: 'pWorld' } })
                 }, { placement: { span: 2 } })
             } },
             params: { position: path('$.data.positions.pWorld', ['children.about.children.terms.<-record'], 'The position'),
@@ -257,6 +281,7 @@ const transaction_ = bundle('transaction', {
                 creditDebit: F.code(n('transaction', 'credit-debit'), 'Credit or debit', { required: true }),
                 kind: F.code(n('transaction', 'transaction-kind'), 'Kind', { required: true }),
                 counterpartyName: F.str('Counterparty'), description: F.str('Description'),
+                statement: F.ref(n('transaction', 'statement'), 'Statement'),
                 status: F.code(n('transaction', 'entry-status'), 'Status', { default: 'pending' }) } },
         { name: n('transaction', 'statement'), summary: 'A statement of an account for a period: opening and closing balances',
             purposes: ['account statements', 'monthly statement', 'opening and closing balance'],
@@ -278,22 +303,37 @@ const transaction_ = bundle('transaction', {
             dropAccountName: { op: 'remove', field: 'accountName' }, dropReference: { op: 'remove', field: 'reference' },
             dropValueDate: { op: 'remove', field: 'valueDate' }, dropCreditDebit: { op: 'remove', field: 'creditDebit' },
             dropKind: { op: 'remove', field: 'kind' }, dropCounterparty: { op: 'remove', field: 'counterpartyName' },
-            dropDescription: { op: 'remove', field: 'description' }, dropStatus: { op: 'remove', field: 'status' } } }],
+            dropDescription: { op: 'remove', field: 'description' }, dropStatus: { op: 'remove', field: 'status' },
+            dropStatement: { op: 'remove', field: 'statement' } } }],
     data: [
         { binding: 'transactions', dataset: n('transaction', 'sample-transactions'), model: transaction, records: {
-            t1: { account: 'everyday', accountName: 'Everyday checking', reference: 'TX-88120', bookedOn: '2026-11-01',
+            o1: { account: 'everyday', accountName: 'Everyday checking', statement: 'evOct', reference: 'TX-87410',
+                bookedOn: '2026-10-01', amount: 4200, currency: 'usd', creditDebit: 'credit', kind: 'deposit',
+                counterpartyName: 'Acme Corporation', description: 'Salary, October', status: 'booked' },
+            o2: { account: 'everyday', accountName: 'Everyday checking', statement: 'evOct', reference: 'TX-87422',
+                bookedOn: '2026-10-03', amount: 1650, currency: 'usd', creditDebit: 'debit', kind: 'transfer',
+                counterpartyName: 'Tower Estates', description: 'Rent', status: 'booked' },
+            o3: { account: 'everyday', accountName: 'Everyday checking', statement: 'evOct', reference: 'TX-87560',
+                bookedOn: '2026-10-25', amount: 2275.76, currency: 'usd', creditDebit: 'debit', kind: 'transfer',
+                description: 'Travel card payment', status: 'booked' },
+            t1: { account: 'everyday', accountName: 'Everyday checking', statement: 'evNov',
+                reference: 'TX-88120', bookedOn: '2026-11-01',
                 valueDate: '2026-11-01', amount: 4200, currency: 'usd', creditDebit: 'credit', kind: 'deposit',
                 counterpartyName: 'Acme Corporation', description: 'Salary, November', status: 'booked' },
-            t2: { account: 'everyday', accountName: 'Everyday checking', reference: 'TX-88131', bookedOn: '2026-11-03',
+            t2: { account: 'everyday', accountName: 'Everyday checking', statement: 'evNov',
+                reference: 'TX-88131', bookedOn: '2026-11-03',
                 valueDate: '2026-11-03', amount: 1650, currency: 'usd', creditDebit: 'debit', kind: 'transfer',
                 counterpartyName: 'Tower Estates', description: 'Rent', status: 'booked' },
-            t3: { account: 'everyday', accountName: 'Everyday checking', reference: 'TX-88177', bookedOn: '2026-11-12',
+            t3: { account: 'everyday', accountName: 'Everyday checking', statement: 'evNov',
+                reference: 'TX-88177', bookedOn: '2026-11-12',
                 amount: 86.4, currency: 'usd', creditDebit: 'debit', kind: 'cardPayment', counterpartyName: 'Green Grocer',
                 description: 'Groceries', status: 'booked' },
-            t4: { account: 'everyday', accountName: 'Everyday checking', reference: 'TX-88190', bookedOn: '2026-11-30',
+            t4: { account: 'everyday', accountName: 'Everyday checking', statement: 'evNov',
+                reference: 'TX-88190', bookedOn: '2026-11-30',
                 amount: 6, currency: 'usd', creditDebit: 'debit', kind: 'fee', description: 'Monthly account fee',
                 status: 'booked' },
-            t5: { account: 'rainyDay', accountName: 'Rainy day savings', reference: 'TX-88191', bookedOn: '2026-11-30',
+            t5: { account: 'rainyDay', accountName: 'Rainy day savings', statement: 'rdNov',
+                reference: 'TX-88191', bookedOn: '2026-11-30',
                 amount: 31.25, currency: 'usd', creditDebit: 'credit', kind: 'interest', status: 'booked' },
             t6: { account: 'everyday', accountName: 'Everyday checking', reference: 'TX-88204', bookedOn: '2026-12-03',
                 amount: 120, currency: 'usd', creditDebit: 'debit', kind: 'cardPayment', counterpartyName: 'City Power',
@@ -316,7 +356,9 @@ const transaction_ = bundle('transaction', {
         ...datesOrdered('statements', 'periodStart', 'periodEnd'),
         ...keep('statements', 'closingBalance',
             'round(coalesce($.data.statements.{id}.openingBalance, 0) + coalesce($.data.statements.{id}.credits, 0) - coalesce($.data.statements.{id}.debits, 0), 2)',
-            ['openingBalance', 'credits', 'debits'])
+            ['openingBalance', 'credits', 'debits']),
+        ...sideInto('credits', 'credit'),
+        ...sideInto('debits', 'debit')
     }) }],
     patterns: [
         { name: n('transaction', 'transaction-list'), summary: 'Every transaction with its date, counterparty, amount and status',
@@ -334,7 +376,7 @@ const transaction_ = bundle('transaction', {
                     debits: cash('Debits'), closingBalance: cash('Closing balance') }) }),
                 entries: section('Entries', { table: miniTable('$.data.transactions', { bookedOn: 'Booked',
                     description: 'Description', creditDebit: ['Type', { options: options(CREDIT_DEBIT), hideBelow: 'sm' }],
-                    amount: ['Amount', { align: 'end', format: 'currency', currency: 'USD' }] }) },
+                    amount: ['Amount', { align: 'end', format: 'currency', currency: 'USD' }] }, { where: { statement: 'evNov' } }) },
                 { placement: { span: 2 } })
             } },
             params: { statement: path('$.data.statements.evNov', ['children.balances.children.terms.<-record'],

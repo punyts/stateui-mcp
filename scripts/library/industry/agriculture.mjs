@@ -3,7 +3,7 @@
 // events. The terms follow AgGateway's ADAPT model for field operations.
 import { vertical, F, values, b, u, PLACE, rules, grid, section, terms, tableScreen, statusFlow, transitions,
     datesOrdered, str, path, keep, unique, stampOn, money, currency, percent, stat, stats, cardGrid, coded, codedTerm,
-    chart, board, calendar, map, miniTable, timeline } from './shared.mjs';
+    chart, board, calendar, map, miniTable, timeline, sumInto } from './shared.mjs';
 
 const { n, bundle } = vertical('agriculture');
 const field = n('field', 'field');
@@ -47,6 +47,14 @@ const field_ = bundle('field', {
                 nitrogen: F.num('Nitrogen (ppm)'), phosphorus: F.num('Phosphorus (ppm)'), potassium: F.num('Potassium (ppm)'),
                 lab: F.str('Lab') } }
     ],
+    components: [{ name: n('field', 'field-card'), summary: 'A field on a card: name, farm, area, soil and pH',
+        category: 'content', purposes: ['field card', 'field at a glance', 'acreage and soil summary'],
+        tree: { component: 'card', _title: 'North Forty', _subtitle: 'Willow Creek Farm, silt loam', children: {
+            figures: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 2, gap: 'md' }, children: {
+                area: stat('Area (ha)', 16.2), ph: stat('Soil pH', 6.4) } } } },
+        exposes: [{ path: '_title', description: 'The field name' }, { path: '_subtitle', description: 'The farm and soil' },
+            { path: 'children.figures.children.area.value', description: 'The area' },
+            { path: 'children.figures.children.ph.value', description: 'The soil pH' }] }],
     data: [
         { binding: 'farmFields', dataset: n('field', 'sample-fields'), model: field, records: {
             northForty: { name: 'North Forty', farm: 'Willow Creek Farm', area: 16.2, areaUnit: 'hectare',
@@ -109,7 +117,8 @@ const field_ = bundle('field', {
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'soil', children: {
                     soil: miniTable('$.data.soilSamples', { sampledOn: 'Sampled', ph: ['pH', { align: 'end' }],
                         nitrogen: ['N', { align: 'end' }], phosphorus: ['P', { align: 'end' }],
-                        potassium: ['K', { align: 'end' }] }, { placement: { _tab: 'Soil tests' } })
+                        potassium: ['K', { align: 'end' }] },
+                        { where: { field: 'northForty' }, placement: { _tab: 'Soil tests' } })
                 } }
             } },
             params: { field: path('$.data.farmFields.northForty', ['children.about.children.terms.<-record'],
@@ -161,7 +170,20 @@ const crop_ = bundle('crop', {
                 item: F.ref(b('inventory', 'inventory-item'), 'Into stock', { required: true }), itemName: F.str('Stock item'),
                 at: F.dt('Harvested', { required: true }), quantity: F.int('Quantity', { required: true }),
                 unit: F.code(n('crop', 'yield-unit'), 'Unit', { default: 'bushel' }), area: F.num('Area (ha)'),
-                yieldPerArea: F.num('Yield per ha'), moisture: percent('Moisture %') } }
+                yieldPerArea: F.num('Yield per ha'), moisture: percent('Moisture %') } },
+        { name: n('crop', 'harvest-summary'),
+            summary: 'A harvest joined with its planting and field: crop, variety, field, season and yield',
+            purposes: ['harvests with their field and crop', 'yield by field and variety', 'harvest summary'],
+            composes: { harvest: { model: n('crop', 'harvest'), dataset: n('crop', 'sample-harvests') },
+                planting: { model: planting, dataset: n('crop', 'sample-plantings'), join: 'harvest.planting' },
+                field: { model: field, dataset: n('field', 'sample-fields'), join: 'planting.field' } },
+            fields: { cropName: { ...F.str('Crop'), from: 'planting.cropName' },
+                variety: { ...F.str('Variety'), from: 'planting.variety' },
+                season: { ...F.str('Season'), from: 'planting.season' },
+                fieldName: { ...F.str('Field'), from: 'field.name' }, soil: { ...F.str('Soil'), from: 'field.soilTexture' },
+                harvestedAt: { ...F.dt('Harvested'), from: 'harvest.at' },
+                quantity: { ...F.int('Quantity'), from: 'harvest.quantity' }, unit: { ...F.str('Unit'), from: 'harvest.unit' },
+                yieldPerArea: { ...F.num('Yield per ha'), from: 'harvest.yieldPerArea' } } }
     ],
     lenses: [{ name: n('crop', 'harvest-to-movement'),
         summary: 'A harvest as a stock receipt into the bin or barn it went to', from: n('crop', 'harvest'),
@@ -288,7 +310,9 @@ const livestock_ = bundle('livestock', {
                 species: F.code(n('livestock', 'species'), 'Species', { required: true }), breed: F.str('Breed'),
                 sex: F.code(n('livestock', 'sex'), 'Sex'), birthDate: F.date('Born'),
                 weight: F.qty(u('quantity', 'mass-unit'), 'Weight'), dam: F.ref(animal, 'Dam'), sire: F.ref(animal, 'Sire'),
-                status: F.code(n('livestock', 'animal-status'), 'Status', { default: 'active' }), soldOn: F.date('Sold') } },
+                status: F.code(n('livestock', 'animal-status'), 'Status', { default: 'active' }), soldOn: F.date('Sold'),
+                healthCost: money('Health cost', { default: 0,
+                    description: 'The sum of the costs of the animal’s health events, kept by the logic' }) } },
         { name: healthEvent, summary: 'Something done for an animal’s health: a vaccination, a treatment or a check',
             purposes: ['animal health records', 'vaccinations given', 'treatments and withdrawal', 'vet visits'],
             fields: { animal: F.ref(animal, 'Animal', { required: true }), animalTag: F.str('Ear tag'),
@@ -312,15 +336,15 @@ const livestock_ = bundle('livestock', {
         } },
         { binding: 'animals', dataset: n('livestock', 'sample-animals'), model: animal, records: {
             a412: { tag: 'US-412', name: 'Clover', herd: 'cows', species: 'cattle', breed: 'Angus', sex: 'female',
-                birthDate: '2021-03-14', weight: { value: 590, unit: 'kilogram' }, status: 'active' },
+                birthDate: '2021-03-14', weight: { value: 590, unit: 'kilogram' }, status: 'active', healthCost: 38 },
             a518: { tag: 'US-518', herd: 'cows', species: 'cattle', breed: 'Angus', sex: 'female', birthDate: '2026-03-02',
-                weight: { value: 255, unit: 'kilogram' }, dam: 'a412', sire: 'a301', status: 'active' },
+                weight: { value: 255, unit: 'kilogram' }, dam: 'a412', sire: 'a301', status: 'active', healthCost: 4.5 },
             a301: { tag: 'US-301', name: 'Duke', herd: 'cows', species: 'cattle', breed: 'Angus', sex: 'male',
                 birthDate: '2019-04-20', weight: { value: 960, unit: 'kilogram' }, status: 'active' },
             a477: { tag: 'US-477', herd: 'cows', species: 'cattle', breed: 'Hereford cross', sex: 'castrated',
                 birthDate: '2025-04-11', weight: { value: 540, unit: 'kilogram' }, status: 'sold', soldOn: '2026-11-18' },
             e88: { tag: 'UK-088', name: 'Bramble', herd: 'ewes', species: 'sheep', breed: 'Romney', sex: 'female',
-                birthDate: '2023-04-02', weight: { value: 68, unit: 'kilogram' }, status: 'active' }
+                birthDate: '2023-04-02', weight: { value: 68, unit: 'kilogram' }, status: 'active', healthCost: 1.2 }
         } },
         { binding: 'healthEvents', dataset: n('livestock', 'sample-health-events'), model: healthEvent, records: {
             he1: { subtype: 'vaccination', animal: 'a518', animalTag: 'US-518', date: '2026-11-03', by: 'Dr. Lena Fox',
@@ -338,7 +362,8 @@ const livestock_ = bundle('livestock', {
             animalFlow: statusFlow('animals', transitions(['active', 'sold'], { active: ['deceased'] })),
             tagUnique: unique('animals', 'tag', 'animals: the ear tag is taken'),
             soldOn: stampOn('animals', 'sold', 'soldOn'),
-            ...datesOrdered('healthEvents', 'date', 'withdrawalUntil')
+            ...datesOrdered('healthEvents', 'date', 'withdrawalUntil'),
+            ...sumInto('animals', 'healthCost', 'healthEvents', 'cost', 'animal')
         }) }],
     patterns: [
         { name: n('livestock', 'animal-list'), summary: 'Every animal with its tag, herd, breed, sex and status',
@@ -363,14 +388,14 @@ const livestock_ = bundle('livestock', {
             tree: { component: 'panel', '<-_title': '$.data.animals.a412.tag', layout: grid(3), children: {
                 about: section('Animal', { terms: terms('$.data.animals.a412', { name: 'Name',
                     species: codedTerm('Species', SPECIES), breed: 'Breed', sex: codedTerm('Sex', SEX), birthDate: 'Born',
-                    status: codedTerm('Status', ANIMAL_STATUS) }) }),
+                    status: codedTerm('Status', ANIMAL_STATUS), healthCost: ['Health cost', { format: 'currency' }] }) }),
                 health: section('Health', {
                     timeline: timeline('Health history', {
                         he2: { title: 'Treated for foot rot', time: 'Nov 21', text: 'Oxytetracycline; withdrawal until Dec 19.',
                             tone: 'warning' },
                         he3: { title: 'Checkup', time: 'Dec 1', text: 'Body condition 5; pregnant.' } }),
                     table: miniTable('$.data.healthEvents', { date: 'Date', subtype: 'Kind', by: ['By', { hideBelow: 'sm' }],
-                        note: ['Note', { hideBelow: 'sm' }] }) }, { placement: { span: 2 } })
+                        note: ['Note', { hideBelow: 'sm' }] }, { where: { animal: 'a412' } }) }, { placement: { span: 2 } })
             } },
             params: { animal: path('$.data.animals.a412', ['children.about.children.terms.<-record'], 'The animal shown') },
             slots: {} },

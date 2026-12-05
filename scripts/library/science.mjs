@@ -2,7 +2,7 @@
 // samples and instruments follow SOSA-SSN and OBI ideas; occurrences and taxa follow Darwin Core terms; names and
 // structure are our own.
 import { scopeKit, F, values, dated, u, c, PARTY, PLACE, rules, ok, grid, section, terms, options, tableScreen,
-    statusFlow, transitions, datesOrdered, path, str, columns, streamField } from './kit.mjs';
+    statusFlow, transitions, datesOrdered, path, str, columns, streamField, countInto } from './kit.mjs';
 
 const { n, bundle } = scopeKit('science');
 
@@ -174,7 +174,10 @@ const observation_ = bundle('observation', {
                 observer: 'Ana Ruiz', collection: 'visitNov' },
             o6: { subtype: 'category', featureOfInterest: 'River Lune, station B', property: 'colour',
                 phenomenonTime: '2026-11-12T10:00:00Z', resultCode: 'clear', quality: 'good', status: 'final',
-                observer: 'Chen Li', collection: 'visitNov' }
+                observer: 'Chen Li', collection: 'visitNov' },
+            o7: { subtype: 'measurement', featureOfInterest: 'Participant P-014', property: 'heartRate',
+                phenomenonTime: '2026-11-12T07:30:00Z', value: 64, unit: 'beatsPerMinute', quality: 'good',
+                status: 'final', observer: 'Ana Ruiz' }
         } }
     ],
     logic: [{ name: n('observation', 'logic'), needs: { observations: { model: n('observation', 'observation') } },
@@ -239,7 +242,7 @@ const observation_ = bundle('observation', {
 /** The uncertainty budget: the combined uncertainty and the series' statistics over the components' table */
 const uncertaintyBudget = (() => {
     const screen = tableScreen({ id: 'uncertaintyBudget', title: 'Uncertainty budget', records: '$.data.uncertainty',
-        add: 'Add component', filter: false, phone: 2,
+        add: 'Add component', filter: false, phone: 2, extra: { where: { series: 'loggerA' } },
         cols: { source: 'Source',
             standardUncertainty: ['Uncertainty', 'standardUncertainty', { align: 'end' }], kind: 'Kind',
             squared: ['Squared', 'squared', { align: 'end' }] } });
@@ -293,7 +296,16 @@ const measurement_ = bundle('measurement', {
                 source: F.str('Source', { required: true }),
                 kind: F.code(n('measurement', 'uncertainty-kind'), 'Kind', { default: 'typeB' }),
                 standardUncertainty: F.num('Standard uncertainty', { validators: { range: { min: 0 } } }),
-                squared: F.num('Squared', { description: 'Kept by the logic, summed for the combined uncertainty' }) } }
+                squared: F.num('Squared', { description: 'Kept by the logic, summed for the combined uncertainty' }) } },
+        { name: n('measurement', 'calibration-with-instrument'),
+            summary: 'A calibration joined with its instrument: the instrument’s name, model and room beside the factor and offset',
+            purposes: ['calibrations with their instrument', 'calibration history by instrument', 'which instrument a certificate is for'],
+            composes: { calibration: { model: n('measurement', 'calibration'), dataset: n('measurement', 'sample-calibrations') },
+                instrument: { model: instrument, dataset: n('instrument', 'sample-instruments'), join: 'calibration.instrument' } },
+            fields: { at: F.date('On', { from: 'calibration.at' }), instrumentName: F.str('Instrument', { from: 'instrument.name' }),
+                modelName: F.str('Model', { from: 'instrument.modelName' }), room: F.str('Room', { from: 'instrument.room' }),
+                factor: F.num('Factor', { from: 'calibration.factor' }), offset: F.num('Offset', { from: 'calibration.offset' }),
+                by: F.str('By', { from: 'calibration.by' }) } }
     ],
     data: [
         { binding: 'series', dataset: n('measurement', 'sample-series'), model: n('measurement', 'series'), records: {
@@ -326,8 +338,7 @@ const measurement_ = bundle('measurement', {
                 squared: 0.000841 }
         } }
     ],
-    // The readings and uncertainty bound are those of one series: expressions have no filtered sum, so the statistics
-    // sum the whole binding into the series a record names
+    // The statistics of a series sum only its own readings and uncertainty components (sumWhere and countWhere on series)
     logic: [{ name: n('measurement', 'logic'), needs: { series: { model: n('measurement', 'series') },
         readings: { model: n('measurement', 'reading') },
         calibrations: { model: n('measurement', 'calibration') },
@@ -343,18 +354,18 @@ const measurement_ = bundle('measurement', {
                 do: [{ command: 'set', target: '$.data.readings.{id}.squaredValue',
                     value: '{{ round($trigger * $trigger, 6) }}' }] },
             seriesStatistics: { when: { path: '$.data.readings.{id}.squaredValue',
-                if: '!!$.data.readings.{id}.series && size($.data.readings) > 1' },
+                if: '!!$.data.readings.{id}.series && countWhere($.data.readings, { series: $.data.readings.{id}.series }) > 1' },
                 do: [{ command: 'set', target: '$.data.series.{{ $.data.readings.{id}.series }}.mean',
-                    value: "{{ round(sum($.data.readings, 'value') / size($.data.readings), 3) }}" },
+                    value: "{{ round(sumWhere($.data.readings, 'value', { series: $.data.readings.{id}.series }) / countWhere($.data.readings, { series: $.data.readings.{id}.series }), 3) }}" },
                 { command: 'set', target: '$.data.series.{{ $.data.readings.{id}.series }}.standardDeviation',
-                    value: "{{ round(abs((sum($.data.readings, 'squaredValue') - sum($.data.readings, 'value') * sum($.data.readings, 'value') / size($.data.readings)) / (size($.data.readings) - 1)) ** 0.5, 3) }}" }] },
+                    value: "{{ round(abs((sumWhere($.data.readings, 'squaredValue', { series: $.data.readings.{id}.series }) - sumWhere($.data.readings, 'value', { series: $.data.readings.{id}.series }) * sumWhere($.data.readings, 'value', { series: $.data.readings.{id}.series }) / countWhere($.data.readings, { series: $.data.readings.{id}.series })) / (countWhere($.data.readings, { series: $.data.readings.{id}.series }) - 1)) ** 0.5, 3) }}" }] },
             squareComponent: { when: { path: '$.data.uncertainty.{id}.standardUncertainty' },
                 do: [{ command: 'set', target: '$.data.uncertainty.{id}.squared',
                     value: '{{ round($trigger * $trigger, 9) }}' }] },
             combineUncertainty: { when: { path: '$.data.uncertainty.{id}.squared',
                 if: '!!$.data.uncertainty.{id}.series' },
                 do: [{ command: 'set', target: '$.data.series.{{ $.data.uncertainty.{id}.series }}.combinedUncertainty',
-                    value: "{{ round(sum($.data.uncertainty, 'squared') ** 0.5, 4) }}" }] }
+                    value: "{{ round(sumWhere($.data.uncertainty, 'squared', { series: $.data.uncertainty.{id}.series }) ** 0.5, 4) }}" }] }
         }) }],
     patterns: [
         { name: n('measurement', 'live-chart'),
@@ -438,7 +449,21 @@ const sample_ = bundle('sample', {
             purposes: ['freezer box layout', 'free places in a box'],
             fields: { box: F.str('Box', { required: true }), position: F.str('Position', { required: true }),
                 label: F.str('Label', { description: 'The sample ID, or empty for a free place' }),
-                sample: F.ref(sample, 'Sample') } }
+                sample: F.ref(sample, 'Sample') } },
+        { name: n('sample', 'sample-label'),
+            summary: 'A sample joined with the sample it came from and the place it was collected: what a label or card shows',
+            purposes: ['sample with its parent and site', 'where an aliquot came from', 'sample label details'],
+            composes: { sample: { model: n('sample', 'sample'), dataset: n('sample', 'sample-samples') },
+                parent: { model: n('sample', 'sample'), dataset: n('sample', 'sample-samples'), join: 'sample.parent' },
+                site: { model: PLACE, dataset: c('place', 'sample-places'), join: 'sample.collectedAt' } },
+            fields: { identifier: F.str('Identifier', { from: 'sample.identifier' }),
+                material: F.str('Material', { from: 'sample.material' }), storage: F.str('Storage', { from: 'sample.storage' }),
+                box: F.str('Box', { from: 'sample.box' }), position: F.str('Position', { from: 'sample.position' }),
+                status: F.str('Status', { from: 'sample.status' }),
+                parentIdentifier: F.str('From sample', { from: 'parent.identifier' }),
+                feature: F.str('Sampled feature',
+                    { expression: "coalesce($.sample.sampledFeature, $.parent ? $.parent.sampledFeature : null, '')" }),
+                site: F.str('Collected at', { from: 'site.name' }) } }
     ],
     data: [
         { binding: 'samples', dataset: n('sample', 'sample-samples'), model: sample, records: {
@@ -489,6 +514,21 @@ const sample_ = bundle('sample', {
         keeperOnHandOver: { when: { path: '$.data.custody.{id}.to', if: '!!$trigger && !!$.data.custody.{id}.sample' },
             do: [{ command: 'set', target: '$.data.samples.{{ $.data.custody.{id}.sample }}.keeper', value: '$trigger' }] }
     }) }],
+    components: [
+    { name: n('sample', 'sample-card'),
+        summary: 'A sample on a card: its identifier, material and amount, where it is stored and what it came from', category: 'content',
+        purposes: ['sample card', 'where a sample is stored', 'aliquot and its parent at a glance'],
+        tree: { component: 'card', padding: 'sm', _title: 'RL-A-001-a', _subtitle: 'Aliquot of RL-A-001, River Lune, station A',
+            children: { badges: { component: 'toolbar', overflow: 'wrap', children: {
+                material: { component: 'badge', variant: 'outline', _text: 'Water, 50 mL' },
+                storage: { component: 'badge', variant: 'soft', tone: 'info', _text: '−80 °C, Box 7 a01' },
+                status: { component: 'badge', variant: 'soft', tone: 'success', _text: 'Stored' } } } } },
+        exposes: [{ path: '_title', description: 'The sample’s identifier' },
+            { path: '_subtitle', description: 'What it came from and where it was collected' },
+            { path: 'children.badges.children.material._text', description: 'Its material and amount' },
+            { path: 'children.badges.children.storage._text', description: 'Where it is stored: temperature, box and position' },
+            { path: 'children.badges.children.status._text', description: 'Its status' }] }
+    ],
     patterns: [
         { name: n('sample', 'sample-register'), summary: 'Every sample with its material, storage, place and status',
             purposes: ['register of samples', 'find a sample', 'samples by status'],
@@ -499,7 +539,7 @@ const sample_ = bundle('sample', {
             summary: 'A storage box as a grid of positions, each with the sample in it or free',
             purposes: ['freezer box layout', 'find a free position', 'where an aliquot is stored'],
             tree: { component: 'panel', _title: 'Box 7', _description: 'Freezer 2, shelf 3, −80 °C', children: {
-                grid: { component: 'recordGrid', '<-records': '$.data.boxPositions',
+                grid: { component: 'recordGrid', '<-records': '$.data.boxPositions', where: { box: 'Box 7' },
                     theme: { recordgrid: { itemmin: 'calc({size.control.md} * 3.5)',
                         itemheight: 'calc({size.control.md} * 2.5)' } },
                     row: { component: 'card', padding: 'sm', '<-_title': '$row.position',
@@ -634,7 +674,7 @@ const taxon_ = bundle('taxon', {
                 children: {
                     facts: section('Name', { terms: terms('$.data.taxonNames.quercusRobur',
                         { authorship: 'Authorship', rank: coded('Rank', RANK), nameStatus: coded('Status', NAME_STATUS) }) }),
-                    names: section('Common names', { table: { component: 'table', '<-items': '$.data.vernacularNames',
+                    names: section('Common names', { table: { component: 'table', '<-items': '$.data.vernacularNames', where: { taxon: 'quercusRobur' },
                         columns: columns({ language: 'Language', name: 'Name' }) } })
                 } },
             params: { title: str('Quercus robur', ['_title'], 'The heading'),
@@ -846,6 +886,19 @@ const instrument_ = bundle('instrument', {
                 value: '{{ !!$trigger && $trigger < today() }}' }] },
         ...datesOrdered('bookings', 'start', 'end')
     }) }],
+    components: [
+    { name: n('instrument', 'instrument-card'),
+        summary: 'An instrument on a card: its name, make and model, where it is, its status and when calibration is due', category: 'content',
+        purposes: ['instrument card', 'is the instrument available', 'when an instrument is next calibrated'],
+        tree: { component: 'card', padding: 'sm', _title: 'UV-Vis spectrometer', _subtitle: 'Optica UV-1900, Lab 2',
+            children: { facts: { component: 'toolbar', overflow: 'wrap', children: {
+                status: { component: 'badge', variant: 'soft', tone: 'success', _text: 'Available' },
+                calibration: { component: 'badge', variant: 'outline', _text: 'Calibration due 20 December 2026' } } } } },
+        exposes: [{ path: '_title', description: 'The instrument’s name' },
+            { path: '_subtitle', description: 'Its make, model and room' },
+            { path: 'children.facts.children.status._text', description: 'Its status' },
+            { path: 'children.facts.children.calibration._text', description: 'When its calibration is due' }] }
+    ],
     patterns: [
         { name: n('instrument', 'registry'), summary: 'Every instrument with its kind, status, room and calibration date',
             purposes: ['instrument registry', 'which instruments are available', 'calibration due dates'],
@@ -879,13 +932,45 @@ const instrument_ = bundle('instrument', {
 });
 
 // ---- material
+/**
+ * Pairs of GHS hazard classes that must not be stored together: code, the two classes, why. The reference set
+ * incompatible-hazards and the incompatibleStorage rules are both made from it, as logic cannot read a reference set
+ */
+const INCOMPATIBLE = {
+    oxidizerFlammable: ['oxidizer', 'flammable', 'An oxidizer feeds the fire of a flammable material'],
+    oxidizerCorrosive: ['oxidizer', 'corrosive', 'An oxidizer and an acid can react and give off toxic gas'],
+    explosiveFlammable: ['explosive', 'flammable', 'A fire of a flammable material can set off an explosive'],
+    explosiveOxidizer: ['explosive', 'oxidizer', 'An oxidizer makes an explosive more sensitive'],
+    flammableCompressedGas: ['flammable', 'compressedGas', 'A fire can burst a cylinder of gas under pressure']
+};
+/** The hazard classes a lot keeps a flag of, so countWhere can count the lots of a place that have one */
+const FLAGGED = [...new Set(Object.values(INCOMPATIBLE).flatMap(([a, b]) => [a, b]))];
+/** A camel-cased code as lower-case words */
+const words = (code) => code.replace(/([A-Z])/g, ' $1').toLowerCase();
+const hazardFlag = (cls) => `hazard${cls[0].toUpperCase()}${cls.slice(1)}`;
+/**
+ * Whether a lot of material `material` put at place `place` clashes with another lot there: its own hazards read from
+ * the material, the other lots' from their flags, the lot itself left out of the count when it is already there
+ */
+const storageClash = (material, place) => {
+    const has = (cls) => `includes(coalesce(at(at($.data.materials, ${material}), 'hazards'), []), '${cls}')`;
+    const others = (cls) => `countWhere($.data.lots, { place: ${place}, ${hazardFlag(cls)}: true }) > `
+        + `($.data.lots.{id}.${hazardFlag(cls)} === true && $.data.lots.{id}.place === ${place} ? 1 : 0)`;
+    return Object.values(INCOMPATIBLE).map(([a, b]) => `(${has(a)} && ${others(b)}) || (${has(b)} && ${others(a)})`)
+        .join(' || ');
+};
+const STORAGE_REASON = 'lots: a lot is not stored beside a lot whose hazards it must be kept apart from';
 const material_ = bundle('material', {
     title: 'Materials',
     sources: ['OBI (CC BY 4.0, ideas)', 'GHS hazard classes (names as facts)'],
     references: [{ name: n('material', 'hazard-class'), summary: 'Hazard classes of a chemical, after the GHS pictograms',
         values: values({ flammable: 'Flammable', oxidizer: 'Oxidizer', explosive: 'Explosive',
             compressedGas: 'Gas under pressure', corrosive: 'Corrosive', toxic: 'Acute toxicity',
-            healthHazard: 'Health hazard', irritant: 'Irritant', environmental: 'Hazardous to the environment' }) }],
+            healthHazard: 'Health hazard', irritant: 'Irritant', environmental: 'Hazardous to the environment' }) },
+    { name: n('material', 'incompatible-hazards'),
+        summary: 'Pairs of hazard classes whose lots must not be kept in the same place; the code names the two classes',
+        values: Object.fromEntries(Object.entries(INCOMPATIBLE).map(([code, [first, second, description]]) => [code,
+            { label: `${words(first).replace(/^./, (x) => x.toUpperCase())} beside ${words(second)}`, description }])) }],
     models: [
         { name: n('material', 'material'),
             summary: 'A chemical or reagent: its hazards, storage group and safety data sheet',
@@ -902,8 +987,21 @@ const material_ = bundle('material', {
                 received: F.date('Received'), expires: F.date('Expires'),
                 amount: F.qty(volumeUnit, 'Volume', { description: 'The amount of a liquid' }),
                 mass: F.qty(massUnit, 'Mass', { description: 'The amount of a solid' }),
-                place: F.ref(PLACE, 'Place'), location: F.str('Location'),
-                expired: F.bool('Expired', { default: false }) } }
+                place: F.ref(PLACE, 'Place', { description: 'Where it is stored; lots with incompatible hazards are refused a shared place' }),
+                location: F.str('Location'),
+                expired: F.bool('Expired', { default: false }),
+                ...Object.fromEntries(FLAGGED.map((cls) => [hazardFlag(cls), F.bool(`Is ${cls}`,
+                    { default: false, description: 'Kept by the logic from its material’s hazards' })])) } },
+        { name: n('material', 'lot-with-material'),
+            summary: 'A lot joined with its material: the material’s hazards and storage group beside where the lot is kept',
+            purposes: ['lots with their hazards', 'what is stored where and how dangerous', 'stock with storage groups'],
+            composes: { lot: { model: n('material', 'lot'), dataset: n('material', 'sample-lots') },
+                material: { model: n('material', 'material'), dataset: n('material', 'sample-materials'), join: 'lot.material' } },
+            fields: { name: F.str('Material', { from: 'material.name' }), casNumber: F.str('CAS number', { from: 'material.casNumber' }),
+                hazards: F.arr('Hazards', { from: 'material.hazards' }),
+                storageGroup: F.str('Storage group', { from: 'material.storageGroup' }),
+                lotNumber: F.str('Lot', { from: 'lot.lotNumber' }), location: F.str('Location', { from: 'lot.location' }),
+                expires: F.date('Expires', { from: 'lot.expires' }), expired: F.bool('Expired', { from: 'lot.expired' }) } }
     ],
     lenses: [{ name: n('material', 'lot-to-inventory-item'),
         summary: 'A lot of a material as an enterprise inventory item: its name, lot number and bin, the volume in '
@@ -918,7 +1016,8 @@ const material_ = bundle('material', {
             dropMaterial: { op: 'remove', field: 'material' },
             dropSupplier: { op: 'remove', field: 'supplier' }, dropReceived: { op: 'remove', field: 'received' },
             dropExpires: { op: 'remove', field: 'expires' }, dropAmount: { op: 'remove', field: 'amount' },
-            dropMass: { op: 'remove', field: 'mass' }, dropExpired: { op: 'remove', field: 'expired' } } }],
+            dropMass: { op: 'remove', field: 'mass' }, dropExpired: { op: 'remove', field: 'expired' },
+            ...Object.fromEntries(FLAGGED.map((cls) => [`drop${hazardFlag(cls)}`, { op: 'remove', field: hazardFlag(cls) }])) } }],
     data: [
         { binding: 'materials', dataset: n('material', 'sample-materials'), model: n('material', 'material'), records: {
             ethanol: { name: 'Ethanol, absolute', casNumber: '64-17-5', hazards: ['flammable', 'irritant'],
@@ -931,25 +1030,55 @@ const material_ = bundle('material', {
         { binding: 'lots', dataset: n('material', 'sample-lots'), model: n('material', 'lot'), records: {
             l1: { material: 'ethanol', name: 'Ethanol, absolute', lotNumber: 'E2611-04', supplier: 'ChemSupply',
                 received: '2026-10-01', expires: '2028-10-01', amount: { value: 2.5, unit: 'litre' },
-                location: 'Lab 2, flammables cabinet', expired: false },
+                location: 'Lab 2, flammables cabinet', expired: false,
+                hazardFlammable: true },
             l2: { material: 'ethanol', name: 'Ethanol, absolute', lotNumber: 'E2502-11', supplier: 'ChemSupply',
                 received: '2025-02-14', expires: '2026-12-15', amount: { value: 0.4, unit: 'litre' },
-                location: 'Lab 1, flammables cabinet', expired: false },
+                location: 'Lab 1, flammables cabinet', expired: false,
+                hazardFlammable: true },
             l3: { material: 'hcl', name: 'Hydrochloric acid 37 %', lotNumber: 'H2409-02', supplier: 'LabChem',
                 received: '2024-09-20', expires: '2026-09-20', amount: { value: 1, unit: 'litre' },
-                location: 'Lab 2, acids cabinet', expired: true },
+                location: 'Lab 2, acids cabinet', expired: true,
+                hazardCorrosive: true },
             l4: { material: 'nitrate', name: 'Sodium nitrate', lotNumber: 'N2607-01', supplier: 'LabChem',
                 received: '2026-07-01', expires: '2029-07-01', mass: { value: 0.5, unit: 'kilogram' },
-                location: 'Lab 2, oxidizers shelf', expired: false }
+                location: 'Lab 2, oxidizers shelf', expired: false,
+                hazardOxidizer: true }
         } }
     ],
-    logic: [{ name: n('material', 'logic'), needs: { lots: { model: n('material', 'lot') } }, units: rules({
+    // incompatibleStorage: a lot is refused a place, or a material, whose hazards clash with another lot's at that
+    // place. countWhere matches top-level fields only, so each lot keeps a flag per hazard class of a pair
+    logic: [{ name: n('material', 'logic'), needs: { lots: { model: n('material', 'lot') },
+        materials: { model: n('material', 'material') } }, units: rules({
+        hazardFlags: { when: { path: '$.data.lots.{id}.material' },
+            do: FLAGGED.map((cls) => ({ command: 'set', target: `$.data.lots.{id}.${hazardFlag(cls)}`,
+                value: `{{ includes(coalesce(at(at($.data.materials, $trigger), 'hazards'), []), '${cls}') }}` })) },
+        incompatibleStorage: { when: { path: '$.data.lots.{id}.place',
+            if: `!!$trigger && (${storageClash('$.data.lots.{id}.material', '$trigger')})` },
+            do: [{ command: 'reject', reason: STORAGE_REASON }] },
+        incompatibleStorageOnMaterial: { when: { path: '$.data.lots.{id}.material',
+            if: `!!$trigger && !!$.data.lots.{id}.place && (${storageClash('$trigger', '$.data.lots.{id}.place')})` },
+            do: [{ command: 'reject', reason: STORAGE_REASON }] },
         expired: { when: { path: '$.data.lots.{id}.expires' },
             do: [{ command: 'set', target: '$.data.lots.{id}.expired', value: '{{ !!$trigger && $trigger < today() }}' }] },
         receivedBeforeExpiry: { when: { path: '$.data.lots.{id}.expires',
             if: '$trigger && $.data.lots.{id}.received && $trigger < $.data.lots.{id}.received' },
             do: [{ command: 'reject', reason: 'lots: a lot expires after it was received' }] }
     }) }],
+    components: [
+    { name: n('material', 'lot-card'),
+        summary: 'A lot of a material on a card: its name and lot number, hazards, where it is kept and when it expires', category: 'content',
+        purposes: ['chemical lot card', 'hazards and location of a lot', 'reagent bottle at a glance'],
+        tree: { component: 'card', padding: 'sm', _title: 'Sodium nitrate', _subtitle: 'Lot N2607-01, Lab 2, oxidizers shelf',
+            children: { hazards: { component: 'toolbar', overflow: 'wrap', children: {
+                oxidizer: { component: 'badge', variant: 'soft', tone: 'danger', _text: 'Oxidizer' },
+                irritant: { component: 'badge', variant: 'soft', tone: 'warning', _text: 'Irritant' } } },
+                expires: { component: 'text', muted: true, _text: 'Expires 1 July 2029' } } },
+        exposes: [{ path: '_title', description: 'The material’s name' },
+            { path: '_subtitle', description: 'The lot number and where it is kept' },
+            { path: 'children.hazards.children', description: 'A badge per hazard class' },
+            { path: 'children.expires._text', description: 'When it expires' }] }
+    ],
     patterns: [
         { name: n('material', 'stock-by-location'), summary: 'Lots of materials grouped by where they are kept',
             purposes: ['chemical stock by room', 'what is in a cabinet', 'inventory of reagents'],
@@ -1120,7 +1249,19 @@ const assay_ = bundle('assay', {
         { name: n('assay', 'deviation'), summary: 'A departure from the protocol during a run, at a step',
             purposes: ['deviations from a protocol', 'notes on a run'],
             fields: { assay: F.ref(n('assay', 'assay'), 'Assay', { required: true }), step: F.str('Step'),
-                note: F.str('Note', { required: true }), at: F.dt('At') } }
+                note: F.str('Note', { required: true }), at: F.dt('At') } },
+        { name: n('assay', 'assay-run'),
+            summary: 'An assay joined with its protocol and instrument: their names, version and room beside the run',
+            purposes: ['assays with protocol and instrument', 'which protocol a run followed', 'runs by instrument'],
+            composes: { assay: { model: n('assay', 'assay'), dataset: n('assay', 'sample-assays') },
+                protocol: { model: n('protocol', 'protocol'), dataset: n('protocol', 'sample-protocols'), join: 'assay.protocol' },
+                instrument: { model: instrument, dataset: n('instrument', 'sample-instruments'), join: 'assay.instrument' } },
+            fields: { title: F.str('Assay', { from: 'assay.title' }), status: F.str('Status', { from: 'assay.status' }),
+                operator: F.str('Operator', { from: 'assay.operator' }), startedAt: F.dt('Started', { from: 'assay.startedAt' }),
+                protocolName: F.str('Protocol', { from: 'protocol.title' }),
+                protocolVersion: F.int('Protocol version', { from: 'protocol.version' }),
+                instrumentName: F.str('Instrument', { from: 'instrument.name' }), room: F.str('Room', { from: 'instrument.room' }),
+                sampleCount: F.int('Samples', { expression: 'size(coalesce($.assay.samples, []))' }) } }
     ],
     lenses: [{ name: n('assay', 'well-to-observation'),
         summary: 'A well’s result as a measurement observation of its sample',
@@ -1166,7 +1307,7 @@ const assay_ = bundle('assay', {
                 run: section('Run', { terms: terms('$.data.assays.nitrate',
                     { protocolName: 'Protocol', instrumentName: 'Instrument', operator: 'Operator', plate: 'Plate',
                         startedAt: 'Started', endedAt: 'Ended', status: coded('Status', ASSAY_STATUS) }) }),
-                deviations: section('Deviations', { table: { component: 'table', '<-items': '$.data.deviations',
+                deviations: section('Deviations', { table: { component: 'table', '<-items': '$.data.deviations', where: { assay: 'nitrate' },
                     columns: columns({ step: ['Step', 'step', { minWidth: 80 }], note: 'Note' }),
                     _empty: 'No deviations' } })
             } },
@@ -1176,7 +1317,7 @@ const assay_ = bundle('assay', {
         { name: n('assay', 'plate-layout'), summary: 'A plate as a grid of wells, each with what it holds and its result',
             purposes: ['plate layout', 'which sample is in which well', 'standards and blanks on a plate'],
             tree: { component: 'panel', _title: 'Plate P-1114', children: {
-                grid: { component: 'recordGrid', '<-records': '$.data.wells',
+                grid: { component: 'recordGrid', '<-records': '$.data.wells', where: { assay: 'nitrate' },
                     theme: { recordgrid: { itemmin: 'calc({size.control.md} * 3.5)',
                         itemheight: 'calc({size.control.md} * 2.5)' } },
                     row: { component: 'card', padding: 'sm', '<-_title': '$row.position', '<-_subtitle': '$row.label' } }
@@ -1328,7 +1469,8 @@ const investigation_ = bundle('investigation', {
             fields: { title: F.str('Title', { required: true }), aims: F.str('Aims'), lead: F.str('Lead'),
                 ...dated(),
                 status: F.code(n('investigation', 'investigation-status'), 'Status', { default: 'proposed' }),
-                studies: F.int('Studies'), budget: F.num('Budget'),
+                studies: F.int('Studies', { description: 'Kept by the logic: how many studies it holds' }),
+                budget: F.num('Budget'),
                 currency: F.code(u('quantity', 'currency'), 'Currency', { default: 'gbp' }) } },
         { name: n('investigation', 'study'), summary: 'A study of an investigation, inside another study or not',
             purposes: ['studies of a project', 'work packages'],
@@ -1348,7 +1490,19 @@ const investigation_ = bundle('investigation', {
             purposes: ['ethics approvals', 'when approval expires'],
             fields: { investigation: F.ref(investigation, 'Investigation', { required: true }),
                 board: F.str('Board'), reference: F.str('Reference'), document: F.ref(c('document', 'document'),
-                    'Letter'), approvedOn: F.date('Approved on'), expires: F.date('Expires') } }
+                    'Letter'), approvedOn: F.date('Approved on'), expires: F.date('Expires') } },
+        { name: n('investigation', 'study-with-investigation'),
+            summary: 'A study joined with its investigation and the study it is part of: titles, lead and status',
+            purposes: ['studies with their project', 'work packages across projects', 'which investigation a study is in'],
+            composes: { study: { model: n('investigation', 'study'), dataset: n('investigation', 'sample-studies') },
+                investigation: { model: investigation, dataset: n('investigation', 'sample-investigations'),
+                    join: 'study.investigation' },
+                partOf: { model: n('investigation', 'study'), dataset: n('investigation', 'sample-studies'), join: 'study.parent' } },
+            fields: { title: F.str('Study', { from: 'study.title' }), lead: F.str('Lead', { from: 'study.lead' }),
+                status: F.str('Status', { from: 'study.status' }),
+                investigationTitle: F.str('Investigation', { from: 'investigation.title' }),
+                investigationStatus: F.str('Investigation status', { from: 'investigation.status' }),
+                partOf: F.str('Part of', { from: 'partOf.title' }) } }
     ],
     data: [
         { binding: 'investigations', dataset: n('investigation', 'sample-investigations'), model: investigation,
@@ -1358,7 +1512,7 @@ const investigation_ = bundle('investigation', {
                 fromDate: '2025-04-01', thruDate: '2028-03-31', status: 'active', studies: 4, budget: 480000,
                 currency: 'gbp' },
             soils: { title: 'Soil carbon of floodplains', lead: 'Chen Li', fromDate: '2026-10-01',
-                status: 'approved', studies: 1, budget: 95000, currency: 'gbp' }
+                status: 'approved', studies: 0, budget: 95000, currency: 'gbp' }
         } },
         { binding: 'studies', dataset: n('investigation', 'sample-studies'), model: n('investigation', 'study'),
             records: {
@@ -1385,13 +1539,31 @@ const investigation_ = bundle('investigation', {
         } }
     ],
     logic: [{ name: n('investigation', 'logic'), needs: { investigations: { model: investigation },
+        studies: { model: n('investigation', 'study') },
         ethicsApprovals: { model: n('investigation', 'ethics-approval') } }, units: rules({
+        ...countInto('investigations', 'studies', 'studies', 'investigation'),
         investigationFlow: statusFlow('investigations', investigationFlow),
         ...datesOrdered('investigations'),
         approvalBeforeExpiry: { when: { path: '$.data.ethicsApprovals.{id}.expires',
             if: '$trigger && $.data.ethicsApprovals.{id}.approvedOn && $trigger < $.data.ethicsApprovals.{id}.approvedOn' },
             do: [{ command: 'reject', reason: 'ethicsApprovals: an approval expires after it was given' }] }
     }) }],
+    components: [
+    { name: n('investigation', 'investigation-summary-card'),
+        summary: 'An investigation on a card: its title and lead, status, period, studies and budget', category: 'content',
+        purposes: ['investigation summary card', 'research project at a glance', 'studies and budget of a project'],
+        tree: { component: 'card', padding: 'sm', _title: 'Warming rivers and their fish', _subtitle: 'Ana Ruiz, April 2025 to March 2028',
+            children: { status: { component: 'badge', variant: 'soft', tone: 'success', _text: 'Active' },
+                figures: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 2, gap: 'sm' }, children: {
+                    studies: { component: 'stat', size: 'sm', _label: 'Studies', value: 4 },
+                    budget: { component: 'stat', size: 'sm', _label: 'Budget', format: 'currency', currency: 'GBP', value: 480000 } } } } },
+        exposes: [{ path: '_title', description: 'The investigation’s title' },
+            { path: '_subtitle', description: 'Its lead and period' },
+            { path: 'children.status._text', description: 'Its status' },
+            { path: 'children.figures.children.studies.value', description: 'How many studies it holds' },
+            { path: 'children.figures.children.budget.value', description: 'Its budget' },
+            { path: 'children.figures.children.budget.currency', description: 'The currency of the budget' }] }
+    ],
     patterns: [
         { name: n('investigation', 'dashboard'),
             summary: 'An investigation at a glance: its aims and dates, its studies and its team',
@@ -1400,11 +1572,11 @@ const investigation_ = bundle('investigation', {
                 about: section('About', { aims: { component: 'text', '<-_text': '$.data.investigations.lune.aims' },
                     terms: terms('$.data.investigations.lune', { lead: 'Lead', status: coded('Status', INVESTIGATION_STATUS), fromDate: 'From',
                         thruDate: 'Thru', budget: ['Budget', { format: 'number' }] }) }),
-                studies: section('Studies', { table: { component: 'table', '<-items': '$.data.studies',
+                studies: section('Studies', { table: { component: 'table', '<-items': '$.data.studies', where: { investigation: 'lune' },
                     columns: columns({ title: ['Study', 'title', { minWidth: 140 }], lead: 'Lead' }) } }),
-                team: section('Team', { table: { component: 'table', '<-items': '$.data.investigators',
+                team: section('Team', { table: { component: 'table', '<-items': '$.data.investigators', where: { investigation: 'lune' },
                     columns: columns({ name: ['Name', 'name', { minWidth: 120 }], role: 'Role' }) } }),
-                ethics: section('Ethics', { table: { component: 'table', '<-items': '$.data.ethicsApprovals',
+                ethics: section('Ethics', { table: { component: 'table', '<-items': '$.data.ethicsApprovals', where: { investigation: 'lune' },
                     columns: columns({ reference: ['Reference', 'reference', { minWidth: 120 }],
                         expires: 'Expires' }) } })
             } },
@@ -1657,10 +1829,10 @@ const publication_ = bundle('publication', {
         { name: n('publication', 'submission-timeline'), summary: 'The submissions of a manuscript and their decisions',
             purposes: ['submission history', 'where a paper was sent', 'decisions of journals'],
             tree: { component: 'panel', _title: 'eDNA tracks trout through a warm summer', layout: grid(3), children: {
-                submissions: section('Submissions', { table: { component: 'table', '<-items': '$.data.submissions',
+                submissions: section('Submissions', { table: { component: 'table', '<-items': '$.data.submissions', where: { manuscript: 'edna' },
                     columns: columns({ venue: ['Venue', 'venue', { minWidth: 140 }], submittedAt: 'Submitted',
                         decision: ['Decision', 'decision', { hideBelow: 'sm' }] }) } }, { placement: { span: 2 } }),
-                reviews: section('Reviews', { table: { component: 'table', '<-items': '$.data.peerReviews',
+                reviews: section('Reviews', { table: { component: 'table', '<-items': '$.data.peerReviews', where: { submission: 'sb2' },
                     columns: columns({ reviewer: ['Reviewer', 'reviewer', { minWidth: 100 }],
                         recommendation: 'Recommends' }) } })
             } },

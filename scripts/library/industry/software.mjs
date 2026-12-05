@@ -102,6 +102,17 @@ const partCatalog_ = bundle('partCatalog', {
             if: "$.data.listings.{id}.status === 'draft'" },
             do: [{ command: 'reject', reason: 'listings: a draft is not public' }] }
     }) }],
+    components: [{ name: n('part-catalog', 'listing-card'),
+        summary: 'A catalog listing on a card: title, kind and owner, summary, installs and rating', category: 'content',
+        purposes: ['listing card', 'part tile in a catalog', 'app with its installs and stars'],
+        tree: { component: 'card', _title: 'Tide & Timber store', _subtitle: 'App by Tide & Timber', children: {
+            summary: { component: 'text', muted: true, _text: 'A furniture shop with a bag and checkout.' },
+            figures: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 2, gap: 'md' }, children: {
+                installs: stat('Installs', 214), rating: stat('Rating', 4.6) } } } },
+        exposes: [{ path: '_title', description: 'The listing title' }, { path: '_subtitle', description: 'The kind and owner' },
+            { path: 'children.summary._text', description: 'The summary' },
+            { path: 'children.figures.children.installs.value', description: 'The installs' },
+            { path: 'children.figures.children.rating.value', description: 'The rating' }] }],
     patterns: [
         { name: n('part-catalog', 'your-apps'), summary: 'The apps a person has, as tiles with their owner and version',
             purposes: ['your apps tiles', 'apps I can open', 'home of installed apps'],
@@ -148,9 +159,11 @@ const partCatalog_ = bundle('partCatalog', {
                 }),
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'versions', children: {
                     versions: miniTable('$.data.listingVersions', { version: 'Version', releasedOn: 'Released',
-                        notes: ['Notes', { hideBelow: 'sm' }] }, { placement: { _tab: 'Versions' } }),
+                        notes: ['Notes', { hideBelow: 'sm' }] },
+                        { where: { listing: 'tideStore' }, placement: { _tab: 'Versions' } }),
                     ratings: miniTable('$.data.ratings', { by: 'By', stars: ['Stars', { align: 'end' }],
-                        comment: ['Comment', { hideBelow: 'sm' }] }, { placement: { _tab: 'Ratings' } })
+                        comment: ['Comment', { hideBelow: 'sm' }] },
+                        { where: { listing: 'tideStore' }, placement: { _tab: 'Ratings' } })
                 } }
             } },
             params: { listing: path('$.data.listings.tideStore', ['children.about.children.terms.<-record'],
@@ -257,7 +270,8 @@ const connection_ = bundle('connection', {
                 }, actions: { component: 'toolbar', align: 'end', children: {
                     send: { component: 'button', icon: 'player-play', _title: 'Send' } } } } }),
                 calls: section('Last calls', { table: miniTable('$.data.testCalls', { endpoint: 'Endpoint',
-                    statusCode: ['Status', { align: 'end' }], ms: ['Time (ms)', { align: 'end' }], at: ['At', { hideBelow: 'sm' }] }) })
+                    statusCode: ['Status', { align: 'end' }], ms: ['Time (ms)', { align: 'end' }], at: ['At', { hideBelow: 'sm' }] },
+                    { where: { connection: 'crm' } }) })
             } },
             params: { title: str('Test call', ['_title'], 'The heading'),
                 calls: path('$.data.testCalls', ['children.calls.children.table.<-items'], 'The test calls') },

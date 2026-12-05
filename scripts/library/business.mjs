@@ -3,7 +3,8 @@
 // payment), then money and people (invoice, subscription, accounting, budget, workEffort, project, humanResources,
 // payroll, fundraising, marketing).
 import { scopeKit, F, values, dated, fitsOf, ALL_FORMS, u, c, PARTY, PLACE, CURRENCY, rules, ok, grid, section,
-    terms, options, tableScreen, screen, statusFlow, transitions, datesOrdered, path, str, streamField } from './kit.mjs';
+    terms, options, tableScreen, screen, statusFlow, transitions, datesOrdered, path, str, streamField,
+    sumInto } from './kit.mjs';
 
 const { n, bundle } = scopeKit('business');
 const product = n('product', 'product');
@@ -33,6 +34,19 @@ const stats = (items) => ({ component: 'panel', padding: 'none',
     layout: { type: 'grid', cols: Object.keys(items).length, collapseBelow: 'md', gap: 'md' },
     children: Object.fromEntries(Object.entries(items).map(([k, v]) => [k,
         { component: 'card', children: { stat: v } }])) });
+/**
+ * A composed model: a read-only join of `sources` (`{ name: [model, dataset, join?] }`, the first the root) whose
+ * `fields` are picked (`from`) or computed (`expression`). `binding` is the name an app binds it under
+ * (`uses.data.<binding>: { model, scope: 'composed' }`); it is not part of the model
+ */
+function composed(name, binding, summary, purposes, sources, fields) {
+    return { name, binding, summary, purposes,
+        composes: Object.fromEntries(Object.entries(sources).map(([source, [model, dataset, join]]) =>
+            [source, { model, dataset, ...(join ? { join } : {}) }])),
+        fields };
+}
+/** The exposes list of a composed component from `{ path: 'What it is' }` */
+const exposing = (paths) => Object.entries(paths).map(([p, description]) => ({ path: p, description }));
 
 // ---- product
 const productFlow = transitions(['draft', 'active', 'discontinued'], { draft: ['discontinued'] });
@@ -171,14 +185,22 @@ const product_ = bundle('product', {
             if: '!$.data.products.{id}.discontinuedOn' },
             do: [{ command: 'set', target: '$.data.products.{id}.discontinuedOn', value: '{{ today() }}' }] }
     }) }],
+    components: [{ name: n('product', 'product-tile'), summary: 'A product on a card: its photo, name, category and price',
+        category: 'content',
+        purposes: ['product tile in a shop grid', 'show a product with its price', 'product card with a photo'],
+        tree: { component: 'card', _title: 'Wool rug', _subtitle: 'Textiles', children: {
+            price: { component: 'stat', _label: 'Price', format: 'currency', currency: 'USD', value: 380 },
+            buy: { component: 'toolbar', align: 'end', children: {
+                add: { component: 'button', size: 'sm', variant: 'soft', icon: 'plus', _title: 'Add to bag' } } } } },
+        exposes: exposing({ _title: 'The product name', _subtitle: 'The category', 'children.price.value': 'The price',
+            'children.price.currency': 'The currency of the price', 'children.buy.children.add._title': 'The button text' }) }],
     patterns: [
         { name: n('product', 'catalog-grid'), summary: 'Products as a grid of cards with their category and price',
             purposes: ['product catalog grid', 'shop front of products', 'browse products by card'],
             tree: { component: 'panel', _title: 'Products',
                 children: { grid: { component: 'recordGrid', '<-records': '$.data.products', theme: cards,
-                    row: { component: 'card', '<-_title': '$row.name', '<-_subtitle': '$row.category', children: {
-                        price: { component: 'stat', _label: 'Price', format: 'currency', currency: 'USD',
-                            '<-value': '$row.price' } } } } } },
+                    row: { component: n('product', 'product-tile'), '<-_title': '$row.name',
+                        '<-_subtitle': '$row.category', children: { price: { '<-value': '$row.price' } } } } } },
             params: { title: str('Products', ['_title'], 'The heading'),
                 products: path('$.data.products', ['children.grid.<-records'], 'The products') },
             slots: {} },
@@ -491,7 +513,19 @@ const crm_ = bundle('customerRelationship', {
                 weighted: money('Weighted value') } },
         { name: n('customer-relationship', 'pipeline-stage'), summary: 'How many deals are in a stage and what they are worth',
             purposes: ['sales funnel', 'pipeline value by stage'],
-            fields: { stage: F.str('Stage', { required: true }), deals: F.int('Deals'), value: money('Value') } }
+            fields: { stage: F.str('Stage', { required: true }), deals: F.int('Deals'), value: money('Value') } },
+        composed(n('customer-relationship', 'deal-summary'), 'dealSummaries',
+            'A deal with its customer’s name, tier and account manager, read-only for views',
+            ['deals with their customer', 'pipeline by customer tier', 'who manages each deal'],
+            { deal: [n('customer-relationship', 'opportunity'), n('customer-relationship', 'sample-opportunities')],
+                customer: [customer, n('customer-relationship', 'sample-customers'), 'deal.customer'] },
+            { name: F.str('Deal', { from: 'deal.name' }), customerName: F.str('Customer', { from: 'customer.name' }),
+                tier: F.code(n('customer-relationship', 'customer-tier'), 'Tier', { from: 'customer.tier' }),
+                accountManager: F.str('Account manager', { from: 'customer.accountManager' }),
+                amount: F.num('Amount', { from: 'deal.amount' }),
+                stage: F.code(n('customer-relationship', 'opportunity-stage'), 'Stage', { from: 'deal.stage' }),
+                weighted: F.num('Weighted value', { from: 'deal.weighted' }),
+                expectedClose: F.date('Expected close', { from: 'deal.expectedClose' }) })
     ],
     lenses: [{ name: n('customer-relationship', 'lead-to-customer'),
         summary: 'A converted lead as a customer: its company named as the player, at the standard tier',
@@ -556,14 +590,32 @@ const crm_ = bundle('customerRelationship', {
             lostIsNothing: { when: { path: '$.data.opportunities.{id}.stage', is: 'lost' },
                 do: [{ command: 'set', target: '$.data.opportunities.{id}.probability', value: 0 }] }
         }) }],
+    components: [
+        { name: n('customer-relationship', 'deal-card'), summary: 'A deal on a small card: its name, customer and amount',
+            category: 'content',
+            purposes: ['deal card on a pipeline board', 'show an opportunity and its value', 'sales deal at a glance'],
+            tree: { component: 'card', padding: 'sm', _title: 'Office refit', _subtitle: 'Acme Corporation', children: {
+                amount: { component: 'stat', size: 'sm', _label: 'Amount', format: 'currency', currency: 'USD',
+                    value: 84000 } } },
+            exposes: exposing({ _title: 'The deal name', _subtitle: 'The customer', 'children.amount.value': 'The amount',
+                'children.amount.currency': 'The currency of the amount' }) },
+        { name: n('customer-relationship', 'customer-card'),
+            summary: 'A customer on a card: name, tier, account manager and credit limit', category: 'content',
+            purposes: ['customer card', 'account summary of a customer', 'tier and account manager at a glance'],
+            tree: { component: 'card', _title: 'Acme Corporation', _subtitle: 'Ben Okafor', children: {
+                tier: { component: 'badge', variant: 'soft', tone: 'accent', _text: 'Gold' },
+                credit: { component: 'stat', _label: 'Credit limit', format: 'currency', currency: 'USD', value: 50000 } } },
+            exposes: exposing({ _title: 'The customer name', _subtitle: 'The account manager',
+                'children.tier._text': 'The tier', 'children.credit.value': 'The credit limit' }) }
+    ],
     patterns: [
         { name: n('customer-relationship', 'pipeline-board'), summary: 'Deals in a column per stage, moved by drag',
             purposes: ['sales pipeline board', 'move deals between stages', 'kanban of opportunities'],
             tree: { component: 'panel', _title: 'Pipeline', children: {
                 board: { component: 'board', '<-records': '$.data.opportunities', columnField: 'stage',
                     labelField: 'name', columns: stageColumns,
-                    card: { component: 'card', padding: 'sm', '<-_title': '$row.name',
-                        '<-_subtitle': '$row.customerName' } } } },
+                    card: { component: n('customer-relationship', 'deal-card'), '<-_title': '$row.name',
+                        '<-_subtitle': '$row.customerName', children: { amount: { '<-value': '$row.amount' } } } } } },
             params: { title: str('Pipeline', ['_title'], 'The heading'),
                 deals: path('$.data.opportunities', ['children.board.<-records'], 'The opportunities') },
             slots: {} },
@@ -576,7 +628,7 @@ const crm_ = bundle('customerRelationship', {
                     fromDate: 'Customer since' }) }),
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'deals', children: {
                     deals: { component: 'table', placement: { _tab: 'Deals' }, '<-items': '$.data.opportunities',
-                        columns: { name: { _title: 'Deal', field: 'name', minWidth: 120 },
+                        where: { customer: 'acme' }, columns: { name: { _title: 'Deal', field: 'name', minWidth: 120 },
                             amount: { _title: 'Amount', field: 'amount', align: 'end', format: 'number' },
                             stage: { _title: 'Stage', field: 'stage', hideBelow: 'sm' } } },
                     leads: { component: 'table', placement: { _tab: 'Leads' }, '<-items': '$.data.leads',
@@ -654,7 +706,20 @@ const support_ = bundle('support', {
                 comment: { summary: 'A remark', fields: {} }, question: { summary: 'Something to answer', fields: {} } } },
         { name: n('support', 'support-total'), summary: 'Cases opened and resolved on a day',
             purposes: ['support volume by day', 'service level dashboard'],
-            fields: { day: F.str('Day', { required: true }), opened: F.int('Opened'), resolved: F.int('Resolved') } }
+            fields: { day: F.str('Day', { required: true }), opened: F.int('Opened'), resolved: F.int('Resolved') } },
+        composed(n('support', 'case-summary'), 'caseSummaries',
+            'A support case with its customer’s name, tier and account manager, read-only for views',
+            ['cases with their customer', 'cases of gold customers', 'who to tell about a case'],
+            { case: [n('support', 'support-case'), n('support', 'sample-cases')],
+                customer: [customer, n('customer-relationship', 'sample-customers'), 'case.customer'] },
+            { number: F.str('Number', { from: 'case.number' }), subject: F.str('Subject', { from: 'case.subject' }),
+                customerName: F.str('Customer', { from: 'customer.name' }),
+                tier: F.code(n('customer-relationship', 'customer-tier'), 'Tier', { from: 'customer.tier' }),
+                accountManager: F.str('Account manager', { from: 'customer.accountManager' }),
+                priority: F.code(n('support', 'case-priority'), 'Priority', { from: 'case.priority' }),
+                status: F.code(n('support', 'case-status'), 'Status', { from: 'case.status' }),
+                assignee: F.str('Assignee', { from: 'case.assignee' }),
+                slaBreached: F.bool('Past its service level', { from: 'case.slaBreached' }) })
     ],
     data: [
         { binding: 'supportCases', dataset: n('support', 'sample-cases'), model: n('support', 'support-case'), records: {
@@ -706,6 +771,17 @@ const support_ = bundle('support', {
                 do: [{ command: 'set', target: '$.data.supportCases.{id}.slaBreached',
                     value: "{{ $trigger < now() && $.data.supportCases.{id}.status !isin ['resolved', 'closed'] }}" }] }
         }) }],
+    components: [{ name: n('support', 'case-card'),
+        summary: 'A support case on a card: number and subject, its priority and who has it', category: 'content',
+        purposes: ['ticket card', 'support case at a glance', 'case priority and assignee'],
+        tree: { component: 'card', padding: 'sm', _title: 'Chair arrived damaged', _subtitle: 'CS-1042 · Acme Corporation',
+            children: { badges: { component: 'panel', padding: 'none', layout: { type: 'row', gap: 'sm' }, children: {
+                priority: { component: 'badge', tone: 'danger', _text: 'High' },
+                status: { component: 'badge', tone: 'info', _text: 'Open' } } },
+                assignee: { component: 'text', muted: true, _text: 'Chen Li' } } },
+        exposes: exposing({ _title: 'The subject', _subtitle: 'The number and customer',
+            'children.badges.children.priority._text': 'The priority', 'children.badges.children.priority.tone': 'The color of the priority',
+            'children.badges.children.status._text': 'The status', 'children.assignee._text': 'Who has the case' }) }],
     patterns: [
         { name: n('support', 'case-queue'), summary: 'Open cases with their priority, customer, owner and status',
             purposes: ['support queue', 'tickets to work on', 'cases by priority'],
@@ -823,7 +899,20 @@ const order_ = bundle('order', {
             purposes: ['return an item', 'returns to approve', 'refunds for returns'],
             fields: { order: F.ref(order, 'Order', { required: true }), item: F.ref(orderItem, 'Item'),
                 quantity: F.int('Quantity', { default: 1 }), reason: F.str('Reason', { required: true }),
-                status: F.code(n('order', 'return-status'), 'Status', { default: 'requested' }) } }
+                status: F.code(n('order', 'return-status'), 'Status', { default: 'requested' }) } },
+        composed(n('order', 'order-line'), 'orderLines',
+            'An order line with its order’s number, party and status and its product’s SKU and category, read-only for views',
+            ['order lines with their order', 'what was sold by category', 'lines of open orders'],
+            { line: [orderItem, n('order', 'sample-order-items')],
+                order: [order, n('order', 'sample-orders'), 'line.order'],
+                product: [product, n('product', 'sample-products'), 'line.product'] },
+            { orderNumber: F.str('Order', { from: 'order.number' }), partyName: F.str('Customer', { from: 'order.partyName' }),
+                status: F.code(n('order', 'order-status'), 'Status', { from: 'order.status' }),
+                description: F.str('Item', { from: 'line.description' }), sku: F.str('SKU', { from: 'product.sku' }),
+                category: F.code(n('product', 'product-category'), 'Category', { from: 'product.category' }),
+                quantity: F.num('Quantity', { from: 'line.quantity' }), lineTotal: F.num('Line total', { from: 'line.lineTotal' }),
+                share: F.num('Share of the order (%)',
+                    { expression: '$.order.subtotal > 0 ? round($.line.lineTotal / $.order.subtotal * 100, 1) : 0' }) })
     ],
     lenses: [{ name: n('order', 'order-item-to-shipment-item'),
         summary: 'An order line as a shipment line: what ships and how many', from: orderItem,
@@ -853,17 +942,30 @@ const order_ = bundle('order', {
             i2: { order: 'so1044', product: 'brassLamp', description: 'Brass lamp', quantity: 2, unitPrice: 129,
                 lineTotal: 258 },
             i3: { order: 'so1041', product: 'oakChair', description: 'Oak chair', quantity: 6, unitPrice: 240,
-                lineTotal: 1440 }
+                lineTotal: 1440 },
+            i4: { order: 'so1042', product: 'brassLamp', description: 'Brass lamp', quantity: 1, unitPrice: 129,
+                lineTotal: 129 },
+            i5: { order: 'so1042', product: 'woolRug', description: 'Wool rug, 160 × 230, moss', quantity: 1,
+                unitPrice: 380, lineTotal: 380 },
+            i6: { order: 'so1043', product: 'woolRug', description: 'Wool rug, 160 × 230, sand', quantity: 1,
+                unitPrice: 380, lineTotal: 380 },
+            i7: { order: 'so1038', product: 'oakChair', description: 'Oak chair', quantity: 4, unitPrice: 240,
+                lineTotal: 960 },
+            i8: { order: 'po207', description: 'Oak boards, 2 m', quantity: 40, unitPrice: 130, lineTotal: 5200 }
         } },
         { binding: 'orderAdjustments', dataset: n('order', 'sample-adjustments'), model: n('order', 'adjustment'),
             records: { a1: { order: 'so1041', kind: 'tax', amount: 115.2, note: 'New York sales tax' },
                 a2: { order: 'so1043', kind: 'discount', amount: -38, note: 'WELCOME10' },
-                a3: { order: 'so1043', kind: 'shipping', amount: 38.4 } } },
+                a3: { order: 'so1043', kind: 'shipping', amount: 38 },
+                a4: { order: 'so1043', kind: 'tax', amount: 30.4, note: 'Massachusetts sales tax' },
+                a5: { order: 'so1042', kind: 'tax', amount: 40.72, note: 'California sales tax' },
+                a6: { order: 'so1038', kind: 'tax', amount: 76.8, note: 'Texas sales tax' } } },
         { binding: 'returnRequests', dataset: n('order', 'sample-returns'), model: n('order', 'return-request'),
             records: { r1: { order: 'so1041', item: 'i3', quantity: 2, reason: 'Arrived damaged', status: 'approved' } } }
     ],
     logic: [{ name: n('order', 'logic'),
-        needs: { orders: { model: order }, orderItems: { model: orderItem } },
+        needs: { orders: { model: order }, orderItems: { model: orderItem },
+            orderAdjustments: { model: n('order', 'adjustment') } },
         units: rules({
             salesFlow: { when: { path: '$.data.orders.{id}.status',
                 if: `$.data.orders.{id}.subtype === 'salesOrder' && $previous !== undefined && ($previous + '>' + $trigger) !isin [${salesFlow.map((p) => `'${p}'`).join(', ')}]` },
@@ -874,12 +976,26 @@ const order_ = bundle('order', {
             ...keep('orderItems', 'lineTotal',
                 'round(coalesce($.data.orderItems.{id}.quantity, 0) * coalesce($.data.orderItems.{id}.unitPrice, 0), 2)',
                 ['quantity', 'unitPrice']),
+            ...sumInto('orders', 'subtotal', 'orderItems', 'lineTotal', 'order'),
+            ...sumInto('orders', 'itemCount', 'orderItems', 'quantity', 'order'),
+            ...sumInto('orders', 'adjustments', 'orderAdjustments', 'amount', 'order'),
             ...keep('orders', 'total',
                 'round(coalesce($.data.orders.{id}.subtotal, 0) + coalesce($.data.orders.{id}.adjustments, 0), 2)',
                 ['subtotal', 'adjustments']),
             placedAt: { when: { path: '$.data.orders.{id}.status', is: 'placed', if: '!$.data.orders.{id}.placedAt' },
                 do: [{ command: 'set', target: '$.data.orders.{id}.placedAt', value: '{{ now() }}' }] }
         }) }],
+    components: [{ name: n('order', 'order-summary-card'),
+        summary: 'An order on a card: its number and customer, how many items and the total', category: 'content',
+        purposes: ['order summary card', 'show an order and its total', 'order at a glance on a board'],
+        tree: { component: 'card', padding: 'sm', _title: 'SO-1041', _subtitle: 'Acme Corporation', children: {
+            figures: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 2, gap: 'sm' }, children: {
+                items: { component: 'stat', size: 'sm', _label: 'Items', value: 6 },
+                total: { component: 'stat', size: 'sm', _label: 'Total', format: 'currency', currency: 'USD',
+                    value: 1555.2 } } } } },
+        exposes: exposing({ _title: 'The order number', _subtitle: 'The customer or supplier',
+            'children.figures.children.items.value': 'How many items', 'children.figures.children.total.value': 'The total',
+            'children.figures.children.total.currency': 'The currency of the total' }) }],
     patterns: [
         { name: n('order', 'bag'), summary: 'The bag: its lines with quantities, the totals and a checkout button',
             purposes: ['shopping bag', 'cart with totals', 'review items before checkout'],
@@ -942,16 +1058,25 @@ const order_ = bundle('order', {
                         tone: 'accent' } } } }, { placement: { span: 2 } }),
                 totals: section('Totals', { terms: terms('$.data.orders.so1041', { partyName: 'Customer',
                     subtotal: ['Subtotal', { format: 'number' }], adjustments: ['Tax', { format: 'number' }],
-                    total: ['Total', { format: 'number' }] }) })
+                    total: ['Total', { format: 'number' }] }) }),
+                items: section('Items', { table: { component: 'table', '<-items': '$.data.orderItems',
+                    where: { order: 'so1041' }, columns: {
+                        description: { _title: 'Item', field: 'description', minWidth: 140 },
+                        quantity: { _title: 'Qty', field: 'quantity', align: 'end' },
+                        lineTotal: { _title: 'Total', field: 'lineTotal', align: 'end', format: 'number',
+                            total: 'sum' } } } }, { placement: { span: 3 } })
             } },
-            params: { order: path('$.data.orders.so1041', ['children.totals.children.terms.<-record'], 'The order') },
+            params: { order: path('$.data.orders.so1041', ['children.totals.children.terms.<-record'], 'The order'),
+                items: path('$.data.orderItems', ['children.items.children.table.<-items'], 'The order lines') },
             slots: {} },
         { name: n('order', 'orders-board'), summary: 'Orders in a column per status, from placed to delivered',
             purposes: ['orders by status', 'fulfilment board', 'move orders along'],
             tree: { component: 'panel', _title: 'Orders', children: {
                 board: { component: 'board', '<-records': '$.data.orders', columnField: 'status', labelField: 'number',
                     columns: orderStatusColumns,
-                    card: { component: 'card', padding: 'sm', '<-_title': '$row.number', '<-_subtitle': '$row.partyName' } } } },
+                    card: { component: n('order', 'order-summary-card'), '<-_title': '$row.number',
+                        '<-_subtitle': '$row.partyName', children: { figures: { children: {
+                            items: { '<-value': '$row.itemCount' }, total: { '<-value': '$row.total' } } } } } } } },
             params: { title: str('Orders', ['_title'], 'The heading'),
                 orders: path('$.data.orders', ['children.board.<-records'], 'The orders') },
             slots: {} },
@@ -1007,7 +1132,17 @@ const shipment_ = bundle('shipment', {
         { name: n('shipment', 'route-segment'), summary: 'One leg of a shipment’s route, its vehicle and arrival',
             purposes: ['route of a delivery', 'legs of a shipment'],
             fields: { shipment: F.ref(n('shipment', 'shipment'), 'Shipment', { required: true }),
-                from: F.str('From'), to: F.str('To'), vehicle: F.ref(c('asset', 'asset'), 'Vehicle'), eta: F.dt('Arrives') } }
+                from: F.str('From'), to: F.str('To'), vehicle: F.ref(c('asset', 'asset'), 'Vehicle'), eta: F.dt('Arrives') } },
+        composed(n('shipment', 'shipment-summary'), 'shipmentSummaries',
+            'A shipment with its order’s number, customer and total, read-only for views',
+            ['shipments with their order', 'which customer a parcel is for', 'deliveries and order values'],
+            { shipment: [n('shipment', 'shipment'), n('shipment', 'sample-shipments')],
+                order: [order, n('order', 'sample-orders'), 'shipment.order'] },
+            { number: F.str('Number', { from: 'shipment.number' }), orderNumber: F.str('Order', { from: 'order.number' }),
+                customerName: F.str('Customer', { from: 'order.partyName' }),
+                orderTotal: F.num('Order total', { from: 'order.total' }), carrier: F.str('Carrier', { from: 'shipment.carrier' }),
+                status: F.code(n('shipment', 'shipment-status'), 'Status', { from: 'shipment.status' }),
+                eta: F.date('Expected', { from: 'shipment.eta' }), destination: F.str('Ship to', { from: 'shipment.destination' }) })
     ],
     data: [
         { binding: 'shipments', dataset: n('shipment', 'sample-shipments'), model: n('shipment', 'shipment'), records: {
@@ -1037,11 +1172,19 @@ const shipment_ = bundle('shipment', {
                 if: '!$.data.shipments.{id}.deliveredAt' },
                 do: [{ command: 'set', target: '$.data.shipments.{id}.deliveredAt', value: '{{ today() }}' }] }
         }) }],
+    components: [{ name: n('shipment', 'tracking-card'),
+        summary: 'A shipment on a card: its number, carrier, status and expected date', category: 'content',
+        purposes: ['parcel tracking card', 'shipment at a glance', 'delivery status on a card'],
+        tree: { component: 'card', padding: 'sm', _title: 'SH-3301', _subtitle: 'UPS', children: {
+            status: { component: 'badge', tone: 'accent', _text: 'In transit' },
+            eta: { component: 'text', muted: true, _text: 'Expected Dec 1' } } },
+        exposes: exposing({ _title: 'The shipment number', _subtitle: 'The carrier', 'children.status._text': 'The status',
+            'children.status.tone': 'The color of the status', 'children.eta._text': 'When it is expected' }) }],
     patterns: [
         { name: n('shipment', 'pick-pack-list'), summary: 'The lines of a shipment to pick, by bin, with a check for each',
             purposes: ['pick list', 'pack a shipment', 'what to take from which bin'],
             ...tableScreen({ id: 'pickList', title: 'Pick list', records: '$.data.shipmentItems', add: false,
-                filter: false, phone: 3,
+                filter: false, phone: 3, extra: { where: { shipment: 'sh2' } },
                 cols: { description: 'Item', picked: ['Picked', 'picked', { edit: 'check', align: 'center' }],
                     quantity: ['Qty', 'quantity', { align: 'end' }], bin: 'Bin' } }) },
         { name: n('shipment', 'tracking'), summary: 'Where a shipment is: its steps so far beside its details',
@@ -1077,7 +1220,9 @@ const shipment_ = bundle('shipment', {
                 board: { component: 'board', '<-records': '$.data.shipments', columnField: 'status', labelField: 'number',
                     columns: { scheduled: { _title: 'Scheduled' }, packed: { _title: 'Packed' },
                         inTransit: { _title: 'In transit' }, delivered: { _title: 'Delivered' } },
-                    card: { component: 'card', padding: 'sm', '<-_title': '$row.number', '<-_subtitle': '$row.carrier' } } } },
+                    card: { component: n('shipment', 'tracking-card'), '<-_title': '$row.number',
+                        '<-_subtitle': '$row.carrier', children: { status: { '<-_text': '$row.status' },
+                            eta: { '<-_text': '$row.eta' } } } } } },
             params: { title: str('Dispatch', ['_title'], 'The heading'),
                 shipments: path('$.data.shipments', ['children.board.<-records'], 'The shipments') },
             slots: {} }
@@ -1119,7 +1264,19 @@ const inventory_ = bundle('inventory', {
             purposes: ['stock take', 'count sheet', 'differences found in a count'],
             fields: { item: F.ref(inventoryItem, 'Item'), name: F.str('Item'), bin: F.str('Bin'),
                 countedOn: F.date('Counted'), expected: F.int('Expected'), counted: F.int('Counted'),
-                difference: F.int('Difference') } }
+                difference: F.int('Difference') } },
+        composed(n('inventory', 'stock-movement-line'), 'stockMovementLines',
+            'A stock movement with its item’s SKU and stock level and its product’s category, read-only for views',
+            ['movements with their product', 'stock history by category', 'what moved and what is left'],
+            { movement: [n('inventory', 'movement'), n('inventory', 'sample-movements')],
+                item: [inventoryItem, n('inventory', 'sample-stock'), 'movement.item'],
+                product: [product, n('product', 'sample-products'), 'item.product'] },
+            { itemName: F.str('Item', { from: 'item.name' }), sku: F.str('SKU', { from: 'item.sku' }),
+                category: F.code(n('product', 'product-category'), 'Category', { from: 'product.category' }),
+                quantity: F.int('Quantity', { from: 'movement.quantity' }),
+                reason: F.code(n('inventory', 'movement-reason'), 'Reason', { from: 'movement.reason' }),
+                at: F.dt('At', { from: 'movement.at' }), onHand: F.int('On hand now', { from: 'item.onHand' }),
+                inbound: F.bool('Coming in', { expression: '$.movement.quantity > 0' }) })
     ],
     lenses: [{ name: n('inventory', 'item-to-enterprise-item'),
         summary: 'A small business’s stock item as an enterprise item, at the main facility', from: inventoryItem,
@@ -1158,7 +1315,13 @@ const inventory_ = bundle('inventory', {
             m3: { item: 'lamps', itemName: 'Brass lamp', quantity: -2, reason: 'sale', at: '2026-11-27T09:41:00Z',
                 source: 'so1042' },
             m4: { item: 'rugs', itemName: 'Wool rug', quantity: -1, reason: 'writeOff', at: '2026-11-28T16:00:00Z',
-                note: 'Water damage' }
+                note: 'Water damage' },
+            m5: { item: 'lamps', itemName: 'Brass lamp', quantity: 11, reason: 'receipt', at: '2026-11-03T09:00:00Z',
+                note: 'PO-196' },
+            m6: { item: 'rugs', itemName: 'Wool rug', quantity: 16, reason: 'receipt', at: '2026-11-05T11:20:00Z',
+                note: 'PO-197' },
+            m7: { item: 'sets', itemName: 'Dining set', quantity: 3, reason: 'receipt', at: '2026-11-12T14:00:00Z',
+                note: 'PO-199' }
         } },
         { binding: 'stockCounts', dataset: n('inventory', 'sample-counts'), model: n('inventory', 'stock-count'),
             records: {
@@ -1170,9 +1333,11 @@ const inventory_ = bundle('inventory', {
         } }
     ],
     logic: [{ name: n('inventory', 'logic'),
-        needs: { stock: { model: inventoryItem }, stockCounts: { model: n('inventory', 'stock-count') } },
+        needs: { stock: { model: inventoryItem }, stockMovements: { model: n('inventory', 'movement') },
+            stockCounts: { model: n('inventory', 'stock-count') } },
         params: { allowNegative: { type: 'boolean', default: false } },
         units: rules({
+            ...sumInto('stock', 'onHand', 'stockMovements', 'quantity', 'item'),
             ...keep('stock', 'belowReorder', '$.data.stock.{id}.onHand <= $.data.stock.{id}.reorderPoint',
                 ['onHand', 'reorderPoint']),
             noNegativeStock: { when: { path: '$.data.stock.{id}.onHand', if: '!$params.allowNegative && $trigger < 0' },
@@ -1181,6 +1346,13 @@ const inventory_ = bundle('inventory', {
                 'coalesce($.data.stockCounts.{id}.counted, 0) - coalesce($.data.stockCounts.{id}.expected, 0)',
                 ['counted', 'expected'], '$.data.stockCounts.{id}.counted !== undefined')
         }) }],
+    components: [{ name: n('inventory', 'stock-tile'),
+        summary: 'A stock item on a tile: where it is, what it is and how many are on hand', category: 'data',
+        purposes: ['stock tile', 'bin contents at a glance', 'on-hand count card'],
+        tree: { component: 'card', padding: 'sm', _title: 'A-01', _subtitle: 'Oak chair', children: {
+            onHand: { component: 'stat', size: 'sm', _label: 'On hand', value: 34 } } },
+        exposes: exposing({ _title: 'Where the stock is, such as a bin', _subtitle: 'The item',
+            'children.onHand.value': 'How many are on hand' }) }],
     patterns: [
         { name: n('inventory', 'stock-list'), summary: 'Every stock item with how many are on hand and when to reorder',
             purposes: ['stock levels', 'what is running low', 'inventory list'],
@@ -1190,9 +1362,9 @@ const inventory_ = bundle('inventory', {
         { name: n('inventory', 'warehouse-floor'), summary: 'The bins of a warehouse as tiles with what each holds',
             purposes: ['warehouse floor plan', 'what is in each bin', 'stock by location'],
             tree: { component: 'panel', _title: 'Warehouse', children: {
-                bins: { component: 'recordGrid', '<-records': '$.data.binStock', row: { component: 'card',
-                    '<-_title': '$row.bin', '<-_subtitle': '$row.name',
-                    children: { onHand: { component: 'stat', _label: 'On hand', '<-value': '$row.onHand' } } } } } },
+                bins: { component: 'recordGrid', '<-records': '$.data.binStock', row: {
+                    component: n('inventory', 'stock-tile'), '<-_title': '$row.bin', '<-_subtitle': '$row.name',
+                    children: { onHand: { '<-value': '$row.onHand' } } } } } },
             params: { title: str('Warehouse', ['_title'], 'The heading'),
                 stock: path('$.data.binStock', ['children.bins.<-records'], 'The stock items of a facility with their bins') },
             slots: {} },
@@ -1246,7 +1418,19 @@ const procurement_ = bundle('procurement', {
             fields: { request: F.ref(n('procurement', 'request-for-quote'), 'Request'), supplier: F.ref(supplier, 'Supplier'),
                 supplierName: F.str('Supplier name'), amount: money('Amount'), currency: currency(),
                 leadTimeDays: F.int('Lead time (days)'), validUntil: F.date('Valid until'),
-                best: F.bool('Best price', { default: false }) } }
+                best: F.bool('Best price', { default: false }) } },
+        composed(n('procurement', 'quote-summary'), 'quoteSummaries',
+            'A quote with its supplier’s rating, on-time rate and usual lead time, read-only for views',
+            ['quotes with supplier ratings', 'price against reliability', 'which quote to accept'],
+            { quote: [n('procurement', 'quote'), n('procurement', 'sample-quotes')],
+                supplier: [supplier, n('procurement', 'sample-suppliers'), 'quote.supplier'] },
+            { supplierName: F.str('Supplier', { from: 'quote.supplierName' }),
+                amount: F.num('Amount', { from: 'quote.amount' }),
+                leadTimeDays: F.int('Lead time (days)', { from: 'quote.leadTimeDays' }),
+                validUntil: F.date('Valid until', { from: 'quote.validUntil' }),
+                best: F.bool('Best price', { from: 'quote.best' }),
+                rating: F.num('Supplier rating', { from: 'supplier.rating' }),
+                onTime: F.num('On time (%)', { from: 'supplier.onTime' }) })
     ],
     lenses: [{ name: n('procurement', 'requisition-to-purchase-order'),
         summary: 'An approved requisition as a draft purchase order', from: n('procurement', 'requisition'), to: order,
@@ -1302,6 +1486,17 @@ const procurement_ = bundle('procurement', {
                         value: "{{ $trigger <= min($.data.quotes, 'amount') }}" }] }
             })
         } }],
+    components: [{ name: n('procurement', 'supplier-card'),
+        summary: 'A supplier on a card: its rating, on-time rate and lead time', category: 'content',
+        purposes: ['supplier card', 'vendor rating at a glance', 'supplier reliability card'],
+        tree: { component: 'card', _title: 'Nordic Timber', children: {
+            rating: { component: 'progress', size: 'sm', _label: 'Rating', showValue: true, value: 4.6, max: 5 },
+            figures: { component: 'panel', padding: 'none', layout: { type: 'row', gap: 'md' }, children: {
+                onTime: { component: 'stat', size: 'sm', _label: 'On time (%)', value: 96 },
+                leadTime: { component: 'stat', size: 'sm', _label: 'Lead time (days)', value: 21 } } } } },
+        exposes: exposing({ _title: 'The supplier', 'children.rating.value': 'Its rating out of five',
+            'children.figures.children.onTime.value': 'The percentage delivered on time',
+            'children.figures.children.leadTime.value': 'Its usual lead time in days' }) }],
     patterns: [
         { name: n('procurement', 'requisitions'), summary: 'Purchase requests with their estimate, approver and status',
             purposes: ['purchase requests', 'requisitions to approve', 'what we plan to buy'],
@@ -1329,9 +1524,9 @@ const procurement_ = bundle('procurement', {
             purposes: ['supplier scorecard', 'rate suppliers', 'which supplier delivers on time'],
             tree: { component: 'panel', _title: 'Suppliers', children: {
                 grid: { component: 'recordGrid', '<-records': '$.data.suppliers', theme: cards,
-                    row: { component: 'card', '<-_title': '$row.name', children: {
-                        rating: { component: 'rating', _label: 'Rating', readonly: true, '<-value': '$row.rating' },
-                        terms: terms('$row', { onTime: 'On time (%)', leadTimeDays: 'Lead time (days)' }) } } } } },
+                    row: { component: n('procurement', 'supplier-card'), '<-_title': '$row.name', children: {
+                        rating: { '<-value': '$row.rating' }, figures: { children: {
+                            onTime: { '<-value': '$row.onTime' }, leadTime: { '<-value': '$row.leadTimeDays' } } } } } } } },
             params: { title: str('Suppliers', ['_title'], 'The heading'),
                 suppliers: path('$.data.suppliers', ['children.grid.<-records'], 'The suppliers') },
             slots: {} },
@@ -1386,7 +1581,20 @@ const payment_ = bundle('payment', {
         { name: n('payment', 'payout'), summary: 'Money the processor pays out to the organization on a date',
             purposes: ['payout schedule', 'when money arrives'],
             fields: { date: F.date('Date', { required: true }), amount: money('Amount'), currency: currency(),
-                status: F.code(n('payment', 'payment-status'), 'Status', { default: 'pending' }) } }
+                status: F.code(n('payment', 'payment-status'), 'Status', { default: 'pending' }) } },
+        composed(n('payment', 'payment-summary'), 'paymentSummaries',
+            'A payment with the number, customer and total of the order it pays, read-only for views',
+            ['payments with their order', 'what a payment was for', 'paid against ordered'],
+            { payment: [payment, n('payment', 'sample-payments')],
+                order: [order, n('order', 'sample-orders'), 'payment.order'] },
+            { number: F.str('Number', { from: 'payment.number' }), amount: F.num('Amount', { from: 'payment.amount' }),
+                method: F.code(n('payment', 'payment-method-type'), 'Method', { from: 'payment.method' }),
+                status: F.code(n('payment', 'payment-status'), 'Status', { from: 'payment.status' }),
+                at: F.dt('At', { from: 'payment.at' }), orderNumber: F.str('Order', { from: 'order.number' }),
+                customerName: F.str('Customer', { from: 'order.partyName' }),
+                orderTotal: F.num('Order total', { from: 'order.total' }),
+                outstanding: F.num('Left to pay',
+                    { expression: 'coalesce($.order.total, 0) - coalesce($.payment.amount, 0)' }) })
     ],
     data: [
         { binding: 'payments', dataset: n('payment', 'sample-payments'), model: payment, records: {
@@ -1417,6 +1625,18 @@ const payment_ = bundle('payment', {
                 if: "$.data.payments.{id}.subtype === 'refund' && !$.data.payments.{id}.reason" },
                 do: [{ command: 'reject', reason: 'payments: a refund says why' }] }
         }) }],
+    components: [{ name: n('payment', 'payment-card'),
+        summary: 'A payment on a card: its amount, who paid, the method and the status', category: 'content',
+        purposes: ['payment card', 'payment at a glance', 'receipt summary card'],
+        tree: { component: 'card', padding: 'sm', _title: 'PAY-5501', _subtitle: 'Acme Corporation', children: {
+            amount: { component: 'stat', size: 'sm', _label: 'Amount', format: 'currency', currency: 'USD', value: 1555.2 },
+            tags: { component: 'panel', padding: 'none', layout: { type: 'row', gap: 'sm' }, children: {
+                method: { component: 'badge', _text: 'Card' },
+                status: { component: 'badge', tone: 'success', _text: 'Settled' } } } } },
+        exposes: exposing({ _title: 'The payment number', _subtitle: 'Who paid or was paid',
+            'children.amount.value': 'The amount', 'children.amount.currency': 'The currency code',
+            'children.tags.children.method._text': 'How it was paid', 'children.tags.children.status._text': 'Its status',
+            'children.tags.children.status.tone': 'The color of the status' }) }],
     patterns: [
         { name: n('payment', 'payments-list'), summary: 'Payments in and out with their amount, method and status',
             purposes: ['list of payments', 'refunds and receipts', 'payments by status'],
@@ -1541,7 +1761,22 @@ const invoice_ = bundle('invoice', {
         { name: n('invoice', 'aging-summary'), summary: 'What is owed in one aging bucket, for the aging chart',
             purposes: ['aging of receivables', 'overdue amounts by age'],
             fields: { bucket: F.str('Age', { required: true }), amount: F.num('Owed', { default: 0 }),
-                count: F.int('Invoices', { default: 0 }) } }
+                count: F.int('Invoices', { default: 0 }) } },
+        composed(n('invoice', 'invoice-line'), 'invoiceLines',
+            'An invoice line with its invoice’s number, party, due date and status, read-only for views',
+            ['invoice lines with their invoice', 'what was billed to whom', 'billed lines across invoices'],
+            { item: [finInvoiceItem, n('invoice', 'sample-invoice-items')],
+                invoice: [n('invoice', 'invoice'), n('invoice', 'sample-invoices'), 'item.invoice'] },
+            { invoiceNumber: F.str('Invoice', { from: 'invoice.number' }),
+                billToName: F.str('Bill to', { from: 'invoice.billToName' }),
+                dueOn: F.date('Due on', { from: 'invoice.dueOn' }),
+                status: F.code(n('invoice', 'invoice-status'), 'Status', { from: 'invoice.status' }),
+                description: F.str('Description', { from: 'item.description' }),
+                quantity: F.num('Quantity', { from: 'item.quantity' }),
+                unitPrice: F.num('Unit price', { from: 'item.unitPrice' }),
+                amount: F.num('Amount', { from: 'item.amount' }),
+                share: F.num('Share of the invoice (%)', { expression:
+                    '$.invoice.total ? round($.item.amount / $.invoice.total * 100, 1) : 0' }) })
     ],
     lenses: [{ name: n('invoice', 'invoice-to-journal-entry'),
         summary: 'An invoice as a draft journal entry of the general ledger, dated when it was issued, its total as the debits and credits',
@@ -1582,7 +1817,19 @@ const invoice_ = bundle('invoice', {
             licences: { invoice: 'inv1042', description: 'Licences', source: 'product', quantity: 10, unitPrice: 200,
                 amount: 2000, tax: 0 },
             hosting: { invoice: 'inv1042', description: 'Hosting', source: 'product', quantity: 1, unitPrice: 600,
-                amount: 600, tax: 0 }
+                amount: 600, tax: 0 },
+            chairs1041: { invoice: 'inv1041', description: 'Oak chairs', source: 'orderItem', quantity: 10,
+                unitPrice: 960, amount: 9600, tax: 0 },
+            fitting1041: { invoice: 'inv1041', description: 'Delivery and fitting', source: 'product', quantity: 1,
+                unitPrice: 2800, amount: 2800, tax: 0 },
+            advice1043: { invoice: 'inv1043', description: 'Room planning, November', source: 'timeEntry', quantity: 10,
+                unitPrice: 150, amount: 1500, tax: 0 },
+            hosting1043: { invoice: 'inv1043', description: 'Hosting', source: 'product', quantity: 1, unitPrice: 650,
+                amount: 650, tax: 0 },
+            credit1044: { invoice: 'inv1044', description: 'Licences returned', source: 'product', quantity: -2,
+                unitPrice: 200, amount: -400, tax: 0 },
+            rent0311: { invoice: 'bill0311', description: 'Showroom rent, August', quantity: 1, unitPrice: 8000,
+                amount: 8000, tax: 0 }
         } },
         { binding: 'aging', dataset: n('invoice', 'sample-aging'), model: n('invoice', 'aging-summary'), records: {
             current: { bucket: 'Not yet due', amount: 2150, count: 1 },
@@ -1592,7 +1839,12 @@ const invoice_ = bundle('invoice', {
             over90: { bucket: 'Over 90 days', amount: 0, count: 0 }
         } }
     ],
-    logic: [{ name: n('invoice', 'logic'), needs: { invoices: { model: n('invoice', 'invoice') } }, units: rules({
+    logic: [{ name: n('invoice', 'logic'),
+        needs: { invoices: { model: n('invoice', 'invoice') }, invoiceItems: { model: finInvoiceItem } }, units: rules({
+        ...keep('invoiceItems', 'amount',
+            'coalesce($.data.invoiceItems.{id}.quantity, 0) * coalesce($.data.invoiceItems.{id}.unitPrice, 0)',
+            ['quantity', 'unitPrice']),
+        ...sumInto('invoices', 'total', 'invoiceItems', 'amount', 'invoice'),
         invoiceFlow: statusFlow('invoices', invoiceFlow), ...datesOrdered('invoices', 'issuedOn', 'dueOn'),
         ...finDifference('invoices', 'balance', 'total', 'paid'),
         paidInFull: { when: { path: '$.data.invoices.{id}.balance',
@@ -1602,6 +1854,18 @@ const invoice_ = bundle('invoice', {
             if: "$previous !== undefined && $.data.invoices.{id}.status !== 'draft'" },
             do: [{ command: 'reject', reason: 'invoices: the number of an issued invoice does not change' }] }
     }) }],
+    components: [{ name: n('invoice', 'invoice-card'),
+        summary: 'An invoice on a card: its number, who it bills, the balance and the status', category: 'content',
+        purposes: ['invoice card', 'invoice at a glance', 'what an invoice still owes'],
+        tree: { component: 'card', padding: 'sm', _title: 'INV-1042', _subtitle: 'Globex', children: {
+            balance: { component: 'stat', size: 'sm', _label: 'Balance', format: 'currency', currency: 'USD', value: 5600 },
+            due: { component: 'panel', padding: 'none', layout: { type: 'row', gap: 'sm' }, children: {
+                status: { component: 'badge', tone: 'danger', _text: 'Overdue' },
+                date: { component: 'text', muted: true, _text: 'Due Oct 31' } } } } },
+        exposes: exposing({ _title: 'The invoice number', _subtitle: 'Who it bills',
+            'children.balance.value': 'What is left to pay', 'children.balance.currency': 'The currency code',
+            'children.due.children.status._text': 'Its status', 'children.due.children.status.tone': 'The color of the status',
+            'children.due.children.date._text': 'When it is due' }) }],
     patterns: [
         { name: n('invoice', 'invoices-list'), summary: 'Every invoice with its party, due date, total and balance',
             purposes: ['list of invoices', 'what customers owe', 'invoices by status'],
@@ -1622,7 +1886,7 @@ const invoice_ = bundle('invoice', {
                         paid: ['Paid', { format: 'currency', currency: 'USD' }] }) })
                 } },
                 lines: section('Lines', { table: { component: 'table', '<-items': '$.data.invoiceItems',
-                    columns: {
+                    where: { invoice: 'inv1042' }, columns: {
                         description: { _title: 'Description', field: 'description', minWidth: 140 },
                         quantity: { _title: 'Quantity', field: 'quantity', align: 'end', format: 'number',
                             hideBelow: 'sm' },
@@ -1708,7 +1972,21 @@ const subscription_ = bundle('subscription', {
         { name: n('subscription', 'spending-cap'), summary: 'The most a subscription may spend in a period',
             purposes: ['budget cap on usage', 'stop spending at a limit'],
             fields: { subscription: F.ref(n('subscription', 'subscription'), 'Subscription', { required: true }),
-                amount: F.num('Cap', { required: true }), currency: finCurrency() } }
+                amount: F.num('Cap', { required: true }), currency: finCurrency() } },
+        composed(n('subscription', 'subscription-summary'), 'subscriptionSummaries',
+            'A subscription with its plan’s name, price and meter, read-only for views',
+            ['subscriptions with their plan', 'revenue per subscriber', 'use against the plan'],
+            { subscription: [n('subscription', 'subscription'), n('subscription', 'sample-subscriptions')],
+                plan: [n('subscription', 'plan'), n('subscription', 'sample-plans'), 'subscription.plan'] },
+            { customerName: F.str('Customer', { from: 'subscription.customerName' }),
+                planName: F.str('Plan', { from: 'plan.name' }), price: F.num('Price', { from: 'plan.price' }),
+                meter: F.str('Meter', { from: 'plan.meter' }),
+                status: F.code(n('subscription', 'subscription-status'), 'Status', { from: 'subscription.status' }),
+                periodEnd: F.date('Period ends', { from: 'subscription.periodEnd' }),
+                allowance: F.num('Allowance', { from: 'subscription.allowance' }),
+                used: F.num('Used this period', { from: 'subscription.used' }),
+                usedShare: F.num('Used (%)', { expression:
+                    '$.subscription.allowance ? round($.subscription.used / $.subscription.allowance * 100) : 0' }) })
     ],
     lenses: [{ name: n('subscription', 'usage-to-invoice-item'),
         summary: 'Usage as an invoice line: its quantity billed, described by its meter',
@@ -1758,17 +2036,25 @@ const subscription_ = bundle('subscription', {
             if: "$trigger > 0 && $.data.subscriptions.{id}.status === 'trialing'" },
             do: [{ command: 'set', target: '$.data.subscriptions.{id}.stopped', value: true }] }
     }) }],
+    components: [{ name: n('subscription', 'plan-card'),
+        summary: 'A plan on a card: its name, meter, price per month and a button to choose it', category: 'content',
+        purposes: ['pricing plan card', 'plan price and allowance', 'choose a plan card'],
+        tree: { component: 'card', _title: 'Team', _subtitle: 'API calls', children: {
+            price: { component: 'stat', _label: 'Per month', format: 'currency', currency: 'USD', value: 49 },
+            allowance: { component: 'stat', size: 'sm', _label: 'Included', format: 'number', value: 50000 },
+            choose: { component: 'toolbar', align: 'end', children: { pick: { component: 'button',
+                size: 'sm', variant: 'soft', _title: 'Choose' } } } } },
+        exposes: exposing({ _title: 'The plan', _subtitle: 'What its allowance counts',
+            'children.price.value': 'The price per month', 'children.allowance.value': 'How much is included',
+            'children.choose.children.pick._title': 'The button text' }) }],
     patterns: [
         { name: n('subscription', 'plan-comparison'), summary: 'The plans side by side: price, allowance and features',
             purposes: ['compare pricing plans', 'choose a plan', 'upgrade a subscription'],
             tree: { component: 'panel', _title: 'Plans', children: {
                 plans: { component: 'recordGrid', '<-records': '$.data.plans', theme: finCards,
-                    row: { component: 'card', '<-_title': '$row.name', '<-_subtitle': '$row.meter', children: {
-                        price: { component: 'stat', _label: 'Per month', format: 'currency', currency: 'USD',
-                            '<-value': '$row.price' },
-                        allowance: terms('$row', { allowance: ['Included', { format: 'number' }] }),
-                        choose: { component: 'toolbar', align: 'end', children: { pick: { component: 'button',
-                            size: 'sm', variant: 'soft', _title: 'Choose' } } } } } }
+                    row: { component: n('subscription', 'plan-card'), '<-_title': '$row.name',
+                        '<-_subtitle': '$row.meter', children: { price: { '<-value': '$row.price' },
+                            allowance: { '<-value': '$row.allowance' } } } }
             } },
             params: { title: str('Plans', ['_title'], 'The heading'),
                 plans: path('$.data.plans', ['children.plans.<-records'], 'The plans') },
@@ -2004,7 +2290,9 @@ const accounting_ = bundle('accounting', {
     logic: [{ name: n('accounting', 'logic'),
         needs: { journalEntries: { model: finJournalEntry },
             accountingPeriods: { model: n('accounting', 'accounting-period') },
-            journalLines: { model: finJournalLine } }, units: rules({
+            journalLines: { model: finJournalLine },
+            ledgerAccounts: { model: n('accounting', 'ledger-account') } }, units: rules({
+        ...sumInto('ledgerAccounts', 'balance', 'ledgerAccounts', 'balance', 'parent'),
         entryFlow: statusFlow('journalEntries', entryFlow),
         debitsFromLines: { when: { path: '$.data.journalEntries.{id}.lines' },
             do: [{ command: 'set', target: '$.data.journalEntries.{id}.debits',
@@ -2164,8 +2452,8 @@ const budget_ = bundle('budget', {
     data: [
         { binding: 'budgets', dataset: n('budget', 'sample-budgets'), model: finBudget, records: {
             ops2027: { name: 'Operations 2027', periodName: '2027', ownerName: 'Chen Li', status: 'submitted',
-                total: 412000, currency: 'usd' },
-            sales2027: { name: 'Sales 2027', periodName: '2027', ownerName: 'Ana Ruiz', status: 'draft', total: 268000,
+                total: 340000, currency: 'usd' },
+            sales2027: { name: 'Sales 2027', periodName: '2027', ownerName: 'Ana Ruiz', status: 'draft', total: 0,
                 currency: 'usd' }
         } },
         { binding: 'budgetLines', dataset: n('budget', 'sample-budget-lines'), model: n('budget', 'budget-line'),
@@ -2182,6 +2470,7 @@ const budget_ = bundle('budget', {
     ],
     logic: [{ name: n('budget', 'logic'), needs: { budgets: { model: finBudget },
         budgetLines: { model: n('budget', 'budget-line') } }, units: rules({
+        ...sumInto('budgets', 'total', 'budgetLines', 'amount', 'budget'),
         budgetFlow: statusFlow('budgets', budgetFlow),
         ...finDifference('budgetLines', 'variance', 'amount', 'actual'),
         ...Object.fromEntries(['q1', 'q2', 'q3', 'q4'].map((q) => [`amountFrom${q.toUpperCase()}`, {
@@ -2193,7 +2482,7 @@ const budget_ = bundle('budget', {
         { name: n('budget', 'budget-grid'), summary: 'A budget as a grid: a row per category, a column per quarter',
             purposes: ['edit a budget by quarter', 'plan spending by category', 'budget spreadsheet'],
             ...tableScreen({ id: 'budgetGrid', title: 'Operations 2027', records: '$.data.budgetLines',
-                add: 'Add line', filter: false, phone: 2,
+                add: 'Add line', filter: false, phone: 2, extra: { where: { budget: 'ops2027' } },
                 cols: { category: 'Category', amount: finUsd('Year', 'amount', { total: 'sum' }),
                     q1: finNum('Q1', 'q1', { edit: 'number', total: 'sum' }),
                     q2: finNum('Q2', 'q2', { edit: 'number', total: 'sum' }),
@@ -2245,7 +2534,9 @@ const workEffort_ = bundle('workEffort', {
             purposes: ['tasks of a project', 'jobs and maintenance work', 'plan work on a timeline', 'kanban of tasks'],
             fields: { name: F.str('Name', { required: true }), plannedStart: F.date('Starts'),
                 plannedEnd: F.date('Ends'), estimate: F.num('Estimate (hours)', { default: 0 }),
-                hours: F.num('Hours logged', { default: 0 }),
+                hours: F.num('Hours logged', { default: 0, description: 'The hours of its time entries, kept by the logic' }),
+                duration: F.num('Duration (days)', { default: 0, validators: { range: { min: 0 } } }),
+                critical: F.bool('On the critical path', { default: false, description: 'Kept by the logic' }),
                 status: F.code(n('work-effort', 'work-status'), 'Status', { default: 'notStarted' }),
                 parent: F.ref(n('work-effort', 'work-effort'), 'Part of'), project: F.ref(n('project', 'project'),
                     'Project'), assigneeName: F.str('Assignee') },
@@ -2273,7 +2564,18 @@ const workEffort_ = bundle('workEffort', {
         { name: n('work-effort', 'workload'), summary: 'A person’s planned and logged hours for a week, for the workload chart',
             purposes: ['workload of the team', 'who is overloaded'],
             fields: { person: F.str('Person', { required: true }), planned: F.num('Planned', { default: 0 }),
-                logged: F.num('Logged', { default: 0 }) } }
+                logged: F.num('Logged', { default: 0 }) } },
+        composed(n('work-effort', 'time-entry-line'), 'timeEntryLines',
+            'A time entry with its work’s name, status, estimate and assignee, read-only for views',
+            ['time entries with their task', 'hours against the estimate', 'who logged time on what'],
+            { entry: [n('work-effort', 'time-entry'), n('work-effort', 'sample-time-entries')],
+                work: [n('work-effort', 'work-effort'), n('work-effort', 'sample-work-efforts'), 'entry.workEffort'] },
+            { partyName: F.str('Who', { from: 'entry.partyName' }), date: F.date('Date', { from: 'entry.date' }),
+                hours: F.num('Hours', { from: 'entry.hours' }), billable: F.bool('Billable', { from: 'entry.billable' }),
+                workName: F.str('Work', { from: 'work.name' }),
+                status: F.code(n('work-effort', 'work-status'), 'Status', { from: 'work.status' }),
+                estimate: F.num('Estimate (hours)', { from: 'work.estimate' }),
+                assigneeName: F.str('Assignee', { from: 'work.assigneeName' }) })
     ],
     lenses: [
         { name: n('work-effort', 'time-entry-to-invoice-item'),
@@ -2299,15 +2601,26 @@ const workEffort_ = bundle('workEffort', {
         { binding: 'workEfforts', dataset: n('work-effort', 'sample-work-efforts'), model: n('work-effort', 'work-effort'),
             records: {
             launch: { subtype: 'task', name: 'Website launch', plannedStart: '2026-11-02', plannedEnd: '2026-12-18',
-                estimate: 160, hours: 92, status: 'inProgress', assigneeName: 'Ana Ruiz' },
+                estimate: 160, hours: 2, duration: 0, critical: false, status: 'inProgress', project: 'web',
+                assigneeName: 'Ana Ruiz' },
             copy: { subtype: 'task', name: 'Write copy', plannedStart: '2026-11-02', plannedEnd: '2026-11-20',
-                estimate: 30, hours: 34, status: 'done', parent: 'launch', assigneeName: 'Ben Okafor' },
+                estimate: 30, hours: 11, duration: 14, critical: false, status: 'done', parent: 'launch', project: 'web',
+                assigneeName: 'Ben Okafor' },
             design: { subtype: 'task', name: 'Page design', plannedStart: '2026-11-09', plannedEnd: '2026-11-27',
-                estimate: 40, hours: 38, status: 'inProgress', parent: 'launch', assigneeName: 'Chen Li' },
+                estimate: 40, hours: 13.5, duration: 15, critical: true, status: 'inProgress', parent: 'launch',
+                project: 'web', assigneeName: 'Chen Li' },
             build: { subtype: 'task', name: 'Build pages', plannedStart: '2026-11-23', plannedEnd: '2026-12-11',
-                estimate: 60, hours: 20, status: 'blocked', parent: 'launch', assigneeName: 'Dana Park' },
+                estimate: 60, hours: 4, duration: 15, critical: true, status: 'blocked', parent: 'launch', project: 'web',
+                assigneeName: 'Dana Park' },
             test: { subtype: 'task', name: 'Test and fix', plannedStart: '2026-12-07', plannedEnd: '2026-12-18',
-                estimate: 30, hours: 0, status: 'notStarted', parent: 'launch', assigneeName: 'Ben Okafor' }
+                estimate: 30, hours: 0, duration: 9, critical: true, status: 'notStarted', parent: 'launch', project: 'web',
+                assigneeName: 'Ben Okafor' }
+        } },
+        { binding: 'workDependencies', dataset: n('work-effort', 'sample-dependencies'),
+            model: n('work-effort', 'dependency'), records: {
+            d1: { from: 'build', to: 'design', fromDate: '2026-11-02', kind: 'finishToStart' },
+            d2: { from: 'build', to: 'copy', fromDate: '2026-11-02', kind: 'finishToStart' },
+            d3: { from: 'test', to: 'build', fromDate: '2026-11-02', kind: 'finishToStart' }
         } },
         { binding: 'timeEntries', dataset: n('work-effort', 'sample-time-entries'), model: n('work-effort', 'time-entry'),
             records: {
@@ -2315,7 +2628,10 @@ const workEffort_ = bundle('workEffort', {
             te2: { partyName: 'Chen Li', workEffort: 'design', workName: 'Page design', date: '2026-11-24', hours: 7.5, billable: true },
             te3: { partyName: 'Dana Park', workEffort: 'build', workName: 'Build pages', date: '2026-11-24', hours: 4, billable: true,
                 note: 'Waiting for the design' },
-            te4: { partyName: 'Ben Okafor', workEffort: 'copy', workName: 'Write copy', date: '2026-11-20', hours: 3, billable: false }
+            te4: { partyName: 'Ben Okafor', workEffort: 'copy', workName: 'Write copy', date: '2026-11-20', hours: 3, billable: false },
+            te5: { partyName: 'Ben Okafor', workEffort: 'copy', workName: 'Write copy', date: '2026-11-13', hours: 8, billable: true },
+            te6: { partyName: 'Ana Ruiz', workEffort: 'launch', workName: 'Website launch', date: '2026-11-02', hours: 2,
+                billable: false, note: 'Kick-off' }
         } },
         { binding: 'workload', dataset: n('work-effort', 'sample-workload'), model: n('work-effort', 'workload'),
             records: { ana: { person: 'Ana Ruiz', planned: 32, logged: 30 },
@@ -2323,14 +2639,25 @@ const workEffort_ = bundle('workEffort', {
                 chen: { person: 'Chen Li', planned: 40, logged: 38 },
                 dana: { person: 'Dana Park', planned: 36, logged: 16 } } }
     ],
-    logic: [{ name: n('work-effort', 'logic'), needs: { workEfforts: { model: n('work-effort', 'work-effort') } },
-        units: rules({ workFlow: statusFlow('workEfforts', workFlow),
+    logic: [{ name: n('work-effort', 'logic'), needs: { workEfforts: { model: n('work-effort', 'work-effort') },
+        timeEntries: { model: n('work-effort', 'time-entry') } },
+        units: rules({ ...sumInto('workEfforts', 'hours', 'timeEntries', 'hours', 'workEffort'),
+            workFlow: statusFlow('workEfforts', workFlow),
             ...datesOrdered('workEfforts', 'plannedStart', 'plannedEnd'),
             notOwnParent: { when: { path: '$.data.workEfforts.{id}.parent', if: "$trigger === '{id}'" },
                 do: [{ command: 'reject', reason: 'workEfforts: work is not part of itself' }] },
             noCycle: { when: { path: '$.data.workEfforts.{id}.parent',
                 if: "$trigger && includes(ancestors($.data.workEfforts, $trigger), '{id}')" },
                 do: [{ command: 'reject', reason: 'workEfforts: work is not part of what it holds' }] } }) }],
+    components: [{ name: n('work-effort', 'task-card'),
+        summary: 'A task on a card: its name, assignee, hours against the estimate and a mark when it is critical',
+        category: 'content', purposes: ['task card', 'kanban card with progress', 'hours logged on a task'],
+        tree: { component: 'card', padding: 'sm', _title: 'Page design', _subtitle: 'Chen Li', children: {
+            hours: { component: 'progress', size: 'sm', _label: 'Hours', showValue: true, value: 13.5, max: 40 },
+            critical: { component: 'badge', size: 'sm', tone: 'danger', _text: 'Critical', hidden: true } } },
+        exposes: exposing({ _title: 'The task', _subtitle: 'Who it is assigned to',
+            'children.hours.value': 'The hours logged', 'children.hours.max': 'The estimate in hours',
+            'children.critical.hidden': 'Hides the critical mark', 'children.critical._text': 'The text of the mark' }) }],
     patterns: [
         { name: n('work-effort', 'task-board'), summary: 'Tasks in a column per status, moved by drag',
             purposes: ['kanban board of tasks', 'move tasks between statuses', 'what is blocked'],
@@ -2339,8 +2666,9 @@ const workEffort_ = bundle('workEffort', {
                     labelField: 'name', movable: true,
                     columns: { notStarted: { _title: 'Not started' }, inProgress: { _title: 'In progress' },
                         blocked: { _title: 'Blocked' }, done: { _title: 'Done' } },
-                    card: { component: 'card', padding: 'sm', '<-_title': '$row.name',
-                        '<-_subtitle': '$row.assigneeName' } } } },
+                    card: { component: n('work-effort', 'task-card'), '<-_title': '$row.name',
+                        '<-_subtitle': '$row.assigneeName', children: {
+                            hours: { '<-value': '$row.hours', '<-max': '$row.estimate' } } } } } },
             params: { title: str('Tasks', ['_title'], 'The heading'),
                 tasks: path('$.data.workEfforts', ['children.board.<-records'], 'The work shown') },
             slots: {} },
@@ -2376,6 +2704,29 @@ const projectLabels = { proposed: 'Proposed', approved: 'Approved', active: 'Act
 const healthLabels = { onTrack: 'On track', atRisk: 'At risk', offTrack: 'Off track' };
 const projectFlow = transitions(['proposed', 'approved', 'active', 'closed'],
     { active: ['onHold'], onHold: ['active', 'closed'], proposed: ['closed'] });
+/**
+ * Rules that keep `projects.<key>.criticalPath` as the longest chain of that project's own work efforts
+ * (`criticalPath` with `{ project }`): when a work effort's duration or project changes or it is removed, and when a
+ * dependency's ends or kind change or it is removed. A project that does not exist is never written
+ */
+function criticalPathRules() {
+    const work = (key) => `at(at($.data.workEfforts, ${key}), 'project')`;
+    const rule = (path, project, guard = 'true') => ({
+        when: { path, if: `${guard} && !!${project} && !!at($.data.projects, ${project})` },
+        do: [{ command: 'set', target: `$.data.projects.{{ ${project} }}.criticalPath`,
+            value: `{{ criticalPath($.data.workEfforts, 'duration', $.data.workDependencies, { project: ${project} }) }}` }] });
+    const effort = '$.data.workEfforts.{id}';
+    const dependency = '$.data.workDependencies.{id}';
+    return {
+        criticalPathOnDuration: rule(`${effort}.duration`, `${effort}.project`),
+        criticalPathOnProject: rule(`${effort}.project`, '$trigger'),
+        criticalPathOnProjectLeft: rule(`${effort}.project`, '$previous', '$previous !== $trigger'),
+        criticalPathOnWorkRemoved: rule(effort, '$previous.project', '!$trigger && !!$previous'),
+        ...Object.fromEntries(['from', 'to', 'kind'].map((field) => [`criticalPathOnDependency${field[0].toUpperCase()}${field.slice(1)}`,
+            rule(`${dependency}.${field}`, work(`${dependency}.from`))])),
+        criticalPathOnDependencyRemoved: rule(dependency, work('$previous.from'), '!$trigger && !!$previous')
+    };
+}
 const project_ = bundle('project', {
     title: 'Projects',
     sources: ['Silverston work effort (ideas)'],
@@ -2395,7 +2746,9 @@ const project_ = bundle('project', {
                 currency: finCurrency(), ...dated(),
                 status: F.code(n('project', 'project-status'), 'Status', { default: 'proposed' }),
                 health: F.code(n('project', 'health'), 'Health', { default: 'onTrack' }),
-                progress: F.num('Progress', { default: 0, validators: { range: { min: 0, max: 100 } } }) } },
+                progress: F.num('Progress', { default: 0, validators: { range: { min: 0, max: 100 } } }),
+                criticalPath: F.arr('Critical path',
+                    { description: 'The keys of the work on the longest chain, kept by the logic' }) } },
         { name: n('project', 'milestone'), summary: 'A milestone of a project and when it is due',
             purposes: ['milestones of a project', 'what is due when'],
             fields: { project: F.ref(n('project', 'project'), 'Project', { required: true }),
@@ -2418,19 +2771,35 @@ const project_ = bundle('project', {
             purposes: ['issue log of a project', 'open problems'],
             fields: { project: F.ref(n('project', 'project'), 'Project', { required: true }),
                 title: F.str('Issue', { required: true }),
-                status: F.code(n('project', 'issue-status'), 'Status', { default: 'open' }), owner: F.str('Owner') } }
+                status: F.code(n('project', 'issue-status'), 'Status', { default: 'open' }), owner: F.str('Owner') } },
+        composed(n('project', 'project-task'), 'projectTasks',
+            'A piece of work with its project’s name, health and end date, read-only for views',
+            ['tasks across projects', 'work with its project', 'critical work of every project'],
+            { work: [n('work-effort', 'work-effort'), n('work-effort', 'sample-work-efforts')],
+                project: [n('project', 'project'), n('project', 'sample-projects'), 'work.project'] },
+            { name: F.str('Work', { from: 'work.name' }), assigneeName: F.str('Assignee', { from: 'work.assigneeName' }),
+                status: F.code(n('work-effort', 'work-status'), 'Status', { from: 'work.status' }),
+                duration: F.num('Duration (days)', { from: 'work.duration' }),
+                critical: F.bool('On the critical path', { from: 'work.critical' }),
+                plannedEnd: F.date('Ends', { from: 'work.plannedEnd' }),
+                projectName: F.str('Project', { from: 'project.name' }),
+                health: F.code(n('project', 'health'), 'Health', { from: 'project.health' }),
+                projectEnds: F.date('Project ends', { from: 'project.thruDate' }) })
     ],
     data: [
         { binding: 'projects', dataset: n('project', 'sample-projects'), model: n('project', 'project'), records: {
             web: { name: 'New website', sponsorName: 'Ana Ruiz', budgetAmount: 60000, spent: 41000, currency: 'usd',
-                fromDate: '2026-10-01', thruDate: '2026-12-18', status: 'active', health: 'atRisk', progress: 60 },
+                fromDate: '2026-10-01', thruDate: '2026-12-18', status: 'active', health: 'atRisk', progress: 60,
+                criticalPath: ['design', 'build', 'test'] },
             crm: { name: 'CRM rollout', sponsorName: 'Ben Okafor', budgetAmount: 120000, spent: 30000,
                 currency: 'usd', fromDate: '2026-09-01', thruDate: '2027-03-31', status: 'active', health: 'onTrack',
-                progress: 35 },
+                progress: 35, criticalPath: [] },
             office: { name: 'Office move', sponsorName: 'Chen Li', budgetAmount: 80000, spent: 92000, currency: 'usd',
-                fromDate: '2026-06-01', thruDate: '2026-11-30', status: 'onHold', health: 'offTrack', progress: 80 },
+                fromDate: '2026-06-01', thruDate: '2026-11-30', status: 'onHold', health: 'offTrack', progress: 80,
+                criticalPath: [] },
             ai: { name: 'Support assistant', sponsorName: 'Dana Park', budgetAmount: 45000, spent: 0,
-                currency: 'usd', fromDate: '2027-01-15', status: 'proposed', health: 'onTrack', progress: 0 }
+                currency: 'usd', fromDate: '2027-01-15', status: 'proposed', health: 'onTrack', progress: 0,
+                criticalPath: [] }
         } },
         { binding: 'milestones', dataset: n('project', 'sample-milestones'), model: n('project', 'milestone'), records: {
             ms1: { project: 'web', title: 'Design approved', time: '2026-11-06', text: 'Signed off by marketing',
@@ -2456,7 +2825,17 @@ const project_ = bundle('project', {
         } }
     ],
     logic: [{ name: n('project', 'logic'), needs: { projects: { model: n('project', 'project') },
-        risks: { model: n('project', 'risk') } }, units: rules({
+        risks: { model: n('project', 'risk') }, workEfforts: { model: n('work-effort', 'work-effort') },
+        workDependencies: { model: n('work-effort', 'dependency') } }, units: {
+        // a work effort is critical when its key is in its project's critical path
+        'tables.criticalWork': {
+            inputs: { project: { path: '$.data.workEfforts.{id}.project' },
+                path: { value: "{{ at(at($.data.projects, $.data.workEfforts.{id}.project), 'criticalPath') }}" } },
+            outputs: { critical: '$.data.workEfforts.{id}.critical' },
+            rows: [{ critical: "{{ includes($path, '{id}') }}" }] },
+        ...rules({
+        // each project's longest chain of its own work, kept when a work effort or a dependency changes or goes
+        ...criticalPathRules(),
         projectFlow: statusFlow('projects', projectFlow), ...datesOrdered('projects'),
         scoreFromLikelihood: { when: { path: '$.data.risks.{id}.likelihood' },
             do: [{ command: 'set', target: '$.data.risks.{id}.score',
@@ -2467,7 +2846,15 @@ const project_ = bundle('project', {
         overBudget: { when: { path: '$.data.projects.{id}.spent',
             if: '$trigger > $.data.projects.{id}.budgetAmount' },
             do: [{ command: 'set', target: '$.data.projects.{id}.health', value: 'offTrack' }] }
-    }) }],
+    }) } }],
+    components: [{ name: n('project', 'project-card'),
+        summary: 'A project on a card: its name, sponsor, health and progress', category: 'content',
+        purposes: ['project card', 'project health at a glance', 'portfolio tile'],
+        tree: { component: 'card', padding: 'sm', _title: 'New website', _subtitle: 'Ana Ruiz', children: {
+            health: { component: 'badge', tone: 'warning', _text: 'At risk' },
+            progress: { component: 'progress', size: 'sm', _label: 'Progress', showValue: true, value: 60 } } },
+        exposes: exposing({ _title: 'The project', _subtitle: 'Its sponsor', 'children.health._text': 'Its health',
+            'children.health.tone': 'The color of the health', 'children.progress.value': 'Its progress in percent' }) }],
     patterns: [
         { name: n('project', 'portfolio'), summary: 'Every project with its status, health, budget and progress',
             purposes: ['portfolio dashboard', 'projects at risk', 'status of all projects'],
@@ -2502,14 +2889,22 @@ const project_ = bundle('project', {
                         budgetAmount: ['Budget', { format: 'currency', currency: 'USD' }],
                         spent: ['Spent', { format: 'currency', currency: 'USD' }], thruDate: 'Ends' }) }),
                 milestones: section('Milestones', { timeline: { component: 'timeline', '<-entries': '$.data.milestones' } }),
-                team: section('Team', { list: { component: 'table', '<-items': '$.data.projectMembers', columns: {
-                    name: { _title: 'Name', field: 'name' }, role: { _title: 'Role', field: 'role' } } } },
-                { placement: { span: 2 } })
+                team: section('Team', { list: { component: 'table', '<-items': '$.data.projectMembers',
+                    where: { project: 'web' }, columns: {
+                    name: { _title: 'Name', field: 'name' }, role: { _title: 'Role', field: 'role' } } } }),
+                critical: section('Critical path', { list: { component: 'table', '<-items': '$.data.workEfforts',
+                    where: { critical: true }, columns: {
+                        name: { _title: 'Work', field: 'name', minWidth: 140 },
+                        duration: { _title: 'Days', field: 'duration', align: 'end', format: 'number', total: 'sum' },
+                        assigneeName: { _title: 'Assignee', field: 'assigneeName', hideBelow: 'sm' },
+                        plannedEnd: { _title: 'Ends', field: 'plannedEnd', hideBelow: 'sm' } } } })
             } },
             params: { project: path('$.data.projects.web', ['children.facts.children.terms.<-record'],
                 'The project shown'),
             milestones: path('$.data.milestones', ['children.milestones.children.timeline.<-entries'],
-                'Its milestones') },
+                'Its milestones'),
+            work: path('$.data.workEfforts', ['children.critical.children.list.<-items'],
+                'The work of the project; the critical path lists the work marked critical') },
             slots: {} },
         { name: n('project', 'risk-matrix'), summary: 'Risks plotted by likelihood and impact beside the risk register',
             purposes: ['risk matrix', 'risk register', 'which risks matter most'],
@@ -2597,7 +2992,19 @@ const humanResources_ = bundle('humanResources', {
                 startDate: F.date('Starts'), step: F.code(n('human-resources', 'onboarding-step'), 'Step',
                     { default: 'offer' }), buddy: F.str('Buddy'), laptop: F.str('Laptop') } },
         { name: n('human-resources', 'party-skill'), classifies: { of: PARTY, by: n('human-resources', 'skill') },
-            summary: 'A skill a party has, from when', purposes: ['skills of people', 'who knows what'], fields: {} }
+            summary: 'A skill a party has, from when', purposes: ['skills of people', 'who knows what'], fields: {} },
+        composed(n('human-resources', 'leave-summary'), 'leaveSummaries',
+            'A leave request with the employee’s job, department and days left, read-only for views',
+            ['leave with the employee’s department', 'who is away from which team', 'leave against days left'],
+            { leave: [n('human-resources', 'leave-request'), n('human-resources', 'sample-leave-requests')],
+                employee: [finEmployee, n('human-resources', 'sample-employees'), 'leave.employee'] },
+            { employeeName: F.str('Name', { from: 'employee.name' }), jobTitle: F.str('Job title', { from: 'employee.jobTitle' }),
+                department: F.str('Department', { from: 'employee.department' }),
+                kind: F.code(n('human-resources', 'leave-type'), 'Kind', { from: 'leave.kind' }),
+                fromDate: F.date('From', { from: 'leave.fromDate' }), thruDate: F.date('To', { from: 'leave.thruDate' }),
+                days: F.num('Days', { from: 'leave.days' }),
+                status: F.code(n('human-resources', 'leave-status'), 'Status', { from: 'leave.status' }),
+                daysLeft: F.num('Leave days left', { from: 'employee.leaveBalance' }) })
     ],
     data: [
         { binding: 'employeeParties', dataset: n('human-resources', 'sample-parties'), model: PARTY, records: {
@@ -2645,6 +3052,13 @@ const humanResources_ = bundle('humanResources', {
         notOwnManager: { when: { path: '$.data.employees.{id}.reportsTo', if: "$trigger === '{id}'" },
             do: [{ command: 'reject', reason: 'employees: nobody reports to themselves' }] }
     }) }],
+    components: [{ name: n('human-resources', 'employee-card'),
+        summary: 'An employee on a card: name, job title and department', category: 'content',
+        purposes: ['employee card', 'person in an org chart', 'colleague at a glance'],
+        tree: { component: 'card', padding: 'sm', _title: 'Chen Li', _subtitle: 'Designer', children: {
+            department: { component: 'badge', size: 'sm', _text: 'Product' } } },
+        exposes: exposing({ _title: 'The name', _subtitle: 'The job title',
+            'children.department._text': 'The department' }) }],
     patterns: [
         { name: n('human-resources', 'staff-directory'), summary: 'Every employee with job, department and employment',
             purposes: ['staff directory', 'find a colleague', 'employees by department'],
@@ -2658,7 +3072,8 @@ const humanResources_ = bundle('humanResources', {
             tree: { component: 'panel', _title: 'Reporting lines', children: {
                 chart: { component: 'treeDiagram', _label: 'Reporting lines', '<-nodes': '$.data.employees',
                     parentField: 'reportsTo', edgeStyle: 'bus',
-                    card: { component: 'card', padding: 'sm', '<-_title': '$row.name', '<-_subtitle': '$row.jobTitle' } } } },
+                    card: { component: n('human-resources', 'employee-card'), '<-_title': '$row.name',
+                        '<-_subtitle': '$row.jobTitle', children: { department: { '<-_text': '$row.department' } } } } } },
             params: { title: str('Reporting lines', ['_title'], 'The heading'),
                 employees: path('$.data.employees', ['children.chart.<-nodes'], 'The employees, each naming whom they report to') },
             slots: {} },
@@ -2736,7 +3151,20 @@ const payroll_ = bundle('payroll', {
             purposes: ['tax and pension deductions', 'standing deductions of an employee'],
             fields: { employee: F.ref(finEmployee, 'Employee', { required: true }),
                 kind: F.code(n('payroll', 'deduction-type'), 'Kind', { required: true }), amount: F.num('Amount'),
-                percent: F.num('Percent', { validators: { range: { min: 0, max: 100 } } }) } }
+                percent: F.num('Percent', { validators: { range: { min: 0, max: 100 } } }) } },
+        composed(n('payroll', 'payslip-summary'), 'payslipSummaries',
+            'A payslip with its pay run’s name, pay date and status and the employee’s job and department, read-only for views',
+            ['payslips with their pay run', 'pay by department', 'net pay per employee and month'],
+            { slip: [n('payroll', 'payslip'), n('payroll', 'sample-payslips')],
+                run: [n('payroll', 'pay-run'), n('payroll', 'sample-pay-runs'), 'slip.payRun'],
+                employee: [finEmployee, n('human-resources', 'sample-employees'), 'slip.employee'] },
+            { runName: F.str('Pay run', { from: 'run.name' }), payDate: F.date('Pay date', { from: 'run.payDate' }),
+                runStatus: F.code(n('payroll', 'pay-run-status'), 'Run status', { from: 'run.status' }),
+                employeeName: F.str('Employee', { from: 'employee.name' }),
+                jobTitle: F.str('Job title', { from: 'employee.jobTitle' }),
+                department: F.str('Department', { from: 'employee.department' }),
+                gross: F.num('Gross', { from: 'slip.gross' }), deductions: F.num('Deductions', { from: 'slip.deductions' }),
+                net: F.num('Net', { from: 'slip.net' }) })
     ],
     lenses: [{ name: n('payroll', 'pay-run-to-journal-entry'),
         summary: 'A pay run as a draft journal entry dated on its pay date',
@@ -2765,12 +3193,20 @@ const payroll_ = bundle('payroll', {
             psBen: { payRun: 'nov2026', employee: 'ben', employeeName: 'Ben Okafor', gross: 9000, deductions: 2410,
                 net: 6590 },
             psChen: { payRun: 'nov2026', employee: 'chen', employeeName: 'Chen Li', gross: 10800, deductions: 2760,
-                net: 8040 }
+                net: 8040 },
+            psAnaOct: { payRun: 'oct2026', employee: 'ana', employeeName: 'Ana Ruiz', gross: 11800, deductions: 3400,
+                net: 8400 },
+            psBenOct: { payRun: 'oct2026', employee: 'ben', employeeName: 'Ben Okafor', gross: 9000, deductions: 2440,
+                net: 6560 },
+            psChenOct: { payRun: 'oct2026', employee: 'chen', employeeName: 'Chen Li', gross: 10600, deductions: 2660,
+                net: 7940 }
         } }
     ],
     logic: [{ name: n('payroll', 'logic'), needs: { payRuns: { model: n('payroll', 'pay-run') },
         payslips: { model: n('payroll', 'payslip') } }, units: rules({
         payRunFlow: statusFlow('payRuns', payRunFlow), ...finDifference('payslips', 'net', 'gross', 'deductions'),
+        ...sumInto('payRuns', 'gross', 'payslips', 'gross', 'payRun'),
+        ...sumInto('payRuns', 'net', 'payslips', 'net', 'payRun'),
         countPayslips: { when: { path: '$.data.payslips.{id}.payRun', if: '!!$trigger' },
             do: [{ command: 'set', target: '$.data.payRuns.{{ $trigger }}.payslips',
                 value: '{{ countWhere($.data.payslips, { payRun: $trigger }) }}' }] },
@@ -2794,7 +3230,7 @@ const payroll_ = bundle('payroll', {
                     net: { component: 'stat', _label: 'Net', format: 'currency', currency: 'USD',
                         '<-value': '$.data.payRuns.nov2026.net' },
                     people: { component: 'stat', _label: 'Payslips', '<-value': '$.data.payRuns.nov2026.payslips' } } },
-                slips: { component: 'table', '<-items': '$.data.payslips', columns: {
+                slips: { component: 'table', '<-items': '$.data.payslips', where: { payRun: 'nov2026' }, columns: {
                     employeeName: { _title: 'Employee', field: 'employeeName', minWidth: 120 },
                     gross: { _title: 'Gross', field: 'gross', align: 'end', format: 'currency', currency: 'USD',
                         hideBelow: 'sm', total: 'sum' },
@@ -2869,7 +3305,19 @@ const fundraising_ = bundle('fundraising', {
             purposes: ['pledges', 'monthly giving'],
             fields: { donor: F.ref(n('fundraising', 'donor'), 'Donor', { required: true }), amount: F.num('Amount',
                 { required: true }), currency: finCurrency(),
-            schedule: F.code(u('time-period', 'frequency'), 'Schedule', { default: 'monthly' }), ...dated() } }
+            schedule: F.code(u('time-period', 'frequency'), 'Schedule', { default: 'monthly' }), ...dated() } },
+        composed(n('fundraising', 'donation-summary'), 'donationSummaries',
+            'A donation with its donor’s segment and total and its campaign’s goal and progress, read-only for views',
+            ['gifts with their donor and campaign', 'major donors’ gifts by campaign', 'what each gift adds to a goal'],
+            { gift: [n('fundraising', 'donation'), n('fundraising', 'sample-donations')],
+                donor: [n('fundraising', 'donor'), n('fundraising', 'sample-donors'), 'gift.donor'],
+                campaign: [n('fundraising', 'campaign'), n('fundraising', 'sample-campaigns'), 'gift.campaign'] },
+            { donorName: F.str('Donor', { from: 'donor.name' }),
+                segment: F.code(n('fundraising', 'donor-segment'), 'Segment', { from: 'donor.segment' }),
+                amount: F.num('Amount', { from: 'gift.amount' }), receivedOn: F.date('Received', { from: 'gift.receivedOn' }),
+                campaignName: F.str('Campaign', { from: 'campaign.name' }), goal: F.num('Goal', { from: 'campaign.goal' }),
+                progress: F.num('Campaign progress (%)', { from: 'campaign.progress' }),
+                thanksDue: F.bool('Thanks due', { from: 'gift.acknowledgementDue' }) })
     ],
     lenses: [{ name: n('fundraising', 'donation-to-fund-line'),
         summary: 'A donation as a credit line of the fund ledger to the donations account, in the entry of the day\'s gifts (gifts-<date>), unrestricted unless its fund says otherwise',
@@ -2896,14 +3344,14 @@ const fundraising_ = bundle('fundraising', {
             rivera: { player: 'rivera', fromDate: '2021-01-10', name: 'Maria Rivera', segment: 'major',
                 totalGiven: 25000, lastGift: '2026-11-12' },
             hughes: { player: 'hughes', fromDate: '2024-05-02', name: 'Tom Hughes', segment: 'regular',
-                totalGiven: 1440, lastGift: '2026-11-01' },
+                totalGiven: 360, lastGift: '2026-11-01' },
             foundation: { player: 'foundation', fromDate: '2026-11-20', name: 'Lakeside Foundation', segment: 'first',
                 totalGiven: 10000, lastGift: '2026-11-20' }
         } },
         { binding: 'campaigns', dataset: n('fundraising', 'sample-campaigns'), model: n('fundraising', 'campaign'),
             records: {
-            winter: { name: 'Winter appeal', goal: 50000, raised: 36500, currency: 'usd', fromDate: '2026-11-01',
-                thruDate: '2026-12-31', progress: 73, status: 'running' },
+            winter: { name: 'Winter appeal', goal: 50000, raised: 5120, currency: 'usd', fromDate: '2026-11-01',
+                thruDate: '2026-12-31', progress: 10, status: 'running' },
             library: { name: 'New library', goal: 120000, raised: 30000, currency: 'usd', fromDate: '2026-09-01',
                 thruDate: '2027-06-30', progress: 25, status: 'running' },
             spring: { name: 'Spring run', goal: 15000, raised: 0, currency: 'usd', fromDate: '2027-04-01',
@@ -2916,11 +3364,21 @@ const fundraising_ = bundle('fundraising', {
             gift2: { donor: 'hughes', donorName: 'Tom Hughes', amount: 120, currency: 'usd', campaign: 'winter', campaignName: 'Winter appeal',
                 receivedOn: '2026-11-01', acknowledgementDue: true },
             gift3: { donor: 'foundation', donorName: 'Lakeside Foundation', amount: 10000, currency: 'usd',
-                campaign: 'library', campaignName: 'New library', receivedOn: '2026-11-20', acknowledgementDue: true }
+                campaign: 'library', campaignName: 'New library', receivedOn: '2026-11-20', acknowledgementDue: true },
+            gift4: { donor: 'rivera', donorName: 'Maria Rivera', amount: 20000, currency: 'usd', campaign: 'library',
+                campaignName: 'New library', receivedOn: '2026-09-15', acknowledgedAt: '2026-09-18',
+                acknowledgementDue: false },
+            gift5: { donor: 'hughes', donorName: 'Tom Hughes', amount: 120, currency: 'usd', receivedOn: '2026-10-01',
+                acknowledgedAt: '2026-10-03', acknowledgementDue: false },
+            gift6: { donor: 'hughes', donorName: 'Tom Hughes', amount: 120, currency: 'usd', receivedOn: '2026-09-01',
+                acknowledgedAt: '2026-09-03', acknowledgementDue: false }
         } }
     ],
     logic: [{ name: n('fundraising', 'logic'), needs: { campaigns: { model: n('fundraising', 'campaign') },
-        donations: { model: n('fundraising', 'donation') } }, units: rules({
+        donations: { model: n('fundraising', 'donation') }, donors: { model: n('fundraising', 'donor') } },
+        units: rules({
+        ...sumInto('donors', 'totalGiven', 'donations', 'amount', 'donor'),
+        ...sumInto('campaigns', 'raised', 'donations', 'amount', 'campaign'),
         ...datesOrdered('campaigns'),
         progressFromRaised: { when: { path: '$.data.campaigns.{id}.raised' },
             do: [{ command: 'set', target: '$.data.campaigns.{id}.progress',
@@ -2931,15 +3389,25 @@ const fundraising_ = bundle('fundraising', {
         acknowledged: { when: { path: '$.data.donations.{id}.acknowledgedAt' },
             do: [{ command: 'set', target: '$.data.donations.{id}.acknowledgementDue', value: '{{ !$trigger }}' }] }
     }) }],
+    components: [{ name: n('fundraising', 'campaign-card'),
+        summary: 'A campaign on a card: what it raised against its goal, as a bar and two figures', category: 'content',
+        purposes: ['fundraising campaign card', 'raised against goal', 'appeal progress tile'],
+        tree: { component: 'card', _title: 'New library', _subtitle: '2027-06-30', children: {
+            bar: { component: 'progress', _label: 'Raised', showValue: true, value: 25 },
+            figures: { component: 'panel', padding: 'none', layout: { type: 'row', gap: 'md' }, children: {
+                raised: { component: 'stat', size: 'sm', _label: 'Raised', format: 'currency', currency: 'USD', value: 30000 },
+                goal: { component: 'stat', size: 'sm', _label: 'Goal', format: 'currency', currency: 'USD', value: 120000 } } } } },
+        exposes: exposing({ _title: 'The campaign', _subtitle: 'When it ends', 'children.bar.value': 'Its progress in percent',
+            'children.figures.children.raised.value': 'What it raised', 'children.figures.children.goal.value': 'Its goal' }) }],
     patterns: [
         { name: n('fundraising', 'campaign-thermometer'), summary: 'Each campaign with a bar of what it raised against its goal',
             purposes: ['campaign progress', 'fundraising thermometer', 'how close we are to the goal'],
             tree: { component: 'panel', _title: 'Campaigns', children: {
                 cards: { component: 'recordGrid', '<-records': '$.data.campaigns', theme: finCards,
-                    row: { component: 'card', '<-_title': '$row.name', '<-_subtitle': '$row.thruDate', children: {
-                        bar: { component: 'progress', _label: 'Raised', showValue: true, '<-value': '$row.progress' },
-                        terms: terms('$row', { raised: ['Raised', { format: 'currency', currency: 'USD' }],
-                            goal: ['Goal', { format: 'currency', currency: 'USD' }] }) } } }
+                    row: { component: n('fundraising', 'campaign-card'), '<-_title': '$row.name',
+                        '<-_subtitle': '$row.thruDate', children: { bar: { '<-value': '$row.progress' },
+                            figures: { children: { raised: { '<-value': '$row.raised' },
+                                goal: { '<-value': '$row.goal' } } } } } }
             } },
             params: { title: str('Campaigns', ['_title'], 'The heading'),
                 campaigns: path('$.data.campaigns', ['children.cards.<-records'], 'The campaigns') },

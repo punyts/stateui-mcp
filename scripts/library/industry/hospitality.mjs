@@ -2,7 +2,7 @@
 // guest stays and the charges on their folios, restaurant tables and menus, and reservations of rooms and tables.
 import { vertical, F, values, b, PARTY, PLACE, rules, ok, grid, section, terms, options, tableScreen, statusFlow,
     transitions, datesOrdered, str, path, money, currency, keep, unique, stampOn, stat, stats, cardGrid,
-    coded, codedTerm, board, calendar, timeline, miniTable } from './shared.mjs';
+    coded, codedTerm, board, calendar, timeline, miniTable, sumInto } from './shared.mjs';
 
 const { n, bundle } = vertical('hospitality');
 const room = n('room', 'room');
@@ -109,7 +109,7 @@ const room_ = bundle('room', {
                     actions: { component: 'toolbar', align: 'end', children: {
                         clean: { component: 'button', icon: 'circle-check', _title: 'Mark clean' } } } }),
                 tasks: section('Tasks', { table: miniTable('$.data.housekeepingTasks', { kind: 'Task', on: 'On',
-                    attendant: ['Attendant', { hideBelow: 'sm' }], done: ['Done', { align: 'end' }] }) },
+                    attendant: ['Attendant', { hideBelow: 'sm' }], done: ['Done', { align: 'end' }] }, { where: { room: 'r302' } }) },
                     { placement: { span: 2 } })
             } },
             params: { room: path('$.data.rooms.r302', ['children.about.children.terms.<-record'], 'The room shown') },
@@ -158,22 +158,33 @@ const stay_ = bundle('stay', {
                 kind: F.code(n('stay', 'charge-kind'), 'Kind', { required: true }),
                 description: F.str('Description', { required: true }),
                 quantity: F.num('Quantity', { default: 1 }), unitPrice: F.num('Unit price', { default: 0 }),
-                amount: F.num('Amount', { default: 0 }), tax: F.num('Tax', { default: 0 }) } }
+                amount: F.num('Amount', { default: 0 }), tax: F.num('Tax', { default: 0 }),
+                total: F.num('Total', { default: 0, description: 'Amount and tax, kept by the logic' }) } },
+        { name: n('stay', 'folio-summary'), summary: 'A stay joined with its room: guest, room, type, dates and folio balance',
+            purposes: ['guest folio summary', 'stays with their room type', 'balance of a guest in house'],
+            composes: { stay: { model: stay, dataset: n('stay', 'sample-stays') },
+                room: { model: room, dataset: n('room', 'sample-rooms'), join: 'stay.room' },
+                roomType: { model: roomType, dataset: n('room', 'sample-room-types'), join: 'room.roomType' } },
+            fields: { confirmation: { ...F.str('Confirmation'), from: 'stay.confirmation' },
+                guestName: { ...F.str('Guest'), from: 'stay.guestName' }, roomNumber: { ...F.str('Room'), from: 'room.number' },
+                roomType: { ...F.str('Room type'), from: 'roomType.name' }, arrival: { ...F.date('Arrival'), from: 'stay.arrival' },
+                departure: { ...F.date('Departure'), from: 'stay.departure' }, status: { ...F.str('Status'), from: 'stay.status' },
+                balance: { ...F.num('Balance'), from: 'stay.balance' } } }
     ],
     lenses: [{ name: n('stay', 'charge-to-invoice-item'),
         summary: 'A folio charge as an invoice line: what was charged, how many and for how much', from: folioCharge,
         to: b('invoice', 'invoice-item'),
         operations: { source: { op: 'add', field: 'source', default: 'folioCharge' },
             dropStay: { op: 'remove', field: 'stay' }, dropPosted: { op: 'remove', field: 'postedOn' },
-            dropKind: { op: 'remove', field: 'kind' } } }],
+            dropKind: { op: 'remove', field: 'kind' }, dropTotal: { op: 'remove', field: 'total' } } }],
     data: [
         { binding: 'stays', dataset: n('stay', 'sample-stays'), model: stay, records: {
             hx4410: { confirmation: 'HX-4410', guestName: 'Maya Lindqvist', room: 'r301', roomNumber: '301',
                 arrival: '2026-12-02', departure: '2026-12-06', guests: 2, status: 'inHouse',
-                checkedInAt: '2026-12-02T15:20:00Z', balance: 731.4, currency: 'usd' },
+                checkedInAt: '2026-12-02T15:20:00Z', balance: 722.6, currency: 'usd' },
             hx4402: { confirmation: 'HX-4402', guestName: 'Omar Haddad', room: 'r302', roomNumber: '302',
                 arrival: '2026-12-01', departure: '2026-12-04', guests: 3, status: 'inHouse',
-                checkedInAt: '2026-12-01T17:05:00Z', balance: 842, currency: 'usd' },
+                checkedInAt: '2026-12-01T17:05:00Z', balance: 98, currency: 'usd' },
             hx4421: { confirmation: 'HX-4421', guestName: 'Grace Kim', room: 'r401', roomNumber: '401',
                 arrival: '2026-12-04', departure: '2026-12-07', guests: 2, status: 'expected', currency: 'usd' },
             hx4388: { confirmation: 'HX-4388', guestName: 'Lukas Weber', room: 'r303', roomNumber: '303',
@@ -182,15 +193,15 @@ const stay_ = bundle('stay', {
         } },
         { binding: 'folioCharges', dataset: n('stay', 'sample-folio-charges'), model: folioCharge, records: {
             fc1: { stay: 'hx4410', postedOn: '2026-12-02', kind: 'room', description: 'Room night, King room', quantity: 1,
-                unitPrice: 229, amount: 229, tax: 33.2 },
+                unitPrice: 229, amount: 229, tax: 33.2, total: 262.2 },
             fc2: { stay: 'hx4410', postedOn: '2026-12-03', kind: 'room', description: 'Room night, King room', quantity: 1,
-                unitPrice: 229, amount: 229, tax: 33.2 },
+                unitPrice: 229, amount: 229, tax: 33.2, total: 262.2 },
             fc3: { stay: 'hx4410', postedOn: '2026-12-03', kind: 'food', description: 'Dinner, Harbor Grill', quantity: 1,
-                unitPrice: 164, amount: 164, tax: 14.6 },
+                unitPrice: 164, amount: 164, tax: 14.6, total: 178.6 },
             fc4: { stay: 'hx4410', postedOn: '2026-12-03', kind: 'minibar', description: 'Sparkling water', quantity: 3,
-                unitPrice: 6, amount: 18, tax: 1.6 },
+                unitPrice: 6, amount: 18, tax: 1.6, total: 19.6 },
             fc5: { stay: 'hx4402', postedOn: '2026-12-02', kind: 'parking', description: 'Valet parking', quantity: 2,
-                unitPrice: 45, amount: 90, tax: 8 }
+                unitPrice: 45, amount: 90, tax: 8, total: 98 }
         } }
     ],
     logic: [{ name: n('stay', 'logic'), needs: { stays: { model: stay }, folioCharges: { model: folioCharge } },
@@ -201,10 +212,21 @@ const stay_ = bundle('stay', {
         ...datesOrdered('stays', 'arrival', 'departure'),
         ...keep('folioCharges', 'amount', 'round(coalesce($.data.folioCharges.{id}.quantity, 0) * '
             + 'coalesce($.data.folioCharges.{id}.unitPrice, 0), 2)', ['quantity', 'unitPrice']),
+        ...keep('folioCharges', 'total', 'round(coalesce($.data.folioCharges.{id}.amount, 0) + '
+            + 'coalesce($.data.folioCharges.{id}.tax, 0), 2)', ['amount', 'tax']),
+        ...sumInto('stays', 'balance', 'folioCharges', 'total', 'stay'),
         settledBeforeCheckout: { when: { path: '$.data.stays.{id}.status', is: 'checkedOut',
             if: '$.data.stays.{id}.balance > 0' },
             do: [{ command: 'reject', reason: 'stays: settle the folio before check-out' }] }
     }) }],
+    components: [{ name: n('stay', 'guest-folio-card'), summary: 'A guest in house on a card: room, dates and folio balance',
+        category: 'content', purposes: ['guest folio card', 'guest at the front desk', 'room and balance of a guest'],
+        tree: { component: 'card', _title: 'Maya Lindqvist', _subtitle: 'Room 301, King room', children: {
+            dates: { component: 'text', muted: true, _text: '2 to 6 December 2026, 2 guests' },
+            balance: stat('Folio balance', 722.6, { format: 'currency', currency: 'USD' }) } },
+        exposes: [{ path: '_title', description: 'The guest' }, { path: '_subtitle', description: 'The room and its type' },
+            { path: 'children.dates._text', description: 'The dates and guests of the stay' },
+            { path: 'children.balance.value', description: 'The folio balance' }] }],
     patterns: [
         { name: n('stay', 'stay-list'), summary: 'Every stay with its guest, room, dates and status',
             purposes: ['list of stays', 'arrivals today', 'guests in house'],
@@ -225,7 +247,7 @@ const stay_ = bundle('stay', {
                 charges: section('Folio', { table: miniTable('$.data.folioCharges', { description: 'Charge',
                     postedOn: ['Posted', { hideBelow: 'sm' }], kind: ['Kind', { options: options(CHARGE_KIND),
                         hideBelow: 'sm' }],
-                    amount: ['Amount', { format: 'currency', currency: 'USD', align: 'end' }] }) },
+                    total: ['Total', { format: 'currency', currency: 'USD', align: 'end' }] }, { where: { stay: 'hx4410' } }) },
                     { placement: { span: 2 } })
             } },
             params: { stay: path('$.data.stays.hx4410', ['children.stay.children.terms.<-record'], 'The stay shown'),

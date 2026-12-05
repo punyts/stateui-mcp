@@ -3,7 +3,7 @@
 // the good-run lists made from them. Builds on the science scope's instruments; a detector reads as an instrument.
 import { vertical, s, F, values, rules, grid, section, terms, tableScreen, statusFlow, transitions, datesOrdered, str,
     path, unique, stampOn, notAbove, percent, stat, stats, cardGrid, coded, codedTerm, chart, board, miniTable,
-    timeline } from './shared.mjs';
+    timeline, sumInto } from './shared.mjs';
 
 const { n, bundle } = vertical('physics');
 const run = n('run', 'run');
@@ -36,7 +36,9 @@ const run_ = bundle('run', {
             purposes: ['run periods of a year', 'group runs by period', 'data-taking campaigns'],
             fields: { name: F.str('Name', { required: true }), startsOn: F.date('Starts', { required: true }),
                 endsOn: F.date('Ends'), conditions: F.str('Conditions'),
-                runs: F.int('Runs', { default: 0, validators: { range: { min: 0 } } }) } }
+                runs: F.int('Runs', { default: 0, validators: { range: { min: 0 } } }),
+                eventsRecorded: F.int('Events recorded', { default: 0,
+                    description: 'The sum of the events its runs recorded, kept by the logic' }) } }
     ],
     data: [
         { binding: 'runs', dataset: n('run', 'sample-runs'), model: run, records: {
@@ -58,13 +60,15 @@ const run_ = bundle('run', {
         } },
         { binding: 'runPeriods', dataset: n('run', 'sample-run-periods'), model: runPeriod, records: {
             p26c: { name: '2026 C', startsOn: '2026-09-01', endsOn: '2026-10-31', conditions: 'pp at 6.8 TeV', runs: 214 },
-            p26d: { name: '2026 D', startsOn: '2026-11-01', conditions: 'pp at 6.8 TeV, new trigger menu', runs: 5 }
+            p26d: { name: '2026 D', startsOn: '2026-11-01', conditions: 'pp at 6.8 TeV, new trigger menu', runs: 5,
+                eventsRecorded: 129530000 }
         } }
     ],
     logic: [{ name: n('run', 'logic'), needs: { runs: { model: run }, runPeriods: { model: runPeriod } }, units: rules({
         runFlow: statusFlow('runs', transitions(['configuring', 'running', 'ended'],
             { configuring: ['aborted'], running: ['aborted'] })),
         numberUnique: unique('runs', 'number', 'runs: the run number is taken'),
+        ...sumInto('runPeriods', 'eventsRecorded', 'runs', 'eventsRecorded', 'period'),
         ...datesOrdered('runs', 'start', 'end'),
         ...datesOrdered('runPeriods', 'startsOn', 'endsOn')
     }) }],
@@ -96,7 +100,8 @@ const run_ = bundle('run', {
                         peakLuminosity: ['Peak luminosity (10³⁴ cm⁻²s⁻¹)', { format: 'number' }],
                         integratedLuminosity: ['Delivered (pb⁻¹)', { format: 'number' }] }),
                     flags: miniTable('$.data.dqFlags', { subsystemName: 'Subsystem', flag: 'Flag',
-                        comment: ['Comment', { hideBelow: 'sm' }] }) }, { placement: { span: 2 } })
+                        comment: ['Comment', { hideBelow: 'sm' }] }, { where: { run: 'run412305' } }) },
+                { placement: { span: 2 } })
             } },
             params: { title: str('Run 412305', ['_title'], 'The heading'),
                 run: path('$.data.runs.run412305', ['children.about.children.terms.<-record'], 'The run shown'),
@@ -234,7 +239,23 @@ const beam_ = bundle('beam', {
         { name: n('beam', 'log-entry'), summary: 'An entry of the beam log: injection, stable beams, a dump or a note',
             purposes: ['beam log', 'when were stable beams declared', 'beam dumps and faults'],
             fields: { at: F.dt('At', { required: true }), kind: F.code(n('beam', 'log-kind'), 'Kind', { default: 'note' }),
-                text: F.str('Entry', { required: true }), run: F.ref(run, 'Run'), by: F.str('By') } }
+                text: F.str('Entry', { required: true }), run: F.ref(run, 'Run'), by: F.str('By') } },
+        { name: n('beam', 'run-conditions'),
+            summary: 'A run joined with its beam condition and period: times, events, energy and luminosity of the run',
+            purposes: ['runs with their beam conditions', 'luminosity and events per run', 'run summary for analysis'],
+            composes: { beam: { model: n('beam', 'beam-condition'), dataset: n('beam', 'sample-beam-conditions') },
+                run: { model: run, dataset: n('run', 'sample-runs'), join: 'beam.run' },
+                period: { model: runPeriod, dataset: n('run', 'sample-run-periods'), join: 'run.period' } },
+            fields: { runNumber: { ...F.str('Run'), from: 'run.number' }, periodName: { ...F.str('Period'), from: 'period.name' },
+                runType: { ...F.code(n('run', 'run-type'), 'Type'), from: 'run.runType' },
+                status: { ...F.code(n('run', 'run-status'), 'Status'), from: 'run.status' },
+                start: { ...F.dt('Start'), from: 'run.start' }, end: { ...F.dt('End'), from: 'run.end' },
+                eventsRecorded: { ...F.int('Events'), from: 'run.eventsRecorded' },
+                particle: { ...F.code(n('beam', 'particle'), 'Particle'), from: 'beam.particle' },
+                energyGeV: { ...F.num('Energy per beam (GeV)'), from: 'beam.energyGeV' },
+                peakLuminosity: { ...F.num('Peak luminosity (10³⁴ cm⁻²s⁻¹)'), from: 'beam.peakLuminosity' },
+                integratedLuminosity: { ...F.num('Delivered (pb⁻¹)'), from: 'beam.integratedLuminosity' },
+                recordedLuminosity: { ...F.num('Recorded (pb⁻¹)'), from: 'beam.recordedLuminosity' } } }
     ],
     data: [
         { binding: 'beamConditions', dataset: n('beam', 'sample-beam-conditions'), model: n('beam', 'beam-condition'),

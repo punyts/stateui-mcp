@@ -4,7 +4,7 @@
 // standard definitions (ideas). A respondent's identity and contact details and free-text answers are sensitive.
 import { vertical, s, F, values, PARTY, rules, ok, grid, section, terms, options, tableScreen, statusFlow, transitions,
     datesOrdered, str, path, keep, unique, stampOn, notAbove, percent, stat, stats, coded, codedTerm, chart, board,
-    calendar, miniTable } from './shared.mjs';
+    calendar, miniTable, sumInto } from './shared.mjs';
 
 const { n, bundle } = vertical('social');
 const socialSurvey = n('social-survey', 'survey');
@@ -41,7 +41,8 @@ const socialSurvey_ = bundle('socialSurvey', {
                 plannedWaves: F.int('Planned waves', { validators: { range: { min: 1 } } }),
                 investigation: F.ref(s('investigation', 'investigation'), 'Investigation'), lead: F.str('Lead'),
                 status: F.code(n('social-survey', 'survey-status'), 'Status', { default: 'design' }),
-                startDate: F.date('Start') } },
+                startDate: F.date('Start'), completes: F.int('Completes, all waves', { default: 0,
+                    description: 'The sum of its waves’ completes, kept by the logic' }) } },
         { name: wave, summary: 'A wave of a survey: its field dates, cases issued, completes and response rate',
             purposes: ['survey waves', 'fieldwork dates', 'response rate by wave', 'completes per wave'],
             fields: { survey: F.ref(socialSurvey, 'Survey', { required: true }), label: F.str('Wave', { required: true }),
@@ -55,7 +56,7 @@ const socialSurvey_ = bundle('socialSurvey', {
         { binding: 'socialSurveys', dataset: n('social-survey', 'sample-surveys'), model: socialSurvey, records: {
             commLife: { title: 'Community Life Panel', population: 'Adults 16 and over living in the city region',
                 sampleFrame: 'Postcode address file', mode: 'mixed', plannedWaves: 4, lead: 'Dr. Priya Natarajan',
-                status: 'fielding', startDate: '2025-05-01' },
+                status: 'fielding', startDate: '2025-05-01', completes: 6230 },
             youthVoice: { title: 'Youth Voice Survey', population: 'Pupils aged 11 to 18 in partner schools',
                 sampleFrame: 'School rolls', mode: 'online', plannedWaves: 2, lead: 'Dr. Owen Hale', status: 'closed',
                 startDate: '2025-02-03' },
@@ -82,6 +83,7 @@ const socialSurvey_ = bundle('socialSurvey', {
         ...keep('surveyWaves', 'responseRate',
             'round($.data.surveyWaves.{id}.completes / $.data.surveyWaves.{id}.issued * 100, 1)', ['completes', 'issued'],
             '$.data.surveyWaves.{id}.issued > 0'),
+        ...sumInto('socialSurveys', 'completes', 'surveyWaves', 'completes', 'survey'),
         completesNotAboveIssued: notAbove('surveyWaves', 'completes', 'issued',
             'surveyWaves: completes are not more than the cases issued')
     }) }],
@@ -97,11 +99,12 @@ const socialSurvey_ = bundle('socialSurvey', {
             tree: { component: 'panel', '<-_title': '$.data.socialSurveys.commLife.title', layout: grid(3), children: {
                 about: section('Survey', { terms: terms('$.data.socialSurveys.commLife', { population: 'Population',
                     sampleFrame: 'Sample frame', mode: codedTerm('Mode', MODE), plannedWaves: 'Planned waves',
-                    lead: 'Lead', status: codedTerm('Status', SURVEY_STATUS), startDate: 'Start' }) }),
+                    lead: 'Lead', status: codedTerm('Status', SURVEY_STATUS), startDate: 'Start',
+                    completes: ['Completes, all waves', { format: 'number' }] }) }),
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'waves', children: {
                     waves: miniTable('$.data.surveyWaves', { label: 'Wave', fieldStart: 'Opens', fieldEnd: 'Closes',
                         completes: ['Completes', { align: 'end' }], responseRate: ['Rate %', { align: 'end' }] },
-                    { placement: { _tab: 'Waves' } })
+                    { where: { survey: 'commLife' }, placement: { _tab: 'Waves' } })
                 } }
             } },
             params: { survey: path('$.data.socialSurveys.commLife', ['children.about.children.terms.<-record'],
@@ -207,6 +210,16 @@ const questionnaire_ = bundle('questionnaire', {
         approvedOn: stampOn('questionnaires', 'approved', 'approvedOn'),
         variableUnique: unique('questions', 'variable', 'questions: a question with that variable name exists')
     }) }],
+    components: [{ name: n('questionnaire', 'question-card'),
+        summary: 'A survey question on a card: its wording and variable name, with its type and whether it is required',
+        category: 'content', purposes: ['survey question card', 'question wording at a glance', 'questionnaire item preview'],
+        tree: { component: 'card', padding: 'sm', _title: 'How much do you trust the people in your neighbourhood?',
+            _subtitle: 'trustNeighbours', children: {
+                terms: { component: 'descriptionList', columns: 2, items: {
+                    type: { _term: 'Type', field: 'type', options: options(QUESTION_TYPE) },
+                    required: { _term: 'Required', field: 'required' } } } } },
+        exposes: [{ path: '_title', description: 'The wording' }, { path: '_subtitle', description: 'The variable name' },
+            { path: 'children.terms.record', description: 'The question the terms read' }] }],
     patterns: [
         { name: n('questionnaire', 'question-list'), summary: 'The questions of a questionnaire in order with their type',
             purposes: ['question list', 'questionnaire contents', 'variables and wording'],
@@ -218,7 +231,9 @@ const questionnaire_ = bundle('questionnaire', {
             purposes: ['questionnaire builder', 'write survey questions', 'add a question to a questionnaire'],
             tree: { component: 'panel', _title: 'Builder', layout: grid(3), children: {
                 questions: section('Questions', { list: { component: 'list', divided: true, '<-items': '$.data.questions',
-                    row: { component: 'text', '<-_text': '$row.text' } } }, { placement: { span: 2 } }),
+                    row: { component: n('questionnaire', 'question-card'), '<-_title': '$row.text',
+                        '<-_subtitle': '$row.variable', children: { terms: { '<-record': '$row' } } } } },
+                { placement: { span: 2 } }),
                 add: section('New question', { form: { component: 'form', children: {
                     variable: { component: 'textField', _label: 'Variable', required: true },
                     text: { component: 'textField', _label: 'Wording', required: true },
@@ -237,7 +252,7 @@ const questionnaire_ = bundle('questionnaire', {
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'questions', children: {
                     questions: miniTable('$.data.questions', { variable: 'Variable', text: 'Wording',
                         type: ['Type', { options: options(QUESTION_TYPE), hideBelow: 'sm' }] },
-                    { placement: { _tab: 'Questions' } }),
+                    { where: { questionnaire: 'clW4' }, placement: { _tab: 'Questions' } }),
                     options: miniTable('$.data.responseOptions', { variable: 'Variable', label: 'Label',
                         value: ['Value', { align: 'end' }] }, { placement: { _tab: 'Options' } })
                 } }
@@ -279,7 +294,21 @@ const respondent_ = bundle('respondent', {
             fields: { respondent: F.ref(respondent, 'Respondent', { required: true }), respondentCode: F.str('Respondent id'),
                 question: F.ref(question, 'Question', { required: true }), variable: F.str('Variable'),
                 option: F.ref(n('questionnaire', 'response-option'), 'Option'), value: F.num('Value'),
-                text: F.str('Answer in words', sensitive(FREE_TEXT)), answeredAt: F.dt('Answered') } }
+                text: F.str('Answer in words', sensitive(FREE_TEXT)), answeredAt: F.dt('Answered') } },
+        { name: n('respondent', 'response-summary'),
+            summary: 'A response joined with its question, option and respondent: the wording and the answer chosen, no free text',
+            purposes: ['answers with their question', 'responses by question wording', 'what each respondent chose'],
+            composes: { response: { model: response, dataset: n('respondent', 'sample-responses') },
+                question: { model: question, dataset: n('questionnaire', 'sample-questions'), join: 'response.question' },
+                option: { model: n('questionnaire', 'response-option'), dataset: n('questionnaire', 'sample-response-options'),
+                    join: 'response.option' },
+                respondent: { model: respondent, dataset: n('respondent', 'sample-respondents'), join: 'response.respondent' } },
+            fields: { respondentCode: { ...F.str('Respondent id'), from: 'respondent.respondentCode' },
+                variable: { ...F.str('Variable'), from: 'question.variable' },
+                wording: { ...F.str('Question'), from: 'question.text' },
+                questionType: { ...F.code(n('questionnaire', 'question-type'), 'Type'), from: 'question.type' },
+                optionLabel: { ...F.str('Answer'), from: 'option.label' }, value: { ...F.num('Value'), from: 'response.value' },
+                answeredAt: { ...F.dt('Answered'), from: 'response.answeredAt' } } }
     ],
     lenses: [{ name: n('respondent', 'respondent-to-party'),
         summary: 'A respondent as a party known only by its pseudonymous id, with no personal values',
@@ -337,7 +366,8 @@ const respondent_ = bundle('respondent', {
                     ageBand: codedTerm('Age band', AGE_BAND), gender: codedTerm('Gender', GENDER), region: 'Region',
                     weight: 'Weight', status: codedTerm('Status', RESPONDENT_STATUS), completedOn: 'Completed' }) }),
                 answers: section('Answers', { table: miniTable('$.data.surveyResponses', { variable: 'Question',
-                    value: ['Value', { align: 'end' }], answeredAt: ['Answered', { hideBelow: 'sm' }] }) },
+                    value: ['Value', { align: 'end' }], answeredAt: ['Answered', { hideBelow: 'sm' }] },
+                    { where: { respondent: 'r10442' } }) },
                 { placement: { span: 2 } })
             } },
             params: { respondent: path('$.data.respondents.r10442', ['children.about.children.terms.<-record'],

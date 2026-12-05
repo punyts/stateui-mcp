@@ -73,7 +73,18 @@ const party_ = bundle('party', {
             fields: { accountManager: F.str('Account manager'),
                 creditLimit: F.num('Credit limit', { validators: { range: { min: 0 } } }),
                 currency: F.code(u('quantity', 'currency'), 'Currency'),
-                taxRegion: F.code(u('contact-mechanism', 'country'), 'Tax region') } }
+                taxRegion: F.code(u('contact-mechanism', 'country'), 'Tax region') } },
+        { name: n('party', 'party-with-parent'),
+            summary: 'A party joined with the organization it is part of: a person with their organization, a unit with its company',
+            purposes: ['people with their organization', 'which company a contact works for', 'units of an organization'],
+            composes: { party: { model: party, dataset: n('party', 'sample-parties') },
+                organization: { model: party, dataset: n('party', 'sample-parties'), join: 'party.parent' } },
+            fields: { name: F.str('Name', { from: 'party.displayName' }),
+                kind: F.str('Kind', { expression: "coalesce($.party.subtype, 'party')" }),
+                jobTitle: F.str('Job title', { from: 'party.jobTitle' }),
+                organization: F.str('Organization', { from: 'organization.displayName' }),
+                headline: F.str('Headline', { expression: "$.organization ? coalesce($.party.jobTitle, 'Member') + ', ' "
+                    + "+ $.organization.displayName : coalesce($.party.jobTitle, $.party.legalName, $.party.displayName)" }) } }
     ],
     lenses: [{ name: n('party', 'person-to-account'),
         summary: 'A person as an identity account: the display name kept, the rest of the person dropped', from: party,
@@ -125,7 +136,15 @@ const party_ = bundle('party', {
             description: 'The name the avatar draws initials from' },
             { path: 'children.head.children.who.children.name._text', description: 'The name' },
             { path: 'children.head.children.who.children.job._text',
-                description: 'The job title and organization' }] }],
+                description: 'The job title and organization' }] },
+    { name: n('party', 'organization-card'),
+        summary: 'A card with an organization’s name, legal form and the organization it is part of', category: 'content',
+        purposes: ['show an organization on a card', 'company card in a directory', 'which group a unit belongs to'],
+        tree: { component: 'card', padding: 'sm', _title: 'Acme Sales', _subtitle: 'Part of Acme Corporation', children: {
+            form: { component: 'badge', variant: 'soft', _text: 'Company' } } },
+        exposes: [{ path: '_title', description: 'The organization’s name' },
+            { path: '_subtitle', description: 'The organization it is part of' },
+            { path: 'children.form._text', description: 'Its legal form' }] }],
     patterns: [
         { name: n('party', 'directory'), summary: 'Every person and organization with a search box, grouped by kind',
             purposes: ['directory of people and organizations', 'search contacts', 'list of customers and suppliers'],
@@ -198,7 +217,16 @@ const place_ = bundle('place', {
             placeType: F.code(n('place', 'place-type'), 'Kind', { required: true }), parent: F.ref(place, 'Inside'),
             lat: F.num('Latitude', { validators: { range: { min: -90, max: 90 } } }),
             lng: F.num('Longitude', { validators: { range: { min: -180, max: 180 } } }),
-            capacity: F.int('Capacity', { validators: { range: { min: 0 } } }), address: F.str('Address') } }],
+            capacity: F.int('Capacity', { validators: { range: { min: 0 } } }), address: F.str('Address') } },
+        { name: n('place', 'place-with-parent'),
+            summary: 'A place joined with the place it is inside: a room with its floor, a building with its site',
+            purposes: ['rooms with their floor', 'where a place is inside', 'places by building'],
+            composes: { place: { model: place, dataset: n('place', 'sample-places') },
+                inside: { model: place, dataset: n('place', 'sample-places'), join: 'place.parent' } },
+            fields: { name: F.str('Name', { from: 'place.name' }),
+                placeType: F.str('Kind', { from: 'place.placeType' }),
+                inside: F.str('Inside', { from: 'inside.name' }), capacity: F.int('Capacity', { from: 'place.capacity' }),
+                label: F.str('Label', { expression: "$.inside ? $.place.name + ', ' + $.inside.name : $.place.name" }) } }],
     data: [{ binding: 'places', dataset: n('place', 'sample-places'), model: place, records: {
         hq: { name: 'Head office', placeType: 'site', lat: 40.7484, lng: -73.9857,
             address: '350 Fifth Avenue, New York' },
@@ -214,6 +242,19 @@ const place_ = bundle('place', {
     logic: [{ name: n('place', 'logic'), needs: { places: { model: place } },
         units: rules({ notOwnParent: { when: { path: '$.data.places.{id}.parent', if: "$trigger === '{id}'" },
             do: [{ command: 'reject', reason: 'places: a place is not inside itself' }] } }) }],
+    components: [
+    { name: n('place', 'place-card'),
+        summary: 'A place on a card: its name, the place it is inside, its kind and how many it holds', category: 'content',
+        purposes: ['show a room on a card', 'place details at a glance', 'meeting room with capacity'],
+        tree: { component: 'card', padding: 'sm', _title: 'Room A', _subtitle: 'Second floor', children: {
+            facts: { component: 'toolbar', overflow: 'wrap', children: {
+                kind: { component: 'badge', variant: 'soft', _text: 'Room' },
+                capacity: { component: 'badge', variant: 'outline', _text: '8 people' } } } } },
+        exposes: [{ path: '_title', description: 'The place’s name' },
+            { path: '_subtitle', description: 'The place it is inside, or its address' },
+            { path: 'children.facts.children.kind._text', description: 'Its kind' },
+            { path: 'children.facts.children.capacity._text', description: 'How many people it holds' }] }
+    ],
     patterns: [
         { name: n('place', 'place-map'), summary: 'Places as pins on a map beside a list of them',
             purposes: ['show sites on a map', 'where our offices are', 'pick a place on a map'],
@@ -304,6 +345,19 @@ const event_ = bundle('event', {
     ],
     logic: [{ name: n('event', 'logic'), needs: { events: { model: n('event', 'event') } },
         units: rules({ eventFlow: statusFlow('events', eventStatus), ...datesOrdered('events', 'start', 'end') }) }],
+    components: [
+    { name: n('event', 'event-summary-card'),
+        summary: 'An event on a card: its title, when and where, its status and how many are going', category: 'content',
+        purposes: ['event summary card', 'next event at a glance', 'when and where an event is'],
+        tree: { component: 'card', padding: 'sm', _title: 'Launch party', _subtitle: '10 December, 18:00 to 21:00, Roof',
+            children: { facts: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 2, gap: 'sm' },
+                children: { status: { component: 'badge', variant: 'soft', tone: 'success', _text: 'Confirmed' },
+                    going: { component: 'stat', size: 'sm', _label: 'Going', value: 1 } } } } },
+        exposes: [{ path: '_title', description: 'The event’s title' },
+            { path: '_subtitle', description: 'When and where it is' },
+            { path: 'children.facts.children.status._text', description: 'Its status' },
+            { path: 'children.facts.children.going.value', description: 'How many said they are going' }] }
+    ],
     patterns: [
         { name: n('event', 'event-calendar'), summary: 'Events on a month calendar',
             purposes: ['see events by month', 'calendar of meetings', 'when is the next event'],
@@ -345,7 +399,7 @@ const event_ = bundle('event', {
                         options: options({ going: 'Going', maybe: 'Maybe', declined: 'No' }) }
                 } },
                 guests: section('Guests',
-                    { list: { component: 'table', '<-items': '$.data.participations',
+                    { list: { component: 'table', '<-items': '$.data.participations', where: { from: 'e3' },
                         columns: columns({ name: 'Name', rsvp: 'Answer' }) } })
             } },
             params: { title: str('Invitation', ['_title'], 'The heading'),
@@ -384,7 +438,17 @@ const document_ = bundle('document', {
             purposes: ['outline of a document', 'chapters and sections'],
             fields: { document: F.ref(n('document', 'document'), 'Document', { required: true }),
                 title: F.str('Title', { required: true }), parent: F.ref(n('document', 'section'), 'Inside'),
-                text: F.str('Text') } }
+                text: F.str('Text') } },
+        { name: n('document', 'section-with-document'),
+            summary: 'A section joined with its document: the document’s title, status and version beside the section',
+            purposes: ['sections with their document', 'which document a section is in', 'sections of documents in review'],
+            composes: { section: { model: n('document', 'section'), dataset: n('document', 'sample-sections') },
+                document: { model: n('document', 'document'), dataset: n('document', 'sample-documents'),
+                    join: 'section.document' } },
+            fields: { title: F.str('Section', { from: 'section.title' }),
+                documentTitle: F.str('Document', { from: 'document.title' }),
+                status: F.code(n('document', 'document-status'), 'Status', { from: 'document.status' }),
+                version: F.int('Version', { from: 'document.version' }) } }
     ],
     data: [
         { binding: 'documents', dataset: n('document', 'sample-documents'), model: n('document', 'document'), records: {
@@ -405,6 +469,24 @@ const document_ = bundle('document', {
     ],
     logic: [{ name: n('document', 'logic'), needs: { documents: { model: n('document', 'document') } },
         units: rules({ documentFlow: statusFlow('documents', docFlow) }) }],
+    components: [
+    { name: n('document', 'document-card'),
+        summary: 'A document on a card: its title, kind, status, version and when it was last changed', category: 'content',
+        purposes: ['document card in a library', 'status and version of a document', 'a policy at a glance'],
+        tree: { component: 'card', padding: 'sm', _title: 'Travel policy', _subtitle: 'Updated 25 November 2026',
+            children: { badges: { component: 'toolbar', overflow: 'wrap', children: {
+                kind: { component: 'badge', variant: 'outline', _text: 'Policy' },
+                status: { component: 'badge', variant: 'soft', tone: 'warning', _text: 'In review' },
+                version: { component: 'badge', variant: 'outline', _text: 'Version 4' } } },
+                summary: { component: 'text', muted: true, truncate: 2,
+                    _text: 'How we book, pay for and report travel, with the new limits.' } } },
+        exposes: [{ path: '_title', description: 'The document’s title' },
+            { path: '_subtitle', description: 'When it was last changed' },
+            { path: 'children.badges.children.kind._text', description: 'Its kind' },
+            { path: 'children.badges.children.status._text', description: 'Its status' },
+            { path: 'children.badges.children.version._text', description: 'Its version' },
+            { path: 'children.summary._text', description: 'Its summary' }] }
+    ],
     patterns: [
         { name: n('document', 'editor'), summary: 'Write a document: its title and its body in a rich-text editor',
             purposes: ['write a document', 'edit a policy', 'rich text editor with a title'],
@@ -740,7 +822,7 @@ const communication_ = bundle('communication', {
         { name: n('communication', 'thread-view'), summary: 'The messages of one conversation as cards, oldest first',
             purposes: ['read a conversation', 'email thread', 'history with a customer'],
             tree: { component: 'panel', _title: 'Renewal terms',
-                children: { messages: { component: 'recordGrid', '<-records': '$.data.messages',
+                children: { messages: { component: 'recordGrid', '<-records': '$.data.messages', where: { thread: 't1' },
                     row: { component: 'card', '<-_title': '$row.from', '<-_subtitle': '$row.channel',
                         children: { body: { component: 'text', '<-_text': '$row.body' } } } } } },
             params: { title: str('Renewal terms', ['_title'], 'The subject'),
@@ -849,12 +931,13 @@ const agreement_ = bundle('agreement', {
         { name: n('agreement', 'term-table'), summary: 'The terms of an agreement, edited in place',
             purposes: ['terms of a contract', 'edit price and notice terms', 'contract clauses as a table'],
             ...tableScreen({ id: 'termTable', title: 'Terms', records: '$.data.terms', add: 'Add term', filter: false,
+                extra: { where: { agreement: 'a1' } },
                 cols: { termType: 'Term', value: ['Value', 'value', { edit: 'text' }],
                     note: ['Note', 'note', { edit: 'text' }] } }) },
         { name: n('agreement', 'signature-panel'), summary: 'Who signs an agreement, in which role, and who has signed',
             purposes: ['collect signatures', 'who still has to sign', 'signatories of a contract'],
             tree: { component: 'panel', _title: 'Signatures',
-                children: { cards: { component: 'recordGrid', '<-records': '$.data.signatories',
+                children: { cards: { component: 'recordGrid', '<-records': '$.data.signatories', where: { from: 'a1' },
                     theme: { recordgrid: { itemmin: 'calc({size.control.md} * 9)' } },
                     row: { component: 'card', '<-_title': '$row.name', '<-_subtitle': '$row.role',
                         children: { terms: terms('$row', { signedOn: 'Signed on' }) } } } } },

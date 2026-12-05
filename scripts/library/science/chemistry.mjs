@@ -94,7 +94,8 @@ const compound_ = bundle('compound', {
                     inchiKey: 'InChIKey', smiles: 'SMILES', compoundClass: codedTerm('Class', COMPOUND_CLASS) }) }),
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'names', children: {
                     names: miniTable('$.data.compoundSynonyms', { name: 'Name', kind: ['Kind', { options: options(SYNONYM_KIND) }],
-                        language: ['Language', { hideBelow: 'sm' }] }, { placement: { _tab: 'Names' } }),
+                        language: ['Language', { hideBelow: 'sm' }] },
+                        { where: { compound: 'benzaldehyde' }, placement: { _tab: 'Names' } }),
                     hazards: { component: 'panel', placement: { _tab: 'Hazards' }, children: {
                         alert: { component: 'alert', tone: 'warning', _text: 'Harmful if swallowed.' },
                         main: terms('$.data.compounds.benzaldehyde', { mainHazard: codedTerm('Main hazard', HAZARD) }) } }
@@ -210,7 +211,7 @@ const reaction_ = bundle('reaction', {
                     yieldPercent: ['Yield', { format: 'percent' }] }) }),
                 components: section('Components', { table: miniTable('$.data.reactionComponents', { name: 'Substance',
                     role: ['Role', { options: options(ROLE) }], millimoles: ['mmol', { align: 'end' }],
-                    equivalents: ['Equiv.', { align: 'end', hideBelow: 'sm' }] }, { groupBy: 'role' }) },
+                    equivalents: ['Equiv.', { align: 'end', hideBelow: 'sm' }] }, { groupBy: 'role', where: { reaction: 'rx101' } }) },
                 { placement: { span: 2 } })
             } },
             params: { reaction: path('$.data.reactions.rx101', ['children.about.children.terms.<-record'],
@@ -296,7 +297,8 @@ const spectrum_ = bundle('spectrum', {
                 chart: chart('bar', '$.data.peaks', 'position', { intensity: 'Intensity' },
                     { _title: 'Peaks (ppm)', xFormat: 'number', sortBy: 'position', sortDir: 'desc', legend: 'none' }),
                 table: miniTable('$.data.peaks', { position: ['δ (ppm)', { align: 'end' }], multiplicity: 'Mult.',
-                    integration: ['Integration', { align: 'end' }], assignment: ['Assignment', { hideBelow: 'sm' }] })
+                    integration: ['Integration', { align: 'end' }], assignment: ['Assignment', { hideBelow: 'sm' }] },
+                    { where: { spectrum: 'hnmr' } })
             } },
             params: { title: str('Benzyl alcohol, 1H NMR', ['_title'], 'The heading'),
                 peaks: path('$.data.peaks', ['children.chart.<-records', 'children.table.<-items'], 'The peaks') },
@@ -309,7 +311,8 @@ const spectrum_ = bundle('spectrum', {
                     frequencyMHz: ['Frequency (MHz)', { format: 'number' }], operator: 'Operator',
                     acquiredAt: 'Acquired', status: codedTerm('Status', SPECTRUM_STATUS) }) }),
                 peaks: section('Peaks', { table: miniTable('$.data.peaks', { position: ['Position', { align: 'end' }],
-                    intensity: ['Intensity', { align: 'end' }], assignment: 'Assignment' }) }, { placement: { span: 2 } })
+                    intensity: ['Intensity', { align: 'end' }], assignment: 'Assignment' }, { where: { spectrum: 'hnmr' } }) },
+                { placement: { span: 2 } })
             } },
             params: { spectrum: path('$.data.spectra.hnmr', ['children.about.children.terms.<-record'], 'The spectrum') },
             slots: {} }
@@ -348,7 +351,24 @@ const chemicalInventory_ = bundle('chemicalInventory', {
                 room: F.str('Room'), place: F.ref(PLACE, 'Place'),
                 capacity: F.int('Capacity', { validators: { range: { min: 0 } } }),
                 containers: F.int('Containers', { default: 0, validators: { range: { min: 0 } } }),
-                ventilated: F.bool('Ventilated', { default: false }) } }
+                ventilated: F.bool('Ventilated', { default: false }) } },
+        { name: n('chemical-inventory', 'container-summary'),
+            summary: 'A container joined with its compound and cabinet: formula, CAS number, hazard and where it is kept',
+            purposes: ['containers with their compound', 'hazard and cabinet of each container',
+                'chemical inventory with formulas'],
+            composes: { container: { model: container, dataset: n('chemical-inventory', 'sample-containers') },
+                compound: { model: compound, dataset: n('compound', 'sample-compounds'), join: 'container.compound' },
+                cabinet: { model: cabinet, dataset: n('chemical-inventory', 'sample-cabinets'), join: 'container.cabinet' } },
+            fields: { barcode: { ...F.str('Barcode'), from: 'container.barcode' }, name: { ...F.str('Name'), from: 'container.name' },
+                compoundName: { ...F.str('Compound'), from: 'compound.name' },
+                formula: { ...F.str('Formula'), from: 'compound.formula' },
+                casNumber: { ...F.str('CAS number'), from: 'compound.casNumber' },
+                hazard: { ...F.code(hazardClass, 'Hazard class'), from: 'container.hazard' },
+                mainHazard: { ...F.code(hazardClass, 'Compound’s main hazard'), from: 'compound.mainHazard' },
+                cabinetName: { ...F.str('Cabinet'), from: 'cabinet.name' },
+                cabinetHazard: { ...F.code(hazardClass, 'Cabinet hazard class'), from: 'cabinet.hazard' },
+                expiresOn: { ...F.date('Expires'), from: 'container.expiresOn' },
+                status: { ...F.code(n('chemical-inventory', 'container-status'), 'Status'), from: 'container.status' } } }
     ],
     lenses: [{ name: n('chemical-inventory', 'container-to-lot'),
         summary: 'A chemical container as a material lot: its compound as the material, its amount, place and dates',
@@ -403,6 +423,18 @@ const chemicalInventory_ = bundle('chemicalInventory', {
         cabinetNotOverfull: notAbove('storageCabinets', 'containers', 'capacity',
             'storageCabinets: more containers than the cabinet holds')
     }) }],
+    components: [{ name: n('chemical-inventory', 'container-label'),
+        summary: 'A chemical container’s label: name, formula, barcode and its hazard class as a warning badge',
+        category: 'content', purposes: ['chemical container label', 'hazard of a bottle at a glance',
+            'print a label for a container'],
+        tree: { component: 'card', _title: 'Ethanol, absolute', _subtitle: 'C2H6O', children: {
+            hazard: { component: 'badge', variant: 'soft', tone: 'warning', _text: 'Flammable' },
+            terms: { component: 'descriptionList', items: { barcode: { _term: 'Barcode', field: 'barcode' },
+                lotNumber: { _term: 'Lot', field: 'lotNumber' }, location: { _term: 'Location', field: 'location' },
+                expiresOn: { _term: 'Expires', field: 'expiresOn', format: 'date' } } } } },
+        exposes: [{ path: '_title', description: 'The chemical name' }, { path: '_subtitle', description: 'The formula' },
+            { path: 'children.hazard._text', description: 'The hazard class, as text' },
+            { path: 'children.terms.record', description: 'The container the terms read' }] }],
     patterns: [
         { name: n('chemical-inventory', 'inventory-by-hazard'), summary: 'Every container grouped by its hazard class',
             purposes: ['chemical inventory by hazard', 'flammables we hold', 'containers per hazard class'],
@@ -432,6 +464,10 @@ const chemicalInventory_ = bundle('chemicalInventory', {
         { name: n('chemical-inventory', 'container-detail'), summary: 'One container: its chemical, amount, place and dates',
             purposes: ['container detail', 'scan a chemical barcode', 'where a bottle is and when it expires'],
             tree: { component: 'panel', '<-_title': '$.data.chemicalContainers.c0412.name', layout: grid(2), children: {
+                label: { component: n('chemical-inventory', 'container-label'), placement: { span: 2 },
+                    '<-_title': '$.data.chemicalContainers.c0412.name', '<-_subtitle': '$.data.compounds.ethanol.formula',
+                    children: { hazard: { _text: 'Flammable' },
+                        terms: { '<-record': '$.data.chemicalContainers.c0412' } } },
                 about: section('Container', { terms: terms('$.data.chemicalContainers.c0412', { barcode: 'Barcode',
                     kind: codedTerm('Kind', CONTAINER_KIND), lotNumber: 'Lot', supplier: 'Supplier',
                     hazard: codedTerm('Hazard class', HAZARD), status: codedTerm('Status', CONTAINER_STATUS) }) }),

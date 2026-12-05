@@ -3,7 +3,7 @@
 // and site inspections with the punch list they leave.
 import { vertical, F, values, b, u, PLACE, rules, grid, section, terms, options, tableScreen, statusFlow, transitions,
     datesOrdered, str, path, keep, unique, stampOn, money, currency, stat, stats, cardGrid, coded, codedTerm, chart,
-    board, calendar, stepper, map, miniTable, streamField } from './shared.mjs';
+    board, calendar, stepper, map, miniTable, streamField, sumInto } from './shared.mjs';
 
 const { n, bundle } = vertical('construction');
 const site = n('site', 'job-site');
@@ -107,7 +107,7 @@ const site_ = bundle('site', {
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'logs', children: {
                     logs: miniTable('$.data.dailyLogs', { date: 'Date', weather: 'Weather',
                         crewCount: ['Crew', { align: 'end' }], workDone: ['Work done', { hideBelow: 'sm' }] },
-                    { placement: { _tab: 'Daily logs' } })
+                    { where: { site: 'harbor' }, placement: { _tab: 'Daily logs' } })
                 } }
             } },
             params: { site: path('$.data.jobSites.harbor', ['children.about.children.terms.<-record'], 'The site shown') },
@@ -161,7 +161,16 @@ const bid_ = bundle('bid', {
             fields: { package: F.ref(bidPackage, 'Bid package', { required: true }),
                 division: F.code(DIVISION_SET, 'Division', { required: true }),
                 description: F.str('Description', { required: true }), quantity: F.num('Quantity', { default: 1 }),
-                unit: F.str('Unit'), unitPrice: money('Unit price', { default: 0 }), lineTotal: money('Total', { default: 0 }) } }
+                unit: F.str('Unit'), unitPrice: money('Unit price', { default: 0 }), lineTotal: money('Total', { default: 0 }) } },
+        { name: n('bid', 'bid-summary'), summary: 'A bid package joined with its site: the package, bidder, site, superintendent and total',
+            purposes: ['bid packages with their site', 'bids by job and superintendent', 'bid summary'],
+            composes: { package: { model: bidPackage, dataset: n('bid', 'sample-bid-packages') },
+                site: { model: site, dataset: n('site', 'sample-sites'), join: 'package.site' } },
+            fields: { number: { ...F.str('Number'), from: 'package.number' }, name: { ...F.str('Package'), from: 'package.name' },
+                bidder: { ...F.str('Bidder'), from: 'package.bidder' }, siteName: { ...F.str('Site'), from: 'site.name' },
+                superintendent: { ...F.str('Superintendent'), from: 'site.superintendent' },
+                dueOn: { ...F.date('Due'), from: 'package.dueOn' }, status: { ...F.str('Status'), from: 'package.status' },
+                total: { ...F.num('Total'), from: 'package.total' } } }
     ],
     data: [
         { binding: 'bidPackages', dataset: n('bid', 'sample-bid-packages'), model: bidPackage, records: {
@@ -184,7 +193,11 @@ const bid_ = bundle('bid', {
             bl3: { package: 'bp09', division: 'finishes', description: 'Paint, two coats', quantity: 52000, unit: 'sq ft',
                 unitPrice: 2.5, lineTotal: 130000 },
             bl4: { package: 'bp09', division: 'openings', description: 'Hollow metal door frames', quantity: 68,
-                unit: 'each', unitPrice: 500, lineTotal: 34000 }
+                unit: 'each', unitPrice: 500, lineTotal: 34000 },
+            bl5: { package: 'bp03', division: 'concrete', description: 'Cast-in-place foundations', quantity: 2150,
+                unit: 'cu yd', unitPrice: 410, lineTotal: 881500 },
+            bl6: { package: 'bp03', division: 'concrete', description: 'Slab on grade, 6 in', quantity: 101000,
+                unit: 'sq ft', unitPrice: 3, lineTotal: 303000 }
         } }
     ],
     logic: [{ name: n('bid', 'logic'), needs: { bidPackages: { model: bidPackage }, bidLines: { model: n('bid', 'bid-line') } },
@@ -194,7 +207,8 @@ const bid_ = bundle('bid', {
             numberUnique: unique('bidPackages', 'number', 'bidPackages: the number is taken'),
             awardedOn: stampOn('bidPackages', 'awarded', 'awardedOn'),
             ...keep('bidLines', 'lineTotal', 'round($.data.bidLines.{id}.quantity * $.data.bidLines.{id}.unitPrice, 2)',
-                ['quantity', 'unitPrice'])
+                ['quantity', 'unitPrice']),
+            ...sumInto('bidPackages', 'total', 'bidLines', 'lineTotal', 'package')
         }) }],
     patterns: [
         { name: n('bid', 'bid-package-list'), summary: 'Every bid package with its bidder, due date, status and total',
@@ -211,7 +225,8 @@ const bid_ = bundle('bid', {
                 lines: section('Lines', { table: miniTable('$.data.bidLines', { description: 'Description',
                     quantity: ['Qty', { align: 'end', edit: 'number' }], unit: ['Unit', { hideBelow: 'sm' }],
                     unitPrice: ['Unit price', { align: 'end', edit: 'number', format: 'currency' }],
-                    lineTotal: ['Total', { align: 'end', format: 'currency', total: 'sum' }] }, { groupBy: 'division' }) },
+                    lineTotal: ['Total', { align: 'end', format: 'currency', total: 'sum' }] },
+                    { groupBy: 'division', where: { package: 'bp09' } }) },
                 { placement: { span: 2 } })
             } },
             params: { package: path('$.data.bidPackages.bp09', ['children.about.children.terms.<-record'],
@@ -303,6 +318,16 @@ const changeOrder_ = bundle('changeOrder', {
         approvedOn: stampOn('changeOrders', 'approved', 'approvedOn'),
         ...datesOrdered('changeOrders', 'submittedOn', 'approvedOn')
     }) }],
+    components: [{ name: n('change-order', 'change-order-card'),
+        summary: 'A change order on a card: number, title, cost and days it adds', category: 'content',
+        purposes: ['change order card', 'cost and schedule impact at a glance', 'change order summary'],
+        tree: { component: 'card', _title: 'CO-015', _subtitle: 'Ledge at elevator pit', children: {
+            impact: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 2, gap: 'md' }, children: {
+                cost: stat('Cost impact', 46200, { format: 'currency', currency: 'USD' }),
+                days: stat('Days added', 8) } } } },
+        exposes: [{ path: '_title', description: 'The change order number' }, { path: '_subtitle', description: 'The title' },
+            { path: 'children.impact.children.cost.value', description: 'The cost impact' },
+            { path: 'children.impact.children.days.value', description: 'The days added' }] }],
     patterns: [
         { name: n('change-order', 'change-order-list'), summary: 'Every change order with its cost, days and status',
             purposes: ['change order log', 'pending change orders', 'cost of changes on a job'],
@@ -324,7 +349,8 @@ const changeOrder_ = bundle('changeOrder', {
                         costImpact: ['Cost impact', { format: 'currency' }], scheduleDays: 'Days added',
                         status: codedTerm('Status', CO_STATUS), submittedOn: 'Submitted', description: 'Description' }),
                     approvals: miniTable('$.data.changeApprovals', { approver: 'Approver', role: ['Role', { hideBelow: 'sm' }],
-                        decision: 'Decision', decidedOn: 'Decided' }) }, { placement: { span: 2 } })
+                        decision: 'Decision', decidedOn: 'Decided' }, { where: { changeOrder: 'co15' } }) },
+                { placement: { span: 2 } })
             } },
             params: { changeOrder: path('$.data.changeOrders.co15', ['children.impact.children.terms.<-record'],
                 'The change order shown') },
@@ -465,7 +491,8 @@ const inspection_ = bundle('inspection', {
                 items: section('Punch items', { cards: cardGrid('$.data.punchItems', { component: 'card',
                     '<-_title': '$row.number', '<-_subtitle': '$row.location', children: {
                         text: { component: 'text', '<-_text': '$row.description', truncate: 2 },
-                        terms: terms('$row', { status: codedTerm('Status', PUNCH_STATUS), dueOn: 'Due' }) } }) },
+                        terms: terms('$row', { status: codedTerm('Status', PUNCH_STATUS), dueOn: 'Due' }) } },
+                    { where: { inspection: 'si1' } }) },
                 { placement: { span: 2 } })
             } },
             params: { inspection: path('$.data.siteInspections.si1', ['children.about.children.terms.<-record'],

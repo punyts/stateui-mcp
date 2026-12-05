@@ -1,10 +1,11 @@
 // Writes the library's bundles (docs/design/statenet-library.md) through a server's tools, as an agent would: each
-// bundle's reference sets, models, lenses, sample datasets, logic modules, composed components and screen patterns.
-// Every bundle's parts are written before any is released, since a release refuses a part whose models, reference
-// sets or datasets are missing, and a universal bundle names common models. The bundles are defined in universal.mjs,
-// common.mjs, business.mjs, science.mjs, personal.mjs, the industry verticals in industry/ and the science verticals
-// in science/ (helpers in lib.mjs and kit.mjs); part names are `<scope>.<subject>.<name>`, the address `library.<kind>.<scope>.<subject>.<name>` (lib.mjs `addressOf`).
-// buildLibrarySeed.mjs releases them.
+// bundle's themes, reference sets, models, lenses, sample datasets, logic modules, composed components and screen
+// patterns, then its preview app and the bundle part that names them all (docs/design/library-bundles.md). Every
+// bundle's parts are written before any preview app or bundle part, since an app and a bundle refuse a part that is
+// missing, and a release refuses a part whose models, reference sets or datasets are missing. The bundles are defined
+// in universal.mjs, common.mjs, business.mjs, science.mjs, personal.mjs, the industry verticals in industry/ and the
+// science verticals in science/ (helpers in lib.mjs and kit.mjs); part names are `<scope>.<subject>.<name>`, the
+// address `library.<kind>.<scope>.<subject>.<name>` (lib.mjs `addressOf`). buildLibrarySeed.mjs releases them.
 import { bundles as universal } from './universal.mjs';
 import { bundles as common } from './common.mjs';
 import { bundles as business } from './business.mjs';
@@ -12,10 +13,22 @@ import { bundles as science } from './science.mjs';
 import { bundles as personal } from './personal.mjs';
 import { bundles as industry } from './industry/index.mjs';
 import { bundles as scienceVerticals } from './science/index.mjs';
-import { labelCodes } from './kit.mjs';
+import { labelCodes, scopeKit } from './kit.mjs';
+import { partName } from './lib.mjs';
+
+/** The theme every preview app uses: the token defaults with a neutral accent */
+export const PREVIEW_THEME = partName('universal', 'preview', 'theme');
+
+/** The bundle that holds the preview theme */
+const preview = scopeKit('universal').bundle('preview', {
+    title: 'Library previews',
+    summary: 'The theme the library’s preview apps use',
+    sources: [],
+    themes: [{ name: PREVIEW_THEME, tokens: { 'color.accent.base': '#18181b', 'radius.md': '6px' } }]
+});
 
 /** Every bundle of the library, in the order they are written */
-export const BUNDLES = Object.freeze([...universal, ...common,
+export const BUNDLES = Object.freeze([preview, ...universal, ...common,
     ...labelCodes([...business, ...science, ...personal, ...industry, ...scienceVerticals],
         [...universal, ...common, ...business, ...science, ...personal, ...industry, ...scienceVerticals])]);
 
@@ -81,6 +94,10 @@ async function writeData(call, data) {
 
 /** Writes the parts of one bundle */
 async function writeBundle(call, bundle) {
+    for (const { name, tokens } of bundle.themes ?? []) {
+        const operations = Object.entries(tokens).map(([path, value]) => ({ op: 'set', path, value }));
+        await call('ui_theme_write', { theme: name, operations });
+    }
     for (const { name, ...reference } of bundle.references ?? []) await call('ui_reference_write', { name, reference });
     for (const model of bundle.models ?? []) await writeModel(call, model);
     for (const { name, ...lens } of bundle.lenses ?? []) await call('ui_lens_write', { name, lens });
@@ -98,17 +115,102 @@ async function writeBundle(call, bundle) {
     }
 }
 
-/** The part kind of each group of a bundle, in release order */
-const RELEASE_GROUPS = ['references', 'models', 'lenses', 'data', 'logic', 'components', 'patterns'];
+/** A screen name for a pattern: the last segment of its name in lower case with dashes */
+const screenName = (pattern) => pattern.split('.').pop().replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
-/** The parts of a bundle, by kind and name, in release order */
-export function bundleParts(bundle) {
-    const partsOf = (kind) => (bundle[kind] ?? []).map((part) => ({ kind, name: part.name ?? part.dataset }));
-    return RELEASE_GROUPS.flatMap(partsOf);
+/** The preview apps written, by name: a bundle whose every screen pattern was refused has none */
+const previews = new Set();
+
+/** The binding names a bundle's patterns read, `$.data.<name>` */
+const readBindings = (bundle) => new Set([...JSON.stringify(bundle.patterns ?? [])
+    .matchAll(/\$\.data\.([A-Za-z_]\w*)/g)].map((match) => match[1]));
+
+/**
+ * The datasets a bundle's preview binds: its own sample datasets and, for a binding its patterns read that it has no
+ * dataset for, that binding's dataset in another bundle, one of its own scope first
+ */
+function previewData(bundle, bundles) {
+    const data = Object.fromEntries((bundle.data ?? []).map((d) => [d.binding, { dataset: d.dataset }]));
+    const own = bundles.filter((b) => b.scope === bundle.scope);
+    const others = [...own, ...bundles.filter((b) => b.scope !== bundle.scope)].flatMap((b) => b.data ?? []);
+    for (const binding of readBindings(bundle)) {
+        const found = binding in data ? undefined : others.find((d) => d.binding === binding);
+        if (found !== undefined) data[binding] = { dataset: found.dataset };
+    }
+    return data;
 }
 
-/** Writes every bundle through the tools (`createAgentTools`), unreleased. A refused call throws */
-export async function writeLibrary(tools, bundles = BUNDLES) {
+/**
+ * Writes a bundle's preview app: one screen per screen pattern, made with its default params, over the bundle's sample
+ * datasets (and the other bundles' datasets its patterns read) and the logic modules they satisfy, in the preview
+ * theme. A pattern the app refuses is left out and named in `skipped`
+ */
+async function writePreview(call, bundle, bundles, skipped) {
+    const data = previewData(bundle, bundles);
+    const logic = Object.fromEntries((bundle.logic ?? [])
+        .filter((module) => Object.keys(module.needs ?? {}).every((binding) => binding in data))
+        .map((module) => [module.name, { params: {} }]));
+    let revision;
+    const names = ['home'];
+    for (const pattern of bundle.patterns ?? []) {
+        try {
+            if (revision === undefined) {
+                const created = await call('ui_app_create', { name: bundle.preview, title: bundle.title,
+                    themes: [PREVIEW_THEME], data, logic, home: { pattern: pattern.name } });
+                revision = created.revision;
+                continue;
+            }
+            const base = screenName(pattern.name);
+            const name = names.includes(base) ? `${base}-${names.length}` : base;
+            const screen = await call('ui_screen_create', { app: bundle.preview, name,
+                expectedRevision: revision, title: pattern.summary.slice(0, 80), pattern: pattern.name });
+            revision = screen.revision;
+            names.push(name);
+        } catch (error) {
+            const reason = String(error.message ?? error).replace(/^.*? failed: /, '').slice(0, 1500);
+            skipped.push(`${pattern.name}: ${reason}`);
+        }
+    }
+    if (revision !== undefined) previews.add(bundle.preview);
+}
+
+/** The part kind of each group of a bundle, in release order; the bundle part, which names them, comes last */
+const RELEASE_GROUPS = ['themes', 'references', 'models', 'lenses', 'data', 'logic', 'components', 'patterns', 'apps'];
+
+/** The name of a bundle's bundle part, `<scope>.<subject>.bundle` */
+export const bundleName = (bundle) => partName(bundle.scope, bundle.subject, 'bundle');
+
+/** The parts of a bundle, by kind and name, in release order, its bundle part last */
+export function bundleParts(bundle) {
+    const partsOf = (kind) => kind === 'apps'
+        ? (previews.has(bundle.preview) ? [{ kind, name: bundle.preview }] : [])
+        : (bundle[kind] ?? []).map((part) => ({ kind, name: part.name ?? part.dataset }));
+    return [...RELEASE_GROUPS.flatMap(partsOf), { kind: 'bundles', name: bundleName(bundle) }];
+}
+
+/** Writes a bundle's bundle part: its title, summary, sources, fits and the name of every part it ships */
+async function writeBundlePart(call, bundle) {
+    const parts = {};
+    for (const { kind, name } of bundleParts(bundle)) if (kind !== 'bundles') (parts[kind] ??= []).push(name);
+    const models = (bundle.models ?? []).map((model) => model.name.split('.').pop());
+    const summary = bundle.summary ?? (models.length > 0 ? `${bundle.title}: ${models.join(', ')}` : bundle.title);
+    await call('ui_bundle_write', { name: bundleName(bundle), bundle: { title: bundle.title, summary,
+        sources: bundle.sources ?? [], ...(bundle.fits !== undefined ? { fits: bundle.fits } : {}), parts } });
+}
+
+/**
+ * Writes every bundle through the tools (`createAgentTools`), unreleased: every bundle's parts, then each bundle's
+ * preview app and bundle part (`previews: false` leaves both out). A refused call throws, except a preview screen,
+ * which is left out. Answers the preview screens left out, each with the reason
+ */
+export async function writeLibrary(tools, bundles = BUNDLES, { previews: withPreviews = true } = {}) {
     const call = caller(tools);
     for (const bundle of bundles) await writeBundle(call, bundle);
+    const skipped = [];
+    if (!withPreviews) return skipped;
+    for (const bundle of bundles) {
+        await writePreview(call, bundle, bundles, skipped);
+        await writeBundlePart(call, bundle);
+    }
+    return skipped;
 }

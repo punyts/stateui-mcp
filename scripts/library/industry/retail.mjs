@@ -2,7 +2,7 @@
 // become orders, the point of sale with its registers and till sessions, and loyalty programs with points and tiers.
 import { vertical, F, values, u, b, PARTY, PLACE, rules, ok, grid, section, terms, options, tableScreen, statusFlow,
     transitions, datesOrdered, str, path, money, currency, keep, unique, stampOn, notAbove, stat, stats, cardGrid,
-    coded, codedTerm, chart, board, map, miniTable } from './shared.mjs';
+    coded, codedTerm, chart, board, map, miniTable, sumInto } from './shared.mjs';
 
 const { n, bundle } = vertical('retail');
 const store = n('storefront', 'store');
@@ -113,9 +113,9 @@ const storefront_ = bundle('storefront', {
                         openedOn: ['Opened', { format: 'date' }] }) }),
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'hours', children: {
                     hours: miniTable('$.data.openingHours', { day: 'Day', opens: 'Opens', closes: 'Closes' },
-                        { placement: { _tab: 'Hours' } }),
+                        { where: { store: 'soho' }, placement: { _tab: 'Hours' } }),
                     channels: miniTable('$.data.storeChannels', { channel: ['Channel', { options: options(CHANNEL) }],
-                        handle: ['Address', { hideBelow: 'sm' }] }, { placement: { _tab: 'Channels' } })
+                        handle: ['Address', { hideBelow: 'sm' }] }, { where: { store: 'soho' }, placement: { _tab: 'Channels' } })
                 } }
             } },
             params: { store: path('$.data.stores.soho', ['children.about.children.terms.<-record'], 'The store shown') },
@@ -144,7 +144,14 @@ const cart_ = bundle('cart', {
             fields: { cart: F.ref(cart, 'Cart', { required: true }), product: F.ref(b('product', 'product'), 'Product'),
                 description: F.str('Description', { required: true }),
                 quantity: F.int('Quantity', { default: 1, validators: { range: { min: 1 } } }),
-                unitPrice: money('Unit price', { default: 0 }), lineTotal: money('Line total', { default: 0 }) } }
+                unitPrice: money('Unit price', { default: 0 }), lineTotal: money('Line total', { default: 0 }) } },
+        { name: n('cart', 'cart-summary'), summary: 'A cart joined with its store: its number, shopper, item count and subtotal',
+            purposes: ['cart summary', 'carts with their store', 'what is in each cart'],
+            composes: { cart: { model: cart, dataset: n('cart', 'sample-carts') },
+                store: { model: store, dataset: n('storefront', 'sample-stores'), join: 'cart.store' } },
+            fields: { number: { ...F.str('Cart'), from: 'cart.number' }, customerName: { ...F.str('Customer'), from: 'cart.customerName' },
+                storeName: { ...F.str('Store'), from: 'store.name' }, status: { ...F.str('Status'), from: 'cart.status' },
+                itemCount: { ...F.int('Items'), from: 'cart.itemCount' }, subtotal: { ...F.num('Subtotal'), from: 'cart.subtotal' } } }
     ],
     lenses: [{ name: n('cart', 'cart-to-order'),
         summary: 'A checked-out cart as a sales order: its number, customer, items and subtotal', from: cart,
@@ -164,7 +171,7 @@ const cart_ = bundle('cart', {
             c2198: { number: 'C-2198', customerName: 'Ben Okafor', channel: 'app', status: 'checkedOut',
                 openedAt: '2026-12-02T08:40:00Z', itemCount: 1, subtotal: 380, currency: 'usd' },
             c2190: { number: 'C-2190', customerName: 'Chloé Martin', channel: 'web', status: 'abandoned',
-                openedAt: '2026-11-28T21:05:00Z', itemCount: 2, subtotal: 369, currency: 'usd' },
+                openedAt: '2026-11-28T21:05:00Z', itemCount: 3, subtotal: 369, currency: 'usd' },
             c2185: { number: 'C-2185', customerName: 'Dev Patel', store: 'soho', channel: 'inStore', status: 'checkedOut',
                 openedAt: '2026-11-27T15:30:00Z', itemCount: 4, subtotal: 960, currency: 'usd' }
         } },
@@ -172,7 +179,9 @@ const cart_ = bundle('cart', {
             cl1: { cart: 'c2201', description: 'Oak chair', quantity: 2, unitPrice: 240, lineTotal: 480 },
             cl2: { cart: 'c2201', description: 'Brass lamp', quantity: 1, unitPrice: 129, lineTotal: 129 },
             cl3: { cart: 'c2198', description: 'Wool rug', quantity: 1, unitPrice: 380, lineTotal: 380 },
-            cl4: { cart: 'c2190', description: 'Linen cushion', quantity: 2, unitPrice: 120, lineTotal: 240 }
+            cl4: { cart: 'c2190', description: 'Linen cushion', quantity: 2, unitPrice: 120, lineTotal: 240 },
+            cl5: { cart: 'c2190', description: 'Brass lamp', quantity: 1, unitPrice: 129, lineTotal: 129 },
+            cl6: { cart: 'c2185', description: 'Oak chair', quantity: 4, unitPrice: 240, lineTotal: 960 }
         } }
     ],
     logic: [{ name: n('cart', 'logic'), needs: { carts: { model: cart }, cartLines: { model: n('cart', 'cart-line') } },
@@ -181,10 +190,19 @@ const cart_ = bundle('cart', {
         numberUnique: unique('carts', 'number', 'carts: the cart number is taken'),
         ...keep('cartLines', 'lineTotal', 'round(coalesce($.data.cartLines.{id}.quantity, 0) * '
             + 'coalesce($.data.cartLines.{id}.unitPrice, 0), 2)', ['quantity', 'unitPrice']),
+        ...sumInto('carts', 'subtotal', 'cartLines', 'lineTotal', 'cart'),
+        ...sumInto('carts', 'itemCount', 'cartLines', 'quantity', 'cart'),
         emptyNotCheckedOut: { when: { path: '$.data.carts.{id}.status', is: 'checkedOut',
             if: '!$.data.carts.{id}.itemCount' },
             do: [{ command: 'reject', reason: 'carts: an empty cart cannot be checked out' }] }
     }) }],
+    components: [{ name: n('cart', 'cart-summary-card'), summary: 'A cart on a card: its number, shopper, items and subtotal',
+        category: 'content', purposes: ['cart summary card', 'mini cart in a header', 'items and subtotal at a glance'],
+        tree: { component: 'card', _title: 'C-2201', _subtitle: 'Ana Ruiz', children: {
+            items: stat('Items', 3), subtotal: stat('Subtotal', 609, { format: 'currency', currency: 'USD' }) } },
+        exposes: [{ path: '_title', description: 'The cart number' }, { path: '_subtitle', description: 'The shopper' },
+            { path: 'children.items.value', description: 'How many items' },
+            { path: 'children.subtotal.value', description: 'The subtotal' }] }],
     patterns: [
         { name: n('cart', 'cart-list'), summary: 'Every cart with its customer, channel, items and subtotal',
             purposes: ['list of carts', 'abandoned carts to follow up', 'carts by channel'],
@@ -198,7 +216,7 @@ const cart_ = bundle('cart', {
                 lines: section('Items', { table: miniTable('$.data.cartLines', { description: 'Item',
                     quantity: ['Quantity', { edit: 'number', align: 'end' }],
                     unitPrice: ['Price', { format: 'currency', currency: 'USD', align: 'end', hideBelow: 'sm' }],
-                    lineTotal: ['Total', { format: 'currency', currency: 'USD', align: 'end' }] }) },
+                    lineTotal: ['Total', { format: 'currency', currency: 'USD', align: 'end' }] }, { where: { cart: 'c2201' } }) },
                     { placement: { span: 2 } }),
                 summary: section('Summary', {
                     terms: terms('$.data.carts.c2201', { itemCount: 'Items',
@@ -371,7 +389,14 @@ const loyalty_ = bundle('loyalty', {
             fields: { member: F.ref(member, 'Member', { required: true }), on: F.date('On', { required: true }),
                 kind: F.code(n('loyalty', 'ledger-entry-kind'), 'Kind', { required: true }),
                 points: F.int('Points', { required: true, description: 'Negative when points leave' }),
-                receipt: F.ref(n('point-of-sale', 'sale-receipt'), 'Receipt'), note: F.str('Note') } }
+                receipt: F.ref(n('point-of-sale', 'sale-receipt'), 'Receipt'), note: F.str('Note') } },
+        { name: n('loyalty', 'member-summary'), summary: 'A member joined with their tier: name, points, tier and its benefits',
+            purposes: ['member with tier benefits', 'loyalty member summary', 'what a member gets'],
+            composes: { member: { model: member, dataset: n('loyalty', 'sample-members') },
+                tier: { model: tier, dataset: n('loyalty', 'sample-tiers'), join: 'member.tier' } },
+            fields: { name: { ...F.str('Member'), from: 'member.name' }, balance: { ...F.int('Points'), from: 'member.balance' },
+                tierName: { ...F.str('Tier'), from: 'tier.name' }, benefits: { ...F.str('Benefits'), from: 'tier.benefits' },
+                status: { ...F.str('Status'), from: 'member.status' } } }
     ],
     data: [
         { binding: 'loyaltyPrograms', dataset: n('loyalty', 'sample-programs'), model: program, records: {
@@ -393,6 +418,9 @@ const loyalty_ = bundle('loyalty', {
         } },
         { binding: 'pointsEntries', dataset: n('loyalty', 'sample-points-entries'), model: n('loyalty', 'points-entry'),
             records: {
+            pe0a: { member: 'anaRuiz', on: '2026-11-01', kind: 'adjust', points: 2031, note: 'Balance carried over' },
+            pe0d: { member: 'devPatel', on: '2026-11-01', kind: 'adjust', points: 5260, note: 'Balance carried over' },
+            pe0b: { member: 'benOkafor', on: '2026-11-01', kind: 'adjust', points: 500, note: 'Balance carried over' },
             pe1: { member: 'anaRuiz', on: '2026-11-14', kind: 'earn', points: 609, note: 'Web order' },
             pe2: { member: 'anaRuiz', on: '2026-11-30', kind: 'redeem', points: -500, note: 'Reward voucher' },
             pe3: { member: 'devPatel', on: '2026-12-03', kind: 'earn', points: 860, receipt: 'rc8803' },
@@ -400,14 +428,15 @@ const loyalty_ = bundle('loyalty', {
         } }
     ],
     logic: [{ name: n('loyalty', 'logic'), needs: { loyaltyMembers: { model: member },
-        loyaltyPrograms: { model: program } }, units: rules({
+        loyaltyPrograms: { model: program }, pointsEntries: { model: n('loyalty', 'points-entry') } }, units: rules({
         memberFlow: statusFlow('loyaltyMembers', transitions(['pending', 'active', 'suspended', 'active'],
             { active: ['closed'], suspended: ['closed'], pending: ['closed'] })),
         memberNumberUnique: unique('loyaltyMembers', 'memberNumber', 'loyaltyMembers: the member number is taken'),
         joinedOn: stampOn('loyaltyMembers', 'active', 'joinedOn'),
         balanceNotNegative: { when: { path: '$.data.loyaltyMembers.{id}.balance', if: '$trigger < 0' },
             do: [{ command: 'reject', reason: 'loyaltyMembers: a points balance cannot go below zero' }] },
-        ...datesOrdered('loyaltyPrograms', 'startsOn', 'endsOn')
+        ...datesOrdered('loyaltyPrograms', 'startsOn', 'endsOn'),
+        ...sumInto('loyaltyMembers', 'balance', 'pointsEntries', 'points', 'member')
     }) }],
     patterns: [
         { name: n('loyalty', 'member-list'), summary: 'Every member with their tier, points and status',
@@ -425,7 +454,7 @@ const loyalty_ = bundle('loyalty', {
                     next: { component: 'meter', _label: 'To Ebony', value: 2140, max: 5000, format: 'number' } }),
                 history: section('Points', { table: miniTable('$.data.pointsEntries', { on: 'On',
                     kind: ['Kind', { options: options(ENTRY_KIND) }], points: ['Points', { align: 'end' }],
-                    note: ['Note', { hideBelow: 'sm' }] }) }, { placement: { span: 2 } })
+                    note: ['Note', { hideBelow: 'sm' }] }, { where: { member: 'anaRuiz' } }) }, { placement: { span: 2 } })
             } },
             params: { member: path('$.data.loyaltyMembers.anaRuiz', ['children.card.children.terms.<-record'],
                 'The member shown') },

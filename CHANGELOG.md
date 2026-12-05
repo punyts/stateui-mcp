@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+- **Library bundles, previews and composed parts** (docs/design/library-bundles.md). `scripts/library/author.mjs`
+  writes each bundle's `<scope>.<subject>.bundle` part (title, summary, sources, `fits`, its parts) and its
+  `<scope>.<subject>.preview` app: one screen per screen pattern in the new `universal.preview.theme`, binding the
+  sibling datasets its patterns read; `library:build` names any screen it leaves out. Totals over lines are kept by
+  `sumWhere` rules (`kit.mjs` `rollupInto`: a line moved or removed is followed, a missing parent never
+  written) and the samples hold the sums; detail screens filter their linked records with
+  `where`. New: the `personal.health.observationToVital` lens, the `incompatibleStorage` rules of `science.material`, a
+  work effort's `critical` flag and a project's `criticalPath`, and composed models and components for about 75
+  subjects. The library seed is rebuilt. Tests: `test/library.test.ts` (seed staleness, the lens samples).
+- **`ui_bundle_write` is registered.** The tool list (`test/expectedTools.ts`) has 44 tools. Tests:
+  `test/libraryTools.test.ts` ("ui_bundle_write"), `test/libraryTake.test.ts` ("ui_version take of a bundle").
 - **The showcase and Your apps use overflow collapse.** The showcase's `tabs` card has six tabs with
   `overflow: collapse`, and its `toolbar` card adds an editor toolbar whose buttons collapse beside a search box that
   stays. Magnetic's Your apps tab strip collapses on a phone instead of scrolling. The system and showcase seeds are

@@ -5,7 +5,7 @@
  * 36 with `ui_guide` (K1.1 of the guide-tool epic), which is neither build time nor run time, 37 with
  * `ui_effect_answer` (L3.6 of logic epic 3), 38 with `ui_icons_write` (an app's own icons), and 44 with the library
  * parts (`statenet-library.md`): `ui_reference_write`, `ui_lens_write`, `ui_lens_apply`, `ui_version`,
- * `ui_parts_search` and `ui_model_records`
+ * `ui_parts_search` and `ui_model_records`, then `ui_bundle_write` (`library-bundles.md`)
  */
 export const EXPECTED_TOOLS: readonly string[] = Object.freeze([
     // The guide
@@ -36,6 +36,7 @@ export const EXPECTED_TOOLS: readonly string[] = Object.freeze([
     'ui_model_write',
     'ui_reference_write',
     'ui_lens_write',
+    'ui_bundle_write',
     'ui_lens_apply',
     'ui_version',
     'ui_parts_search',

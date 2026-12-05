@@ -157,6 +157,42 @@ describe('ui_reference_write, ui_lens_write and ui_lens_apply', () => {
     });
 });
 
+describe('ui_bundle_write', () => {
+    it('should write a bundle naming parts the owner has, find it by its title, and list its parts as users', async () => {
+        // Arrange
+        await ok('ui_reference_write', { name: 'length-units', reference: LENGTH });
+        await ok('ui_model_write', { model: 'board', operations: [{ op: 'set', field: 'length', type: 'quantity', units: 'length-units' }] });
+        const bundle = { title: 'Surfboard workshop', summary: 'Boards and their lengths', sources: ['A shaping handbook'], fits: { form: ['enterprise'] }, parts: { models: ['board'], references: ['length-units'] } };
+
+        // Act
+        const written = await ok('ui_bundle_write', { name: 'surf.board.bundle', bundle });
+        const hits = (await ok('ui_parts_search', { need: 'surfboard workshop' }))['hits'] as Array<Record<string, unknown>>;
+        const deleted = await call(harness.client, 'ui_delete', { kind: 'models', name: 'board', expectedRevision: 1 });
+
+        // Assert
+        expect([written['created'], written['revision']]).toEqual([true, 1]);
+        expect(await value('bundles', 'surf.board.bundle')).toEqual(bundle);
+        expect(hits[0]).toMatchObject({ kind: 'bundles', name: 'surf.board.bundle' });
+        expect(deleted.body).toMatchObject({ error: 'in-use', users: [{ kind: 'bundles', name: 'surf.board.bundle' }] });
+    });
+
+    it('should refuse a bundle naming a part the owner lacks, a nested bundle and an unknown kind', async () => {
+        // Arrange
+        await ok('ui_model_write', { model: 'board', operations: [{ op: 'set', field: 'name', type: 'string' }] });
+
+        // Act
+        const missing = await call(harness.client, 'ui_bundle_write', { name: 'surf.board.bundle', bundle: { title: 'Boards', summary: 'Boards', sources: [], parts: { models: ['board', 'fin'] } } });
+        const shape = await call(harness.client, 'ui_bundle_write', { name: 'surf.board.bundle', bundle: { title: 'Boards', summary: 'Boards', sources: [], parts: { bundles: ['surf.fin.bundle'], widgets: ['x'] } } });
+
+        // Assert
+        expect(missing.body['error']).toBe('invalid-bundle');
+        expect((missing.body['errors'] as Array<{ code: string; message: string }>).map((error) => [error.code, error.message])).toEqual([
+            ['SUI-BUNDLE-PART', 'Bundle at $.parts.models names "fin", which the owner has no part of in models']
+        ]);
+        expect((shape.body['errors'] as Array<{ code: string }>).map((error) => error.code)).toEqual(['SUI-BUNDLE-SHAPE', 'SUI-BUNDLE-SHAPE']);
+    });
+});
+
 describe('ui_version', () => {
     it('should plan and publish 1.0.0, then a minor release for an optional field and a major one for a removed field', async () => {
         // Arrange

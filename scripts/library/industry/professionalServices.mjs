@@ -3,7 +3,7 @@
 // person and period. An engagement is a common agreement; it moves to a business project when the work starts.
 import { vertical, F, values, b, c, PARTY, rules, ok, grid, section, terms, options, tableScreen, statusFlow,
     transitions, datesOrdered, str, path, unique, stampOn, notAbove, keep, money, currency, percent, stat, stats,
-    cardGrid, coded, codedTerm, chart, calendar, miniTable, board } from './shared.mjs';
+    cardGrid, coded, codedTerm, chart, calendar, miniTable, board, sumInto } from './shared.mjs';
 
 const { n, bundle } = vertical('professionalServices');
 const engagement = n('engagement', 'engagement');
@@ -52,7 +52,19 @@ const engagement_ = bundle('engagement', {
                 dueOn: F.date('Due', { required: true }), ownerName: F.str('Owner'),
                 status: F.code(n('engagement', 'deliverable-status'), 'Status', { default: 'planned' }),
                 acceptedOn: F.date('Accepted on'), acceptedBy: F.str('Accepted by'),
-                document: F.ref(c('document', 'document'), 'Document') } }
+                document: F.ref(c('document', 'document'), 'Document') } },
+        { name: n('engagement', 'sow-summary'),
+            summary: 'A statement of work joined with its engagement: the client, partner, scope dates and value',
+            purposes: ['statements of work with their client', 'SOWs by partner', 'statement of work summary'],
+            composes: { sow: { model: sow, dataset: n('engagement', 'sample-statements-of-work') },
+                engagement: { model: engagement, dataset: n('engagement', 'sample-engagements'), join: 'sow.engagement' } },
+            fields: { number: { ...F.str('Number'), from: 'sow.number' }, title: { ...F.str('Title'), from: 'sow.title' },
+                engagementTitle: { ...F.str('Engagement'), from: 'engagement.title' },
+                client: { ...F.str('Client'), from: 'engagement.counterparty' },
+                partnerName: { ...F.str('Partner'), from: 'engagement.partnerName' },
+                fromDate: { ...F.date('Starts'), from: 'sow.fromDate' }, thruDate: { ...F.date('Ends'), from: 'sow.thruDate' },
+                status: { ...F.str('Status'), from: 'sow.status' }, value: { ...F.num('Value'), from: 'sow.value' },
+                currency: { ...F.str('Currency'), from: 'sow.currency' } } }
     ],
     lenses: [{ name: n('engagement', 'engagement-to-project'),
         summary: 'A signed engagement as an approved project: its value as the budget, the client as sponsor',
@@ -91,7 +103,12 @@ const engagement_ = bundle('engagement', {
                 scope: 'Build the portal and run the launch.', fromDate: '2026-11-02', thruDate: '2027-02-28',
                 value: 360000, currency: 'usd', status: 'signed', signedOn: '2026-10-28' },
             auditFieldwork: { engagement: 'initechAudit', number: 'SOW-1', title: 'Audit fieldwork and report',
-                fromDate: '2026-12-07', thruDate: '2027-01-29', value: 96000, currency: 'usd', status: 'inReview' }
+                fromDate: '2026-12-07', thruDate: '2027-01-29', value: 96000, currency: 'usd', status: 'inReview' },
+            acmeRetainer: { engagement: 'acmeAdvisory', number: 'SOW-1', title: 'Operations advisory retainer',
+                scope: 'Monthly advisory days and a quarterly review.', fromDate: '2026-01-01', thruDate: '2026-12-31',
+                value: 240000, currency: 'usd', status: 'signed', signedOn: '2025-12-15' },
+            cloudMigration: { engagement: 'umbrellaCloud', number: 'SOW-1', title: 'Migration in three waves',
+                fromDate: '2027-01-15', value: 310000, currency: 'eur', status: 'draft' }
         } },
         { binding: 'deliverables', dataset: n('engagement', 'sample-deliverables'), model: n('engagement', 'deliverable'),
             records: {
@@ -117,8 +134,19 @@ const engagement_ = bundle('engagement', {
             { inReview: ['rejected'], rejected: ['inProgress'] })),
         signedOn: stampOn('statementsOfWork', 'signed', 'signedOn'),
         acceptedOn: stampOn('deliverables', 'accepted', 'acceptedOn'),
+        ...sumInto('engagements', 'amount', 'statementsOfWork', 'value', 'engagement'),
         ...datesOrdered('statementsOfWork')
     }) }],
+    components: [{ name: n('engagement', 'engagement-card'),
+        summary: 'An engagement on a card: title, client, partner and value', category: 'content',
+        purposes: ['engagement card', 'client engagement at a glance', 'engagement summary'],
+        tree: { component: 'card', _title: 'Globex customer portal', _subtitle: 'Globex, partner Helen Ward', children: {
+            dates: { component: 'text', muted: true, _text: '1 September 2026 to 28 February 2027' },
+            value: stat('Value', 480000, { format: 'currency', currency: 'USD' }) } },
+        exposes: [{ path: '_title', description: 'The engagement title' },
+            { path: '_subtitle', description: 'The client and partner' },
+            { path: 'children.dates._text', description: 'The dates' },
+            { path: 'children.value.value', description: 'The value' }] }],
     patterns: [
         { name: n('engagement', 'engagement-list'), summary: 'Every engagement with client, partner, billing and value',
             purposes: ['list of engagements', 'engagements by partner', 'active client work'],
@@ -139,10 +167,11 @@ const engagement_ = bundle('engagement', {
                     sows: miniTable('$.data.statementsOfWork', { title: 'Statement of work', number: 'Number',
                         status: ['Status', { options: options(SOW_STATUS) }],
                         value: ['Value', { format: 'currency', align: 'end', hideBelow: 'sm' }] },
-                    { placement: { _tab: 'Statements of work' } }),
+                    { where: { engagement: 'globexPortal' }, placement: { _tab: 'Statements of work' } }),
                     deliverables: miniTable('$.data.deliverables', { title: 'Deliverable', dueOn: 'Due',
                         status: ['Status', { options: options(DELIVERABLE_STATUS) }],
-                        ownerName: ['Owner', { hideBelow: 'sm' }] }, { placement: { _tab: 'Deliverables' } })
+                        ownerName: ['Owner', { hideBelow: 'sm' }] },
+                    { where: { sow: 'portalBuild' }, placement: { _tab: 'Deliverables' } })
                 } }
             } },
             params: { engagement: path('$.data.engagements.globexPortal', ['children.about.children.terms.<-record'],
@@ -249,7 +278,8 @@ const rateCard_ = bundle('rateCard', {
                         rate: ['Rate', { edit: 'number', format: 'currency', align: 'end' }],
                         cost: ['Cost', { edit: 'number', format: 'currency', align: 'end', hideBelow: 'sm' }],
                         margin: ['Margin (%)', { align: 'end' }],
-                        unit: ['Unit', { options: options(RATE_UNIT), hideBelow: 'sm' }] }),
+                        unit: ['Unit', { options: options(RATE_UNIT), hideBelow: 'sm' }] },
+                    { where: { rateCard: 'standard2026' } }),
                     actions: { component: 'toolbar', align: 'end', children: {
                         add: { component: 'button', variant: 'soft', icon: 'plus', _title: 'Add role' } } }
                 }, { placement: { span: 2 } })

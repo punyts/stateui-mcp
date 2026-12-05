@@ -4,7 +4,7 @@
 // contact details and health details are sensitive. The vertical records a trial's conduct and gives no medical advice.
 import { vertical, s, F, values, c, PARTY, PLACE, rules, grid, section, options, terms, tableScreen, statusFlow, transitions,
     datesOrdered, str, path, keep, unique, stampOn, daysOf, stat, stats, cardGrid, coded, codedTerm, chart, board,
-    calendar, map, miniTable, timeline } from './shared.mjs';
+    calendar, map, miniTable, timeline, sumInto, countInto } from './shared.mjs';
 
 const { n, bundle } = vertical('clinical');
 const trial = n('trial', 'trial');
@@ -43,8 +43,10 @@ const trial_ = bundle('trial', {
                 investigation: F.ref(s('investigation', 'investigation'), 'Investigation'),
                 protocol: F.ref(s('protocol', 'protocol'), 'Protocol'), condition: F.str('Condition studied'),
                 status: F.code(n('trial', 'trial-status'), 'Status', { default: 'planned' }),
-                targetEnrolment: F.int('Target enrolment', { validators: { range: { min: 0 } } }),
-                enrolled: F.int('Enrolled', { default: 0 }), startDate: F.date('Start'), endDate: F.date('End') } },
+                targetEnrolment: F.int('Target enrolment', { validators: { range: { min: 0 } },
+                    description: 'The sum of its sites’ targets, kept by the logic once it has sites' }),
+                enrolled: F.int('Enrolled', { default: 0,
+                    description: 'The sum of its sites’ enrolment, kept by the logic once it has sites' }), startDate: F.date('Start'), endDate: F.date('End') } },
         { name: trialSite, summary: 'A site that runs a trial: its institution, investigator, status and enrolment',
             purposes: ['trial sites', 'sites open for enrolment', 'enrolment by site', 'principal investigator of a site'],
             fields: { trial: F.ref(trial, 'Trial', { required: true }), name: F.str('Site', { required: true }),
@@ -101,6 +103,8 @@ const trial_ = bundle('trial', {
                 onHold: ['open', 'closed'] })),
             registryUnique: unique('clinicalTrials', 'registryId', 'clinicalTrials: a trial with that registry id exists'),
             activatedOn: stampOn('trialSites', 'open', 'activatedOn'),
+            ...sumInto('clinicalTrials', 'enrolled', 'trialSites', 'enrolled', 'trial'),
+            ...sumInto('clinicalTrials', 'targetEnrolment', 'trialSites', 'targetEnrolment', 'trial'),
             ...datesOrdered('clinicalTrials', 'startDate', 'endDate')
         }) }],
     patterns: [
@@ -120,9 +124,10 @@ const trial_ = bundle('trial', {
                     targetEnrolment: 'Target enrolment' }) }),
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'arms', children: {
                     arms: miniTable('$.data.trialArms', { label: 'Arm', type: 'Type', plannedSize: ['Planned', { align: 'end' }],
-                        description: ['Description', { hideBelow: 'sm' }] }, { placement: { _tab: 'Arms' } }),
+                        description: ['Description', { hideBelow: 'sm' }] },
+                        { where: { trial: 'heartwise' }, placement: { _tab: 'Arms' } }),
                     sites: miniTable('$.data.trialSites', { name: 'Site', principalInvestigator: 'Investigator',
-                        enrolled: ['Enrolled', { align: 'end' }] }, { placement: { _tab: 'Sites' } })
+                        enrolled: ['Enrolled', { align: 'end' }] }, { where: { trial: 'heartwise' }, placement: { _tab: 'Sites' } })
                 } }
             } },
             params: { trial: path('$.data.clinicalTrials.heartwise', ['children.about.children.terms.<-record'],
@@ -238,7 +243,8 @@ const arm_ = bundle('arm', {
                 schedule: section('Interventions', { table: miniTable('$.data.interventions', { armLabel: 'Arm',
                     name: 'Intervention', type: ['Type', { options: options(INTERVENTION_TYPE) }],
                     doseLabel: 'Dose', route: ['Route', { hideBelow: 'sm' }],
-                    schedule: 'Schedule', durationWeeks: ['Weeks', { align: 'end', hideBelow: 'sm' }] }) },
+                    schedule: 'Schedule', durationWeeks: ['Weeks', { align: 'end', hideBelow: 'sm' }] },
+                    { where: { arm: 'colchicine' } }) },
                 { placement: { span: 2 } })
             } },
             params: { title: str('Dosing', ['_title'], 'The heading'),
@@ -271,6 +277,7 @@ const enrolment_ = bundle('enrolment', {
             fields: { studyId: F.str('Study id', { required: true }), trial: F.ref(trial, 'Trial', { required: true }),
                 site: F.ref(trialSite, 'Site'), siteName: F.str('Site'), sex: F.code(n('enrolment', 'sex'), 'Sex'),
                 ageAtConsent: F.int('Age at consent', { validators: { range: { min: 0, max: 120 } } }),
+                visitCount: F.int('Visits', { default: 0, description: 'How many study visits the participant has, kept by the logic' }),
                 fullName: F.str('Full name', sensitive(IDENTITY)), birthDate: F.date('Birth date', sensitive(IDENTITY)),
                 phone: F.str('Phone', sensitive(IDENTITY)), medicalHistory: F.str('Medical history', sensitive(HEALTH)) } },
         { name: enrolment, summary: 'A participant’s enrolment in a trial: consent, arm and status',
@@ -286,7 +293,22 @@ const enrolment_ = bundle('enrolment', {
             fields: { participant: F.ref(participant, 'Participant', { required: true }), studyId: F.str('Study id'),
                 visit: F.str('Visit', { required: true }), plannedOn: F.date('Planned', { required: true }),
                 windowStart: F.date('Window opens'), windowEnd: F.date('Window closes'), actualOn: F.date('Took place'),
-                status: F.code(n('enrolment', 'visit-status'), 'Status', { default: 'scheduled' }) } }
+                status: F.code(n('enrolment', 'visit-status'), 'Status', { default: 'scheduled' }) } },
+        { name: n('enrolment', 'enrolment-summary'),
+            summary: 'An enrolment joined with its participant, trial, site and arm: study id, arm, status and visit count',
+            purposes: ['enrolments with arm and site', 'participants by arm', 'visits per participant'],
+            composes: { enrolment: { model: enrolment, dataset: n('enrolment', 'sample-enrolments') },
+                participant: { model: participant, dataset: n('enrolment', 'sample-participants'), join: 'enrolment.participant' },
+                trial: { model: trial, dataset: n('trial', 'sample-trials'), join: 'enrolment.trial' },
+                site: { model: trialSite, dataset: n('trial', 'sample-trial-sites'), join: 'enrolment.site' },
+                arm: { model: arm, dataset: n('arm', 'sample-arms'), join: 'enrolment.arm' } },
+            fields: { studyId: { ...F.str('Study id'), from: 'participant.studyId' },
+                trialName: { ...F.str('Trial'), from: 'trial.shortTitle' }, siteName: { ...F.str('Site'), from: 'site.name' },
+                armLabel: { ...F.str('Arm'), from: 'arm.label' },
+                armType: { ...F.code(n('arm', 'arm-type'), 'Arm type'), from: 'arm.type' },
+                consentDate: { ...F.date('Consented'), from: 'enrolment.consentDate' },
+                status: { ...F.code(n('enrolment', 'enrolment-status'), 'Status'), from: 'enrolment.status' },
+                visitCount: { ...F.int('Visits'), from: 'participant.visitCount' } } }
     ],
     lenses: [{ name: n('enrolment', 'visit-to-event'), summary: 'A study visit as an all-day event on a calendar',
         from: studyVisit, to: c('event', 'event'),
@@ -300,13 +322,13 @@ const enrolment_ = bundle('enrolment', {
     data: [
         { binding: 'participants', dataset: n('enrolment', 'sample-participants'), model: participant, records: {
             hw0101: { studyId: 'HW-01-001', trial: 'heartwise', site: 'northbridge', siteName: 'Northbridge General',
-                sex: 'male', ageAtConsent: 61 },
+                sex: 'male', ageAtConsent: 61, visitCount: 2 },
             hw0102: { studyId: 'HW-01-002', trial: 'heartwise', site: 'northbridge', siteName: 'Northbridge General',
-                sex: 'female', ageAtConsent: 57 },
+                sex: 'female', ageAtConsent: 57, visitCount: 2 },
             hw0201: { studyId: 'HW-02-001', trial: 'heartwise', site: 'harbourside', siteName: 'Harbourside Cardiac Centre',
-                sex: 'male', ageAtConsent: 68 },
+                sex: 'male', ageAtConsent: 68, visitCount: 1 },
             hw0301: { studyId: 'HW-03-001', trial: 'heartwise', site: 'moorland', siteName: 'Moorland Clinical Research',
-                sex: 'female', ageAtConsent: 49 }
+                sex: 'female', ageAtConsent: 49, visitCount: 0 }
         } },
         { binding: 'enrolments', dataset: n('enrolment', 'sample-enrolments'), model: enrolment, records: {
             e0101: { participant: 'hw0101', studyId: 'HW-01-001', trial: 'heartwise', site: 'northbridge',
@@ -341,11 +363,22 @@ const enrolment_ = bundle('enrolment', {
             { screening: ['screenFailed'], enrolled: ['withdrawn'], onTreatment: ['withdrawn'], followUp: ['withdrawn'] })),
         visitFlow: statusFlow('studyVisits', transitions(['scheduled', 'completed'], { scheduled: ['outOfWindow', 'missed'] })),
         studyIdUnique: unique('participants', 'studyId', 'participants: the study id is taken'),
+        ...countInto('participants', 'visitCount', 'studyVisits', 'participant'),
         enrolledOn: stampOn('enrolments', 'enrolled', 'enrolledOn'),
         withdrawnOn: stampOn('enrolments', 'withdrawn', 'withdrawnOn'),
         ...datesOrdered('enrolments', 'consentDate', 'enrolledOn'),
         ...datesOrdered('studyVisits', 'windowStart', 'windowEnd')
     }) }],
+    components: [{ name: n('enrolment', 'participant-banner'),
+        summary: 'A participant’s banner: study id and site, with arm, status, consent date and visits; no identity',
+        category: 'content', purposes: ['participant banner', 'who a study record is about', 'arm and status of a participant'],
+        tree: { component: 'card', _title: 'HW-01-002', _subtitle: 'Northbridge General', children: {
+            terms: { component: 'descriptionList', columns: 2, items: { armLabel: { _term: 'Arm', field: 'armLabel' },
+                status: { _term: 'Status', field: 'status', options: options(ENROLMENT_STATUS) },
+                consentDate: { _term: 'Consented', field: 'consentDate', format: 'date' },
+                visitCount: { _term: 'Visits', field: 'visitCount', format: 'number' } } } } },
+        exposes: [{ path: '_title', description: 'The study id' }, { path: '_subtitle', description: 'The site' },
+            { path: 'children.terms.record', description: 'The enrolment the terms read' }] }],
     patterns: [
         { name: n('enrolment', 'enrolment-list'), summary: 'Every enrolment with study id, site, arm, consent and status',
             purposes: ['enrolment log', 'participants by site', 'who is on treatment'],
@@ -356,11 +389,15 @@ const enrolment_ = bundle('enrolment', {
         { name: n('enrolment', 'participant-detail'), summary: 'One participant by study id: demographics beside visits',
             purposes: ['participant record', 'visits of a participant', 'subject profile'],
             tree: { component: 'panel', '<-_title': '$.data.participants.hw0102.studyId', layout: grid(3), children: {
+                banner: { component: n('enrolment', 'participant-banner'), placement: { span: 3 },
+                    '<-_title': '$.data.participants.hw0102.studyId', '<-_subtitle': '$.data.participants.hw0102.siteName',
+                    children: { terms: { '<-record': '$.data.enrolments.e0102' } } },
                 about: section('Participant', { terms: terms('$.data.participants.hw0102', { siteName: 'Site',
                     sex: codedTerm('Sex', SEX), ageAtConsent: 'Age at consent' }) }),
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'visits', children: {
                     visits: miniTable('$.data.studyVisits', { visit: 'Visit', plannedOn: 'Planned', actualOn: 'Took place',
-                        status: ['Status', { options: options(VISIT_STATUS) }] }, { placement: { _tab: 'Visits' } }),
+                        status: ['Status', { options: options(VISIT_STATUS) }] },
+                        { where: { participant: 'hw0102' }, placement: { _tab: 'Visits' } }),
                     history: timeline('Enrolment', {
                         consent: { title: 'Consented', time: 'Oct 14', text: 'Consent form v3.1.' },
                         enrolled: { title: 'Randomised', time: 'Oct 16', text: 'Allocated to an arm.' },
@@ -499,7 +536,7 @@ const adverseEvent_ = bundle('adverseEvent', {
                     relatedness: codedTerm('Relatedness', RELATEDNESS), onsetOn: 'Onset', resolvedOn: 'Resolved',
                     action: 'Action taken', status: codedTerm('Status', AE_STATUS) }) }),
                 reports: section('Reports', { table: miniTable(`$.data.${aeReports}`, { recipient: 'Sent to', dueOn: 'Due',
-                    submittedOn: 'Submitted', acknowledged: ['Acknowledged', { hideBelow: 'sm' }] }) },
+                    submittedOn: 'Submitted', acknowledged: ['Acknowledged', { hideBelow: 'sm' }] }, { where: { event: 'ae2' } }) },
                 { placement: { span: 2 } })
             } },
             params: { event: path('$.data.adverseEvents.ae2', ['children.about.children.terms.<-record'], 'The event shown'),

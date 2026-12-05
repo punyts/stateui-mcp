@@ -4,7 +4,7 @@
 // contact details and health details are sensitive.
 import { vertical, F, values, PARTY, PLACE, b, rules, ok, grid, section, terms, options, tableScreen, statusFlow,
     transitions, datesOrdered, str, path, money, currency, percent, keep, unique, stampOn, stat, stats, coded,
-    codedTerm, chart, board, calendar, timeline, stepper, miniTable } from './shared.mjs';
+    codedTerm, chart, board, calendar, timeline, stepper, miniTable, sumInto } from './shared.mjs';
 
 const { n, bundle } = vertical('healthcare');
 const patient = n('patient', 'patient');
@@ -48,7 +48,16 @@ const patient_ = bundle('patient', {
             fields: { patient: F.ref(patient, 'Patient', { required: true }), name: F.str('Name', { required: true }),
                 relationship: F.code(n('patient', 'relationship'), 'Relationship', { required: true }),
                 phone: F.str('Phone', sensitive(CONTACT)), emergencyContact: F.bool('Emergency contact', { default: false }),
-                fromDate: F.date('Since'), thruDate: F.date('Until') } }
+                fromDate: F.date('Since'), thruDate: F.date('Until') } },
+        { name: n('patient', 'patient-banner'), summary: 'A patient joined with their primary care practitioner, without sensitive details',
+            purposes: ['patient banner', 'who the patient is and who cares for them', 'patient header on a chart'],
+            composes: { patient: { model: patient, dataset: n('patient', 'sample-patients') },
+                primaryCare: { model: practitionerRole, dataset: n('encounter', 'sample-practitioner-roles'),
+                    join: 'patient.primaryCare' } },
+            fields: { name: { ...F.str('Name'), expression: "$.patient.givenName + ' ' + $.patient.familyName" },
+                gender: { ...F.str('Gender'), from: 'patient.gender' }, active: { ...F.bool('Active'), from: 'patient.active' },
+                primaryCareName: { ...F.str('Primary care'), from: 'primaryCare.name' },
+                clinic: { ...F.str('Clinic'), from: 'primaryCare.organizationName' } } }
     ],
     data: [
         { binding: 'patients', dataset: n('patient', 'sample-patients'), model: patient, records: {
@@ -76,6 +85,18 @@ const patient_ = bundle('patient', {
         birthNotAhead: { when: { path: '$.data.patients.{id}.birthDate', if: '$trigger && $trigger > today()' },
             do: [{ command: 'reject' }] }
     }) }],
+    components: [{ name: n('patient', 'patient-banner-card'),
+        summary: 'A patient banner: name, gender and primary care, with no identifiers or health details', category: 'content',
+        purposes: ['patient banner on a chart', 'which patient is open', 'patient name and doctor at a glance'],
+        tree: { component: 'card', padding: 'sm', children: { head: { component: 'panel', padding: 'none',
+            layout: { type: 'grid', cols: 4, gap: 'md' }, children: {
+                avatar: { component: 'avatar', _name: 'Maria Lopez', size: 'lg' },
+                who: { component: 'panel', padding: 'none', placement: { span: 3 }, children: {
+                    name: { component: 'text', textRole: 'title', _text: 'Maria Lopez' },
+                    care: { component: 'text', muted: true, _text: 'Female, primary care Dr. Grace Okafor' } } } } } } },
+        exposes: [{ path: 'children.head.children.avatar._name', description: 'The name the avatar draws initials from' },
+            { path: 'children.head.children.who.children.name._text', description: 'The patient’s name' },
+            { path: 'children.head.children.who.children.care._text', description: 'Gender and primary care' }] }],
     patterns: [
         { name: n('patient', 'patient-list'), summary: 'Every patient with their record number, birth date and status',
             purposes: ['list of patients', 'search patients', 'patient register table'],
@@ -95,10 +116,11 @@ const patient_ = bundle('patient', {
                             home: 'Home visit' }) }],
                         status: ['Status', { options: options({ planned: 'Planned', arrived: 'Arrived',
                             inProgress: 'In progress', finished: 'Finished', cancelled: 'Cancelled' }) }] },
-                    { placement: { _tab: 'Encounters' } }),
+                    { where: { patient: 'maria' }, placement: { _tab: 'Encounters' } }),
                     related: miniTable('$.data.relatedPersons', { name: 'Name',
                         relationship: ['Relationship', { options: options(RELATION) }],
-                        emergencyContact: ['Emergency contact', { hideBelow: 'sm' }] }, { placement: { _tab: 'Related people' } })
+                        emergencyContact: ['Emergency contact', { hideBelow: 'sm' }] },
+                        { where: { patient: 'maria' }, placement: { _tab: 'Related people' } })
                 } }
             } },
             params: { patient: path('$.data.patients.maria', ['children.about.children.terms.<-record'],
@@ -158,7 +180,18 @@ const encounter_ = bundle('encounter', {
                 systolic: F.int('Systolic (mmHg)', sensitive(HEALTH)), diastolic: F.int('Diastolic (mmHg)', sensitive(HEALTH)),
                 temperature: F.num('Temperature (°C)', sensitive(HEALTH)),
                 oxygenSaturation: percent('Oxygen saturation (%)', sensitive(HEALTH)),
-                weight: F.num('Weight (kg)', sensitive(HEALTH)) } }
+                weight: F.num('Weight (kg)', sensitive(HEALTH)) } },
+        { name: n('encounter', 'encounter-summary'), summary: 'An encounter joined with its patient and practitioner, for lists',
+            purposes: ['visits with patient and doctor', 'who saw whom and when', 'encounter summary'],
+            composes: { encounter: { model: encounter, dataset: n('encounter', 'sample-encounters') },
+                patient: { model: patient, dataset: n('patient', 'sample-patients'), join: 'encounter.patient' },
+                practitioner: { model: practitionerRole, dataset: n('encounter', 'sample-practitioner-roles'),
+                    join: 'encounter.practitioner' } },
+            fields: { patientName: { ...F.str('Patient'), expression: "$.patient.givenName + ' ' + $.patient.familyName" },
+                practitionerName: { ...F.str('Practitioner'), from: 'practitioner.name' },
+                specialty: { ...F.str('Specialty'), from: 'practitioner.specialty' },
+                encounterClass: { ...F.str('Setting'), from: 'encounter.encounterClass' },
+                start: { ...F.dt('Start'), from: 'encounter.start' }, status: { ...F.str('Status'), from: 'encounter.status' } } }
     ],
     data: [
         { binding: 'practitionerRoles', dataset: n('encounter', 'sample-practitioner-roles'), model: practitionerRole,
@@ -222,7 +255,7 @@ const encounter_ = bundle('encounter', {
                         weight: { component: 'numberField', _label: 'Weight (kg)' }
                     }, actions: ok('Record') },
                     taken: miniTable('$.data.vitalSigns', { takenAt: 'Taken', takenBy: 'By',
-                        selfReported: ['Self-reported', { hideBelow: 'sm' }] })
+                        selfReported: ['Self-reported', { hideBelow: 'sm' }] }, { where: { encounter: 'e3' } })
                 }, { placement: { span: 2 } })
             } },
             params: { encounter: path('$.data.encounters.e3', ['children.about.children.terms.<-record'],
@@ -328,10 +361,10 @@ const carePlan_ = bundle('carePlan', {
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'goals', children: {
                     goals: miniTable('$.data.careGoals', { title: 'Goal', target: 'Target',
                         status: ['Status', { options: options(GOAL_STATUS) }], dueOn: ['Due', { hideBelow: 'sm' }] },
-                    { placement: { _tab: 'Goals' } }),
+                    { where: { carePlan: 'mariaBp' }, placement: { _tab: 'Goals' } }),
                     activities: miniTable('$.data.careActivities', { title: 'Activity', performer: 'Who',
                         scheduledOn: ['Scheduled', { hideBelow: 'sm' }], progress: ['Progress', { align: 'end' }] },
-                    { placement: { _tab: 'Activities' } })
+                    { where: { carePlan: 'mariaBp' }, placement: { _tab: 'Activities' } })
                 } }
             } },
             params: { plan: path('$.data.carePlans.mariaBp', ['children.about.children.terms.<-record'], 'The care plan shown') },
@@ -433,7 +466,13 @@ const claim_ = bundle('claim', {
             cl3002visit: { claim: 'cl3002', service: 'officeVisit', description: 'Video visit', serviceDate: '2026-11-18',
                 quantity: 1, unitPrice: 95, amount: 95 },
             cl3003med: { claim: 'cl3003', service: 'medication', description: 'Blood pressure tablets, 30 days',
-                serviceDate: '2026-12-02', quantity: 1, unitPrice: 38.5, amount: 38.5 }
+                serviceDate: '2026-12-02', quantity: 1, unitPrice: 38.5, amount: 38.5 },
+            cl3004stay: { claim: 'cl3004', service: 'procedure', description: 'Overnight observation', serviceDate: '2026-11-21',
+                quantity: 1, unitPrice: 1450, amount: 1450 },
+            cl3004img: { claim: 'cl3004', service: 'imaging', description: 'Chest X-ray', serviceDate: '2026-11-21',
+                quantity: 1, unitPrice: 390, amount: 390 },
+            cl3005vax: { claim: 'cl3005', service: 'vaccination', description: 'Childhood vaccine dose',
+                serviceDate: '2026-12-09', quantity: 2, unitPrice: 30, amount: 60 }
         } }
     ],
     logic: [{ name: n('claim', 'logic'), needs: { healthClaims: { model: claim },
@@ -445,6 +484,7 @@ const claim_ = bundle('claim', {
         ...keep('healthClaimLines', 'amount',
             'round(coalesce($.data.healthClaimLines.{id}.quantity, 0) * coalesce($.data.healthClaimLines.{id}.unitPrice, 0), 2)',
             ['quantity', 'unitPrice']),
+        ...sumInto('healthClaims', 'total', 'healthClaimLines', 'amount', 'claim'),
         approvedWithinTotal: { when: { path: '$.data.healthClaims.{id}.approved',
             if: '$trigger !== undefined && $trigger > $.data.healthClaims.{id}.total' },
             do: [{ command: 'reject' }] }
@@ -467,7 +507,7 @@ const claim_ = bundle('claim', {
                         approved: ['Approved', { format: 'currency', currency: 'USD' }] }),
                     lines: miniTable('$.data.healthClaimLines', { description: 'Service',
                         quantity: ['Qty', { align: 'end' }],
-                        amount: ['Amount', { align: 'end', format: 'currency', currency: 'USD' }] })
+                        amount: ['Amount', { align: 'end', format: 'currency', currency: 'USD' }] }, { where: { claim: 'cl3001' } })
                 }, { placement: { span: 2 } })
             } },
             params: { claim: path('$.data.healthClaims.cl3001', ['children.body.children.terms.<-record'], 'The claim shown'),

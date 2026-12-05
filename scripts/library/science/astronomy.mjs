@@ -4,7 +4,7 @@
 // follow IVOA ObsCore and the FITS header keywords.
 import { vertical, s, F, values, PARTY, PLACE, rules, grid, section, terms, tableScreen, statusFlow, transitions,
     str, path, unique, stampOn, notAbove, percent, stat, stats, cardGrid, coded, codedTerm, chart, board, calendar,
-    map, miniTable } from './shared.mjs';
+    map, miniTable, sumInto } from './shared.mjs';
 
 const { n, bundle } = vertical('astronomy');
 const target = n('target', 'target');
@@ -100,7 +100,8 @@ const target_ = bundle('target', {
                     type: codedTerm('Type', TARGET_TYPE), raText: 'RA', decText: 'Dec', equinox: 'Equinox',
                     magnitude: 'Magnitude', priority: 'Priority' }) }),
                 list: section('Transit hosts 2026B', { table: miniTable('$.data.targets', { name: 'Target',
-                    raText: 'RA', decText: 'Dec', magnitude: ['Mag', { align: 'end' }] }) }, { placement: { span: 2 } })
+                    raText: 'RA', decText: 'Dec', magnitude: ['Mag', { align: 'end' }] }, { where: { list: 'hostsB' } }) },
+                { placement: { span: 2 } })
             } },
             params: { target: path('$.data.targets.hd209458', ['children.about.children.terms.<-record'],
                 'The target shown') },
@@ -236,6 +237,8 @@ const observation_ = bundle('observation', {
                 telescopeName: F.str('Telescope'), observer: F.str('Observer'), proposal: F.ref(proposal, 'Proposal'),
                 title: F.str('Title'), moonIllumination: percent('Moon %'), weather: F.str('Weather'),
                 hoursOpen: F.num('Hours open', { validators: { range: { min: 0, max: 14 } } }),
+                exposureTime: F.num('Exposure time (s)', { default: 0,
+                    description: 'The sum of the night’s exposure times, kept by the logic' }),
                 status: F.code(n('observation', 'night-status'), 'Status', { default: 'scheduled' }) } },
         { name: exposure, summary: 'An exposure of a target in a band: its time, airmass, seeing and quality',
             purposes: ['exposures by band', 'seeing of each exposure', 'frames taken of a target', 'exposure log'],
@@ -246,16 +249,32 @@ const observation_ = bundle('observation', {
                 airmass: F.num('Airmass', { validators: { range: { min: 1, max: 5 } } }),
                 seeing: F.num('Seeing (arcsec)', { validators: { range: { min: 0 } } }),
                 quality: F.code(n('observation', 'exposure-quality'), 'Quality', { default: 'unchecked' }),
-                observation: F.ref(s('observation', 'observation'), 'Observation'), fileName: F.str('FITS file') } }
+                observation: F.ref(s('observation', 'observation'), 'Observation'), fileName: F.str('FITS file') } },
+        { name: n('observation', 'exposure-summary'),
+            summary: 'An exposure joined with its target, night and telescope: what, where, when and how good',
+            purposes: ['exposures with their target and telescope', 'exposure log across telescopes',
+                'frames of a target by night'],
+            composes: { exposure: { model: exposure, dataset: n('observation', 'sample-exposures') },
+                target: { model: target, dataset: n('target', 'sample-targets'), join: 'exposure.target' },
+                night: { model: night, dataset: n('observation', 'sample-nights'), join: 'exposure.night' },
+                telescope: { model: telescope, dataset: n('telescope', 'sample-telescopes'), join: 'night.telescope' } },
+            fields: { targetName: { ...F.str('Target'), from: 'target.name' },
+                targetType: { ...F.code(n('target', 'target-type'), 'Type'), from: 'target.type' },
+                telescopeName: { ...F.str('Telescope'), from: 'telescope.name' },
+                nightOf: { ...F.date('Night of'), from: 'night.date' }, observer: { ...F.str('Observer'), from: 'night.observer' },
+                band: { ...F.code(filter, 'Band'), from: 'exposure.band' },
+                exposureTime: { ...F.num('Exposure (s)'), from: 'exposure.exposureTime' },
+                seeing: { ...F.num('Seeing (arcsec)'), from: 'exposure.seeing' },
+                quality: { ...F.code(n('observation', 'exposure-quality'), 'Quality'), from: 'exposure.quality' } } }
     ],
     data: [
         { binding: 'nights', dataset: n('observation', 'sample-nights'), model: night, records: {
             n1201: { date: '2026-12-01', telescope: 'ridge2m', telescopeName: 'Ridge 2.0 m', observer: 'Maya Chen',
                 proposal: 'p26b014', title: 'Transit of HD 209458 b', moonIllumination: 86, weather: 'Clear',
-                hoursOpen: 7.5, status: 'completed' },
+                hoursOpen: 7.5, exposureTime: 105, status: 'completed' },
             n1202: { date: '2026-12-02', telescope: 'ridge2m', telescopeName: 'Ridge 2.0 m', observer: 'Ravi Iyer',
                 proposal: 'p26b021', title: 'Halpha of M33', moonIllumination: 78, weather: 'Thin cirrus',
-                hoursOpen: 5, status: 'completed' },
+                hoursOpen: 5, exposureTime: 1320, status: 'completed' },
             n1203: { date: '2026-12-03', telescope: 'ridge2m', telescopeName: 'Ridge 2.0 m', observer: 'Ravi Iyer',
                 proposal: 'p26b021', title: 'Halpha of M31', moonIllumination: 68, weather: 'Overcast', hoursOpen: 0,
                 status: 'weatheredOut' },
@@ -289,6 +308,7 @@ const observation_ = bundle('observation', {
             poorSeeing: { when: { path: '$.data.exposures.{id}.seeing',
                 if: "$trigger > 2.5 && $.data.exposures.{id}.quality === 'unchecked'" },
                 do: [{ command: 'set', target: '$.data.exposures.{id}.quality', value: 'poor' }] },
+            ...sumInto('nights', 'exposureTime', 'exposures', 'exposureTime', 'night'),
             weatheredHasNoHours: { when: { path: '$.data.nights.{id}.status', is: 'weatheredOut' },
                 do: [{ command: 'set', target: '$.data.nights.{id}.hoursOpen', value: 0 }] }
         }) }],
@@ -326,11 +346,12 @@ const observation_ = bundle('observation', {
             tree: { component: 'panel', '<-_title': '$.data.nights.n1201.title', layout: grid(3), children: {
                 about: section('Night', { terms: terms('$.data.nights.n1201', { date: 'Night of',
                     telescopeName: 'Telescope', observer: 'Observer', weather: 'Weather', moonIllumination: 'Moon %',
-                    hoursOpen: 'Hours open', status: codedTerm('Status', NIGHT_STATUS) }) }),
+                    hoursOpen: 'Hours open', exposureTime: ['Exposure time (s)', { format: 'number' }],
+                    status: codedTerm('Status', NIGHT_STATUS) }) }),
                 frames: section('Exposures', { table: miniTable('$.data.exposures', { targetName: 'Target',
                     band: ['Band', { options: { sdssR: { _label: 'r' }, sdssI: { _label: 'i' }, halpha: { _label: 'H-alpha' } } }],
                     exposureTime: ['Exp (s)', { align: 'end' }], seeing: ['Seeing', { align: 'end' }],
-                    quality: ['Quality', { hideBelow: 'sm' }] }) }, { placement: { span: 2 } })
+                    quality: ['Quality', { hideBelow: 'sm' }] }, { where: { night: 'n1201' } }) }, { placement: { span: 2 } })
             } },
             params: { night: path('$.data.nights.n1201', ['children.about.children.terms.<-record'], 'The night shown') },
             slots: {} }
@@ -361,6 +382,8 @@ const proposal_ = bundle('proposal', {
                 semester: F.code(n('proposal', 'semester'), 'Semester', { required: true }),
                 telescope: F.ref(telescope, 'Telescope'),
                 requestedHours: F.num('Requested hours', { required: true, validators: { range: { min: 0 } } }),
+                allocatedHours: F.num('Allocated hours', { default: 0,
+                    description: 'The sum of the proposal’s time allocations, kept by the logic' }),
                 investigation: F.ref(s('investigation', 'investigation'), 'Investigation'),
                 submittedOn: F.date('Submitted on'),
                 status: F.code(n('proposal', 'proposal-status'), 'Status', { default: 'draft' }) } },
@@ -377,10 +400,10 @@ const proposal_ = bundle('proposal', {
         { binding: 'proposals', dataset: n('proposal', 'sample-proposals'), model: proposal, records: {
             p26b014: { code: '2026B-014', title: 'Transit timing of hot Jupiters', piName: 'Maya Chen',
                 coInvestigators: 'Lena Fox, Sam Ortiz', semester: 's2026b', telescope: 'ridge2m', requestedHours: 24,
-                submittedOn: '2026-04-01', status: 'accepted' },
+                allocatedHours: 28, submittedOn: '2026-04-01', status: 'accepted' },
             p26b021: { code: '2026B-021', title: 'Star formation in Local Group spirals', piName: 'Ravi Iyer',
-                semester: 's2026b', telescope: 'ridge2m', requestedHours: 40, submittedOn: '2026-04-01',
-                status: 'accepted' },
+                semester: 's2026b', telescope: 'ridge2m', requestedHours: 40, allocatedHours: 28,
+                submittedOn: '2026-04-01', status: 'accepted' },
             p27a003: { code: '2027A-003', title: 'Eclipse timing of Algol-type binaries', piName: 'Sam Ortiz',
                 semester: 's2027a', telescope: 'mesa60', requestedHours: 18, submittedOn: '2026-10-01',
                 status: 'underReview' },
@@ -405,6 +428,7 @@ const proposal_ = bundle('proposal', {
                 { underReview: ['rejected'], submitted: ['draft'] })),
             codeUnique: unique('proposals', 'code', 'proposals: the code is taken'),
             submittedOn: stampOn('proposals', 'submitted', 'submittedOn'),
+            ...sumInto('proposals', 'allocatedHours', 'allocations', 'allocatedHours', 'proposal'),
             usedWithinAllocation: notAbove('allocations', 'usedHours', 'allocatedHours',
                 'allocations: more hours used than allocated')
         }) }],
@@ -446,11 +470,11 @@ const proposal_ = bundle('proposal', {
             tree: { component: 'panel', '<-_title': '$.data.proposals.p26b014.title', layout: grid(3), children: {
                 about: section('Proposal', { terms: terms('$.data.proposals.p26b014', { code: 'Code', piName: 'PI',
                     coInvestigators: 'Co-investigators', semester: codedTerm('Semester', SEMESTER),
-                    requestedHours: 'Requested hours', submittedOn: 'Submitted',
+                    requestedHours: 'Requested hours', allocatedHours: 'Allocated hours', submittedOn: 'Submitted',
                     status: codedTerm('Status', PROPOSAL_STATUS) }) }),
                 time: section('Allocations', { table: miniTable('$.data.allocations', { telescopeName: 'Telescope',
-                    allocatedHours: ['Allocated', { align: 'end' }], usedHours: ['Used', { align: 'end' }] }) },
-                { placement: { span: 2 } })
+                    allocatedHours: ['Allocated', { align: 'end' }], usedHours: ['Used', { align: 'end' }] },
+                    { where: { proposal: 'p26b014' } }) }, { placement: { span: 2 } })
             } },
             params: { proposal: path('$.data.proposals.p26b014', ['children.about.children.terms.<-record'],
                 'The proposal shown') },

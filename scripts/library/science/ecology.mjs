@@ -4,7 +4,7 @@
 // Language's sampling ideas.
 import { vertical, s, F, values, PLACE, rules, grid, section, terms, tableScreen, statusFlow, transitions,
     datesOrdered, str, path, keep, unique, notAbove, percent, stat, stats, cardGrid, coded, codedTerm, chart, board,
-    calendar, map, miniTable, options } from './shared.mjs';
+    calendar, map, miniTable, options, sumInto } from './shared.mjs';
 
 const { n, bundle } = vertical('ecology');
 const campaign = n('survey', 'campaign');
@@ -117,7 +117,7 @@ const survey_ = bundle('survey', {
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'visits', children: {
                     visits: miniTable('$.data.surveyVisits', { date: 'Date', observers: 'Observers',
                         weather: ['Weather', { hideBelow: 'sm' }], status: ['Status', { options: options(VISIT_STATUS) }] },
-                    { placement: { _tab: 'Visits' } })
+                    { where: { campaign: 'luneFish' }, placement: { _tab: 'Visits' } })
                 } }
             } },
             params: { campaign: path('$.data.surveyCampaigns.luneFish', ['children.about.children.terms.<-record'],
@@ -220,7 +220,8 @@ const transect_ = bundle('transect', {
                     status: codedTerm('Status', TRANSECT_STATUS) }) }),
                 segments: section('Segments', { table: miniTable('$.data.transectSegments', { label: 'Segment',
                     fromM: ['From (m)', { align: 'end' }], toM: ['To (m)', { align: 'end' }],
-                    habitat: ['Habitat', { options: options(HABITAT), hideBelow: 'sm' }] }) }, { placement: { span: 2 } })
+                    habitat: ['Habitat', { options: options(HABITAT), hideBelow: 'sm' }] }, { where: { transect: 'lowerReach' } }) },
+                { placement: { span: 2 } })
             } },
             params: { transect: path('$.data.transects.lowerReach', ['children.about.children.terms.<-record'],
                 'The transect shown') },
@@ -259,7 +260,22 @@ const plot_ = bundle('plot', {
                 vegetationCover: percent('Vegetation %'), bareGround: percent('Bare ground %'),
                 litter: percent('Litter %'), canopyCover: percent('Canopy %'),
                 coverClass: F.code(n('plot', 'cover-class'), 'Cover class'),
-                heightCm: F.num('Sward height (cm)', { validators: { range: { min: 0 } } }), note: F.str('Note') } }
+                heightCm: F.num('Sward height (cm)', { validators: { range: { min: 0 } } }),
+                taxa: F.int('Taxa recorded', { validators: { range: { min: 0 } } }), note: F.str('Note') } },
+        { name: n('plot', 'plot-visit-summary'),
+            summary: 'A plot visit joined with its plot and campaign: plot code, habitat, date, cover and taxa recorded',
+            purposes: ['plot visits with their plot', 'cover and taxa per plot visit', 'plot recording summary'],
+            composes: { plotVisit: { model: plotVisit, dataset: n('plot', 'sample-plot-visits') },
+                plot: { model: plot, dataset: n('plot', 'sample-plots'), join: 'plotVisit.plot' },
+                visit: { model: visit, dataset: n('survey', 'sample-visits'), join: 'plotVisit.visit' },
+                campaign: { model: campaign, dataset: n('survey', 'sample-campaigns'), join: 'visit.campaign' } },
+            fields: { plotCode: { ...F.str('Plot'), from: 'plot.code' },
+                habitat: { ...F.code(n('transect', 'habitat'), 'Habitat'), from: 'plot.habitat' },
+                areaM2: { ...F.num('Area (m²)'), from: 'plot.areaM2' }, date: { ...F.date('Date'), from: 'plotVisit.date' },
+                campaignName: { ...F.str('Campaign'), from: 'campaign.name' },
+                recorder: { ...F.str('Recorder'), from: 'plotVisit.recorder' },
+                vegetationCover: { ...F.num('Vegetation %'), from: 'plotVisit.vegetationCover' },
+                taxa: { ...F.int('Taxa recorded'), from: 'plotVisit.taxa' } } }
     ],
     data: [
         { binding: 'plots', dataset: n('plot', 'sample-plots'), model: plot, records: {
@@ -274,14 +290,14 @@ const plot_ = bundle('plot', {
         } },
         { binding: 'plotVisits', dataset: n('plot', 'sample-plot-visits'), model: plotVisit, records: {
             pv1: { plot: 'bankQ1', plotCode: 'BNK-Q1', visit: 'v2', date: '2026-11-18', recorder: 'Chen Li',
-                vegetationCover: 62, bareGround: 8, litter: 30, canopyCover: 70, coverClass: 'high', heightCm: 18 },
+                vegetationCover: 62, bareGround: 8, litter: 30, canopyCover: 70, coverClass: 'high', heightCm: 18, taxa: 9 },
             pv2: { plot: 'bankQ2', plotCode: 'BNK-Q2', visit: 'v2', date: '2026-11-18', recorder: 'Chen Li',
-                vegetationCover: 41, bareGround: 15, litter: 44, canopyCover: 85, coverClass: 'medium', heightCm: 12 },
+                vegetationCover: 41, bareGround: 15, litter: 44, canopyCover: 85, coverClass: 'medium', heightCm: 12, taxa: 6 },
             pv3: { plot: 'bankQ3', plotCode: 'BNK-Q3', visit: 'v2', date: '2026-11-18', recorder: 'Chen Li',
-                vegetationCover: 88, bareGround: 4, litter: 8, canopyCover: 5, coverClass: 'dense', heightCm: 24,
+                vegetationCover: 88, bareGround: 4, litter: 8, canopyCover: 5, coverClass: 'dense', heightCm: 24, taxa: 14,
                 note: 'Two oak seedlings in the north-east corner' },
             pv4: { plot: 'riverR1', plotCode: 'LUN-R1', visit: 'v1', date: '2026-11-12', recorder: 'Ana Ruiz',
-                vegetationCover: 35, bareGround: 40, litter: 25, canopyCover: 55, coverClass: 'medium', heightCm: 30 }
+                vegetationCover: 35, bareGround: 40, litter: 25, canopyCover: 55, coverClass: 'medium', heightCm: 30, taxa: 7 }
         } }
     ],
     logic: [{ name: n('plot', 'logic'), needs: { plots: { model: plot }, plotVisits: { model: plotVisit } },
@@ -322,7 +338,7 @@ const plot_ = bundle('plot', {
                     visits: miniTable('$.data.plotVisits', { date: 'Date',
                         vegetationCover: ['Vegetation %', { align: 'end' }], bareGround: ['Bare %', { align: 'end' }],
                         canopyCover: ['Canopy %', { align: 'end', hideBelow: 'sm' }],
-                        recorder: ['Recorder', { hideBelow: 'sm' }] }, { placement: { _tab: 'Visits' } })
+                        recorder: ['Recorder', { hideBelow: 'sm' }] }, { where: { plot: 'bankQ1' }, placement: { _tab: 'Visits' } })
                 } }
             } },
             params: { plot: path('$.data.plots.bankQ1', ['children.about.children.terms.<-record'], 'The plot shown') },
@@ -358,6 +374,7 @@ const abundance_ = bundle('abundance', {
         { name: speciesCount, summary: 'How many of a taxon were counted on a visit, on a plot or transect',
             purposes: ['species counts per visit', 'how many were seen', 'counts by taxon', 'survey tallies'],
             fields: { visit: F.ref(visit, 'Visit', { required: true }), plot: F.ref(plot, 'Plot'),
+                abundanceIndex: F.ref(abundanceIndex, 'Abundance index'),
                 transect: F.ref(transect, 'Transect'), taxon: F.code(taxon, 'Taxon', { required: true }),
                 scientificName: F.str('Scientific name', { required: true }), date: F.date('Date', { required: true }),
                 locality: F.str('Locality'), lat: F.num('Latitude'), lng: F.num('Longitude'),
@@ -371,7 +388,8 @@ const abundance_ = bundle('abundance', {
             fields: { taxon: F.code(taxon, 'Taxon', { required: true }), scientificName: F.str('Scientific name'),
                 campaign: F.ref(campaign, 'Campaign'), season: F.code(n('abundance', 'season'), 'Season',
                     { required: true }), year: F.str('Year', { validators: { pattern: '^[0-9]{4}$' } }),
-                visits: F.int('Visits', { default: 0 }), totalCount: F.int('Total count', { default: 0 }),
+                visits: F.int('Visits', { default: 0 }), totalCount: F.int('Total count', { default: 0,
+                    description: 'The sum of the counts that name this index, kept by the logic' }),
                 index: F.num('Index', { description: 'The mean count per visit, kept by the logic' }),
                 change: F.num('Change on last year %') } }
     ],
@@ -382,23 +400,24 @@ const abundance_ = bundle('abundance', {
             recordedBy: { op: 'rename', field: 'recorder', to: 'recordedBy' },
             basis: { op: 'add', field: 'basisOfRecord', default: 'humanObservation' },
             dropVisit: { op: 'remove', field: 'visit' }, dropPlot: { op: 'remove', field: 'plot' },
-            dropTransect: { op: 'remove', field: 'transect' }, dropMethod: { op: 'remove', field: 'method' },
+            dropTransect: { op: 'remove', field: 'transect' },
+            dropIndex: { op: 'remove', field: 'abundanceIndex' }, dropMethod: { op: 'remove', field: 'method' },
             dropStatus: { op: 'remove', field: 'status' } } }],
     data: [
         { binding: 'speciesCounts', dataset: n('abundance', 'sample-species-counts'), model: speciesCount, records: {
-            sc1: { visit: 'v1', transect: 'lowerReach', taxon: 'salmoTrutta', scientificName: 'Salmo trutta',
+            sc1: { abundanceIndex: 'troutAutumn', visit: 'v1', transect: 'lowerReach', taxon: 'salmoTrutta', scientificName: 'Salmo trutta',
                 date: '2026-11-12', locality: 'River Lune, lower reach', lat: 54.048, lng: -2.806, count: 14,
                 lifeStage: 'juvenile', method: 'removal', recorder: 'Ana Ruiz', status: 'verified' },
-            sc2: { visit: 'v1', transect: 'lowerReach', taxon: 'salmoSalar', scientificName: 'Salmo salar',
+            sc2: { abundanceIndex: 'salmonAutumn', visit: 'v1', transect: 'lowerReach', taxon: 'salmoSalar', scientificName: 'Salmo salar',
                 date: '2026-11-12', locality: 'River Lune, lower reach', lat: 54.048, lng: -2.806, count: 9,
                 lifeStage: 'juvenile', method: 'removal', recorder: 'Ana Ruiz', status: 'verified' },
-            sc3: { visit: 'v3', transect: 'lowerReach', taxon: 'salmoTrutta', scientificName: 'Salmo trutta',
+            sc3: { abundanceIndex: 'troutAutumn', visit: 'v3', transect: 'lowerReach', taxon: 'salmoTrutta', scientificName: 'Salmo trutta',
                 date: '2026-11-26', locality: 'River Lune, lower reach', lat: 54.049, lng: -2.804, count: 11,
                 lifeStage: 'juvenile', method: 'removal', recorder: 'Ben Okafor', status: 'provisional' },
-            sc4: { visit: 'v2', plot: 'bankQ3', taxon: 'quercusRobur', scientificName: 'Quercus robur',
+            sc4: { abundanceIndex: 'oakAutumn', visit: 'v2', plot: 'bankQ3', taxon: 'quercusRobur', scientificName: 'Quercus robur',
                 date: '2026-11-18', locality: 'Bank woodland, BNK-Q3', lat: 54.103, lng: -2.698, count: 2,
                 lifeStage: 'juvenile', method: 'direct', recorder: 'Chen Li', status: 'verified' },
-            sc5: { visit: 'v2', plot: 'bankQ1', taxon: 'quercusPetraea', scientificName: 'Quercus petraea',
+            sc5: { abundanceIndex: 'sessileAutumn', visit: 'v2', plot: 'bankQ1', taxon: 'quercusPetraea', scientificName: 'Quercus petraea',
                 date: '2026-11-18', locality: 'Bank woodland, BNK-Q1', lat: 54.1, lng: -2.703, count: 5,
                 lifeStage: 'adult', method: 'direct', recorder: 'Chen Li', status: 'provisional' }
         } },
@@ -416,6 +435,7 @@ const abundance_ = bundle('abundance', {
     ],
     logic: [{ name: n('abundance', 'logic'), needs: { speciesCounts: { model: speciesCount },
         abundanceIndices: { model: abundanceIndex } }, units: rules({
+        ...sumInto('abundanceIndices', 'totalCount', 'speciesCounts', 'count', 'abundanceIndex'),
         countFlow: statusFlow('speciesCounts', transitions(['provisional', 'verified'],
             { provisional: ['rejected'], rejected: ['provisional'] })),
         countNotAhead: { when: { path: '$.data.speciesCounts.{id}.date', if: '$trigger && $trigger > today()' },
@@ -424,6 +444,16 @@ const abundance_ = bundle('abundance', {
             'round($.data.abundanceIndices.{id}.totalCount / $.data.abundanceIndices.{id}.visits, 2)',
             ['totalCount', 'visits'], '$.data.abundanceIndices.{id}.visits > 0')
     }) }],
+    components: [{ name: n('abundance', 'species-card'),
+        summary: 'A species on a card: its name, year, and the season, index, total and change of its abundance',
+        category: 'content', purposes: ['species abundance card', 'one species at a glance', 'is a species declining'],
+        tree: { component: 'card', _title: 'Salmo trutta', _subtitle: '2026', children: {
+            terms: { component: 'descriptionList', items: { season: { _term: 'Season', field: 'season',
+                options: options(SEASON) }, index: { _term: 'Index', field: 'index', format: 'number' },
+                totalCount: { _term: 'Total count', field: 'totalCount', format: 'number' },
+                change: { _term: 'Change %', field: 'change', format: 'number' } } } } },
+        exposes: [{ path: '_title', description: 'The scientific name' }, { path: '_subtitle', description: 'The year' },
+            { path: 'children.terms.record', description: 'The abundance index the terms read' }] }],
     patterns: [
         { name: n('abundance', 'count-list'), summary: 'Every species count with its taxon, visit date, count and status',
             purposes: ['species counts', 'tally of a survey', 'counts to verify'],
@@ -449,9 +479,9 @@ const abundance_ = bundle('abundance', {
         { name: n('abundance', 'species-cards'), summary: 'Each species as a card with its season, index and change',
             purposes: ['species overview', 'which species are declining', 'abundance by species'],
             tree: { component: 'panel', _title: 'Species', children: {
-                cards: cardGrid('$.data.abundanceIndices', { component: 'card', '<-_title': '$row.scientificName',
-                    '<-_subtitle': '$row.year', children: { terms: terms('$row', { season: codedTerm('Season', SEASON),
-                        index: 'Index', totalCount: 'Total count', change: 'Change %' }) } })
+                cards: cardGrid('$.data.abundanceIndices', { component: n('abundance', 'species-card'),
+                    '<-_title': '$row.scientificName', '<-_subtitle': '$row.year',
+                    children: { terms: { '<-record': '$row' } } })
             } },
             params: { title: str('Species', ['_title'], 'The heading'),
                 indices: path('$.data.abundanceIndices', ['children.cards.<-records'], 'The abundance indices') },

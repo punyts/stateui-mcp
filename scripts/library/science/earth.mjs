@@ -4,7 +4,7 @@
 // the BGS and USGS borehole and core standards as ideas.
 import { vertical, s, F, values, PARTY, PLACE, rules, grid, section, terms, tableScreen, statusFlow, transitions,
     datesOrdered, str, path, keep, unique, stampOn, notAbove, percent, stat, stats, cardGrid, coded, codedTerm, chart,
-    map, miniTable, options } from './shared.mjs';
+    map, miniTable, options, sumInto } from './shared.mjs';
 
 const { n, bundle } = vertical('earth');
 const station = n('station', 'station');
@@ -123,7 +123,8 @@ const station_ = bundle('station', {
                     { legend: 'none', fractionDigits: 1 }),
                 table: miniTable('$.data.stationReadings', { observedAt: 'Observed at',
                     value: ['Value', { align: 'end', format: 'number' }],
-                    quality: ['Quality', { options: options(QUALITY) }] })
+                    quality: ['Quality', { options: options(QUALITY) }] },
+                    { where: { station: 'caton', property: 'waterTemperature' } })
             } },
             params: { title: str('Water temperature, Lune at Caton', ['_title'], 'The heading'),
                 readings: path('$.data.stationReadings', ['children.chart.<-records', 'children.table.<-items'],
@@ -140,7 +141,7 @@ const station_ = bundle('station', {
                     readings: miniTable('$.data.stationReadings', { observedAt: 'Observed at', property: 'Property',
                         value: ['Value', { align: 'end' }], unit: 'Unit',
                         quality: ['Quality', { options: options(QUALITY), hideBelow: 'sm' }] },
-                    { placement: { _tab: 'Readings' } })
+                    { where: { station: 'caton' }, placement: { _tab: 'Readings' } })
                 } }
             } },
             params: { station: path('$.data.stations.caton', ['children.about.children.terms.<-record'],
@@ -173,6 +174,8 @@ const borehole_ = bundle('borehole', {
                 lng: F.num('Longitude', { validators: { range: { min: -180, max: 180 } } }),
                 groundLevel: F.num('Ground level (m)'),
                 totalDepth: F.num('Total depth (m)', { validators: { range: { min: 0 } } }),
+                loggedThickness: F.num('Logged (m)', { default: 0,
+                    description: 'The sum of the thickness of its log intervals, kept by the logic' }),
                 method: F.code(n('borehole', 'drilling-method'), 'Method'), drilledBy: F.str('Drilled by'),
                 startedOn: F.date('Started'), completedOn: F.date('Completed'),
                 status: F.code(n('borehole', 'borehole-status'), 'Status', { default: 'planned' }) } },
@@ -186,7 +189,8 @@ const borehole_ = bundle('borehole', {
     ],
     data: [
         { binding: 'boreholes', dataset: n('borehole', 'sample-boreholes'), model: borehole, records: {
-            qrn1: { name: 'QRN-BH1', lat: 54.031, lng: -2.716, groundLevel: 118, totalDepth: 32.5, method: 'rotary',
+            qrn1: { name: 'QRN-BH1', lat: 54.031, lng: -2.716, groundLevel: 118, totalDepth: 32.5, loggedThickness: 32.5,
+                method: 'rotary',
                 drilledBy: 'Pennine Drilling', startedOn: '2026-11-09', completedOn: '2026-11-13',
                 status: 'completed' },
             qrn2: { name: 'QRN-BH2', lat: 54.034, lng: -2.711, groundLevel: 124, totalDepth: 18, method: 'sonic',
@@ -212,6 +216,7 @@ const borehole_ = bundle('borehole', {
             boreholeFlow: statusFlow('boreholes', transitions(['planned', 'drilling', 'completed'],
                 { planned: ['abandoned'], drilling: ['abandoned'] })),
             ...datesOrdered('boreholes', 'startedOn', 'completedOn'),
+            ...sumInto('boreholes', 'loggedThickness', 'logIntervals', 'thickness', 'borehole'),
             fromAboveTo: notAbove('logIntervals', 'fromDepth', 'toDepth',
                 'logIntervals: an interval starts above its base'),
             ...keep('logIntervals', 'thickness',
@@ -235,7 +240,8 @@ const borehole_ = bundle('borehole', {
                     { _title: 'Thickness by interval', legend: 'none' }),
                 table: miniTable('$.data.logIntervals', { fromDepth: ['From (m)', { align: 'end' }],
                     toDepth: ['To (m)', { align: 'end' }], lithology: ['Lithology', { options: options(LITHOLOGY) }],
-                    unitName: ['Unit', { hideBelow: 'sm' }], description: ['Description', { hideBelow: 'sm' }] })
+                    unitName: ['Unit', { hideBelow: 'sm' }], description: ['Description', { hideBelow: 'sm' }] },
+                    { where: { borehole: 'qrn1' } })
             } },
             params: { title: str('QRN-BH1 log', ['_title'], 'The heading'),
                 intervals: path('$.data.logIntervals', ['children.chart.<-records', 'children.table.<-items'],
@@ -255,13 +261,14 @@ const borehole_ = bundle('borehole', {
             purposes: ['borehole detail', 'borehole record', 'drilling details of a borehole'],
             tree: { component: 'panel', '<-_title': '$.data.boreholes.qrn1.name', layout: grid(3), children: {
                 about: section('Borehole', { terms: terms('$.data.boreholes.qrn1', { lat: 'Latitude', lng: 'Longitude',
-                    groundLevel: 'Ground level (m)', totalDepth: 'Total depth (m)', method: codedTerm('Method', DRILLING),
+                    groundLevel: 'Ground level (m)', totalDepth: 'Total depth (m)', loggedThickness: 'Logged (m)',
+                    method: codedTerm('Method', DRILLING),
                     drilledBy: 'Drilled by', startedOn: 'Started', completedOn: 'Completed',
                     status: codedTerm('Status', BOREHOLE_STATUS) }) }),
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'log', children: {
                     log: miniTable('$.data.logIntervals', { fromDepth: ['From (m)', { align: 'end' }],
                         toDepth: ['To (m)', { align: 'end' }], lithology: ['Lithology', { options: options(LITHOLOGY) }] },
-                    { placement: { _tab: 'Log' } })
+                    { where: { borehole: 'qrn1' }, placement: { _tab: 'Log' } })
                 } }
             } },
             params: { borehole: path('$.data.boreholes.qrn1', ['children.about.children.terms.<-record'],
@@ -291,6 +298,8 @@ const core_ = bundle('core', {
                 boreholeName: F.str('Borehole'), topDepth: F.num('Top (m)', { required: true }),
                 bottomDepth: F.num('Bottom (m)', { required: true }), diameterMm: F.num('Diameter (mm)'),
                 recovery: percent('Recovery %'), drilledOn: F.date('Drilled'), repository: F.str('Repository'),
+                sectionedM: F.num('Sectioned (m)', { default: 0,
+                    description: 'The sum of the lengths of its sections, kept by the logic' }),
                 status: F.code(n('core', 'core-status'), 'Status', { default: 'drilled' }) } },
         { name: coreSection, summary: 'A section of a core: its depth range, where it is stored and the sample it became',
             purposes: ['core section register', 'where a core section is stored', 'sections sampled', 'core boxes'],
@@ -300,16 +309,30 @@ const core_ = bundle('core', {
                 storage: F.code(s('sample', 'storage-condition'), 'Storage', { default: 'roomTemperature' }),
                 box: F.str('Box'), shelf: F.str('Shelf'), sample: F.ref(s('sample', 'sample'), 'Became sample'),
                 sampleId: F.str('Sample ID'),
-                status: F.code(n('core', 'section-status'), 'Status', { default: 'whole' }) } }
+                status: F.code(n('core', 'section-status'), 'Status', { default: 'whole' }) } },
+        { name: n('core', 'core-section-summary'),
+            summary: 'A core section joined with its core and borehole: depths, box, shelf, recovery and where it was drilled',
+            purposes: ['core sections with their borehole', 'which borehole a core box came from', 'core store with depths'],
+            composes: { section: { model: coreSection, dataset: n('core', 'sample-core-sections') },
+                core: { model: core, dataset: n('core', 'sample-cores'), join: 'section.core' },
+                borehole: { model: borehole, dataset: n('borehole', 'sample-boreholes'), join: 'core.borehole' } },
+            fields: { label: { ...F.str('Section'), from: 'section.label' }, coreName: { ...F.str('Core'), from: 'core.name' },
+                boreholeName: { ...F.str('Borehole'), from: 'borehole.name' },
+                topDepth: { ...F.num('Top (m)'), from: 'section.topDepth' },
+                bottomDepth: { ...F.num('Bottom (m)'), from: 'section.bottomDepth' },
+                groundLevel: { ...F.num('Ground level (m)'), from: 'borehole.groundLevel' },
+                recovery: { ...F.num('Core recovery %'), from: 'core.recovery' },
+                box: { ...F.str('Box'), from: 'section.box' }, shelf: { ...F.str('Shelf'), from: 'section.shelf' },
+                status: { ...F.code(n('core', 'section-status'), 'Status'), from: 'section.status' } } }
     ],
     data: [
         { binding: 'cores', dataset: n('core', 'sample-cores'), model: core, records: {
             qrnC1: { name: 'QRN-BH1-C1', borehole: 'qrn1', boreholeName: 'QRN-BH1', topDepth: 9.1, bottomDepth: 15.1,
                 diameterMm: 63, recovery: 94, drilledOn: '2026-11-11', repository: 'Fell Geoscience core store',
-                status: 'sampled' },
+                sectionedM: 4.5, status: 'sampled' },
             qrnC2: { name: 'QRN-BH1-C2', borehole: 'qrn1', boreholeName: 'QRN-BH1', topDepth: 15.1, bottomDepth: 21.7,
                 diameterMm: 63, recovery: 88, drilledOn: '2026-11-12', repository: 'Fell Geoscience core store',
-                status: 'logged' },
+                sectionedM: 1.5, status: 'logged' },
             qrnC3: { name: 'QRN-BH1-C3', borehole: 'qrn1', boreholeName: 'QRN-BH1', topDepth: 21.7, bottomDepth: 27.7,
                 diameterMm: 63, recovery: 97, drilledOn: '2026-11-13', status: 'drilled' }
         } },
@@ -331,6 +354,7 @@ const core_ = bundle('core', {
                 { drilled: ['discarded'], logged: ['archived', 'discarded'], sampled: ['discarded'] })),
             sectionFlow: statusFlow('coreSections', transitions(['whole', 'split', 'sampled', 'consumed'],
                 { whole: ['sampled'] })),
+            ...sumInto('cores', 'sectionedM', 'coreSections', 'lengthM', 'core'),
             labelUnique: unique('coreSections', 'label', 'coreSections: a section of that label exists'),
             topAboveBottom: notAbove('coreSections', 'topDepth', 'bottomDepth',
                 'coreSections: a section’s top is above its bottom'),
@@ -338,6 +362,16 @@ const core_ = bundle('core', {
                 'round($.data.coreSections.{id}.bottomDepth - $.data.coreSections.{id}.topDepth, 2)',
                 ['topDepth', 'bottomDepth'])
         }) }],
+    components: [{ name: n('core', 'core-section-card'),
+        summary: 'A core section on a card: its label and core, with box, shelf, storage and status',
+        category: 'content', purposes: ['core section card', 'core box label', 'where a core section is stored'],
+        tree: { component: 'card', _title: 'C1-2', _subtitle: 'QRN-BH1-C1', children: {
+            terms: { component: 'descriptionList', items: { box: { _term: 'Box', field: 'box' },
+                shelf: { _term: 'Shelf', field: 'shelf' },
+                storage: { _term: 'Storage', field: 'storage', options: options(STORAGE) },
+                status: { _term: 'Status', field: 'status', options: options(SECTION_STATUS) } } } } },
+        exposes: [{ path: '_title', description: 'The section label' }, { path: '_subtitle', description: 'The core' },
+            { path: 'children.terms.record', description: 'The core section the terms read' }] }],
     patterns: [
         { name: n('core', 'core-list'), summary: 'Every core with its borehole, depth range, recovery and status',
             purposes: ['list of cores', 'core recovery by run', 'cores in the repository'],
@@ -359,11 +393,12 @@ const core_ = bundle('core', {
             tree: { component: 'panel', '<-_title': '$.data.cores.qrnC1.name', layout: grid(3), children: {
                 about: section('Core', { terms: terms('$.data.cores.qrnC1', { boreholeName: 'Borehole',
                     topDepth: 'Top (m)', bottomDepth: 'Bottom (m)', diameterMm: 'Diameter (mm)',
-                    recovery: 'Recovery %', drilledOn: 'Drilled', repository: 'Repository',
+                    recovery: 'Recovery %', sectionedM: 'Sectioned (m)', drilledOn: 'Drilled', repository: 'Repository',
                     status: codedTerm('Status', CORE_STATUS) }) }),
                 sections: section('Sections', { table: miniTable('$.data.coreSections', { label: 'Section',
                     topDepth: ['Top (m)', { align: 'end' }], bottomDepth: ['Bottom (m)', { align: 'end' }],
-                    box: ['Box', { hideBelow: 'sm' }], status: ['Status', { options: options(SECTION_STATUS) }] }) },
+                    box: ['Box', { hideBelow: 'sm' }], status: ['Status', { options: options(SECTION_STATUS) }] },
+                    { where: { core: 'qrnC1' } }) },
                 { placement: { span: 2 } })
             } },
             params: { core: path('$.data.cores.qrnC1', ['children.about.children.terms.<-record'], 'The core shown') },
@@ -371,9 +406,8 @@ const core_ = bundle('core', {
         { name: n('core', 'core-boxes'), summary: 'Core sections as cards with their box, shelf, storage and status',
             purposes: ['core store layout', 'which box a section is in', 'core boxes on a shelf'],
             tree: { component: 'panel', _title: 'Core store', children: {
-                cards: cardGrid('$.data.coreSections', { component: 'card', '<-_title': '$row.label',
-                    '<-_subtitle': '$row.coreName', children: { terms: terms('$row', { box: 'Box', shelf: 'Shelf',
-                        storage: codedTerm('Storage', STORAGE), status: codedTerm('Status', SECTION_STATUS) }) } })
+                cards: cardGrid('$.data.coreSections', { component: n('core', 'core-section-card'),
+                    '<-_title': '$row.label', '<-_subtitle': '$row.coreName', children: { terms: { '<-record': '$row' } } })
             } },
             params: { title: str('Core store', ['_title'], 'The heading'),
                 sections: path('$.data.coreSections', ['children.cards.<-records'], 'The core sections') },

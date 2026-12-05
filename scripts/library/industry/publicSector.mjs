@@ -3,7 +3,7 @@
 // cases a government works for residents, from a service request to its activities.
 import { vertical, b, F, values, PARTY, PLACE, rules, grid, section, terms, tableScreen, statusFlow, transitions,
     datesOrdered, str, path, money, currency, unique, stampOn, stat, stats, coded, codedTerm, chart, board, calendar,
-    stepper, map, miniTable } from './shared.mjs';
+    stepper, map, miniTable, sumInto } from './shared.mjs';
 
 const { n, bundle } = vertical('publicSector');
 const application = n('permit', 'permit-application');
@@ -42,7 +42,8 @@ const permit_ = bundle('permit', {
                 description: F.str('Work described'), valuation: money('Valuation'), currency: currency(),
                 submittedOn: F.date('Submitted', { required: true }), issuedOn: F.date('Issued'),
                 expiresOn: F.date('Expires'), status: F.code(n('permit', 'permit-status'), 'Status',
-                    { default: 'submitted' }) } },
+                    { default: 'submitted' }),
+                fees: money('Fees', { default: 0, description: 'The sum of the application’s fees, kept by the logic' }) } },
         { name: n('permit', 'review-step'), summary: 'A step of a permit’s plan review: the discipline, reviewer and outcome',
             purposes: ['plan review steps', 'who reviews a permit', 'changes requested by a reviewer'],
             fields: { application: F.ref(application, 'Application', { required: true }),
@@ -67,16 +68,16 @@ const permit_ = bundle('permit', {
         { binding: 'permitApplications', dataset: n('permit', 'sample-applications'), model: application, records: {
             bp2611: { number: 'BP-2026-0611', type: 'building', applicantName: 'Alder Homes', siteAddress: '18 Birch Ln',
                 description: 'Two-storey addition at the rear.', valuation: 185000, currency: 'usd',
-                submittedOn: '2026-11-03', status: 'inReview' },
+                submittedOn: '2026-11-03', status: 'inReview', fees: 3550 },
             ep2640: { number: 'EP-2026-0640', type: 'electrical', applicantName: 'Spark Electric', siteAddress: '7 Mill Rd',
                 description: 'Service upgrade to 200 A.', valuation: 6400, currency: 'usd', submittedOn: '2026-11-18',
-                issuedOn: '2026-11-25', expiresOn: '2027-05-25', status: 'issued' },
+                issuedOn: '2026-11-25', expiresOn: '2027-05-25', status: 'issued', fees: 180 },
             sp2655: { number: 'SP-2026-0655', type: 'sign', applicantName: 'Corner Bakery', siteAddress: '2 Main St',
                 description: 'Lit wall sign over the door.', valuation: 3200, currency: 'usd', submittedOn: '2026-11-27',
                 status: 'submitted' },
             ev2602: { number: 'EV-2026-0602', type: 'event', applicantName: 'Riverside Lights Committee',
                 siteAddress: 'Riverside Park', description: 'Winter lantern walk.', submittedOn: '2026-10-20',
-                status: 'denied' }
+                status: 'denied', fees: 75 }
         } },
         { binding: 'reviewSteps', dataset: n('permit', 'sample-review-steps'), model: n('permit', 'review-step'), records: {
             zoning: { application: 'bp2611', discipline: 'Zoning', reviewer: 'K. Osei', dueOn: '2026-11-10',
@@ -102,7 +103,8 @@ const permit_ = bundle('permit', {
         issuedOn: stampOn('permitApplications', 'issued', 'issuedOn'),
         ...datesOrdered('permitApplications', 'issuedOn', 'expiresOn'),
         feeFlow: statusFlow('permitFees', transitions(['due', 'paid', 'refunded'], { due: ['waived'] })),
-        feePaidOn: stampOn('permitFees', 'paid', 'paidOn')
+        feePaidOn: stampOn('permitFees', 'paid', 'paidOn'),
+        ...sumInto('permitApplications', 'fees', 'permitFees', 'amount', 'application')
     }) }],
     patterns: [
         { name: n('permit', 'application-list'), summary: 'Every permit application with its type, site and status',
@@ -117,12 +119,15 @@ const permit_ = bundle('permit', {
                 about: section('Application', { terms: terms('$.data.permitApplications.bp2611', {
                     type: codedTerm('Type', PERMIT_TYPE), status: codedTerm('Status', PERMIT_STATUS),
                     applicantName: 'Applicant', siteAddress: 'Site', description: 'Work',
-                    valuation: ['Valuation', { format: 'currency' }], submittedOn: 'Submitted' }) }),
+                    valuation: ['Valuation', { format: 'currency' }], fees: ['Fees', { format: 'currency' }],
+                    submittedOn: 'Submitted' }) }),
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'review', children: {
                     review: miniTable('$.data.reviewSteps', { discipline: 'Discipline', reviewer: 'Reviewer',
-                        outcome: 'Outcome', dueOn: ['Due', { hideBelow: 'sm' }] }, { placement: { _tab: 'Review' } }),
+                        outcome: 'Outcome', dueOn: ['Due', { hideBelow: 'sm' }] },
+                        { where: { application: 'bp2611' }, placement: { _tab: 'Review' } }),
                     fees: miniTable('$.data.permitFees', { description: 'Fee', amount: ['Amount',
-                        { align: 'end', format: 'currency' }], status: 'Status' }, { placement: { _tab: 'Fees' } })
+                        { align: 'end', format: 'currency', total: 'sum' }], status: 'Status' },
+                        { where: { application: 'bp2611' }, placement: { _tab: 'Fees' } })
                 } }
             } },
             params: { application: path('$.data.permitApplications.bp2611', ['children.about.children.terms.<-record'],
@@ -134,7 +139,8 @@ const permit_ = bundle('permit', {
                 steps: section('Steps', { steps: stepper({ intake: 'Intake', zoning: 'Zoning', structural: 'Structural',
                     fire: 'Fire', issue: 'Issue' }, 'structural', ['intake', 'zoning']) }),
                 comments: section('Reviews', { table: miniTable('$.data.reviewSteps', { discipline: 'Discipline',
-                    outcome: 'Outcome', comments: ['Comments', { hideBelow: 'sm' }] }) }, { placement: { span: 2 } })
+                    outcome: 'Outcome', comments: ['Comments', { hideBelow: 'sm' }] },
+                    { where: { application: 'bp2611' } }) }, { placement: { span: 2 } })
             } },
             params: { title: str('Plan review', ['_title'], 'The heading'),
                 steps: path('$.data.reviewSteps', ['children.comments.children.table.<-items'], 'The review steps') },
@@ -212,6 +218,15 @@ const license_ = bundle('license', {
             ...datesOrdered('licenses', 'issuedOn', 'expiresOn'),
             submittedOn: stampOn('licenseRenewals', 'submitted', 'submittedOn')
         }) }],
+    components: [{ name: n('license', 'license-card'),
+        summary: 'A license on a card: holder, number, category and when it expires', category: 'content',
+        purposes: ['license card', 'business license at a glance', 'license certificate summary'],
+        tree: { component: 'card', _title: 'Corner Bakery LLC', _subtitle: 'BL-10422, food service', children: {
+            address: { component: 'text', muted: true, _text: '2 Main St' },
+            expires: { component: 'text', _text: 'Expires 14 December 2026' } } },
+        exposes: [{ path: '_title', description: 'The holder' }, { path: '_subtitle', description: 'The number and category' },
+            { path: 'children.address._text', description: 'The address' },
+            { path: 'children.expires._text', description: 'When it expires' }] }],
     patterns: [
         { name: n('license', 'license-list'), summary: 'Every license with its holder, category, expiry and status',
             purposes: ['license register', 'license lookup', 'licenses by category'],
@@ -227,7 +242,7 @@ const license_ = bundle('license', {
                     conditions: 'Conditions' }) }),
                 renewals: section('Renewals', { table: miniTable('$.data.licenseRenewals', { dueOn: 'Due',
                     submittedOn: ['Submitted', { hideBelow: 'sm' }], fee: ['Fee', { align: 'end', format: 'currency' }],
-                    status: 'Status' }) }, { placement: { span: 2 } })
+                    status: 'Status' }, { where: { license: 'bakery' } }) }, { placement: { span: 2 } })
             } },
             params: { license: path('$.data.licenses.bakery', ['children.about.children.terms.<-record'],
                 'The license shown') },
@@ -269,7 +284,8 @@ const inspection_ = bundle('inspection', {
                 siteAddress: F.str('Site', { required: true }), lat: F.num('Latitude'), lng: F.num('Longitude'),
                 inspector: F.str('Inspector'), scheduledAt: F.dt('Scheduled', { required: true }),
                 completedAt: F.dt('Completed'), notes: F.str('Notes'),
-                status: F.code(n('inspection', 'inspection-status'), 'Status', { default: 'scheduled' }) } },
+                status: F.code(n('inspection', 'inspection-status'), 'Status', { default: 'scheduled' }),
+                fines: money('Fines', { default: 0, description: 'The sum of the violations’ fines, kept by the logic' }) } },
         { name: violation, summary: 'A code violation found at an inspection, by when to correct it and any fine',
             purposes: ['code violations', 'violations to correct', 'fines for violations'],
             fields: { inspection: F.ref(inspection, 'Inspection', { required: true }), siteAddress: F.str('Site'),
@@ -288,7 +304,7 @@ const inspection_ = bundle('inspection', {
                 inspector: 'S. Patel', scheduledAt: '2026-11-24T10:30:00Z', status: 'partial',
                 notes: 'Walk-in cooler above 41 F.' },
             tavern: { type: 'fire', license: 'tavern', siteAddress: '7 Mill Rd', lat: 44.4801, lng: -73.2190,
-                inspector: 'D. Romero', scheduledAt: '2026-11-18T15:00:00Z', status: 'failed' }
+                inspector: 'D. Romero', scheduledAt: '2026-11-18T15:00:00Z', status: 'failed', fines: 500 }
         } },
         { binding: 'violations', dataset: n('inspection', 'sample-violations'), model: violation, records: {
             cooler: { inspection: 'bakery', siteAddress: '2 Main St', code: 'FC 3-501.16', description: 'Cold holding above 41 F',
@@ -306,7 +322,8 @@ const inspection_ = bundle('inspection', {
             violationFlow: statusFlow('violations', transitions(['open', 'corrected', 'closed'],
                 { open: ['cited'], cited: ['corrected', 'closed'] })),
             correctedOn: stampOn('violations', 'corrected', 'correctedOn'),
-            ...datesOrdered('inspections', 'scheduledAt', 'completedAt')
+            ...datesOrdered('inspections', 'scheduledAt', 'completedAt'),
+            ...sumInto('inspections', 'fines', 'violations', 'fine', 'inspection')
         }) }],
     patterns: [
         { name: n('inspection', 'inspection-calendar'), summary: 'Inspections on a month calendar by their scheduled time',
@@ -332,10 +349,12 @@ const inspection_ = bundle('inspection', {
             tree: { component: 'panel', '<-_title': '$.data.inspections.tavern.siteAddress', layout: grid(3), children: {
                 about: section('Inspection', { terms: terms('$.data.inspections.tavern', {
                     type: codedTerm('Type', INSPECTION_TYPE), inspector: 'Inspector', scheduledAt: 'Scheduled',
-                    status: codedTerm('Status', INSPECTION_STATUS), notes: 'Notes' }) }),
+                    status: codedTerm('Status', INSPECTION_STATUS), fines: ['Fines', { format: 'currency' }],
+                    notes: 'Notes' }) }),
                 violations: section('Violations', { table: miniTable('$.data.violations', { code: 'Code',
                     description: 'Violation', severity: 'Severity', correctBy: ['Correct by', { hideBelow: 'sm' }],
-                    fine: ['Fine', { align: 'end', format: 'currency', hideBelow: 'sm' }] }) }, { placement: { span: 2 } })
+                    fine: ['Fine', { align: 'end', format: 'currency', hideBelow: 'sm' }] },
+                    { where: { inspection: 'tavern' } }) }, { placement: { span: 2 } })
             } },
             params: { inspection: path('$.data.inspections.tavern', ['children.about.children.terms.<-record'],
                 'The inspection shown') },
@@ -392,7 +411,21 @@ const caseManagement_ = bundle('caseManagement', {
         { name: n('case-management', 'channel-total'), summary: 'How many requests came in by one channel, for the chart',
             purposes: ['requests by channel', 'how residents reach us', 'channel counts'],
             fields: { channel: F.code(n('case-management', 'request-channel'), 'Channel', { required: true }),
-                count: F.int('Requests', { default: 0 }) } }
+                count: F.int('Requests', { default: 0 }) } },
+        { name: n('case-management', 'request-case'),
+            summary: 'A service request joined with the case it opened, without the resident’s contact details',
+            purposes: ['service requests with their case', 'which case handles a request', 'request and case status'],
+            composes: { request: { model: serviceRequest, dataset: n('case-management', 'sample-service-requests') },
+                case: { model: kase, dataset: n('case-management', 'sample-cases'), join: 'request.case' } },
+            fields: { category: { ...F.str('Category'), from: 'request.category' },
+                address: { ...F.str('Address'), from: 'request.address' },
+                channel: { ...F.str('Channel'), from: 'request.channel' },
+                reportedAt: { ...F.dt('Reported'), from: 'request.reportedAt' },
+                requestStatus: { ...F.str('Request status'), from: 'request.status' },
+                caseNumber: { ...F.str('Case'), from: 'case.number' },
+                assigneeName: { ...F.str('Assigned to'), from: 'case.assigneeName' },
+                priority: { ...F.str('Priority'), from: 'case.priority' },
+                caseStatus: { ...F.str('Case status'), from: 'case.status' } } }
     ],
     data: [
         { binding: 'serviceRequests', dataset: n('case-management', 'sample-service-requests'), model: serviceRequest,
@@ -465,7 +498,8 @@ const caseManagement_ = bundle('caseManagement', {
                     status: codedTerm('Status', CASE_STATUS), priority: codedTerm('Priority', CASE_PRIORITY),
                     residentName: 'Resident', assigneeName: 'Assigned to', openedOn: 'Opened' }) }),
                 activities: section('Activities', { table: miniTable('$.data.caseActivities', { kind: 'Kind', at: 'At',
-                    by: ['By', { hideBelow: 'sm' }], note: 'Note' }) }, { placement: { span: 2 } })
+                    by: ['By', { hideBelow: 'sm' }], note: 'Note' }, { where: { case: 'c118' } }) },
+                { placement: { span: 2 } })
             } },
             params: { case: path('$.data.cases.c118', ['children.about.children.terms.<-record'], 'The case shown') },
             slots: {} },

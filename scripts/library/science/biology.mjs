@@ -54,7 +54,21 @@ const strain_ = bundle('strain', {
                 volume: F.qty(u('quantity', 'volume-unit'), 'Volume'),
                 medium: F.str('Medium'), frozenOn: F.date('Frozen on'), frozenBy: F.str('Frozen by'),
                 thawedOn: F.date('Thawed on'),
-                status: F.code(n('strain', 'vial-status'), 'Status', { default: 'stocked' }) } }
+                status: F.code(n('strain', 'vial-status'), 'Status', { default: 'stocked' }) } },
+        { name: n('strain', 'stock-vial-summary'),
+            summary: 'A stock vial joined with its strain: designation, organism, genotype, biosafety level and box position',
+            purposes: ['stock vials with their strain', 'genotype of each frozen stock', 'BSL of the vials in a box'],
+            composes: { vial: { model: stockVial, dataset: n('strain', 'sample-stock-vials') },
+                strain: { model: strain, dataset: n('strain', 'sample-strains'), join: 'vial.strain' } },
+            fields: { code: { ...F.str('Vial code'), from: 'vial.code' }, box: { ...F.str('Box'), from: 'vial.box' },
+                position: { ...F.str('Position'), from: 'vial.position' },
+                designation: { ...F.str('Designation'), from: 'strain.designation' },
+                strainName: { ...F.str('Strain'), from: 'strain.name' },
+                organismName: { ...F.str('Organism'), from: 'strain.organismName' },
+                genotype: { ...F.str('Genotype'), from: 'strain.genotype' },
+                biosafetyLevel: { ...F.code(n('strain', 'biosafety-level'), 'Biosafety level'), from: 'strain.biosafetyLevel' },
+                frozenOn: { ...F.date('Frozen on'), from: 'vial.frozenOn' },
+                status: { ...F.code(n('strain', 'vial-status'), 'Status'), from: 'vial.status' } } }
     ],
     lenses: [{ name: n('strain', 'stock-vial-to-sample'),
         summary: 'A strain stock vial as a stored sample: its code, box position, volume and keeper kept',
@@ -145,7 +159,8 @@ const strain_ = bundle('strain', {
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'vials', children: {
                     vials: miniTable('$.data.stockVials', { code: 'Vial', position: 'Position', frozenOn: 'Frozen',
                         status: ['Status', { options: { stocked: { _label: 'Stocked' }, thawed: { _label: 'Thawed' },
-                            discarded: { _label: 'Discarded' } } }] }, { placement: { _tab: 'Stock vials' } })
+                            discarded: { _label: 'Discarded' } } }] },
+                        { where: { strain: 'mgGfp' }, placement: { _tab: 'Stock vials' } })
                 } }
             } },
             params: { strain: path('$.data.strains.mgGfp', ['children.about.children.terms.<-record'],
@@ -189,7 +204,18 @@ const plasmid_ = bundle('plasmid', {
                 start: F.int('Start', { required: true, validators: { range: { min: 1 } } }),
                 end: F.int('End', { required: true, validators: { range: { min: 1 } } }),
                 strand: F.code(n('plasmid', 'strand'), 'Strand', { default: 'forward' }),
-                length: F.int('Length (bp)'), note: F.str('Note') } }
+                length: F.int('Length (bp)'), note: F.str('Note') } },
+        { name: n('plasmid', 'plasmid-summary'),
+            summary: 'A plasmid joined with its host strain: backbone, resistance, size and the host’s designation and genotype',
+            purposes: ['plasmids with their host strain', 'which strain carries a plasmid', 'host genotype of a construct'],
+            composes: { plasmid: { model: plasmid, dataset: n('plasmid', 'sample-plasmids') },
+                host: { model: strain, dataset: n('strain', 'sample-strains'), join: 'plasmid.host' } },
+            fields: { name: { ...F.str('Plasmid'), from: 'plasmid.name' }, backbone: { ...F.str('Backbone'), from: 'plasmid.backbone' },
+                resistance: { ...F.code(n('plasmid', 'resistance-marker'), 'Resistance'), from: 'plasmid.resistance' },
+                sizeBp: { ...F.int('Size (bp)'), from: 'plasmid.sizeBp' },
+                hostDesignation: { ...F.str('Host designation'), from: 'host.designation' },
+                hostName: { ...F.str('Host'), from: 'host.name' }, hostGenotype: { ...F.str('Host genotype'), from: 'host.genotype' },
+                status: { ...F.code(n('plasmid', 'plasmid-status'), 'Status'), from: 'plasmid.status' } } }
     ],
     data: [
         { binding: 'plasmids', dataset: n('plasmid', 'sample-plasmids'), model: plasmid, records: {
@@ -246,7 +272,7 @@ const plasmid_ = bundle('plasmid', {
                             cds: { _label: 'CDS' }, terminator: { _label: 'Terminator' }, origin: { _label: 'Origin' },
                             marker: { _label: 'Marker' }, tag: { _label: 'Tag' } } }],
                         start: ['Start', { align: 'end' }], end: ['End', { align: 'end' }],
-                        strand: ['Strand', { hideBelow: 'sm' }] }),
+                        strand: ['Strand', { hideBelow: 'sm' }] }, { where: { plasmid: 'pGfp' } }),
                     chart: chart('bar', '$.data.plasmidFeatures', 'name', { length: 'Length (bp)' },
                         { _title: 'Feature lengths', legend: 'none' })
                 }, { placement: { span: 2 } })
@@ -354,7 +380,8 @@ const cellLine_ = bundle('cellLine', {
                 chart: chart('line', '$.data.passages', 'date', { viability: 'Viability %' },
                     { _title: 'Viability by passage', legend: 'none' }),
                 table: miniTable('$.data.passages', { number: ['Passage', { align: 'end' }], date: 'Date',
-                    splitRatio: 'Split', viability: ['Viability %', { align: 'end' }], by: ['By', { hideBelow: 'sm' }] })
+                    splitRatio: 'Split', viability: ['Viability %', { align: 'end' }], by: ['By', { hideBelow: 'sm' }] },
+                    { where: { cellLine: 'hek293' } })
             } },
             params: { title: str('HEK293 passages', ['_title'], 'The heading'),
                 passages: path('$.data.passages', ['children.chart.<-records', 'children.table.<-items'],
@@ -472,7 +499,8 @@ const sequence_ = bundle('sequence', {
                         type: ['Type', { options: { gene: { _label: 'Gene' }, cds: { _label: 'CDS' },
                             promoter: { _label: 'Promoter' }, domain: { _label: 'Domain' } } }],
                         start: ['Start', { align: 'end' }], end: ['End', { align: 'end' }],
-                        product: ['Product', { hideBelow: 'sm' }] }, { placement: { _tab: 'Annotations' } }),
+                        product: ['Product', { hideBelow: 'sm' }] },
+                    { where: { sequence: 'pGfpSeq' }, placement: { _tab: 'Annotations' } }),
                     residues: { component: 'codeBlock', placement: { _tab: 'Residues' }, language: 'Protein',
                         '<-code': '$.data.sequences.gfpProt.residues' }
                 } }

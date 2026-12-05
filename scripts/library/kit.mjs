@@ -28,6 +28,41 @@ export function scopeKit(scope) {
 /** Logic unit keys under `rules.` */
 export const rules = (units) => Object.fromEntries(Object.entries(units).map(([k, v]) => [`rules.${k}`, v]));
 
+/**
+ * Rules that keep `parents.<key>.<total>` over the `lines` whose `ref` names that parent and that hold every field of
+ * `match` (literal values): the sum of their `amount` field (`sumWhere`), or their count (`countWhere`) without one.
+ * Kept when a line's amount, a field of `fields` or its parent changes, and when a line is removed; a line moved to
+ * another parent updates both. A parent that does not exist is never written, so no record is made of a total alone
+ */
+export function rollupInto(parents, total, lines, ref, { amount, match = {}, fields = [] } = {}) {
+    const name = `${total}Of${parents[0].toUpperCase()}${parents.slice(1)}`;
+    const where = (key) => `{ ${[`${ref}: ${key}`, ...Object.entries(match).map(([f, v]) => `${f}: '${v}'`)].join(', ')} }`;
+    const value = (key) => amount === undefined ? `{{ countWhere($.data.${lines}, ${where(key)}) }}`
+        : `{{ sumWhere($.data.${lines}, '${amount}', ${where(key)}) }}`;
+    const exists = (key) => `!!at($.data.${parents}, ${key})`;
+    const set = (key) => [{ command: 'set', target: `$.data.${parents}.{{ ${key} }}.${total}`, value: value(key) }];
+    const line = `$.data.${lines}.{id}`;
+    const onField = (field) => [`${name}On${field[0].toUpperCase()}${field.slice(1)}`,
+        { when: { path: `${line}.${field}`, if: `!!${line}.${ref} && ${exists(`${line}.${ref}`)}` },
+            do: set(`${line}.${ref}`) }];
+    return {
+        ...Object.fromEntries([...(amount === undefined ? [] : [amount]), ...fields].map(onField)),
+        [`${name}OnJoin`]: { when: { path: `${line}.${ref}`, if: `!!$trigger && ${exists('$trigger')}` },
+            do: set('$trigger') },
+        [`${name}OnLeave`]: { when: { path: `${line}.${ref}`,
+            if: `!!$previous && $previous !== $trigger && ${exists('$previous')}` }, do: set('$previous') },
+        [`${name}OnRemove`]: { when: { path: line,
+            if: `!$trigger && !!$previous && !!$previous.${ref} && ${exists(`$previous.${ref}`)}` },
+            do: set(`$previous.${ref}`) }
+    };
+}
+
+/** `rollupInto` as a sum: `parents.<key>.<total>` is the sum of `amount` over the lines whose `ref` is that key */
+export const sumInto = (parents, total, lines, amount, ref) => rollupInto(parents, total, lines, ref, { amount });
+
+/** `rollupInto` as a count: `parents.<key>.<count>` is how many lines name that key in `ref` */
+export const countInto = (parents, count, lines, ref) => rollupInto(parents, count, lines, ref);
+
 /** A form's action row: a ghost Cancel and a submitting primary button */
 export const ok = (title) => ({ component: 'toolbar', align: 'end',
     children: { cancel: { component: 'button', variant: 'ghost', _title: 'Cancel' },

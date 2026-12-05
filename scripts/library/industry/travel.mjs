@@ -2,7 +2,7 @@
 // and scheduled departures, fare classes and fares, and bookings with their passengers and segments.
 import { vertical, F, values, b, PARTY, PLACE, rules, ok, grid, section, terms, options, tableScreen, statusFlow,
     transitions, str, path, money, currency, keep, unique, stampOn, notAbove, stat, stats, cardGrid, coded,
-    codedTerm, chart, board, map, timeline, stepper, miniTable } from './shared.mjs';
+    codedTerm, chart, board, map, timeline, stepper, miniTable, sumInto } from './shared.mjs';
 
 const { n, bundle } = vertical('travel');
 const carrier = n('carrier', 'carrier');
@@ -317,7 +317,21 @@ const reservation_ = bundle('reservation', {
             purposes: ['segments of a trip', 'itinerary', 'connections of a booking'],
             fields: { booking: F.ref(booking, 'Booking', { required: true }), departure: F.ref(departure, 'Departure',
                 { required: true }), number: F.str('Flight or train'), fromCode: F.str('From'), toCode: F.str('To'),
-                departsAt: F.dt('Departs'), fareClass: F.ref(fareClass, 'Class'), sequence: F.int('Leg', { default: 1 }) } }
+                departsAt: F.dt('Departs'), fareClass: F.ref(fareClass, 'Class'), sequence: F.int('Leg', { default: 1 }),
+                amount: money('Amount', { default: 0, description: 'The price of the leg for every passenger, taxes included' }) } },
+        { name: n('reservation', 'itinerary-leg'),
+            summary: 'A segment joined with its booking, departure and class: the leg of a trip as the traveller sees it',
+            purposes: ['itinerary with departures', 'legs of a booking with times and gates', 'trip summary'],
+            composes: { segment: { model: n('reservation', 'segment'), dataset: n('reservation', 'sample-segments') },
+                booking: { model: booking, dataset: n('reservation', 'sample-bookings'), join: 'segment.booking' },
+                departure: { model: departure, dataset: n('route', 'sample-departures'), join: 'segment.departure' },
+                fareClass: { model: fareClass, dataset: n('fare', 'sample-fare-classes'), join: 'segment.fareClass' } },
+            fields: { locator: { ...F.str('Locator'), from: 'booking.locator' }, contactName: { ...F.str('Contact'), from: 'booking.contactName' },
+                sequence: { ...F.int('Leg'), from: 'segment.sequence' }, number: { ...F.str('Flight or train'), from: 'departure.number' },
+                route: { ...F.str('Route'), expression: "$.segment.fromCode + ' to ' + $.segment.toCode" },
+                departsAt: { ...F.dt('Departs'), from: 'departure.departsAt' }, arrivesAt: { ...F.dt('Arrives'), from: 'departure.arrivesAt' },
+                gate: { ...F.str('Gate'), from: 'departure.gate' }, departureStatus: { ...F.str('Departure status'), from: 'departure.status' },
+                className: { ...F.str('Class'), from: 'fareClass.name' }, amount: { ...F.num('Amount'), from: 'segment.amount' } } }
     ],
     lenses: [{ name: n('reservation', 'booking-to-order'),
         summary: 'A ticketed booking as a sales order: its locator as the number, passengers as items, its total',
@@ -351,21 +365,34 @@ const reservation_ = bundle('reservation', {
         } },
         { binding: 'segments', dataset: n('reservation', 'sample-segments'), model: n('reservation', 'segment'), records: {
             sg1: { booking: 'qx7k2m', departure: 'na402', number: 'NA 402', fromCode: 'YUL', toCode: 'YYZ',
-                departsAt: '2026-12-04T07:00:00Z', fareClass: 'standard', sequence: 1 },
+                departsAt: '2026-12-04T07:00:00Z', fareClass: 'standard', sequence: 1, amount: 415.2 },
             sg2: { booking: 'qx7k2m', departure: 'na611', number: 'NA 611', fromCode: 'YYZ', toCode: 'YVR',
-                departsAt: '2026-12-04T16:30:00Z', fareClass: 'standard', sequence: 2 },
+                departsAt: '2026-12-04T16:30:00Z', fareClass: 'standard', sequence: 2, amount: 680.4 },
             sg3: { booking: 'lp4n8r', departure: 'na408', number: 'NA 408', fromCode: 'YUL', toCode: 'YYZ',
-                departsAt: '2026-12-04T13:00:00Z', fareClass: 'standard', sequence: 1 },
+                departsAt: '2026-12-04T13:00:00Z', fareClass: 'standard', sequence: 1, amount: 207.6 },
             sg4: { booking: 'hb2c6d', departure: 'cr2150', number: 'CR 2150', fromCode: 'BOS', toCode: 'NYP',
-                departsAt: '2026-12-04T15:05:00Z', sequence: 1 }
+                departsAt: '2026-12-04T15:05:00Z', sequence: 1, amount: 1240 },
+            sg5: { booking: 'tz9w3a', departure: 'na402', number: 'NA 402', fromCode: 'YUL', toCode: 'YYZ',
+                departsAt: '2026-12-04T07:00:00Z', fareClass: 'basic', sequence: 1, amount: 130.2 }
         } }
     ],
-    logic: [{ name: n('reservation', 'logic'), needs: { bookings: { model: booking } }, units: rules({
+    logic: [{ name: n('reservation', 'logic'), needs: { bookings: { model: booking },
+        segments: { model: n('reservation', 'segment') } }, units: rules({
         bookingFlow: statusFlow('bookings', transitions(['held', 'ticketed', 'checkedIn', 'flown'],
             { held: ['cancelled'], ticketed: ['cancelled'] })),
         locatorUnique: unique('bookings', 'locator', 'bookings: the record locator is taken'),
-        ticketedOn: stampOn('bookings', 'ticketed', 'ticketedOn')
+        ticketedOn: stampOn('bookings', 'ticketed', 'ticketedOn'),
+        ...sumInto('bookings', 'total', 'segments', 'amount', 'booking')
     }) }],
+    components: [{ name: n('reservation', 'booking-card'), summary: 'A booking on a card: locator, contact, legs and total',
+        category: 'content', purposes: ['booking card', 'my trip at a glance', 'booking confirmation summary'],
+        tree: { component: 'card', _title: 'QX7K2M', _subtitle: 'Maya Lindqvist, 2 passengers', children: {
+            route: { component: 'text', _text: 'Montréal to Toronto to Vancouver, 4 December' },
+            total: stat('Total', 1095.6, { format: 'currency', currency: 'CAD' }) } },
+        exposes: [{ path: '_title', description: 'The record locator' },
+            { path: '_subtitle', description: 'The contact and passengers' },
+            { path: 'children.route._text', description: 'The legs of the trip' },
+            { path: 'children.total.value', description: 'The total' }] }],
     patterns: [
         { name: n('reservation', 'booking-list'), summary: 'Every booking with its locator, contact, status and total',
             purposes: ['list of bookings', 'held bookings to ticket', 'bookings by status'],
@@ -384,7 +411,8 @@ const reservation_ = bundle('reservation', {
                         sg1: { title: 'NA 402, Montréal to Toronto', time: 'Dec 4, 07:00', text: 'Standard, seats 12A and 12B.' },
                         sg2: { title: 'NA 611, Toronto to Vancouver', time: 'Dec 4, 16:30', text: 'Standard, gate D31.' } }) }),
                 people: section('Passengers', { table: miniTable('$.data.passengers', { givenName: 'Given name',
-                    familyName: 'Family name', type: ['Type', { options: options(PAX_TYPE) }], seat: ['Seat', { align: 'end' }] }) },
+                    familyName: 'Family name', type: ['Type', { options: options(PAX_TYPE) }], seat: ['Seat', { align: 'end' }] },
+                    { where: { booking: 'qx7k2m' } }) },
                     { placement: { span: 2 } })
             } },
             params: { booking: path('$.data.bookings.qx7k2m', ['children.about.children.terms.<-record'], 'The booking'),

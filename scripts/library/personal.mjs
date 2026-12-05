@@ -1,7 +1,7 @@
 // The `personal` scope (statenet-library.md): a person's own life, built on the universal and common bundles. Most
 // subjects fit a household and an individual alike, so each declares every form.
 import { scopeKit, F, values, dated, u, c, PARTY, PLACE, CURRENCY, rules, ok, grid, section, terms, options, tableScreen,
-    statusFlow, transitions, datesOrdered, path, str, streamField, daysOf } from './kit.mjs';
+    statusFlow, transitions, datesOrdered, path, str, streamField, daysOf, sumInto } from './kit.mjs';
 
 const { n, bundle } = scopeKit('personal');
 
@@ -244,7 +244,15 @@ const tasks_ = bundle('tasks', {
                 list: F.ref(n('tasks', 'task-list'), 'List'), listName: F.str('List name'),
                 recurrence: F.code(u('time-period', 'frequency'), 'Repeats'),
                 status: F.code(n('tasks', 'task-status'), 'Status', { default: 'open' }),
-                done: F.bool('Done', { default: false }), doneOn: F.date('Done on') } }
+                done: F.bool('Done', { default: false }), doneOn: F.date('Done on') } },
+        { name: n('tasks', 'task-with-list'),
+            summary: 'A task joined with its list: the list’s name and color beside the task',
+            purposes: ['tasks with their list', 'open tasks across lists', 'color tasks by list'],
+            composes: { task: { model: n('tasks', 'task'), dataset: n('tasks', 'sample-tasks') },
+                list: { model: n('tasks', 'task-list'), dataset: n('tasks', 'sample-task-lists'), join: 'task.list' } },
+            fields: { title: F.str('Task', { from: 'task.title' }), due: F.date('Due', { from: 'task.due' }),
+                status: F.str('Status', { from: 'task.status' }), listName: F.str('List', { from: 'list.name' }),
+                color: F.str('Color', { from: 'list.color' }) } }
     ],
     data: [
         { binding: 'taskLists', dataset: n('tasks', 'sample-task-lists'), model: n('tasks', 'task-list'),
@@ -431,7 +439,18 @@ const budget_ = bundle('budget', {
             fields: { name: F.str('Name', { required: true }),
                 target: F.num('Target', { required: true, validators: { range: { min: 0 } } }),
                 saved: F.num('Saved', { default: 0 }), currency: F.code(CURRENCY, 'Currency', { default: 'usd' }),
-                by: F.date('By'), progress: F.num('Progress', { description: 'Saved as a share of the target, kept by the logic' }) } }
+                by: F.date('By'), progress: F.num('Progress', { description: 'Saved as a share of the target, kept by the logic' }) } },
+        { name: n('budget', 'transaction-with-account'),
+            summary: 'A transaction joined with its account: the account’s name, kind and institution beside the payee and amount',
+            purposes: ['transactions with their account', 'spending by account', 'card and bank transactions together'],
+            composes: { transaction: { model: n('budget', 'transaction'), dataset: n('budget', 'sample-transactions') },
+                account: { model: n('budget', 'account'), dataset: n('budget', 'sample-accounts'),
+                    join: 'transaction.account' } },
+            fields: { date: F.date('Date', { from: 'transaction.date' }), payee: F.str('Payee', { from: 'transaction.payee' }),
+                amount: F.num('Amount', { from: 'transaction.amount' }),
+                category: F.str('Category', { from: 'transaction.category' }),
+                accountName: F.str('Account', { from: 'account.name' }), institution: F.str('Institution', { from: 'account.institution' }),
+                outgoing: F.bool('Outgoing', { expression: '$.transaction.amount < 0' }) } }
     ],
     lenses: [{ name: n('budget', 'transaction-to-cash-entry'),
         summary: 'A transaction as a business cash book entry, for a sole proprietor separating business spending',
@@ -494,6 +513,22 @@ const budget_ = bundle('budget', {
             do: [{ command: 'set', target: '$.data.savingsGoals.{id}.progress',
                 value: '{{ round($trigger / $.data.savingsGoals.{id}.target * 100) }}' }] }
     }) }],
+    components: [
+    { name: n('budget', 'budget-summary-card'),
+        summary: 'A month’s budget on a card: budgeted, spent and left, with a meter of what is spent', category: 'content',
+        purposes: ['budget summary card', 'how much is left this month', 'spent against budgeted at a glance'],
+        tree: { component: 'card', padding: 'sm', _title: 'November', children: {
+            meter: { component: 'meter', _label: 'Spent', value: 1989, max: 2370, format: 'currency', currency: 'USD',
+                showValue: true },
+            figures: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 2, gap: 'sm' }, children: {
+                budgeted: { component: 'stat', size: 'sm', _label: 'Budgeted', format: 'currency', currency: 'USD', value: 2370 },
+                left: { component: 'stat', size: 'sm', _label: 'Left', format: 'currency', currency: 'USD', value: 381 } } } } },
+        exposes: [{ path: '_title', description: 'The month' },
+            { path: 'children.meter.value', description: 'What is spent' },
+            { path: 'children.meter.max', description: 'What is budgeted, the meter’s end' },
+            { path: 'children.figures.children.budgeted.value', description: 'What is budgeted' },
+            { path: 'children.figures.children.left.value', description: 'What is left' }] }
+    ],
     patterns: [
         { name: n('budget', 'envelope-board'), summary: 'Each category’s envelope for the month: budgeted, spent and left',
             purposes: ['monthly budget envelopes', 'how much is left per category', 'overspent categories'],
@@ -572,7 +607,8 @@ const health_ = bundle('health', {
             values: values({ active: 'Active', remission: 'In remission', resolved: 'Resolved' }) },
         { name: n('health', 'vital-type'), summary: 'Kinds of vital sign; the logic holds the units each takes',
             values: values({ weight: 'Weight', bloodPressure: 'Blood pressure', heartRate: 'Heart rate',
-                temperature: 'Temperature', bloodGlucose: 'Blood glucose' }) },
+                temperature: 'Temperature', bloodGlucose: 'Blood glucose',
+                other: { label: 'Other measurement', description: 'A measurement of another property, as an observation brings it' } }) },
         { name: vitalUnit, summary: 'Units vitals are given in, by the codes of the science measurement units',
             values: Object.fromEntries(Object.entries(VITAL_UNITS).map(([k, [label, symbol]]) => [k, { label, symbol }])) },
         { name: n('health', 'medication-route'), summary: 'How a medication is taken',
@@ -631,7 +667,20 @@ const health_ = bundle('health', {
             time: { op: 'compute', field: 'phenomenonTime', expression: "$.at + 'T00:00:00Z'" },
             dropAt: { op: 'remove', field: 'at' },
             status: { op: 'add', field: 'status', default: 'final' },
-            dropHeight: { op: 'remove', field: 'heightM' }, dropBmi: { op: 'remove', field: 'bmi' } } }],
+            dropHeight: { op: 'remove', field: 'heightM' }, dropBmi: { op: 'remove', field: 'bmi' } } },
+    { name: n('health', 'observation-to-vital'),
+        summary: 'A measurement observation as a vital: its property as the vital type (other when it is not a vital), its day as the date',
+        from: 'science.observation.observation', to: n('health', 'vital'),
+        operations: {
+            vitalType: { op: 'compute', field: 'vitalType', expression: "$.property === 'bodyMass' ? 'weight' "
+                + ": $.property === 'bodyTemperature' ? 'temperature' "
+                + ": $.property isin ['bloodPressure', 'heartRate', 'bloodGlucose'] ? $.property : 'other'" },
+            at: { op: 'compute', field: 'at', expression: 'dateOf($.phenomenonTime)' },
+            value: { op: 'compute', field: 'value', expression: 'coalesce($.value, $.resultCount, 0)' },
+            unit: { op: 'compute', field: 'unit', expression: `$.unit isin [${Object.keys(VITAL_UNITS).map((x) => `'${x}'`).join(', ')}] ? $.unit : null` },
+            ...Object.fromEntries(['subtype', 'featureOfInterest', 'property', 'phenomenonTime', 'resultTime', 'procedure',
+                'observer', 'quality', 'status', 'collection', 'uncertainty', 'resultCode', 'resultCount', 'resultText']
+                .map((field) => [`drop${field[0].toUpperCase()}${field.slice(1)}`, { op: 'remove', field }])) } }],
     data: [
         { binding: 'conditions', dataset: n('health', 'sample-conditions'), model: n('health', 'condition'), records: {
             h1: { code: 'asthma', name: 'Asthma', onset: '2004-05-01', status: 'active', member: 'Me' },
@@ -686,6 +735,21 @@ const health_ = bundle('health', {
             do: [{ command: 'set', target: '$.data.vitals.{id}.bmi',
                 value: '{{ round($trigger / ($.data.vitals.{id}.heightM * $.data.vitals.{id}.heightM), 1) }}' }] }
     }) }],
+    components: [
+    { name: n('health', 'vitals-summary-card'),
+        summary: 'The latest vitals on a card: weight with its BMI, blood pressure and heart rate', category: 'content',
+        purposes: ['latest vitals card', 'my weight and blood pressure now', 'health numbers at a glance'],
+        tree: { component: 'card', padding: 'sm', _title: 'Vitals', _subtitle: '29 November 2026', children: {
+            figures: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 3, collapseBelow: 'sm', gap: 'sm' },
+                children: {
+                    weight: { component: 'stat', size: 'sm', _label: 'Weight', value: 76.2, _unit: 'kg', fractionDigits: 1 },
+                    pressure: { component: 'stat', size: 'sm', _label: 'Blood pressure', value: '122/79', _unit: 'mmHg' },
+                    heart: { component: 'stat', size: 'sm', _label: 'Heart rate', value: 62, _unit: 'bpm' } } } } },
+        exposes: [{ path: '_subtitle', description: 'When they were measured' },
+            { path: 'children.figures.children.weight.value', description: 'The weight' },
+            { path: 'children.figures.children.pressure.value', description: 'The blood pressure, systolic over diastolic' },
+            { path: 'children.figures.children.heart.value', description: 'The heart rate' }] }
+    ],
     patterns: [
         { name: n('health', 'dashboard'), summary: 'Latest vitals, medications due and active conditions on one page',
             purposes: ['my health at a glance', 'health dashboard', 'latest weight and blood pressure'],
@@ -1313,7 +1377,18 @@ const travel_ = bundle('travel', {
             fields: { kind: F.code(n('travel', 'travel-document-kind'), 'Kind', { required: true }),
                 trip: F.ref(n('travel', 'trip'), 'For the trip'), holder: F.str('Holder'), expires: F.date('Expires'),
                 number: F.str('Number', { sensitive: true, description: 'Kept on the authority in $.server' }),
-                expiresBeforeTrip: F.bool('Expires before the trip ends', { default: false }) } }
+                expiresBeforeTrip: F.bool('Expires before the trip ends', { default: false }) } },
+        { name: n('travel', 'booking-with-trip'),
+            summary: 'A booking joined with its trip: the trip’s name and dates beside the provider and cost',
+            purposes: ['bookings with their trip', 'what each trip has booked', 'booking costs by trip'],
+            composes: { booking: { model: n('travel', 'booking'), dataset: n('travel', 'sample-bookings') },
+                trip: { model: n('travel', 'trip'), dataset: n('travel', 'sample-trips'), join: 'booking.trip' } },
+            fields: { provider: F.str('Provider', { from: 'booking.provider' }),
+                confirmation: F.str('Confirmation', { from: 'booking.confirmation' }),
+                cost: F.num('Cost', { from: 'booking.cost' }), tripName: F.str('Trip', { from: 'trip.name' }),
+                fromDate: F.date('From', { from: 'trip.fromDate' }), thruDate: F.date('Thru', { from: 'trip.thruDate' }),
+                share: F.num('Share of the trip (%)',
+                    { expression: '$.trip && $.trip.cost > 0 ? round($.booking.cost / $.trip.cost * 100, 1) : 0' }) } }
     ],
     data: [
         { binding: 'trips', dataset: n('travel', 'sample-trips'), model: n('travel', 'trip'), records: {
@@ -1348,23 +1423,28 @@ const travel_ = bundle('travel', {
     ],
     logic: [{ name: n('travel', 'logic'), needs: { trips: { model: n('travel', 'trip') },
         travelDocuments: { model: n('travel', 'travel-document') }, bookings: { model: n('travel', 'booking') } },
-    // A trip's cost is kept by difference: expressions have no filtered sum, so each change of a booking's cost adds
-    // the difference to its trip, and a booking moved to another trip takes its cost along
+    // A trip's cost is the sum of its bookings' costs (sumWhere); a booking moved to another trip moves its cost
     units: rules({ ...datesOrdered('trips'),
         documentExpiresBeforeTrip: { when: { path: '$.data.travelDocuments.{id}.expires',
             if: '!!$.data.travelDocuments.{id}.trip' },
             do: [{ command: 'set', target: '$.data.travelDocuments.{id}.expiresBeforeTrip',
                 value: "{{ !!$trigger && $trigger < coalesce(at(at($.data.trips, $.data.travelDocuments.{id}.trip), 'thruDate'), '') }}" }] },
-        tripCost: { when: { path: '$.data.bookings.{id}.cost', if: '!!$.data.bookings.{id}.trip' },
-            do: [{ command: 'set', target: '$.data.trips.{{ $.data.bookings.{id}.trip }}.cost',
-                value: "{{ coalesce(at(at($.data.trips, $.data.bookings.{id}.trip), 'cost'), 0) + coalesce($trigger, 0) - coalesce($previous, 0) }}" }] },
-        bookingLeavesTrip: { when: { path: '$.data.bookings.{id}.trip', if: '!!$previous && $previous !== $trigger' },
-            do: [{ command: 'set', target: '$.data.trips.{{ $previous }}.cost',
-                value: "{{ coalesce(at(at($.data.trips, $previous), 'cost'), 0) - coalesce($.data.bookings.{id}.cost, 0) }}" }] },
-        bookingJoinsTrip: { when: { path: '$.data.bookings.{id}.trip', if: '!!$previous && !!$trigger && $previous !== $trigger' },
-            do: [{ command: 'set', target: '$.data.trips.{{ $trigger }}.cost',
-                value: "{{ coalesce(at(at($.data.trips, $trigger), 'cost'), 0) + coalesce($.data.bookings.{id}.cost, 0) }}" }] }
+        ...sumInto('trips', 'cost', 'bookings', 'cost', 'trip')
     }) }],
+    components: [
+    { name: n('travel', 'trip-summary-card'),
+        summary: 'A trip on a card: its name, dates and destinations, what it costs and how many days are left', category: 'content',
+        purposes: ['trip summary card', 'next trip at a glance', 'cost and dates of a trip'],
+        tree: { component: 'card', padding: 'sm', _title: 'Lisbon in spring', _subtitle: '10 to 17 April 2027, Lisbon and Sintra',
+            children: { figures: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 2, gap: 'sm' },
+                children: { cost: { component: 'stat', size: 'sm', _label: 'Cost', format: 'currency', currency: 'EUR', value: 1440 },
+                    nights: { component: 'stat', size: 'sm', _label: 'Nights', value: 7 } } } } },
+        exposes: [{ path: '_title', description: 'The trip’s name' },
+            { path: '_subtitle', description: 'Its dates and destinations' },
+            { path: 'children.figures.children.cost.value', description: 'What it costs, the sum of its bookings' },
+            { path: 'children.figures.children.cost.currency', description: 'The currency of the cost' },
+            { path: 'children.figures.children.nights.value', description: 'How many nights it lasts' }] }
+    ],
     patterns: [
         { name: n('travel', 'trip-timeline'), summary: 'A trip’s flights, stays and activities day by day',
             purposes: ['trip itinerary', 'travel plan day by day', 'when is my flight'],
@@ -1381,7 +1461,7 @@ const travel_ = bundle('travel', {
             tree: { component: 'panel', _title: 'Map', layout: grid(3), children: {
                 map: { component: 'map', placement: { span: 2 }, _label: 'Trip', lat: 38.75, lng: -9.2, zoom: 10,
                     '<-markers': '$.data.itinerary' },
-                list: section('Places', { table: { component: 'table', '<-items': '$.data.itinerary',
+                list: section('Places', { table: { component: 'table', '<-items': '$.data.itinerary', where: { trip: 'lisbon' },
                     columns: { title: { _title: 'Place', field: 'title', minWidth: 140 },
                         where: { _title: 'Where', field: 'where' } } } })
             } },
@@ -1391,8 +1471,9 @@ const travel_ = bundle('travel', {
         { name: n('travel', 'packing-checklist'), summary: 'What to pack for a trip, ticked off as it goes in',
             purposes: ['packing list', 'what to bring on holiday', 'tick off packing'],
             tree: { component: 'panel', _title: 'Packing', layout: grid(3), children: {
-                list: section('Pack', { list: checklist('$.data.packingItems', 'name', 'Item') }, { placement: { span: 2 } }),
-                docs: section('Documents', { table: { component: 'table', '<-items': '$.data.travelDocuments',
+                list: section('Pack', { list: { ...checklist('$.data.packingItems', 'name', 'Item'), where: { trip: 'lisbon' } } },
+                    { placement: { span: 2 } }),
+                docs: section('Documents', { table: { component: 'table', '<-items': '$.data.travelDocuments', where: { trip: 'lisbon' },
                     columns: { holder: { _title: 'Holder', field: 'holder' }, expires: { _title: 'Expires', field: 'expires' } } } })
             } },
             params: { title: str('Packing', ['_title'], 'The heading'),
@@ -1507,7 +1588,16 @@ const pets_ = bundle('pets', {
             purposes: ['pet vaccinations', 'vet appointments', 'when is the next booster'],
             fields: { pet: F.ref(n('pets', 'pet'), 'Pet', { required: true }), petName: F.str('Pet name'),
                 kind: F.code(n('pets', 'care-kind'), 'Kind', { required: true }), title: F.str('What', { required: true }),
-                date: F.date('On', { required: true }), nextDue: F.date('Next due'), note: F.str('Note') } }
+                date: F.date('On', { required: true }), nextDue: F.date('Next due'), note: F.str('Note') } },
+        { name: n('pets', 'care-with-pet'),
+            summary: 'A care entry joined with its pet: the pet’s name, species and vet beside what was done',
+            purposes: ['pet care with the pet', 'care due for each pet', 'vet visits by species'],
+            composes: { care: { model: n('pets', 'pet-care'), dataset: n('pets', 'sample-care') },
+                pet: { model: n('pets', 'pet'), dataset: n('pets', 'sample-pets'), join: 'care.pet' } },
+            fields: { title: F.str('Care', { from: 'care.title' }), kind: F.str('Kind', { from: 'care.kind' }),
+                date: F.date('On', { from: 'care.date' }), nextDue: F.date('Next due', { from: 'care.nextDue' }),
+                petName: F.str('Pet', { from: 'pet.name' }), species: F.str('Species', { from: 'pet.species' }),
+                vet: F.str('Vet', { from: 'pet.vet' }) } }
     ],
     data: [
         { binding: 'pets', dataset: n('pets', 'sample-pets'), model: n('pets', 'pet'), records: {

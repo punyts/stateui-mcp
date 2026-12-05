@@ -108,10 +108,10 @@ const property_ = bundle('property', {
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'buildings', children: {
                     buildings: miniTable('$.data.buildings', { name: 'Building', floors: ['Floors', { align: 'end' }],
                         unitCount: ['Units', { align: 'end' }], occupied: ['Occupied', { align: 'end' }] },
-                    { placement: { _tab: 'Buildings' } }),
+                    { where: { property: 'harbor' }, placement: { _tab: 'Buildings' } }),
                     units: miniTable('$.data.units', { number: 'Unit', bedrooms: ['Beds', { align: 'end' }],
                         area: ['Sq ft', { align: 'end', hideBelow: 'sm' }], status: 'Status' },
-                    { placement: { _tab: 'Units' } })
+                    { where: { building: 'harborA' }, placement: { _tab: 'Units' } })
                 } }
             } },
             params: { property: path('$.data.properties.harbor', ['children.about.children.terms.<-record'],
@@ -172,7 +172,17 @@ const lease_ = bundle('lease', {
             fields: { lease: F.ref(lease, 'Lease', { required: true }), period: F.str('Period', { required: true }),
                 kind: F.code(n('lease', 'charge-kind'), 'Kind', { default: 'rent' }), dueOn: F.date('Due', { required: true }),
                 amount: money('Amount', { required: true }),
-                status: F.code(n('lease', 'charge-status'), 'Status', { default: 'scheduled' }), paidOn: F.date('Paid on') } }
+                status: F.code(n('lease', 'charge-status'), 'Status', { default: 'scheduled' }), paidOn: F.date('Paid on') } },
+        { name: n('lease', 'lease-summary'), summary: 'A lease joined with its tenant, unit and building: who rents what, until when, for how much',
+            purposes: ['rent roll with tenants and units', 'lease with tenant and unit', 'who rents which unit'],
+            composes: { lease: { model: lease, dataset: n('lease', 'sample-leases') },
+                tenant: { model: tenant, dataset: n('lease', 'sample-tenants'), join: 'lease.tenant' },
+                unit: { model: unit, dataset: n('property', 'sample-units'), join: 'lease.unit' },
+                building: { model: building, dataset: n('property', 'sample-buildings'), join: 'unit.building' } },
+            fields: { tenantName: { ...F.str('Tenant'), from: 'tenant.name' }, buildingName: { ...F.str('Building'), from: 'building.name' },
+                unitNumber: { ...F.str('Unit'), from: 'unit.number' }, bedrooms: { ...F.int('Bedrooms'), from: 'unit.bedrooms' },
+                fromDate: { ...F.date('Starts'), from: 'lease.fromDate' }, thruDate: { ...F.date('Ends'), from: 'lease.thruDate' },
+                rent: { ...F.num('Monthly rent'), from: 'lease.rent' }, status: { ...F.str('Status'), from: 'lease.status' } } }
     ],
     lenses: [{ name: n('lease', 'rent-charge-to-invoice-item'),
         summary: 'A scheduled rent charge as an invoice line: its period described, its amount billed once',
@@ -217,6 +227,14 @@ const lease_ = bundle('lease', {
             ...datesOrdered('leases'),
             paidOn: stampOn('rentCharges', 'paid', 'paidOn')
         }) }],
+    components: [{ name: n('lease', 'lease-card'), summary: 'A lease on a card: tenant, unit, term and monthly rent',
+        category: 'content', purposes: ['lease card', 'tenant and unit at a glance', 'lease abstract card'],
+        tree: { component: 'card', _title: 'Mara Lindqvist', _subtitle: 'Tower A, unit 1204', children: {
+            term: { component: 'text', muted: true, _text: '1 June 2025 to 31 December 2026' },
+            rent: stat('Monthly rent', 2600, { format: 'currency', currency: 'USD' }) } },
+        exposes: [{ path: '_title', description: 'The tenant' }, { path: '_subtitle', description: 'The building and unit' },
+            { path: 'children.term._text', description: 'The term of the lease' },
+            { path: 'children.rent.value', description: 'The monthly rent' }] }],
     patterns: [
         { name: n('lease', 'lease-list'), summary: 'Every lease with its tenant, unit, end date, rent and status',
             purposes: ['list of leases', 'rent roll', 'leases ending soon'],
@@ -231,7 +249,7 @@ const lease_ = bundle('lease', {
                     rent: ['Monthly rent', { format: 'currency' }], deposit: ['Deposit', { format: 'currency' }] }) }),
                 schedule: section('Rent schedule', { table: miniTable('$.data.rentCharges', { period: 'Period',
                     kind: 'Kind', dueOn: ['Due', { hideBelow: 'sm' }], amount: ['Amount', { align: 'end', format: 'currency' }],
-                    status: 'Status' }) }, { placement: { span: 2 } })
+                    status: 'Status' }, { where: { lease: 'l1204' } }) }, { placement: { span: 2 } })
             } },
             params: { lease: path('$.data.leases.l1204', ['children.terms.children.terms.<-record'], 'The lease shown') },
             slots: {} },
@@ -347,7 +365,8 @@ const maintenance_ = bundle('maintenance', {
                     status: codedTerm('Status', ORDER_STATUS), scheduledOn: 'Scheduled',
                     estimate: ['Estimate', { format: 'currency' }], cost: ['Cost', { format: 'currency' }] }) }),
                 visits: section('Visits', { table: miniTable('$.data.vendorVisits', { technician: 'Technician',
-                    arrivedAt: 'Arrived', leftAt: ['Left', { hideBelow: 'sm' }], note: ['Note', { hideBelow: 'sm' }] }) },
+                    arrivedAt: 'Arrived', leftAt: ['Left', { hideBelow: 'sm' }], note: ['Note', { hideBelow: 'sm' }] },
+                    { where: { workOrder: 'wo3' } }) },
                 { placement: { span: 2 } })
             } },
             params: { workOrder: path('$.data.workOrders.wo3', ['children.order.children.terms.<-record'],

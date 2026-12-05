@@ -3,7 +3,7 @@
 // records are personal data: identifiers, contact details and support needs are marked sensitive.
 import { vertical, F, values, PARTY, rules, ok, grid, section, terms, options, tableScreen, statusFlow, transitions,
     datesOrdered, str, path, unique, stampOn, notAbove, keep, percent, stat, stats, cardGrid, coded, codedTerm, chart,
-    calendar, miniTable, board } from './shared.mjs';
+    calendar, miniTable, board, sumInto } from './shared.mjs';
 
 const { n, bundle } = vertical('education');
 const student = n('student', 'student');
@@ -42,6 +42,7 @@ const student_ = bundle('student', {
                 homeroom: F.str('Homeroom'), schoolName: F.str('School'),
                 status: F.code(n('student', 'student-status'), 'Status', { default: 'applicant' }),
                 enrolledOn: F.date('Enrolled on'), leftOn: F.date('Left on'),
+                creditsEarned: F.num('Credits earned', { default: 0, description: 'The credits of the transcript, kept by the logic' }),
                 accommodations: F.str('Accommodations', { sensitive: true,
                     description: 'Support and health needs: shown only to staff who teach the student' }) } },
         { name: n('student', 'guardian'), summary: 'A parent or guardian of a student and how to reach them',
@@ -64,7 +65,8 @@ const student_ = bundle('student', {
             dropLevel: { op: 'remove', field: 'gradeLevel' }, dropHomeroom: { op: 'remove', field: 'homeroom' },
             dropSchool: { op: 'remove', field: 'schoolName' }, dropStatus: { op: 'remove', field: 'status' },
             dropEnrolled: { op: 'remove', field: 'enrolledOn' }, dropLeft: { op: 'remove', field: 'leftOn' },
-            dropNeeds: { op: 'remove', field: 'accommodations' } } }],
+            dropNeeds: { op: 'remove', field: 'accommodations' },
+            dropCredits: { op: 'remove', field: 'creditsEarned' } } }],
     data: [
         { binding: 'students', dataset: n('student', 'sample-students'), model: student, records: {
             miaLopez: { givenName: 'Mia', familyName: 'Lopez', gradeLevel: 'grade9',
@@ -72,7 +74,8 @@ const student_ = bundle('student', {
             noahKim: { givenName: 'Noah', familyName: 'Kim', gradeLevel: 'grade9',
                 homeroom: '9B', schoolName: 'Harbor High', status: 'enrolled', enrolledOn: '2026-08-24' },
             amaraOsei: { givenName: 'Amara', familyName: 'Osei', gradeLevel: 'grade10',
-                homeroom: '10A', schoolName: 'Harbor High', status: 'enrolled', enrolledOn: '2025-08-25' },
+                homeroom: '10A', schoolName: 'Harbor High', status: 'enrolled', enrolledOn: '2025-08-25',
+                creditsEarned: 4 },
             lucasBrandt: { givenName: 'Lucas', familyName: 'Brandt', gradeLevel: 'grade10',
                 homeroom: '10A', schoolName: 'Harbor High', status: 'withdrawn', enrolledOn: '2025-08-25',
                 leftOn: '2026-11-14' },
@@ -112,7 +115,7 @@ const student_ = bundle('student', {
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'guardians', children: {
                     guardians: miniTable('$.data.guardians', { name: 'Name', relation: 'Relation',
                         primaryContact: ['Primary', { align: 'center' }], pickUp: ['May pick up', { hideBelow: 'sm' }] },
-                    { placement: { _tab: 'Guardians' } }),
+                    { where: { student: 'noahKim' }, placement: { _tab: 'Guardians' } }),
                     needs: { component: 'form', placement: { _tab: 'Support' }, children: {
                         accommodations: { component: 'textareaField', _label: 'Accommodations', rows: 4,
                             '<-value': '$.data.students.noahKim.accommodations' }
@@ -286,7 +289,19 @@ const enrolment_ = bundle('enrolment', {
                 date: F.date('Date', { required: true }),
                 code: F.code(n('enrolment', 'attendance-code'), 'Attendance', { default: 'present' }),
                 minutesLate: F.int('Minutes late', { default: 0, validators: { range: { min: 0 } } }),
-                note: F.str('Note', { sensitive: true, description: 'May hold the reason for an absence' }) } }
+                note: F.str('Note', { sensitive: true, description: 'May hold the reason for an absence' }) } },
+        { name: n('enrolment', 'enrolment-summary'),
+            summary: 'An enrolment joined with its student, section and course: who takes which course, with whom, when',
+            purposes: ['enrolments with student and course names', 'class list with teachers', 'who takes which course'],
+            composes: { enrolment: { model: enrolment, dataset: n('enrolment', 'sample-enrolments') },
+                student: { model: student, dataset: n('student', 'sample-students'), join: 'enrolment.student' },
+                section: { model: classSection, dataset: n('course', 'sample-class-sections'), join: 'enrolment.section' },
+                course: { model: course, dataset: n('course', 'sample-courses'), join: 'section.course' } },
+            fields: { studentName: { ...F.str('Student'), expression: "$.student.givenName + ' ' + $.student.familyName" },
+                gradeLevel: { ...F.str('Grade level'), from: 'student.gradeLevel' },
+                courseTitle: { ...F.str('Course'), from: 'course.title' }, sectionCode: { ...F.str('Section'), from: 'section.sectionCode' },
+                term: { ...F.str('Term'), from: 'section.term' }, teacherName: { ...F.str('Teacher'), from: 'section.teacherName' },
+                credits: { ...F.num('Credits'), from: 'course.credits' }, status: { ...F.str('Status'), from: 'enrolment.status' } } }
     ],
     data: [
         { binding: 'enrolments', dataset: n('enrolment', 'sample-enrolments'), model: enrolment, records: {
@@ -320,6 +335,14 @@ const enrolment_ = bundle('enrolment', {
         lateOnlyWhenTardy: { when: { path: '$.data.attendance.{id}.code', if: "$trigger !== 'tardy'" },
             do: [{ command: 'set', target: '$.data.attendance.{id}.minutesLate', value: 0 }] }
     }) }],
+    components: [{ name: n('enrolment', 'enrolment-card'), summary: 'An enrolment on a card: the student, course, section and teacher',
+        category: 'content', purposes: ['enrolment card', 'class of a student at a glance', 'course a student takes'],
+        tree: { component: 'card', _title: 'Mia Lopez', _subtitle: 'Algebra I', children: {
+            terms: { component: 'descriptionList', record: { sectionCode: 'MA-101-A', term: 'Fall 2026', teacherName: 'Ruth Mensah' },
+                items: { sectionCode: { _term: 'Section', field: 'sectionCode' }, term: { _term: 'Term', field: 'term' },
+                    teacherName: { _term: 'Teacher', field: 'teacherName' } } } } },
+        exposes: [{ path: '_title', description: 'The student' }, { path: '_subtitle', description: 'The course' },
+            { path: 'children.terms.record', description: 'The enrolment summary: sectionCode, term and teacherName' }] }],
     patterns: [
         { name: n('enrolment', 'roster'), summary: 'Students enrolled in sections with their status and dates',
             purposes: ['class roster', 'enrolments by section', 'dropped students'],
@@ -428,12 +451,14 @@ const grade_ = bundle('grade', {
                 courseTitle: 'Biology', letter: 'c', credits: 1, gradePoints: 2 }
         } }
     ],
-    logic: [{ name: n('grade', 'logic'), needs: { grades: { model: n('grade', 'grade') } }, units: rules({
+    logic: [{ name: n('grade', 'logic'), needs: { grades: { model: n('grade', 'grade') }, students: { model: student },
+        transcriptLines: { model: n('grade', 'transcript-line') } }, units: rules({
         gradeFlow: statusFlow('grades', transitions(['draft', 'posted', 'amended'], { amended: ['posted'] })),
         pointsWithinOutOf: notAbove('grades', 'points', 'outOf', 'grades: more points than the assignment has'),
         ...keep('grades', 'percent', 'round($.data.grades.{id}.points / $.data.grades.{id}.outOf * 100, 1)',
             ['points', 'outOf'], '$.data.grades.{id}.outOf > 0'),
-        postedOn: stampOn('grades', 'posted', 'postedOn')
+        postedOn: stampOn('grades', 'posted', 'postedOn'),
+        ...sumInto('students', 'creditsEarned', 'transcriptLines', 'credits', 'student')
     }) }],
     patterns: [
         { name: n('grade', 'gradebook'), summary: 'Students’ points on each assignment, entered in place',
@@ -465,11 +490,11 @@ const grade_ = bundle('grade', {
             tree: { component: 'panel', '<-_title': '$.data.students.amaraOsei.familyName', layout: grid(3), children: {
                 student: section('Student', {
                     terms: terms('$.data.students.amaraOsei', { givenName: 'Given name', familyName: 'Family name',
-                        gradeLevel: codedTerm('Grade level', GRADE_LEVEL), schoolName: 'School' }),
+                        gradeLevel: codedTerm('Grade level', GRADE_LEVEL), schoolName: 'School', creditsEarned: 'Credits earned' }),
                     gpa: { component: 'stat', _label: 'Grade point average', value: 3.25 } }),
                 courses: section('Courses', { table: miniTable('$.data.transcriptLines', { courseTitle: 'Course',
                     term: 'Term', letter: ['Grade', { options: options(LETTER), align: 'center' }],
-                    credits: ['Credits', { align: 'end' }] }), actions: { component: 'toolbar', align: 'end',
+                    credits: ['Credits', { align: 'end' }] }, { where: { student: 'amaraOsei' } }), actions: { component: 'toolbar', align: 'end',
                     children: { print: { component: 'button', variant: 'soft', icon: 'copy', _title: 'Copy transcript' } } }
                 }, { placement: { span: 2 } })
             } },

@@ -5,7 +5,7 @@
 import { scopeKit, F, options, str } from '../kit.mjs';
 
 export { F, values, dated, fitsOf, ALL_FORMS, u, c, PARTY, PLACE, CURRENCY, rules, ok, grid, section, terms, options,
-    tableScreen, screen, statusFlow, transitions, datesOrdered, path, str, streamField, keyRules, daysOf } from '../kit.mjs';
+    tableScreen, screen, statusFlow, transitions, datesOrdered, path, str, streamField, keyRules, daysOf, sumInto, countInto, rollupInto } from '../kit.mjs';
 
 /** A business part name, for the models a vertical builds on */
 export { partName } from '../lib.mjs';

@@ -3,7 +3,7 @@
 // the ideas of the ACORD data model; the code sets are our own. A policy is an agreement and extends the common one.
 import { vertical, F, values, PARTY, c, b, rules, grid, section, terms, options, tableScreen, statusFlow, transitions,
     datesOrdered, str, path, money, currency, unique, stampOn, stat, stats, coded, codedTerm, chart, board,
-    timeline, miniTable } from './shared.mjs';
+    timeline, miniTable, sumInto, rollupInto } from './shared.mjs';
 
 const { n, bundle } = vertical('insurance');
 const policy = n('policy', 'policy');
@@ -11,6 +11,10 @@ const claim = n('claim', 'claim');
 const submission = n('underwriting', 'submission');
 const usd = (title, field) => [title, field, { align: 'end', format: 'currency', currency: 'USD' }];
 const cash = (title) => [title, { format: 'currency', currency: 'USD' }];
+
+/** Rules that keep a claim's reserved (or paid) total as the sum of its transactions of one subtype */
+const claimSum = (total, subtype) => rollupInto('insuranceClaims', total, 'claimTransactions', 'claim',
+    { amount: 'amount', match: { subtype }, fields: ['subtype'] });
 
 // ---- policy
 const LINE = { personalAuto: 'Personal auto', homeowners: 'Homeowners', commercialProperty: 'Commercial property',
@@ -90,6 +94,10 @@ const policy_ = bundle('policy', {
             homeDwelling: { policy: 'home2290', kind: 'dwelling', limit: 450000, deductible: 1000, premium: 1680,
                 currency: 'usd' },
             homeContents: { policy: 'home2290', kind: 'personalProperty', limit: 120000, deductible: 1000, premium: 480,
+                currency: 'usd' },
+            glLiab: { policy: 'gl0412', kind: 'liability', limit: 2000000, deductible: 2500, premium: 4300, currency: 'usd' },
+            glMedical: { policy: 'gl0412', kind: 'medical', limit: 10000, deductible: 0, premium: 500, currency: 'usd' },
+            oldAutoLiab: { policy: 'auto0950', kind: 'liability', limit: 100000, deductible: 0, premium: 1120,
                 currency: 'usd' }
         } },
         { binding: 'premiumInstallments', dataset: n('policy', 'sample-premium-installments'),
@@ -107,15 +115,25 @@ const policy_ = bundle('policy', {
         } }
     ],
     logic: [{ name: n('policy', 'logic'), needs: { policies: { model: policy },
-        premiumInstallments: { model: n('policy', 'premium-installment') } }, units: rules({
+        premiumInstallments: { model: n('policy', 'premium-installment') }, coverages: { model: n('policy', 'coverage') } },
+        units: rules({
         policyFlow: statusFlow('policies', transitions(['draft', 'signed', 'active', 'expired'],
             { draft: ['terminated'], signed: ['terminated'], active: ['terminated'] })),
         installmentFlow: statusFlow('premiumInstallments', transitions(['scheduled', 'billed', 'paid'],
             { billed: ['overdue', 'waived'], overdue: ['paid', 'waived'], scheduled: ['waived'] })),
         numberUnique: unique('policies', 'policyNumber', 'policies: that policy number is taken'),
         ...datesOrdered('policies'),
-        paidOn: stampOn('premiumInstallments', 'paid', 'paidOn')
+        paidOn: stampOn('premiumInstallments', 'paid', 'paidOn'),
+        ...sumInto('policies', 'premium', 'coverages', 'premium', 'policy')
     }) }],
+    components: [{ name: n('policy', 'policy-card'), summary: 'A policy on a card: number, line, insured, term and premium',
+        category: 'content', purposes: ['policy card', 'insurance policy at a glance', 'policy summary in a portal'],
+        tree: { component: 'card', _title: 'PA-1182', _subtitle: 'Personal auto, Dana Park', children: {
+            term: { component: 'text', muted: true, _text: '1 June 2026 to 31 May 2027' },
+            premium: stat('Yearly premium', 1380, { format: 'currency', currency: 'USD' }) } },
+        exposes: [{ path: '_title', description: 'The policy number' }, { path: '_subtitle', description: 'The line and insured' },
+            { path: 'children.term._text', description: 'The term' },
+            { path: 'children.premium.value', description: 'The yearly premium' }] }],
     patterns: [
         { name: n('policy', 'policy-list'), summary: 'Every policy with its number, line, insured, term and status',
             purposes: ['list of policies', 'policies by line', 'policies in force'],
@@ -132,10 +150,11 @@ const policy_ = bundle('policy', {
                     coverages: miniTable('$.data.coverages', { kind: ['Coverage', { options: options(COVERAGE) }],
                         limit: ['Limit', { align: 'end', format: 'currency', currency: 'USD' }],
                         deductible: ['Deductible', { align: 'end', format: 'currency', currency: 'USD', hideBelow: 'sm' }] },
-                    { placement: { _tab: 'Coverages' } }),
+                    { where: { policy: 'auto1182' }, placement: { _tab: 'Coverages' } }),
                     installments: miniTable('$.data.premiumInstallments', { dueOn: 'Due',
                         amount: ['Amount', { align: 'end', format: 'currency', currency: 'USD' }],
-                        status: ['Status', { options: options(INSTALLMENT) }] }, { placement: { _tab: 'Installments' } })
+                        status: ['Status', { options: options(INSTALLMENT) }] },
+                        { where: { policy: 'auto1182' }, placement: { _tab: 'Installments' } })
                 } }
             } },
             params: { policy: path('$.data.policies.auto1182', ['children.about.children.terms.<-record'], 'The policy shown') },
@@ -193,13 +212,25 @@ const claim_ = bundle('claim', {
                 reserve: { summary: 'A change to what is set aside for the claim', fields: {} },
                 payment: { summary: 'Money paid out on the claim',
                     fields: { payee: F.str('Payee'), payment: F.ref(b('payment', 'payment'), 'Payment') } }
-            } }
+            } },
+        { name: n('claim', 'claim-summary'),
+            summary: 'A claim joined with its policy: the loss, the line and insured, and what is still to pay',
+            purposes: ['claims with their policy', 'outstanding reserve of a claim', 'claim summary'],
+            composes: { claim: { model: claim, dataset: n('claim', 'sample-claims') },
+                policy: { model: policy, dataset: n('policy', 'sample-policies'), join: 'claim.policy' } },
+            fields: { claimNumber: { ...F.str('Claim'), from: 'claim.claimNumber' },
+                policyNumber: { ...F.str('Policy'), from: 'policy.policyNumber' }, line: { ...F.str('Line'), from: 'policy.line' },
+                insuredName: { ...F.str('Insured'), from: 'policy.insuredName' },
+                lossDate: { ...F.date('Loss date'), from: 'claim.lossDate' }, cause: { ...F.str('Cause'), from: 'claim.cause' },
+                status: { ...F.str('Status'), from: 'claim.status' }, reserved: { ...F.num('Reserved'), from: 'claim.reserved' },
+                paid: { ...F.num('Paid'), from: 'claim.paid' },
+                outstanding: { ...F.num('Outstanding'), expression: 'round($.claim.reserved - $.claim.paid, 2)' } } }
     ],
     data: [
         { binding: 'insuranceClaims', dataset: n('claim', 'sample-claims'), model: claim, records: {
             c501: { claimNumber: 'CL-501', policy: 'auto1182', policyNumber: 'PA-1182', claimantName: 'Dana Park',
                 lossDate: '2026-11-08', reportedOn: '2026-11-09', cause: 'collision', status: 'open',
-                description: 'Rear-ended at a junction; bumper and tail lights damaged.', reserved: 3200, paid: 400 },
+                description: 'Rear-ended at a junction; bumper and tail lights damaged.', reserved: 3600, paid: 400 },
             c502: { claimNumber: 'CL-502', policy: 'home2290', policyNumber: 'HO-2290', claimantName: 'Sam Ortiz',
                 lossDate: '2026-11-22', reportedOn: '2026-11-23', cause: 'water', status: 'reported',
                 description: 'Burst pipe under the kitchen sink.', reserved: 0, paid: 0 },
@@ -228,12 +259,15 @@ const claim_ = bundle('claim', {
                 payee: 'Dana Park' }
         } }
     ],
-    logic: [{ name: n('claim', 'logic'), needs: { insuranceClaims: { model: claim } }, units: rules({
+    logic: [{ name: n('claim', 'logic'), needs: { insuranceClaims: { model: claim },
+        claimTransactions: { model: n('claim', 'claim-transaction') } }, units: rules({
         claimFlow: statusFlow('insuranceClaims', transitions(['reported', 'open', 'settled', 'closed'],
             { reported: ['denied'], open: ['denied', 'closed'], closed: ['open'] })),
         numberUnique: unique('insuranceClaims', 'claimNumber', 'insuranceClaims: the claim number is taken'),
         ...datesOrdered('insuranceClaims', 'lossDate', 'reportedOn'),
-        closedOn: stampOn('insuranceClaims', 'closed', 'closedOn')
+        closedOn: stampOn('insuranceClaims', 'closed', 'closedOn'),
+        ...claimSum('reserved', 'reserve'),
+        ...claimSum('paid', 'payment')
     }) }],
     patterns: [
         { name: n('claim', 'claim-board'), summary: 'Claims in a column per status, with the claimant and cause',
@@ -256,7 +290,7 @@ const claim_ = bundle('claim', {
                     table: miniTable('$.data.claimTransactions', { date: 'Date',
                         subtype: ['Kind', { options: options({ reserve: 'Reserve', payment: 'Payment' }) }],
                         category: ['Category', { options: options(COST), hideBelow: 'sm' }],
-                        amount: ['Amount', { align: 'end', format: 'currency', currency: 'USD' }] }),
+                        amount: ['Amount', { align: 'end', format: 'currency', currency: 'USD' }] }, { where: { claim: 'c501' } }),
                     history: timeline('History', {
                         h1: { title: 'Reported', time: 'Nov 9, 2026', text: 'First notice of loss by phone.' },
                         h2: { title: 'Adjuster assigned', time: 'Nov 9, 2026', text: 'Lena Rivera leads the claim.' },

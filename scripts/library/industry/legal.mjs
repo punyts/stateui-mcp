@@ -3,7 +3,7 @@
 // identities, narratives and matter facts are privileged: the narratives and facts are marked sensitive.
 import { vertical, F, values, b, PARTY, rules, ok, grid, section, terms, options, tableScreen, statusFlow,
     transitions, datesOrdered, str, path, unique, stampOn, keep, money, currency, percent, stat, stats, coded,
-    codedTerm, chart, calendar, timeline, stepper, miniTable, board } from './shared.mjs';
+    codedTerm, chart, calendar, timeline, stepper, miniTable, board, sumInto } from './shared.mjs';
 
 const { n, bundle } = vertical('legal');
 const matter = n('matter', 'matter');
@@ -77,6 +77,16 @@ const matter_ = bundle('matter', {
         closedOn: stampOn('matters', 'closed', 'closedOn'),
         ...datesOrdered('matters', 'openedOn', 'closedOn')
     }) }],
+    components: [{ name: n('matter', 'matter-summary-card'), summary: 'A matter on a card: number, title, client, lawyer and budget',
+        category: 'content', purposes: ['matter summary card', 'case at a glance', 'matter header'],
+        tree: { component: 'card', _title: 'Okafor v. Lindell Logistics', _subtitle: 'M-2026-0455, Employment', children: {
+            terms: { component: 'descriptionList', record: { clientName: 'Ben Okafor', responsible: 'Marcus Webb', budget: 45000 },
+                items: { clientName: { _term: 'Client', field: 'clientName' },
+                    responsible: { _term: 'Responsible', field: 'responsible' },
+                    budget: { _term: 'Budget', field: 'budget', format: 'currency', currency: 'USD' } } } } },
+        exposes: [{ path: '_title', description: 'The matter title' },
+            { path: '_subtitle', description: 'The matter number and practice area' },
+            { path: 'children.terms.record', description: 'The matter: clientName, responsible and budget' }] }],
     patterns: [
         { name: n('matter', 'matter-list'), summary: 'Every matter with its number, client, practice area and status',
             purposes: ['list of matters', 'find a case', 'matters of a lawyer'],
@@ -96,9 +106,10 @@ const matter_ = bundle('matter', {
                     parties: miniTable('$.data.matterParties', { name: 'Name',
                         role: ['Role', { options: options(PARTY_ROLE) }],
                         representedBy: ['Represented by', { hideBelow: 'sm' }] },
-                    { placement: { _tab: 'Parties' } }),
+                    { where: { from: 'okaforDismissal' }, placement: { _tab: 'Parties' } }),
                     deadlines: miniTable('$.data.courtDeadlines', { title: 'Deadline', dueOn: 'Due',
-                        responsible: ['Responsible', { hideBelow: 'sm' }] }, { placement: { _tab: 'Deadlines' } })
+                        responsible: ['Responsible', { hideBelow: 'sm' }] },
+                        { where: { matter: 'okaforDismissal' }, placement: { _tab: 'Deadlines' } })
                 } }
             } },
             params: { matter: path('$.data.matters.okaforDismissal', ['children.about.children.terms.<-record'],
@@ -141,7 +152,16 @@ const filing_ = bundle('filing', {
             fields: { matter: F.ref(matter, 'Matter', { required: true }), title: F.str('Deadline', { required: true }),
                 rule: F.str('Rule'), triggeredOn: F.date('Triggered by'), dueOn: F.date('Due', { required: true }),
                 responsible: F.str('Responsible'), filing: F.ref(filing, 'Filing'),
-                status: F.code(n('filing', 'deadline-status'), 'Status', { default: 'upcoming' }) } }
+                status: F.code(n('filing', 'deadline-status'), 'Status', { default: 'upcoming' }) } },
+        { name: n('filing', 'deadline-summary'), summary: 'A court deadline joined with its matter and the filing that meets it',
+            purposes: ['deadlines with their matter', 'what is due in which case', 'deadline and filing at a glance'],
+            composes: { deadline: { model: n('filing', 'court-deadline'), dataset: n('filing', 'sample-court-deadlines') },
+                matter: { model: matter, dataset: n('matter', 'sample-matters'), join: 'deadline.matter' },
+                filing: { model: filing, dataset: n('filing', 'sample-filings'), join: 'deadline.filing' } },
+            fields: { title: { ...F.str('Deadline'), from: 'deadline.title' }, dueOn: { ...F.date('Due'), from: 'deadline.dueOn' },
+                matterTitle: { ...F.str('Matter'), from: 'matter.title' }, responsible: { ...F.str('Responsible'), from: 'deadline.responsible' },
+                filingTitle: { ...F.str('Filing'), from: 'filing.title' }, filingStatus: { ...F.str('Filing status'), from: 'filing.status' },
+                status: { ...F.str('Status'), from: 'deadline.status' } } }
     ],
     data: [
         { binding: 'filings', dataset: n('filing', 'sample-filings'), model: filing, records: {
@@ -204,7 +224,7 @@ const filing_ = bundle('filing', {
                         text: 'Opposition due in 14 days.' } }) }),
                 upcoming: section('Upcoming', { table: miniTable('$.data.courtDeadlines', { title: 'Deadline',
                     dueOn: 'Due', status: ['Status', { options: options(DEADLINE_STATUS) }],
-                    rule: ['Rule', { hideBelow: 'sm' }] }) }, { placement: { span: 2 } })
+                    rule: ['Rule', { hideBelow: 'sm' }] }, { where: { matter: 'okaforDismissal' } }) }, { placement: { span: 2 } })
             } },
             params: { title: str('Docket', ['_title'], 'The heading'),
                 deadlines: path('$.data.courtDeadlines', ['children.upcoming.children.table.<-items'], 'The deadlines') },
@@ -259,7 +279,15 @@ const timeBilling_ = bundle('timeBilling', {
                 total: money('Total', { default: 0 }), currency: currency(),
                 format: F.str('Format', { default: 'LEDES 1998B' }),
                 status: F.code(n('time-billing', 'invoice-status'), 'Status', { default: 'draft' }),
-                submittedOn: F.date('Submitted on') } }
+                submittedOn: F.date('Submitted on') } },
+        { name: n('time-billing', 'invoice-summary'), summary: 'A legal invoice joined with its matter: number, matter, lawyer and amounts',
+            purposes: ['invoices with their matter', 'billing summary by matter', 'what each matter billed'],
+            composes: { invoice: { model: legalInvoice, dataset: n('time-billing', 'sample-legal-invoices') },
+                matter: { model: matter, dataset: n('matter', 'sample-matters'), join: 'invoice.matter' } },
+            fields: { number: { ...F.str('Invoice'), from: 'invoice.number' }, matterNumber: { ...F.str('Matter'), from: 'matter.number' },
+                matterTitle: { ...F.str('Matter name'), from: 'matter.title' }, clientName: { ...F.str('Client'), from: 'matter.clientName' },
+                responsible: { ...F.str('Responsible'), from: 'matter.responsible' }, fees: { ...F.num('Fees'), from: 'invoice.fees' },
+                total: { ...F.num('Total'), from: 'invoice.total' }, status: { ...F.str('Status'), from: 'invoice.status' } } }
     ],
     lenses: [{ name: n('time-billing', 'legal-time-to-time-entry'),
         summary: 'Legal time as a business time entry: the matter as the work, the narrative as the note',
@@ -276,10 +304,16 @@ const timeBilling_ = bundle('timeBilling', {
         { binding: 'legalTime', dataset: n('time-billing', 'sample-legal-time'), model: timeEntry, records: {
             webbNov18: { matter: 'okaforDismissal', matterTitle: 'Okafor v. Lindell Logistics',
                 timekeeperName: 'Marcus Webb', date: '2026-11-18', hours: 2.5, rate: 420, amount: 1050,
-                taskCode: 'l310', activityCode: 'a103', billable: true, status: 'approved' },
+                taskCode: 'l310', activityCode: 'a103', billable: true, invoice: 'okaforNov', status: 'approved' },
             webbNov24: { matter: 'okaforDismissal', matterTitle: 'Okafor v. Lindell Logistics',
                 timekeeperName: 'Marcus Webb', date: '2026-11-24', hours: 1.2, rate: 420, amount: 504,
-                taskCode: 'l120', activityCode: 'a106', billable: true, status: 'submitted' },
+                taskCode: 'l120', activityCode: 'a106', billable: true, invoice: 'okaforNov', status: 'submitted' },
+            webbOct: { matter: 'okaforDismissal', matterTitle: 'Okafor v. Lindell Logistics',
+                timekeeperName: 'Marcus Webb', date: '2026-10-20', hours: 22, rate: 420, amount: 9240,
+                taskCode: 'l120', activityCode: 'a103', billable: true, invoice: 'okaforOct', status: 'billed' },
+            duarteOct: { matter: 'harborLease', matterTitle: 'Harbor Foods lease renewal', timekeeperName: 'Ines Duarte',
+                date: '2026-10-14', hours: 8, rate: 510, amount: 4080, taskCode: 'b110', activityCode: 'a103',
+                billable: true, invoice: 'harborOct', status: 'billed' },
             leeDec1: { matter: 'okaforDismissal', matterTitle: 'Okafor v. Lindell Logistics', timekeeperName: 'Jae Lee',
                 date: '2026-12-01', hours: 4, rate: 260, amount: 1040, taskCode: 'l430', activityCode: 'a102',
                 billable: true, status: 'draft' },
@@ -312,6 +346,7 @@ const timeBilling_ = bundle('timeBilling', {
             ['hours', 'rate'], '$.data.legalTime.{id}.rate !== undefined'),
         ...keep('legalInvoices', 'total', 'round($.data.legalInvoices.{id}.fees + $.data.legalInvoices.{id}.expenses, 2)',
             ['fees', 'expenses']),
+        ...sumInto('legalInvoices', 'fees', 'legalTime', 'amount', 'invoice'),
         numberUnique: unique('legalInvoices', 'number', 'legalInvoices: the invoice number is taken'),
         submittedOn: stampOn('legalInvoices', 'submitted', 'submittedOn')
     }) }],
@@ -343,7 +378,8 @@ const timeBilling_ = bundle('timeBilling', {
                         submit: { component: 'button', icon: 'upload', _title: 'Submit LEDES file' } } } }),
                 time: section('Time', { table: miniTable('$.data.legalTime', { timekeeperName: 'Timekeeper',
                     date: 'Date', taskCode: ['Task', { options: options(TASK), hideBelow: 'sm' }],
-                    hours: ['Hours', { align: 'end' }], amount: ['Amount', { format: 'currency', align: 'end' }] }) },
+                    hours: ['Hours', { align: 'end' }], amount: ['Amount', { format: 'currency', align: 'end' }] },
+                    { where: { invoice: 'okaforNov' } }) },
                 { placement: { span: 2 } })
             } },
             params: { invoice: path('$.data.legalInvoices.okaforNov', ['children.totals.children.terms.<-record'],
@@ -460,7 +496,8 @@ const conflictCheck_ = bundle('conflictCheck', {
                     hits: section('Hits', { table: miniTable('$.data.conflictHits', { matchedName: 'Name',
                         matchKind: ['Match', { options: options(MATCH), hideBelow: 'sm' }],
                         score: ['Score', { align: 'end' }],
-                        disposition: ['Disposition', { edit: 'select', options: options(HIT), width: '160px' }] }) },
+                        disposition: ['Disposition', { edit: 'select', options: options(HIT), width: '160px' }] },
+                        { where: { search: 'northwind' } }) },
                     { placement: { span: 2 } })
                 } },
             params: { search: path('$.data.conflictSearches.northwind', ['children.search.children.terms.<-record'],

@@ -3,7 +3,7 @@
 // inspections with their nonconformances. The terms follow ISA-95's production operations model.
 import { vertical, F, values, b, PLACE, rules, grid, section, terms, options, tableScreen, statusFlow, transitions,
     datesOrdered, str, path, keep, unique, stampOn, notAbove, stat, stats, cardGrid, coded, codedTerm, chart, board,
-    miniTable, percent } from './shared.mjs';
+    miniTable, percent, sumInto } from './shared.mjs';
 
 const { n, bundle } = vertical('manufacturing');
 const workCenter = n('work-center', 'work-center');
@@ -98,6 +98,16 @@ const workCenter_ = bundle('workCenter', {
             ['plannedHours', 'availableHours'], '$.data.workCenterCapacity.{id}.availableHours > 0'),
         ...datesOrdered('downtimeEvents', 'startedAt', 'endedAt')
     }) }],
+    components: [{ name: n('work-center', 'work-center-card'),
+        summary: 'A work center on a card: name, area, rate and efficiency', category: 'content',
+        purposes: ['work center card', 'machine status at a glance', 'line efficiency tile'],
+        tree: { component: 'card', _title: 'CNC router 2', _subtitle: 'Machining', children: {
+            figures: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 2, gap: 'md' }, children: {
+                rate: stat('Units per hour', 12),
+                efficiency: stat('Efficiency', 71, { format: 'percent' }) } } } },
+        exposes: [{ path: '_title', description: 'The work center name' }, { path: '_subtitle', description: 'The area' },
+            { path: 'children.figures.children.rate.value', description: 'The units per hour' },
+            { path: 'children.figures.children.efficiency.value', description: 'The efficiency' }] }],
     patterns: [
         { name: n('work-center', 'work-center-list'), summary: 'Every work center with its area, status and efficiency',
             purposes: ['list of machines', 'work centers by area', 'which lines are running'],
@@ -114,10 +124,11 @@ const workCenter_ = bundle('workCenter', {
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'downtime', children: {
                     downtime: miniTable('$.data.downtimeEvents', { reason: 'Reason',
                         startedAt: 'Started', minutes: ['Minutes', { align: 'end' }], note: ['Note', { hideBelow: 'sm' }] },
-                    { placement: { _tab: 'Downtime' } }),
+                    { where: { workCenter: 'cnc2' }, placement: { _tab: 'Downtime' } }),
                     capacity: miniTable('$.data.workCenterCapacity', { date: 'Date',
                         availableHours: ['Available', { align: 'end' }], plannedHours: ['Planned', { align: 'end' }],
-                        load: ['Load %', { align: 'end' }] }, { placement: { _tab: 'Capacity' } })
+                        load: ['Load %', { align: 'end' }] },
+                        { where: { workCenter: 'cnc2' }, placement: { _tab: 'Capacity' } })
                 } }
             } },
             params: { workCenter: path('$.data.workCenters.cnc2', ['children.about.children.terms.<-record'],
@@ -189,13 +200,25 @@ const routing_ = bundle('routing', {
             op30: { routing: 'oakChairR', sequence: 30, name: 'Oil finish', kind: 'finishing', workCenter: 'finish',
                 workCenterName: 'Finishing booth', setupMinutes: 10, runMinutes: 9, instructions: 'Two coats, 4 h apart.' },
             op40: { routing: 'oakChairR', sequence: 40, name: 'Check and pack', kind: 'packaging', workCenter: 'pack',
-                workCenterName: 'Packing station', runMinutes: 5 }
+                workCenterName: 'Packing station', runMinutes: 5 },
+            tb10: { routing: 'diningTableR', sequence: 10, name: 'Cut top and legs', kind: 'machining', workCenter: 'cnc2',
+                workCenterName: 'CNC router 2', setupMinutes: 30, runMinutes: 40 },
+            tb20: { routing: 'diningTableR', sequence: 20, name: 'Assemble table', kind: 'assembly', workCenter: 'assembly',
+                workCenterName: 'Assembly line A', setupMinutes: 10, runMinutes: 30 },
+            tb30: { routing: 'diningTableR', sequence: 30, name: 'Oil finish', kind: 'finishing', workCenter: 'finish',
+                workCenterName: 'Finishing booth', setupMinutes: 10, runMinutes: 25 },
+            st10: { routing: 'stoolR', sequence: 10, name: 'Cut seat and legs', kind: 'machining', workCenter: 'cnc1',
+                workCenterName: 'CNC router 1', setupMinutes: 15, runMinutes: 10 },
+            st20: { routing: 'stoolR', sequence: 20, name: 'Assemble stool', kind: 'assembly', workCenter: 'assembly',
+                workCenterName: 'Assembly line A', setupMinutes: 5, runMinutes: 12 }
         } }
     ],
-    logic: [{ name: n('routing', 'logic'), needs: { routings: { model: routing } }, units: rules({
+    logic: [{ name: n('routing', 'logic'), needs: { routings: { model: routing },
+        operationSteps: { model: n('routing', 'operation-step') } }, units: rules({
         routingFlow: statusFlow('routings', transitions(['draft', 'released', 'obsolete'])),
         codeUnique: unique('routings', 'code', 'routings: the code is taken'),
-        effectiveOnRelease: stampOn('routings', 'released', 'effectiveFrom')
+        effectiveOnRelease: stampOn('routings', 'released', 'effectiveFrom'),
+        ...sumInto('routings', 'totalMinutes', 'operationSteps', 'runMinutes', 'routing')
     }) }],
     patterns: [
         { name: n('routing', 'routing-list'), summary: 'Every routing with its product, revision and status',
@@ -213,7 +236,8 @@ const routing_ = bundle('routing', {
                 steps: section('Steps', { table: miniTable('$.data.operationSteps', { name: 'Operation',
                     sequence: ['Seq', { align: 'end', width: '70px' }], workCenterName: ['Work center', { hideBelow: 'sm' }],
                     setupMinutes: ['Setup', { align: 'end', edit: 'number' }],
-                    runMinutes: ['Run', { align: 'end', edit: 'number' }] }) }, { placement: { span: 2 } })
+                    runMinutes: ['Run', { align: 'end', edit: 'number' }] }, { where: { routing: 'oakChairR' } }) },
+                { placement: { span: 2 } })
             } },
             params: { routing: path('$.data.routings.oakChairR', ['children.about.children.terms.<-record'],
                 'The routing shown') },
@@ -263,7 +287,21 @@ const productionRun_ = bundle('productionRun', {
             purposes: ['output of a run', 'finished goods booked', 'units made per lot'],
             fields: { run: F.ref(run, 'Run', { required: true }), item: F.ref(inventoryItem, 'Item', { required: true }),
                 itemName: F.str('Item'), quantity: F.int('Quantity', { required: true }), lot: F.str('Lot'),
-                at: F.dt('At', { required: true }) } }
+                at: F.dt('At', { required: true }) } },
+        { name: n('production-run', 'run-summary'),
+            summary: 'A production run joined with its work center and routing: what, where, how and how far along',
+            purposes: ['production runs with their work center', 'run progress against plan', 'run summary'],
+            composes: { run: { model: run, dataset: n('production-run', 'sample-runs') },
+                workCenter: { model: workCenter, dataset: n('work-center', 'sample-work-centers'), join: 'run.workCenter' },
+                routing: { model: routing, dataset: n('routing', 'sample-routings'), join: 'run.routing' } },
+            fields: { number: { ...F.str('Run'), from: 'run.number' }, productName: { ...F.str('Product'), from: 'run.productName' },
+                workCenterName: { ...F.str('Work center'), from: 'workCenter.name' }, area: { ...F.str('Area'), from: 'workCenter.area' },
+                routingCode: { ...F.str('Routing'), from: 'routing.code' }, revision: { ...F.str('Revision'), from: 'routing.revision' },
+                status: { ...F.str('Status'), from: 'run.status' },
+                plannedQuantity: { ...F.int('Planned'), from: 'run.plannedQuantity' },
+                producedQuantity: { ...F.int('Produced'), from: 'run.producedQuantity' },
+                progress: { ...F.num('Progress %'),
+                    expression: 'round($.run.producedQuantity / $.run.plannedQuantity * 100, 1)' } } }
     ],
     lenses: [
         { name: n('production-run', 'output-to-movement'),
@@ -283,7 +321,7 @@ const productionRun_ = bundle('productionRun', {
     data: [
         { binding: 'productionRuns', dataset: n('production-run', 'sample-runs'), model: run, records: {
             mo3101: { number: 'MO-3101', product: 'oakChair', productName: 'Oak chair', routing: 'oakChairR',
-                workCenter: 'assembly', workCenterName: 'Assembly line A', plannedQuantity: 48, producedQuantity: 48,
+                workCenter: 'assembly', workCenterName: 'Assembly line A', plannedQuantity: 48, producedQuantity: 46,
                 scrapQuantity: 2, plannedStart: '2026-11-23', plannedEnd: '2026-11-27', status: 'closed',
                 completedOn: '2026-11-27' },
             mo3102: { number: 'MO-3102', product: 'oakChair', productName: 'Oak chair', routing: 'oakChairR',
@@ -317,13 +355,15 @@ const productionRun_ = bundle('productionRun', {
                 at: '2026-11-20T15:30:00Z' }
         } }
     ],
-    logic: [{ name: n('production-run', 'logic'), needs: { productionRuns: { model: run } }, units: rules({
+    logic: [{ name: n('production-run', 'logic'), needs: { productionRuns: { model: run },
+        productionOutput: { model: n('production-run', 'production-output') } }, units: rules({
         runFlow: statusFlow('productionRuns', transitions(['planned', 'released', 'running', 'completed', 'closed'],
             { planned: ['cancelled'], released: ['cancelled', 'planned'] })),
         numberUnique: unique('productionRuns', 'number', 'productionRuns: the number is taken'),
         completedOn: stampOn('productionRuns', 'completed', 'completedOn'),
         scrapWithinProduced: notAbove('productionRuns', 'scrapQuantity', 'producedQuantity',
             'productionRuns: more scrap than units produced'),
+        ...sumInto('productionRuns', 'producedQuantity', 'productionOutput', 'quantity', 'run'),
         ...datesOrdered('productionRuns', 'plannedStart', 'plannedEnd')
     }) }],
     patterns: [
@@ -344,9 +384,11 @@ const productionRun_ = bundle('productionRun', {
                         scrapQuantity: 'Scrap' }) }),
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'material', children: {
                     material: miniTable('$.data.materialConsumption', { itemName: 'Item', lot: 'Lot',
-                        quantity: ['Qty', { align: 'end' }], at: ['At', { hideBelow: 'sm' }] }, { placement: { _tab: 'Material' } }),
+                        quantity: ['Qty', { align: 'end' }], at: ['At', { hideBelow: 'sm' }] },
+                        { where: { run: 'mo3102' }, placement: { _tab: 'Material' } }),
                     output: miniTable('$.data.productionOutput', { itemName: 'Item', lot: 'Lot',
-                        quantity: ['Qty', { align: 'end' }], at: ['At', { hideBelow: 'sm' }] }, { placement: { _tab: 'Output' } })
+                        quantity: ['Qty', { align: 'end' }], at: ['At', { hideBelow: 'sm' }] },
+                        { where: { run: 'mo3102' }, placement: { _tab: 'Output' } })
                 } }
             } },
             params: { run: path('$.data.productionRuns.mo3102', ['children.about.children.terms.<-record'], 'The run shown') },

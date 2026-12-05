@@ -36,7 +36,7 @@ function releasedAsIs(core, kind, body, released) {
 
 /**
  * The library as seed namespaces, each part with its starter id and `BUILT_AT`, released against the committed seed,
- * and the parts it released, by kind and name with their new version
+ * the parts it released, by kind and name with their new version, and the preview screens left out
  */
 export async function librarySeed() {
     const { createServices } = await import('../dist/index.js');
@@ -53,10 +53,11 @@ export async function librarySeed() {
     };
     try {
         const released = [];
+        let skipped = [];
         const written = open('written');
         const library = open('library');
         try {
-            await writeLibrary(createAgentTools(written));
+            skipped = await writeLibrary(createAgentTools(written));
             const committed = await readSeed(LIBRARY_SEED_DIR);
             if (committed.length > 0) {
                 const installed = await library.parts.installSeed(async () => committed);
@@ -108,7 +109,7 @@ export async function librarySeed() {
             const header = { ...part, id: starterId(`${part.kind}/${path.split('/')[1]}`), createdAt: BUILT_AT };
             return { path, state: { ...state, '@part': header } };
         });
-        return { seed, released };
+        return { seed, released, skipped };
     } finally {
         await rm(root, { recursive: true, force: true });
     }
@@ -118,7 +119,8 @@ export async function librarySeed() {
 async function main(check) {
     const { readSeed, seedFileText, writeSeed } = await import('@punyts/statenet');
     const started = Date.now();
-    const { seed, released } = await librarySeed();
+    const { seed, released, skipped } = await librarySeed();
+    for (const line of skipped) console.error(`Preview screen left out: ${line}`);
     const unreleased = seed.filter((namespace) => namespace.state['@version'] === undefined).map(({ path }) => path);
     if (unreleased.length > 0) throw new Error(`Parts left unreleased: ${unreleased.join(', ')}`);
     const texts = new Map(seed.map((namespace) => [namespace.path, seedFileText(namespace.state)]));
