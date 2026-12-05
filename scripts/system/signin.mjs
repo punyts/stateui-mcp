@@ -37,8 +37,8 @@ function buttons(items, variant, pressed) {
         component: 'list',
         '<-items': items,
         rowHeight: 'md',
-        fit: true,
-        row: { component: 'button', variant, fill: true, '<-_title': '$row.label', on: { press: { command: 'set', target: pressed, value: '$row.id' } } }
+        overflow: 'visible',
+        row: { component: 'button', variant, width: 'fill', '<-_title': '$row.label', on: { press: { command: 'set', target: pressed, value: '$row.id' } } }
     };
 }
 

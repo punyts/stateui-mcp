@@ -100,7 +100,7 @@ const contacts_ = bundle('contacts', {
         { name: n('contacts', 'contact-list'), summary: 'Contacts as cards with their avatar, phone and email',
             purposes: ['my contacts with avatars', 'address book', 'find a friend’s number'],
             tree: { component: 'panel', _title: 'Contacts', children: {
-                tools: { component: 'toolbar', align: 'end', wrap: true, children: {
+                tools: { component: 'toolbar', align: 'end', overflow: 'wrap', children: {
                     add: { component: 'button', icon: 'plus', _title: 'Add contact' } } },
                 cards: cardGrid('$.data.contacts', { component: 'card', children: {
                     who: { component: 'toolbar', children: {
@@ -901,7 +901,7 @@ const recipes_ = bundle('recipes', {
         { name: n('recipes', 'recipe-card'), summary: 'A recipe: its ingredients beside its steps',
             purposes: ['read a recipe', 'ingredients and method', 'recipe page'],
             tree: { component: 'panel', '<-_title': '$.data.recipes.soup.title', children: {
-                meta: { component: 'toolbar', wrap: true, children: {
+                meta: { component: 'toolbar', overflow: 'wrap', children: {
                     time: { component: 'badge', variant: 'soft', _text: '35 minutes' },
                     serves: { component: 'badge', variant: 'outline', _text: 'Serves 4' } } },
                 body: { component: 'panel', padding: 'none', layout: grid(2), children: {
@@ -1156,7 +1156,7 @@ const learning_ = bundle('learning', {
                 card: { component: 'card', placement: { span: 2 }, '<-_title': '$.data.flashCards.fc1.front',
                     _subtitle: 'Spanish · 4 due today', children: {
                         answer: { component: 'text', muted: true, '<-_text': '$.data.flashCards.fc1.back' },
-                        grade: { component: 'toolbar', align: 'end', wrap: true, children: {
+                        grade: { component: 'toolbar', align: 'end', overflow: 'wrap', children: {
                             again: { component: 'button', variant: 'soft', tone: 'danger', _title: 'Again' },
                             hard: { component: 'button', variant: 'soft', _title: 'Hard' },
                             good: { component: 'button', variant: 'soft', tone: 'success', _title: 'Good' } } } } },

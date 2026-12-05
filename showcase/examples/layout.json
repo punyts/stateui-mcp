@@ -22,7 +22,7 @@
             "example": {
                 "component": "toolbar",
                 "align": "between",
-                "wrap": true,
+                "overflow": "wrap",
                 "children": {
                     "search": { "component": "searchBox", "_placeholder": "Filter orders" },
                     "actions": {

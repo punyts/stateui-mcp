@@ -554,7 +554,7 @@ function shareCorner(t) {
 function codePanel(t) {
     return float(VIEW_PLACEMENT, {
         head: row({
-            part: { component: 'selectField', size: 'sm', variant: 'soft', width: 24, titlePosition: 'hidden', _label: t['code.part'], '<-options': e('codeParts'), '<-value': e('codePart'), '@id': 'codePart' },
+            part: { component: 'selectField', size: 'sm', variant: 'soft', width: '24ch', titlePosition: 'hidden', _label: t['code.part'], '<-options': e('codeParts'), '<-value': e('codePart'), '@id': 'codePart' },
             shown: { component: 'segmented', size: 'sm', _label: t['code.shown'], options: { stored: { _label: t['code.stored'] }, expanded: { _label: t['code.expanded'] } }, '<-value': e('codeShown'), '@id': 'codeShown' },
             gap: spacer(),
             format: button(t['code.format'], 'codeFormat'),
@@ -589,7 +589,7 @@ function rail(t, narrow = false) {
     const layer = (name, id) => ({
         component: 'button',
         size: 'sm',
-        fill: !narrow,
+        width: narrow ? 'auto' : 'fill',
         _title: t[`shell.layer.${name}`],
         'own:variant': e(`layerLook.${name}`),
         'own:tone': e(`layerTone.${name}`),
@@ -631,7 +631,7 @@ function rail(t, narrow = false) {
         // Below 760px the name corner has no room for the workspace and the frame size
         ...(narrow && { workspace: bound(e('workspaceName'), { textRole: 'caption', muted: true, truncate: 1 }), size: frameSize(t, 'sizeTop', screensOnly), frame: frameDimensions(t, 'frameTop', screensOnly) })
         // The divider and the Layers label get the room the buttons' own padding gives their icons, not the tools' tight gap
-    }, narrow ? { hidden: true, '@id': 'narrowPane', layout: { type: 'row', gap: 'sm', align: 'center' } } : { hidden: false, scroll: true, '@id': 'widePane', layout: { type: 'column', gap: 'md' } });
+    }, narrow ? { hidden: true, '@id': 'narrowPane', layout: { type: 'row', gap: 'sm', align: 'center' } } : { hidden: false, overflow: 'scroll', '@id': 'widePane', layout: { type: 'column', gap: 'md' } });
 }
 /** The zoom at the bottom right, above the chat bar when the window is too narrow for both; hidden in the views without the board (Theme, Logic) */
 function zoom(t) {
@@ -707,7 +707,7 @@ function chatBar(t) {
                     placement: { height: '36px' },
                     trigger: { component: 'progress', shape: 'ring', size: 'sm', theme: { size: { icon: { sm: '9.6px' } } }, _label: t['chat.budgetRing'], '<-value': e('budgetUsed'), '<-max': e('budgetTotal'), 'own:tone': e('budgetTone') }
                 },
-                model: { component: 'selectField', size: 'sm', variant: 'soft', corners: 'pill', width: 20, titlePosition: 'hidden', _label: t['shell.model'], '<-options': e('models'), '<-value': e('model'), 'own:hidden': e('noModels'), '@id': 'model' },
+                model: { component: 'selectField', size: 'sm', variant: 'soft', corners: 'pill', width: '20ch', titlePosition: 'hidden', _label: t['shell.model'], '<-options': e('models'), '<-value': e('model'), 'own:hidden': e('noModels'), '@id': 'model' },
                 send: { component: 'button', size: 'sm', corners: 'pill', _title: t['shell.send'], icon: 'send', iconPosition: 'only', '<-disabled': e('chatOff'), on: { press: { command: 'send', target: '#bar.children.input' } } }
             }
         }

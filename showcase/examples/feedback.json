@@ -20,7 +20,7 @@
         "badge": {
             "example": {
                 "component": "toolbar",
-                "wrap": true,
+                "overflow": "wrap",
                 "children": {
                     "new": { "component": "badge", "tone": "accent", "_text": "New" },
                     "paid": { "component": "badge", "tone": "success", "variant": "solid", "_text": "Paid" },
@@ -82,7 +82,7 @@
                 "text": { "component": "text", "element": "p", "_text": "The shell of this showcase has a toast region at the bottom corner. Each button shows one of its named messages." },
                 "buttons": {
                     "component": "toolbar",
-                    "wrap": true,
+                    "overflow": "wrap",
                     "children": {
                         "saved": { "component": "button", "tone": "success", "variant": "soft", "_title": "Show saved", "on": { "press": { "command": "show", "target": "$.app.toasts", "value": "saved" } } },
                         "deleted": { "component": "button", "tone": "danger", "variant": "soft", "_title": "Show deleted", "on": { "press": { "command": "show", "target": "$.app.toasts", "value": "deleted" } } },

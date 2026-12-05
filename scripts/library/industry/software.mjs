@@ -106,7 +106,7 @@ const partCatalog_ = bundle('partCatalog', {
         { name: n('part-catalog', 'your-apps'), summary: 'The apps a person has, as tiles with their owner and version',
             purposes: ['your apps tiles', 'apps I can open', 'home of installed apps'],
             tree: { component: 'panel', _title: 'Your apps', children: {
-                tools: { component: 'toolbar', align: 'end', wrap: true, children: {
+                tools: { component: 'toolbar', align: 'end', overflow: 'wrap', children: {
                     search: { component: 'searchBox', '@id': 'yourAppsSearch', _label: 'Search', _placeholder: 'Search apps' },
                     add: { component: 'button', icon: 'plus', _title: 'New app' } } },
                 tiles: cardGrid('$.data.listings', { component: 'card', '<-_title': '$row.title',

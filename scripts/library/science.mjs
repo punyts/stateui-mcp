@@ -966,7 +966,7 @@ const material_ = bundle('material', {
             tree: { component: 'panel', _title: 'Ethanol, absolute', layout: grid(2), children: {
                 hazards: section('Hazards', {
                     alert: { component: 'alert', tone: 'warning', _text: 'Highly flammable liquid and vapour.' },
-                    chips: { component: 'toolbar', wrap: true, children: {
+                    chips: { component: 'toolbar', overflow: 'wrap', children: {
                         flammable: { component: 'badge', variant: 'soft', tone: 'danger', _text: 'Flammable' },
                         irritant: { component: 'badge', variant: 'soft', tone: 'warning', _text: 'Irritant' } } } }),
                 facts: section('Storage', { terms: terms('$.data.materials.ethanol',

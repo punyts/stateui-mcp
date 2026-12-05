@@ -161,7 +161,7 @@ export const THEME = pageSpec({
                             choose: {
                                 component: 'selectField',
                                 _label: t['shell.view.theme'],
-                                width: 24,
+                                width: '24ch',
                                 size: 'sm',
                                 '<-options': `${T}.themes`,
                                 '<-value': `${T}.chosen`,
@@ -174,18 +174,18 @@ export const THEME = pageSpec({
                             add: {
                                 component: 'selectField',
                                 _label: t['views.addTheme'],
-                                width: 22,
+                                width: '22ch',
                                 size: 'sm',
                                 '<-options': `${T}.others`,
                                 '<-value': `${T}.adding`,
                                 'own:hidden': `${T}.noOthers`,
                                 '@id': 'add'
                             },
-                            newName: { component: 'textField', _label: t['views.cloneName'], width: 20, size: 'sm', '<-value': `${T}.newName`, '@id': 'newName' },
+                            newName: { component: 'textField', _label: t['views.cloneName'], width: '20ch', size: 'sm', '<-value': `${T}.newName`, '@id': 'newName' },
                             preset: {
                                 component: 'selectField',
                                 _label: t['views.preset'],
-                                width: 16,
+                                width: '16ch',
                                 size: 'sm',
                                 options: Object.fromEntries(THEME_PRESETS.map((preset) => [preset.name, { _label: preset.title }])),
                                 '<-value': `${T}.preset`,

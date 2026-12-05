@@ -368,7 +368,7 @@ export const SIDE = pageSpec({
                             padding: 'none',
                             layout: { type: 'row', gap: 'sm', align: 'end' },
                             children: {
-                                type: { component: 'selectField', size: 'sm', width: 16, options: options(FIELD_TYPES), '<-_label': '$row.name', '<-value': '$row.type', '@id': 'fieldType' },
+                                type: { component: 'selectField', size: 'sm', width: '16ch', options: options(FIELD_TYPES), '<-_label': '$row.name', '<-value': '$row.type', '@id': 'fieldType' },
                                 remove: remove('$row.removeText', 'removeField', '$row.noRemove')
                             }
                         }

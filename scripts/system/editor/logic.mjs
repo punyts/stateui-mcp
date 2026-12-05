@@ -131,13 +131,13 @@ export const LOGIC = pageSpec({
                             group: {
                                 component: 'selectField',
                                 _label: t['views.unitKind'],
-                                width: 18,
+                                width: '18ch',
                                 size: 'sm',
                                 options: Object.fromEntries(Object.entries(UNIT_GROUPS).map(([group, kind]) => [group, { _label: t[`views.unit.${kind}`] }])),
                                 '<-value': `${L}.group`,
                                 '@id': 'group'
                             },
-                            unitName: { component: 'textField', _label: t['views.unitName'], width: 18, size: 'sm', '<-value': `${L}.unitName`, '@id': 'unitName' },
+                            unitName: { component: 'textField', _label: t['views.unitName'], width: '18ch', size: 'sm', '<-value': `${L}.unitName`, '@id': 'unitName' },
                             create: { component: 'button', size: 'sm', icon: 'plus', _title: t['views.newUnit'], '@id': 'create' },
                             status: { component: 'text', textRole: 'caption', muted: true, placement: { grow: 1 }, align: 'end', '<-_text': `${L}.status` }
                         }

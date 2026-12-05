@@ -78,7 +78,7 @@
         "chip": {
             "example": {
                 "component": "toolbar",
-                "wrap": true,
+                "overflow": "wrap",
                 "children": {
                     "design": { "component": "chip", "_text": "Design", "icon": "palette" },
                     "research": { "component": "chip", "_text": "Research", "selectable": true, "selected": true },

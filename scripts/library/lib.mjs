@@ -103,7 +103,7 @@ export function tableScreen({ id, title, records, cols, add = 'Add', description
         tree: {
             component: 'panel', _title: title, ...(description ? { _description: description } : {}),
             children: {
-                ...(Object.keys(tools).length ? { tools: { component: 'toolbar', align: 'end', wrap: true,
+                ...(Object.keys(tools).length ? { tools: { component: 'toolbar', align: 'end', overflow: 'wrap',
                     children: tools } } : {}),
                 table: { component: 'table', '<-items': records, columns: columns(spec),
                     ...(filter ? { '<-filter': `#${id}Search.value` } : {}), _empty: 'Nothing here yet', ...extra }

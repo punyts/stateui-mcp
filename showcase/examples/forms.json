@@ -6,7 +6,7 @@
         "button": {
             "example": {
                 "component": "toolbar",
-                "wrap": true,
+                "overflow": "wrap",
                 "children": {
                     "solid": { "component": "button", "icon": "plus", "_title": "Create" },
                     "soft": { "component": "button", "variant": "soft", "_title": "Save draft" },

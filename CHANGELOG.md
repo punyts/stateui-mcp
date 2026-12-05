@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The seed sources use the behaviour vocabulary** (docs/design/component-behaviour-vocabulary.md): toolbars
+  `overflow: wrap`, buttons `width: fill`, lists and panels `overflow`, field widths in `ch`. The system, demo, showcase
+  and library seeds are rebuilt. Tests: the seed staleness checks (`test/showcase.test.ts`, `test/library.test.ts`).
 - **The library has its 15 industry verticals** (docs/design/statenet-library.md, "`industry`").
   `scripts/library/industry/` defines software, retail, manufacturing, healthcare, travel, hospitality, education,
   construction, real estate, agriculture, legal, finance, insurance, professional services and the public sector: 56

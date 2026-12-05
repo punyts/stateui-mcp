@@ -150,7 +150,7 @@ function screen() {
                                     '<-items': '$.data.feedback',
                                     // Rows have one height: the row's texts are cut to it, so a narrow window wraps nothing over the next row
                                     theme: { recordlist: { row: ROW } },
-                                    fit: true,
+                                    overflow: 'visible',
                                     divided: true,
                                     _empty: 'Nothing here.',
                                     row: {
@@ -229,7 +229,7 @@ function screen() {
                                     component: 'list',
                                     '<-items': '$.data.pages',
                                     theme: { recordlist: { row: ROW } },
-                                    fit: true,
+                                    overflow: 'visible',
                                     divided: true,
                                     row: {
                                         component: 'panel',

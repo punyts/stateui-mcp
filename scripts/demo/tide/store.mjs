@@ -280,7 +280,7 @@ export function storeApp(brand) {
                     children: {
                         totals: totalsList,
                         note: { component: 'text', textRole: 'caption', _text: `Delivery is free over $${brand.freeShippingFrom}.` },
-                        checkout: { component: 'button', size: 'lg', fill: true, _title: 'Check out', '<-disabled': '$.data.totals.empty', on: { press: { command: 'navigate', target: 'checkout' } } },
+                        checkout: { component: 'button', size: 'lg', width: 'fill', _title: 'Check out', '<-disabled': '$.data.totals.empty', on: { press: { command: 'navigate', target: 'checkout' } } },
                         more: { component: 'link', _text: 'Keep shopping', screen: 'shop' }
                     }
                 }
@@ -315,7 +315,7 @@ export function storeApp(brand) {
                     _title: 'Your order',
                     children: {
                         totals: totalsList,
-                        place: { component: 'button', size: 'lg', fill: true, _title: 'Place order', '<-busy': `${CHECKOUT}.busy`, '<-disabled': '$.data.totals.empty', on: { press: { command: 'submit', target: '$parent' } } },
+                        place: { component: 'button', size: 'lg', width: 'fill', _title: 'Place order', '<-busy': `${CHECKOUT}.busy`, '<-disabled': '$.data.totals.empty', on: { press: { command: 'submit', target: '$parent' } } },
                         back: { component: 'link', _text: 'Back to the bag', screen: 'bag' }
                     }
                 }
