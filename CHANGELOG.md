@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **The system seed has every page of Magnetic.** `scripts/system/` makes the org pages (`orgPages.mjs`:
+  `magnetic-orgs`, `magnetic-org` with a screen per role, `magnetic-support`, `magnetic-invite`, `magnetic-shared`),
+  the settings pages (`billing.mjs`, `connections.mjs`, `data.mjs`, `requests.mjs`, over `settingsPage.mjs`) and
+  `beta.mjs`, `privacy.mjs` and `busy.mjs`, with their words in en, de, fr and es (`orgTexts.mjs`,
+  `settingsTexts.mjs`, `smallPagesTexts.mjs`). `buildSystemSeed.mjs` makes a page's other screens
+  (`app.screens`, each a root) and their locales, and a view may name its screen (`'@screen'`). Checked with
+  `node scripts/buildSystemSeed.mjs --only <pages> --shots <dir>`.
 - **Library table columns give minWidth in rem.** The library sources write each column's `minWidth` as a rem length
   (pixels over 16, to a quarter rem), since a bare number no longer validates; the library seed is rebuilt. Test:
   `test/library.test.ts`.

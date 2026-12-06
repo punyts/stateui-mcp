@@ -13,11 +13,19 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { adminApp } from './system/admin.mjs';
 import { appsApp } from './system/apps.mjs';
+import { betaApp } from './system/beta.mjs';
+import { billingApp } from './system/billing.mjs';
+import { busyApp } from './system/busy.mjs';
+import { connectionsApp } from './system/connections.mjs';
+import { dataApp } from './system/data.mjs';
 import { EDITOR } from './system/editor/editor.mjs';
 import { EDITOR_PAGES } from './system/editor/pages.mjs';
 import { EDITOR_TEXTS } from './system/editor/texts.mjs';
 import { homeApp } from './system/home.mjs';
 import { linkApp } from './system/link.mjs';
+import { ORG_PAGES } from './system/orgPages.mjs';
+import { privacyApp } from './system/privacy.mjs';
+import { requestsApp } from './system/requests.mjs';
 import { PERSON_SETTINGS_FIELDS, PERSON_SETTINGS_LOCAL, PERSON_SETTINGS_MODEL } from './system/personSettings.mjs';
 import { THEME, THEME_TOKENS } from './system/pages.mjs';
 import { SETTINGS_DATASET, SETTINGS_DEFAULTS, SETTINGS_FIELDS, SETTINGS_MODEL, SETTINGS_RECORD } from './system/settings.mjs';
@@ -28,7 +36,7 @@ import { LANGUAGES, TEXTS } from './system/texts.mjs';
 export const BUILT_AT = '2026-11-06T00:00:00.000Z';
 
 /** The pages, in the order the build makes them */
-export const SYSTEM_PAGES = () => [homeApp(), signInApp(), linkApp(), adminApp(), appsApp(), ...EDITOR_PAGES()];
+export const SYSTEM_PAGES = () => [homeApp(), signInApp(), linkApp(), adminApp(), appsApp(), betaApp(), privacyApp(), busyApp(), billingApp(), connectionsApp(), dataApp(), requestsApp(), ...ORG_PAGES(), ...EDITOR_PAGES()];
 
 /** Where the editor's page script writes each field of a node's own state: statenet's `PAGE_OWN` must match it */
 export const EDITOR_OWN = EDITOR.own;
@@ -86,7 +94,7 @@ function magneticThemeOperations() {
 const chunks = (list) => Array.from({ length: Math.ceil(list.length / 50) }, (_, index) => list.slice(index * 50, index * 50 + 50));
 
 /** Makes Magnetic's pages with a server's tools (`createAgentTools`); a refused call or an app that is not valid throws */
-export async function buildSystem(tools, shots) {
+export async function buildSystem(tools, shots, only) {
     const byName = new Map(tools.map((tool) => [tool.name, tool]));
     const step = async (name, args) => {
         const outcome = await byName.get(name).run(args);
@@ -114,13 +122,15 @@ export async function buildSystem(tools, shots) {
     // A person's settings: the model the edge checks `<person>/settings` against (its `@local` is added on export)
     await step('ui_model_write', { model: PERSON_SETTINGS_MODEL, operations: PERSON_SETTINGS_FIELDS });
 
-    for (const app of SYSTEM_PAGES()) {
+    for (const app of SYSTEM_PAGES().filter((page) => only === undefined || only.includes(page.name))) {
         for (const [model, operations] of Object.entries(app.models)) {
             let at;
             for (const part of chunks(operations)) at = (await step('ui_model_write', { model, operations: part, ...(at !== undefined && { expectedRevision: at }) })).body.revision;
         }
         let revision = (await step('ui_app_create', { ...app.create, themes: [THEME] })).body.revision;
-        const screens = app.create.screens === undefined ? { home: app.create.home } : Object.fromEntries(Object.entries(app.create.screens).map(([screen, body]) => [screen, body.root ?? body]));
+        // A page with a screen per role (an org's) has its other screens beside home, each a root
+        for (const [name, root] of Object.entries(app.screens ?? {})) revision = (await step('ui_screen_create', { app: app.name, name, expectedRevision: revision, root })).body.revision;
+        const screens = { home: app.create.home, ...app.screens };
         // An English-only page (admin) has no locales
         for (const language of app.languages ?? LANGUAGES) {
             for (const [screen, root] of Object.entries(screens)) {
@@ -144,16 +154,17 @@ export async function buildSystem(tools, shots) {
         };
         for (const [suffix, args] of [['full', { fullPage: true }], ['375', { fullPage: true, width: 375 }], ['dark', { fullPage: true, mode: 'dark' }]]) await shoot(suffix, args);
         // A page with more than one view (Your apps' tabs) is shown in each, at full page and on a phone
-        for (const [view, state] of Object.entries(app.views ?? {})) {
+        // A view may name its screen (`@screen`: an org's page has one per role)
+        for (const [view, { '@screen': screen, ...state }] of Object.entries(app.views ?? {})) {
             for (const [path, value] of Object.entries(state)) await step('ui_state_set', { app: app.name, path, value });
-            await shoot(`${view}-full`, { fullPage: true });
-            await shoot(`${view}-375`, { fullPage: true, width: 375 });
+            await shoot(`${view}-full`, { fullPage: true, ...(screen !== undefined && { screen }) });
+            await shoot(`${view}-375`, { fullPage: true, width: 375, ...(screen !== undefined && { screen }) });
         }
     }
 }
 
 /** Magnetic's pages as seed namespaces: built in a temporary owner, exported, each part with its starter id and `BUILT_AT` */
-export async function systemSeed(shots) {
+export async function systemSeed(shots, only) {
     const { createServices, startViewServer } = await import('../dist/index.js');
     const { createAgentTools } = await import('@punyts/statenet/stateui');
     const { LOCAL_OWNER_ID, starterId } = await import('@punyts/statenet/stateui');
@@ -167,7 +178,7 @@ export async function systemSeed(shots) {
         const http = shots === undefined ? undefined : await startViewServer(services, report);
         if (http !== undefined) origin = http.origin;
         try {
-            await buildSystem(createAgentTools(services), shots);
+            await buildSystem(createAgentTools(services), shots, only);
         } finally {
             await http?.close();
             await services.browser.close();
@@ -190,6 +201,14 @@ if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(
     const at = process.argv.indexOf('--shots');
     const shots = at < 0 ? undefined : resolve(process.argv[at + 1] ?? 'system-shots');
     if (shots !== undefined) await mkdir(shots, { recursive: true });
+    // `--only a,b`: builds and checks only those pages (with their screenshots under --shots) and writes no seed
+    const onlyAt = process.argv.indexOf('--only');
+    const only = onlyAt < 0 ? undefined : (process.argv[onlyAt + 1] ?? '').split(',').filter((name) => name !== '');
+    if (only !== undefined) {
+        await systemSeed(shots, only);
+        console.log(`Built and checked ${only.join(', ')}; no seed written${shots === undefined ? '' : `, screenshots in ${shots}`}`);
+        process.exit(0);
+    }
     const seed = (await systemSeed(shots)).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
     await writeSeed(seedDirOf(SEED_OWNERS.system), seed);
     console.log(`Wrote the system seed: ${seed.length} namespaces${shots === undefined ? '' : `, screenshots in ${shots}`}`);
