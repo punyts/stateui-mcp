@@ -430,6 +430,42 @@ export const EDITOR_TEXTS = {
         "fr": "Personnes",
         "es": "Personas"
     },
+    "screens.cancel": {
+        "en": "Cancel",
+        "de": "Abbrechen",
+        "fr": "Annuler",
+        "es": "Cancelar"
+    },
+    "screens.earlier": {
+        "en": "Move earlier",
+        "de": "Nach vorn",
+        "fr": "Avancer",
+        "es": "Mover antes"
+    },
+    "screens.later": {
+        "en": "Move later",
+        "de": "Nach hinten",
+        "fr": "Reculer",
+        "es": "Mover después"
+    },
+    "screens.nameLabel": {
+        "en": "Name",
+        "de": "Name",
+        "fr": "Nom",
+        "es": "Nombre"
+    },
+    "screens.save": {
+        "en": "Save",
+        "de": "Speichern",
+        "fr": "Enregistrer",
+        "es": "Guardar"
+    },
+    "screens.titleLabel": {
+        "en": "Title",
+        "de": "Titel",
+        "fr": "Titre",
+        "es": "Título"
+    },
     "share.linksTab": {
         "en": "Links",
         "de": "Links",

@@ -20,7 +20,20 @@ export const SCREENS_HEARING = {
     'canvas.press': { name: 'canvas' },
     'board.move': { name: 'move' },
     'canvas.key.space': { name: 'hand', send: 'on' },
-    'canvas.keyup.space': { name: 'hand', send: 'off' }
+    'canvas.keyup.space': { name: 'hand', send: 'off' },
+    'screenMenu.close': { name: 'menuClosed' },
+    'menuWorkOn.press': { name: 'menuWorkOn' },
+    'menuTitle.change': { name: 'menuTitleText' },
+    'menuTitleSave.press': { name: 'menuTitle' },
+    'menuName.change': { name: 'menuNameText' },
+    'menuNameSave.press': { name: 'menuName' },
+    'menuEarlier.press': { name: 'menuEarlier' },
+    'menuLater.press': { name: 'menuLater' },
+    'menuHome.press': { name: 'menuHome' },
+    'menuCopy.press': { name: 'menuCopy' },
+    'menuDelete.press': { name: 'menuDelete' },
+    'menuConfirm.press': { name: 'menuConfirm' },
+    'menuCancel.press': { name: 'menuCancel' }
 };
 const field = (name, type, value) => ({ op: 'set', field: name, type, default: value });
 /**
@@ -106,6 +119,71 @@ function tile(addFirst) {
         }
     };
 }
+/** The fields of a screen's menu, every one the state of a node of the dialog */
+const MENU = { open: false, label: '', workOn: '', title: '', name: '', question: '', status: '', noStatus: true, confirming: false, notConfirming: true, noEarlier: true, noLater: true, noHome: true };
+/**
+ * A screen's menu, the board's dialog: work on the screen, its title and name, move it earlier or later, open the app
+ * on it, copy or delete it; Delete asks in the dialog first. The page script fills it (`menu`, each field a node's own
+ * state) and does what is pressed
+ */
+function menuDialog(t) {
+    const m = (field) => `menu.${field}`;
+    const button = (id, title, more = {}) => ({ component: 'button', variant: 'soft', ...(typeof title === 'string' ? { _title: title } : title), ...more, '@id': id });
+    const row = (children) => ({ component: 'panel', padding: 'none', layout: { type: 'row', gap: 'sm', align: 'end', wrap: true }, children });
+    const field = (id, label, value, save) => row({
+        field: { component: 'textField', _label: label, 'own:value': m(value), placement: { grow: 1 }, '@id': id },
+        save: button(save, t['screens.save'])
+    });
+    return {
+        component: 'modal',
+        width: 'sm',
+        'own:open': m('open'),
+        'own:_title': m('label'),
+        _closeLabel: t['screens.cancel'],
+        '@id': 'screenMenu',
+        body: {
+            component: 'panel',
+            padding: 'none',
+            layout: { type: 'column', gap: 'md' },
+            children: {
+                actions: {
+                    component: 'panel',
+                    padding: 'none',
+                    'own:hidden': m('confirming'),
+                    layout: { type: 'column', gap: 'md' },
+                    children: {
+                        workOn: button('menuWorkOn', { 'own:_title': m('workOn') }, { tone: 'accent' }),
+                        title: field('menuTitle', t['screens.titleLabel'], 'title', 'menuTitleSave'),
+                        name: field('menuName', t['screens.nameLabel'], 'name', 'menuNameSave'),
+                        order: row({
+                            earlier: button('menuEarlier', t['screens.earlier'], { 'own:hidden': m('noEarlier') }),
+                            later: button('menuLater', t['screens.later'], { 'own:hidden': m('noLater') })
+                        }),
+                        more: row({
+                            home: button('menuHome', t['screens.makeHome'], { 'own:hidden': m('noHome') }),
+                            copy: button('menuCopy', t['screens.copy']),
+                            remove: button('menuDelete', t['screens.delete'], { tone: 'danger' })
+                        })
+                    }
+                },
+                confirm: {
+                    component: 'panel',
+                    padding: 'none',
+                    'own:hidden': m('notConfirming'),
+                    layout: { type: 'column', gap: 'md' },
+                    children: {
+                        question: { component: 'text', 'own:_text': m('question') },
+                        answer: row({
+                            remove: button('menuConfirm', t['screens.delete'], { variant: 'solid', tone: 'danger' }),
+                            cancel: button('menuCancel', t['screens.cancel'], { variant: 'ghost' })
+                        })
+                    }
+                },
+                status: { component: 'text', textRole: 'caption', tone: 'danger', 'own:_text': m('status'), 'own:hidden': m('noStatus') }
+            }
+        }
+    };
+}
 /**
  * The screens board as a page of Magnetic's (docs/design/magnetic-screens-board.md): every screen of the app on a canvas
  * that pans and zooms, in rows, the screen worked on live and the others previews of it. The page script
@@ -120,6 +198,8 @@ function tile(addFirst) {
  *   `deselect` from the × of the screen chosen in names, `add` from Add a screen, `view` with the view once a pan or
  *   zoom ends, `canvas` for a press on the empty canvas, and `hand` (`on`, `off`) when Space is pressed and released
  *   on the canvas, whose own bindings set `hand`: while it is held every press pans the canvas.
+ * - A screen's menu is the dialog `screenMenu` (`menuDialog`): the script writes `menu`, whose fields are its nodes'
+ *   own state, and hears its buttons and fields (`menu<Action>`) and `menuClosed` when Escape or its × closes it.
  * - The editor's zoom runs the commands of the node keyed `canvas` (`SCREENS_KEYS`), wherever it is.
  */
 export const SCREENS = pageSpec({
@@ -145,7 +225,8 @@ export const SCREENS = pageSpec({
             field('view', 'object', { x: 0, y: 0, zoom: 1 }),
             field('names', 'boolean', false),
             field('inset', 'object', { top: 0, right: 0, bottom: 0, left: 0 }),
-            field('hand', 'boolean', false)
+            field('hand', 'boolean', false),
+            field('menu', 'object', MENU)
         ]
     },
     definition: () => {
@@ -188,7 +269,8 @@ export const SCREENS = pageSpec({
                             card: tile(t['screens.addFirst']),
                             '@id': 'board'
                         }
-                    }
+                    },
+                    menu: menuDialog(t)
                 }
             }
         };

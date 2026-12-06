@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The screens board has its screen menu.** `scripts/system/editor/screens.mjs` adds the dialog `screenMenu` (work on
+  it, title, name, move earlier or later, open on it, copy, delete with a question), its fields each a node's own
+  state, and the texts it needs in en, de, fr and es. Covered by e2e `screens.spec.ts`.
 - **The system seed has every page of Magnetic.** `scripts/system/` makes the org pages (`orgPages.mjs`:
   `magnetic-orgs`, `magnetic-org` with a screen per role, `magnetic-support`, `magnetic-invite`, `magnetic-shared`),
   the settings pages (`billing.mjs`, `connections.mjs`, `data.mjs`, `requests.mjs`, over `settingsPage.mjs`) and
