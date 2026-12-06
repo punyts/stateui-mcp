@@ -58,18 +58,19 @@ describe('the system seed', () => {
         for (const page of pages) for (const translated of page.languages) expect(translated, page.name).toEqual(page.all);
     });
 
-    it('should pan the screens board while Space is held: the canvas binds key.space and keyup.space to its hand, and the page script hears both', () => {
+    it('should pan the screens board while Space is held: the canvas sets its own hand on key.space and keyup.space, and the page script hears both', () => {
         // Arrange
         const page = SYSTEM_PAGES().find((candidate) => candidate.name === SCREENS_APP);
 
         // Act
-        const canvas = (page?.create['home'] as { children: Record<string, unknown> }).children[SCREENS_KEYS.canvas] as { component: string; '<-hand': string; on: Record<string, unknown>; '@id': string };
+        const canvas = (page?.create['home'] as { children: Record<string, unknown> }).children[SCREENS_KEYS.canvas] as { component: string; hand: boolean; '<-hand'?: string; on: Record<string, unknown>; '@id': string };
 
         // Assert
-        expect(canvas).toMatchObject({ component: 'viewport', '<-hand': '$.data.screens.hand', '@id': 'canvas' });
+        expect(canvas).toMatchObject({ component: 'viewport', hand: false, '@id': 'canvas' });
+        expect(canvas['<-hand']).toBeUndefined();
         expect(canvas.on).toMatchObject({
-            'key.space': { command: 'set', target: '$.data.screens.hand', value: true },
-            'keyup.space': { command: 'set', target: '$.data.screens.hand', value: false }
+            'key.space': { command: 'set', target: '$.screens.home.children.canvas.hand', value: true },
+            'keyup.space': { command: 'set', target: '$.screens.home.children.canvas.hand', value: false }
         });
         expect(SCREENS_HEARING).toMatchObject({ 'canvas.key.space': { name: 'hand', send: 'on' }, 'canvas.keyup.space': { name: 'hand', send: 'off' } });
         expect(SCREENS.required).toContain('canvas');

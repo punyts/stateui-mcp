@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The screens board has no data.** `magnetic-screens` marks the canvas's `x`, `y`, `zoom`, `inset` and `hand` and
+  the board's `records`, `columns` and `movable` as `own:`, so the seed has no model `magnetic-screens` and the app
+  binds no `$.data.screens`; Space sets the canvas's own `hand`. Covered by `systemSeed.test.ts`.
 - **The system seed has the error page.** `scripts/system/error.mjs` makes `magnetic-error`: not found, refused or
   failed as the server says, with Back to Magnetic and Try again, in en, de, fr and es. Covered by magnetic's
   `sitePages.test.ts`.

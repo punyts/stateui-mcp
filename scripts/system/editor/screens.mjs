@@ -7,6 +7,8 @@ export const SCREENS_APP = 'magnetic-screens';
  */
 export const SCREENS_KEYS = { canvas: 'canvas' };
 const S = '$.data.screens';
+/** The canvas's state path: its Space binding sets its own `hand` */
+const CANVAS = `$.screens.home.children.${SCREENS_KEYS.canvas}`;
 /** What the page script hears of the screens board (src/http/raised.ts) */
 export const SCREENS_HEARING = {
     'headMore.press': { name: 'menu', from: 'row.id' },
@@ -187,11 +189,11 @@ function menuDialog(t) {
 /**
  * The screens board as a page of Magnetic's (docs/design/magnetic-screens-board.md): every screen of the app on a canvas
  * that pans and zooms, in rows, the screen worked on live and the others previews of it. The page script
- * (`screens.ts`) drives it through `$.data.screens` and hears it through the ids of its nodes only (`SCREENS_HEARING`):
+ * (`screens.ts`) writes its nodes' own state, named by the fields of `$.data.screens`, and hears it through the ids of its nodes only (`SCREENS_HEARING`):
  *
  * - It writes `tiles` (one record per screen: `id` the screen's name, `app`, `title`, `note`, `live`, `active`, `width`,
  *   `height`, its place in the rows as `column` and `row`, and the look of its head), `lanes` (the board's columns, one
- *   per place in a row), `view` ({ x, y, zoom }, linked to the viewport), `names` (the cards show only their names and
+ *   per place in a row), `view` ({ x, y, zoom }, the viewport's own), `names` (the cards show only their names and
  *   can be dragged) and `inset` (what the editor's panels cover). It writes the theme of the viewport's `content`, the board, with the tile size.
  * - It hears `press` and `menu` for a tile ({ app, screen }, or the screen's name from its ⋯), `navigated` when the
  *   live app moves itself ({ screen }), `move` when a card is dragged to another place ({ key, from, to, index }),
@@ -233,7 +235,6 @@ export const SCREENS = pageSpec({
         const t = textsOf('en');
         return {
             title: t['screens.board'],
-            data: { screens: { model: SCREENS_APP, scope: 'person' } },
             home: {
                 component: 'panel',
                 padding: 'none',
@@ -245,15 +246,15 @@ export const SCREENS = pageSpec({
                         // The window less the borders around it: the editor's stage, the page's frame and its own panel
                         placement: { height: 'calc(100vh - 7px)' },
                         _label: t['screens.canvas'],
-                        '<-x': `${S}.view.x`,
-                        '<-y': `${S}.view.y`,
-                        '<-zoom': `${S}.view.zoom`,
-                        '<-inset': `${S}.inset`,
+                        'own:x': 'view.x',
+                        'own:y': 'view.y',
+                        'own:zoom': 'view.zoom',
+                        'own:inset': 'inset',
                         // Space held pans: every press on the canvas drags it, the live app and the cards included
-                        '<-hand': `${S}.hand`,
+                        'own:hand': 'hand',
                         on: {
-                            'key.space': { command: 'set', target: `${S}.hand`, value: true },
-                            'keyup.space': { command: 'set', target: `${S}.hand`, value: false }
+                            'key.space': { command: 'set', target: `${CANVAS}.hand`, value: true },
+                            'keyup.space': { command: 'set', target: `${CANVAS}.hand`, value: false }
                         },
                         '@id': 'canvas',
                         content: {
@@ -263,9 +264,9 @@ export const SCREENS = pageSpec({
                             orderField: 'row',
                             labelField: 'title',
                             bare: true,
-                            '<-columns': `${S}.lanes`,
-                            '<-records': `${S}.tiles`,
-                            '<-movable': `${S}.names`,
+                            'own:columns': 'lanes',
+                            'own:records': 'tiles',
+                            'own:movable': 'names',
                             card: tile(t['screens.addFirst']),
                             '@id': 'board'
                         }
