@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The system seed has the error page.** `scripts/system/error.mjs` makes `magnetic-error`: not found, refused or
+  failed as the server says, with Back to Magnetic and Try again, in en, de, fr and es. Covered by magnetic's
+  `sitePages.test.ts`.
 - **The screens board has its screen menu.** `scripts/system/editor/screens.mjs` adds the dialog `screenMenu` (work on
   it, title, name, move earlier or later, open on it, copy, delete with a question), its fields each a node's own
   state, and the texts it needs in en, de, fr and es. Covered by e2e `screens.spec.ts`.
