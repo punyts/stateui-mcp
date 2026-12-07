@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { IncomingMessage, Server as HttpServer, ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
-import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import { StreamableHTTPClientTransport, StreamableHTTPError } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
-import type { JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js';
+import type { JSONRPCMessage, JSONRPCRequest } from '@modelcontextprotocol/sdk/types.js';
 import type { UseCaseReport } from '@punyts/statenet/stateui';
 import { createStateUiMcpServer } from '../infrastructure/mcp/StateUiMcpServer.js';
 import { startServer } from './startServer.js';
@@ -184,35 +184,123 @@ export interface RunningBridge {
     readonly closed: Promise<void>;
 }
 
+/** How long a bridge waits for the shared server to answer the initialize it replays when it opens a new session */
+const REOPEN_TIMEOUT_MS = 30_000;
+
+/** Whether a send failed because the session or the server is gone: the session is unknown (404) or nothing answers */
+function sessionLost(error: unknown): boolean {
+    return (error instanceof StreamableHTTPError && error.code === 404) || (error instanceof TypeError && error.message === 'fetch failed');
+}
+
 /**
  * Connects an MCP client to the shared server: starts the server when none answers on the port, refuses one that holds
- * another data folder, then passes every message between the client (stdio) and the server's session unchanged. A
- * request the server cannot take is answered with an error, so the client is never left waiting
+ * another data folder, then passes every message between the client (stdio) and the server's session unchanged. When
+ * the session is gone (the shared server restarted or stopped), it starts the server if none answers, opens a new
+ * session with the client's own initialize and sends the request again, so the client never sees the restart. A
+ * request the server still cannot take is answered with an error, so the client is never left waiting
  */
 export async function runBridge(options: BridgeOptions): Promise<RunningBridge> {
-    let health = await readHealth(options.port);
-    const started = health === undefined;
-    if (started) {
-        options.startServer();
-        const deadline = Date.now() + (options.startTimeoutMs ?? START_TIMEOUT_MS);
-        while (health === undefined) {
-            if (Date.now() > deadline) throw new Error(`The shared server did not answer on port ${options.port}`);
-            await new Promise((done) => setTimeout(done, 250));
-            health = await readHealth(options.port);
+    /** Waits for the shared server on the port, starting it when none answers; returns whether this call started it */
+    const reachServer = async (): Promise<boolean> => {
+        let health = await readHealth(options.port);
+        const starting = health === undefined;
+        if (starting) {
+            options.startServer();
+            const deadline = Date.now() + (options.startTimeoutMs ?? START_TIMEOUT_MS);
+            while (health === undefined) {
+                if (Date.now() > deadline) throw new Error(`The shared server did not answer on port ${options.port}`);
+                await new Promise((done) => setTimeout(done, 250));
+                health = await readHealth(options.port);
+            }
         }
-    }
-    if (health === undefined) throw new Error(`The shared server did not answer on port ${options.port}`);
-    if (!sameFolder(health.dataDir, options.dataDir)) {
-        throw new Error(`The shared server on port ${options.port} holds ${health.dataDir}, not ${options.dataDir}: give this data folder another --mcp-port`);
-    }
+        if (health === undefined) throw new Error(`The shared server did not answer on port ${options.port}`);
+        if (!sameFolder(health.dataDir, options.dataDir)) {
+            throw new Error(`The shared server on port ${options.port} holds ${health.dataDir}, not ${options.dataDir}: give this data folder another --mcp-port`);
+        }
+        return starting;
+    };
+    const started = await reachServer();
 
     const client = options.client ?? new StdioServerTransport();
-    const remote = new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${options.port}/mcp`));
+    const url = new URL(`http://127.0.0.1:${options.port}/mcp`);
     let stopped = false;
     let markClosed: () => void = () => undefined;
     const closed = new Promise<void>((done) => {
         markClosed = done;
     });
+    /** The client's initialize and initialized, replayed to open a new session */
+    let initialize: JSONRPCRequest | undefined;
+    let initialized: JSONRPCMessage | undefined;
+    /** Answers to the bridge's own requests (a replayed initialize), by id: never passed to the client */
+    const own = new Map<string, (message: JSONRPCMessage) => void>();
+    let reopened = 0;
+
+    const open = (): StreamableHTTPClientTransport => {
+        const transport = new StreamableHTTPClientTransport(url);
+        transport.onmessage = (message: JSONRPCMessage) => {
+            const id = 'id' in message && !('method' in message) ? message.id : undefined;
+            const answer = typeof id === 'string' ? own.get(id) : undefined;
+            if (answer !== undefined) return answer(message);
+            const result = 'result' in message ? (message.result as { protocolVersion?: unknown }) : undefined;
+            if (typeof result?.protocolVersion === 'string') transport.setProtocolVersion(result.protocolVersion);
+            void client.send(message);
+        };
+        transport.onerror = (error) => options.report.info('Shared server connection error', { error: error.message });
+        return transport;
+    };
+    let remote = open();
+    let reopening: Promise<void> | undefined;
+
+    /** Opens a new session in place of `lost`, once however many requests found it gone */
+    const reopen = (lost: StreamableHTTPClientTransport): Promise<void> => {
+        if (remote !== lost) return reopening ?? Promise.resolve();
+        reopening ??= (async () => {
+            await lost.close().catch(() => undefined);
+            await reachServer();
+            const next = open();
+            await next.start();
+            if (initialize !== undefined) {
+                const id = `bridge-reopen-${++reopened}`;
+                const answer = new Promise<JSONRPCMessage>((done, fail) => {
+                    const timer = setTimeout(() => fail(new Error('The shared server did not answer a new session')), REOPEN_TIMEOUT_MS);
+                    own.set(id, (message) => {
+                        clearTimeout(timer);
+                        done(message);
+                    });
+                });
+                try {
+                    await next.send({ ...initialize, id });
+                    const reply = await answer;
+                    if ('error' in reply) throw new Error(reply.error.message);
+                    const version = 'result' in reply ? (reply.result as { protocolVersion?: unknown }).protocolVersion : undefined;
+                    if (typeof version === 'string') next.setProtocolVersion(version);
+                } finally {
+                    own.delete(id);
+                }
+                if (initialized !== undefined) await next.send(initialized);
+            }
+            remote = next;
+            options.report.info('Shared session reopened', { reopened });
+        })().finally(() => {
+            reopening = undefined;
+        });
+        return reopening;
+    };
+
+    const forward = async (message: JSONRPCMessage): Promise<void> => {
+        if (reopening !== undefined) await reopening;
+        const first = isInitializeRequest(message);
+        if (first) initialize = message as JSONRPCRequest;
+        else if ('method' in message && message.method === 'notifications/initialized') initialized = message;
+        const via = remote;
+        try {
+            await via.send(message);
+        } catch (error) {
+            if (first || initialize === undefined || stopped || !sessionLost(error)) throw error;
+            await reopen(via);
+            await remote.send(message);
+        }
+    };
 
     const failRequest = (message: JSONRPCMessage, error: unknown): void => {
         if (!('method' in message) || !('id' in message)) return;
@@ -220,14 +308,8 @@ export async function runBridge(options: BridgeOptions): Promise<RunningBridge> 
         void client.send({ jsonrpc: '2.0', id: message.id, error: { code: -32603, message: `The shared stateui server did not take the request: ${reason}` } });
     };
     client.onmessage = (message: JSONRPCMessage) => {
-        remote.send(message).catch((error: unknown) => failRequest(message, error));
+        forward(message).catch((error: unknown) => failRequest(message, error));
     };
-    remote.onmessage = (message: JSONRPCMessage) => {
-        const result = 'result' in message ? (message.result as { protocolVersion?: unknown }) : undefined;
-        if (typeof result?.protocolVersion === 'string') remote.setProtocolVersion(result.protocolVersion);
-        void client.send(message);
-    };
-    remote.onerror = (error) => options.report.info('Shared server connection error', { error: error.message });
 
     const stop = async (): Promise<void> => {
         if (stopped) return;

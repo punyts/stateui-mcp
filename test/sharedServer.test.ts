@@ -103,6 +103,24 @@ describe('the shared server', () => {
         expect(fromPage.status).toBe(403);
     });
 
+    it('should open a new session and send the request again when the shared server restarted', async () => {
+        // Arrange
+        const { client, bridge } = await connectThroughBridge(port, dataDir);
+        await call(client, 'ui_list', { kind: 'apps' });
+        await shared.stop();
+        shared = await startSharedServer({ port, dataDir, report: silentReport, statenetUrl: statenet.url, viewUrl: VIEW_URL, browser: noBrowser });
+
+        // Act
+        const listed = await call(client, 'ui_list', { kind: 'apps' });
+        const again = await call(client, 'ui_list', { kind: 'apps' });
+
+        // Assert
+        expect(JSON.stringify(listed.body)).toContain('shared-contact');
+        expect(JSON.stringify(again.body)).toContain('shared-contact');
+        expect(shared.sessionCount()).toBe(1);
+        await bridge.stop();
+    });
+
     it('should start the server when none answers, and fail when it never does', async () => {
         // Arrange
         const idle = await freePort();

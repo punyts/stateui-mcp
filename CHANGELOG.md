@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **A bridge survives a restart of the shared server.** Fix: a bridge kept the session it opened at start, so after the
+  shared server restarted every request failed with "Unknown session" until the client restarted its MCP connection.
+  Now a bridge whose session is gone starts the server if none answers, opens a new session by replaying its client's
+  `initialize` and `initialized`, and sends the request again. Test: `test/sharedServer.test.ts` ("should open a new
+  session and send the request again when the shared server restarted").
 - **Several clients share one data folder.** `stateui-mcp shared` is a stdio bridge to a shared server
   (`stateui-mcp daemon`, `startSharedServer`) that holds the data folder and serves MCP over Streamable HTTP on a
   loopback port, a session per client; the bridge starts it, detached, when none answers. Before, a second client on
