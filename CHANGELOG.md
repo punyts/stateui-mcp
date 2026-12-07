@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **Several clients share one data folder.** `stateui-mcp shared` is a stdio bridge to a shared server
+  (`stateui-mcp daemon`, `startSharedServer`) that holds the data folder and serves MCP over Streamable HTTP on a
+  loopback port, a session per client; the bridge starts it, detached, when none answers. Before, a second client on
+  the same folder (another Claude session, or Copilot reading `.mcp.json`) exited with `DataFolderLockedError`. New
+  option `--mcp-port` (env `STATEUI_MCP_PORT`, default 4205); `--port` is still refused. The shared server answers only
+  its loopback names without an `Origin`, and a bridge refuses one that holds another data folder. Covered by
+  `test/sharedServer.test.ts` and `src/config/options.test.ts`.
 - **The screens board has no data.** `magnetic-screens` marks the canvas's `x`, `y`, `zoom`, `inset` and `hand` and
   the board's `records`, `columns` and `movable` as `own:`, so the seed has no model `magnetic-screens` and the app
   binds no `$.data.screens`; Space sets the canvas's own `hand`. Covered by `systemSeed.test.ts`.

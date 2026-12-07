@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+import { DEFAULT_MCP_PORT } from './sharedServer.js';
 import { DEFAULT_STATENET_URL, DEFAULT_VIEW_URL } from './startServer.js';
 
 export interface CliOptions {
@@ -20,15 +21,23 @@ export interface CliOptions {
      * seed owner, brought up to its seed at each start
      */
     readonly showcase: boolean;
+    /** The loopback port of the shared server (`shared`, `daemon`) */
+    readonly mcpPort: number;
     readonly help: boolean;
 }
 
 export const HELP_TEXT = `stateui-mcp: an MCP server for building StateUI apps, with a live browser view of each app
 
 Usage: stateui-mcp [options]
+       stateui-mcp shared [options]
+       stateui-mcp daemon [options]
        stateui-mcp sign-in --statenet <node> [--data-dir <dir>] [--statenet-ca <file>]
 
-It speaks MCP on stdin and stdout and listens on no port. The apps' live state goes to a statenet
+It speaks MCP on stdin and stdout. A data folder takes one server process, so a second client
+started on the same folder fails; for several clients (Claude sessions, Copilot) use shared.
+shared speaks MCP on stdin and stdout and passes it to the shared server (daemon) on a loopback
+port, which it starts, detached, when none answers there; the shared server holds the data folder,
+logs to shared-server.log in it, and runs until it is stopped. The apps' live state goes to a statenet
 (npx statenet), and the view pages that show it are static files (the Vite dev server of view/
 locally, a CDN in production) that read the state from that statenet.
 
@@ -44,6 +53,8 @@ Options:
                        data/tls/authority.crt (env STATEUI_MCP_STATENET_CA)
   --view-url <url>     The view page, which ui_preview names and the headless browser opens
                        (env STATEUI_MCP_VIEW_URL, default ${DEFAULT_VIEW_URL})
+  --mcp-port <port>    The shared server's loopback port (env STATEUI_MCP_PORT, default ${DEFAULT_MCP_PORT});
+                       each data folder shared at once needs its own
   --stdio              Accepted for older client configurations: stdio is the only transport
   --secret-key-file <file>
                        The key that encrypts $.server at rest: 32 raw bytes, 64 hex
@@ -91,11 +102,18 @@ export function isNodeUrl(statenet: string): boolean {
 
 /** The options of the web server this server no longer has, with what replaced them */
 const REMOVED_OPTIONS: Readonly<Record<string, string>> = Object.freeze({
-    '--port': 'the server listens on no port: MCP is on stdio and the state goes to the statenet (--statenet)',
+    '--port': 'MCP is on stdio, and the shared server listens on --mcp-port',
     '--runtime-port': 'the view server (view/, its Vite plugin) serves the runtime frame now',
     '--host': 'the server listens on no address: MCP is on stdio',
     '--runtime-dir': 'the view server (view/, its Vite plugin) serves the runtime bundle now'
 });
+
+/** A TCP port, 1 to 65535 */
+function port(text: string): number {
+    const value = Number(text);
+    if (!Number.isInteger(value) || value < 1 || value > 65535) throw new UsageError(`Invalid port: ${text}`);
+    return value;
+}
 
 /** The values of STATEUI_MCP_SHOWCASE that turn the showcase off */
 const SHOWCASE_OFF: readonly string[] = Object.freeze(['off', 'false', 'no', '0']);
@@ -109,6 +127,7 @@ export function parseOptions(argv: readonly string[], env: Readonly<Record<strin
     let secretKeyFile = env['STATEUI_MCP_SECRET_KEY_FILE'];
     let toolLog = env['STATEUI_MCP_TOOL_LOG'];
     let showcase = !SHOWCASE_OFF.includes((env['STATEUI_MCP_SHOWCASE'] ?? '').trim().toLowerCase());
+    let mcpPort = port(env['STATEUI_MCP_PORT'] ?? String(DEFAULT_MCP_PORT));
     let help = false;
 
     for (let index = 0; index < argv.length; index++) {
@@ -139,6 +158,9 @@ export function parseOptions(argv: readonly string[], env: Readonly<Record<strin
             case '--tool-log':
                 toolLog = value();
                 break;
+            case '--mcp-port':
+                mcpPort = port(value());
+                break;
             case '--stdio':
                 break;
             case '--no-showcase':
@@ -162,6 +184,7 @@ export function parseOptions(argv: readonly string[], env: Readonly<Record<strin
         secretKey: env['STATEUI_MCP_SECRET_KEY'],
         toolLog: toolLog === undefined || toolLog === '' ? undefined : resolve(toolLog),
         showcase,
+        mcpPort,
         help
     };
 }

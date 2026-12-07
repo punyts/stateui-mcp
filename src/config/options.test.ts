@@ -15,8 +15,24 @@ describe('parseOptions', () => {
             secretKey: undefined,
             toolLog: undefined,
             showcase: true,
+            mcpPort: 4205,
             help: false
         });
+    });
+
+    it('should read the shared server port from the flag or the environment and refuse a bad one', () => {
+        // Arrange
+        const env = { STATEUI_MCP_PORT: '4300' };
+
+        // Act
+        const fromEnv = parseOptions([], env).mcpPort;
+        const fromFlag = parseOptions(['--mcp-port', '4400'], env).mcpPort;
+
+        // Assert
+        expect(fromEnv).toBe(4300);
+        expect(fromFlag).toBe(4400);
+        expect(() => parseOptions(['--mcp-port', '0'], {})).toThrow(UsageError);
+        expect(() => parseOptions(['--mcp-port=abc'], {})).toThrow('Invalid port: abc');
     });
 
     it('should read the secret key from flags or the environment', () => {
