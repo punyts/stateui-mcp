@@ -88,7 +88,7 @@ describe('StateUiPatternCatalog', () => {
             expect(result.results[0]?.name).toBe(name);
         });
 
-        it('should answer a need that matches nothing with every pattern, marked weak', () => {
+        it('should answer a need that matches nothing with patterns up to the limit, marked weak', () => {
             // Arrange
             const catalog = real();
 
@@ -97,7 +97,8 @@ describe('StateUiPatternCatalog', () => {
 
             // Assert
             expect(result.weak).toBe(true);
-            expect(result.results.map((hit) => hit.name).sort()).toEqual([...catalog.names()].sort());
+            expect(result.results).toHaveLength(Math.min(20, catalog.names().length));
+            expect(result.results.every((hit) => catalog.names().includes(hit.name))).toBe(true);
             expect(result.results.every((hit) => hit.matched.length === 0)).toBe(true);
         });
 
