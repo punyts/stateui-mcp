@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **Library tables stack into cards on a phone.** Every table in the library's patterns and previews
+  (`scripts/library/*.mjs`, `industry/shared.mjs`'s `miniTable`) sets `stackBelow` `sm`, so below 480 px of layout
+  its rows are cards of label and value lines. The library seed (`statenet/seed/4`) is rebuilt: 476 parts take a
+  new patch version. Test: `npm run library:check`.
 - **The theme org is built as facets.** `npm run themes:build` writes each source theme's palette and other kinds as
   facets (`universal.<kind>.<name>`; the shadcn/ui themes share one facet per kind but their palettes), adds the
   hand-made facets of `scripts/themes/facets.mjs` (spacing, shape, typography, elevation, motion), and writes each

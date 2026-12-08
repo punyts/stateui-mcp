@@ -226,7 +226,7 @@ const observation_ = bundle('observation', {
                 chart: { component: 'chart', type: 'line', x: 'phenomenonTime',
                     legend: 'none', fractionDigits: 1, '<-records': '$.data.temperatureSeries',
                     series: { value: { field: 'value', _label: 'Value (°C)' } } },
-                table: { component: 'table', '<-items': '$.data.temperatureSeries',
+                table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.temperatureSeries',
                     columns: columns({ phenomenonTime: ['Observed at', 'phenomenonTime', { minWidth: '8.75rem' }],
                         value: ['Value', 'value', { align: 'end', format: 'number' }],
                         quality: 'Quality' }) }
@@ -674,7 +674,7 @@ const taxon_ = bundle('taxon', {
                 children: {
                     facts: section('Name', { terms: terms('$.data.taxonNames.quercusRobur',
                         { authorship: 'Authorship', rank: coded('Rank', RANK), nameStatus: coded('Status', NAME_STATUS) }) }),
-                    names: section('Common names', { table: { component: 'table', '<-items': '$.data.vernacularNames', where: { taxon: 'quercusRobur' },
+                    names: section('Common names', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.vernacularNames', where: { taxon: 'quercusRobur' },
                         columns: columns({ language: 'Language', name: 'Name' }) } })
                 } },
             params: { title: str('Quercus robur', ['_title'], 'The heading'),
@@ -768,7 +768,7 @@ const occurrence_ = bundle('occurrence', {
             tree: { component: 'panel', _title: 'Occurrences', layout: grid(3), children: {
                 map: { component: 'map', placement: { span: 2 }, _label: 'Occurrences', lat: 54.1, lng: -2.7,
                     zoom: 9, '<-markers': '$.data.occurrences' },
-                list: section('Records', { list: { component: 'table', '<-items': '$.data.occurrences',
+                list: section('Records', { list: { component: 'table', stackBelow: 'sm', '<-items': '$.data.occurrences',
                     columns: columns({ scientificName: 'Species', count: ['Count', 'count', { align: 'end' }] }) } })
             } },
             params: { title: str('Occurrences', ['_title'], 'The heading'),
@@ -921,7 +921,7 @@ const instrument_ = bundle('instrument', {
             tree: { component: 'panel', _title: 'Deployments', layout: grid(3), children: {
                 map: { component: 'map', placement: { span: 2 }, _label: 'Deployments', lat: 54.03, lng: -2.84,
                     zoom: 10, '<-markers': '$.data.deployments' },
-                list: section('Deployed', { list: { component: 'table', '<-items': '$.data.deployments',
+                list: section('Deployed', { list: { component: 'table', stackBelow: 'sm', '<-items': '$.data.deployments',
                     columns: columns({ site: 'Site', fromDate: 'Since' }) } })
             } },
             params: { title: str('Deployments', ['_title'], 'The heading'),
@@ -1307,7 +1307,7 @@ const assay_ = bundle('assay', {
                 run: section('Run', { terms: terms('$.data.assays.nitrate',
                     { protocolName: 'Protocol', instrumentName: 'Instrument', operator: 'Operator', plate: 'Plate',
                         startedAt: 'Started', endedAt: 'Ended', status: coded('Status', ASSAY_STATUS) }) }),
-                deviations: section('Deviations', { table: { component: 'table', '<-items': '$.data.deviations', where: { assay: 'nitrate' },
+                deviations: section('Deviations', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.deviations', where: { assay: 'nitrate' },
                     columns: columns({ step: ['Step', 'step', { minWidth: '5rem' }], note: 'Note' }),
                     _empty: 'No deviations' } })
             } },
@@ -1432,9 +1432,9 @@ const experimentDesign_ = bundle('experimentDesign', {
         { name: n('experiment-design', 'factor-matrix'), summary: 'The treatments as a matrix of factor levels',
             purposes: ['factor matrix', 'treatment combinations', 'levels of each factor'],
             tree: { component: 'panel', _title: 'Treatments', layout: grid(3), children: {
-                factors: section('Factors', { table: { component: 'table', '<-items': '$.data.factors',
+                factors: section('Factors', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.factors',
                     columns: columns({ name: 'Factor', levelCount: ['Levels', 'levelCount', { align: 'end' }] }) } }),
-                matrix: section('Combinations', { table: { component: 'table', '<-items': '$.data.treatments',
+                matrix: section('Combinations', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.treatments',
                     columns: columns({ label: ['Treatment', 'label', { hideBelow: 'sm' }], temperature: 'Temperature',
                         nutrient: 'Nutrient' }) } }, { placement: { span: 2 } })
             } },
@@ -1572,11 +1572,11 @@ const investigation_ = bundle('investigation', {
                 about: section('About', { aims: { component: 'text', '<-_text': '$.data.investigations.lune.aims' },
                     terms: terms('$.data.investigations.lune', { lead: 'Lead', status: coded('Status', INVESTIGATION_STATUS), fromDate: 'From',
                         thruDate: 'Thru', budget: ['Budget', { format: 'number' }] }) }),
-                studies: section('Studies', { table: { component: 'table', '<-items': '$.data.studies', where: { investigation: 'lune' },
+                studies: section('Studies', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.studies', where: { investigation: 'lune' },
                     columns: columns({ title: ['Study', 'title', { minWidth: '8.75rem' }], lead: 'Lead' }) } }),
-                team: section('Team', { table: { component: 'table', '<-items': '$.data.investigators', where: { investigation: 'lune' },
+                team: section('Team', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.investigators', where: { investigation: 'lune' },
                     columns: columns({ name: ['Name', 'name', { minWidth: '7.5rem' }], role: 'Role' }) } }),
-                ethics: section('Ethics', { table: { component: 'table', '<-items': '$.data.ethicsApprovals', where: { investigation: 'lune' },
+                ethics: section('Ethics', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.ethicsApprovals', where: { investigation: 'lune' },
                     columns: columns({ reference: ['Reference', 'reference', { minWidth: '7.5rem' }],
                         expires: 'Expires' }) } })
             } },
@@ -1829,10 +1829,10 @@ const publication_ = bundle('publication', {
         { name: n('publication', 'submission-timeline'), summary: 'The submissions of a manuscript and their decisions',
             purposes: ['submission history', 'where a paper was sent', 'decisions of journals'],
             tree: { component: 'panel', _title: 'eDNA tracks trout through a warm summer', layout: grid(3), children: {
-                submissions: section('Submissions', { table: { component: 'table', '<-items': '$.data.submissions', where: { manuscript: 'edna' },
+                submissions: section('Submissions', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.submissions', where: { manuscript: 'edna' },
                     columns: columns({ venue: ['Venue', 'venue', { minWidth: '8.75rem' }], submittedAt: 'Submitted',
                         decision: ['Decision', 'decision', { hideBelow: 'sm' }] }) } }, { placement: { span: 2 } }),
-                reviews: section('Reviews', { table: { component: 'table', '<-items': '$.data.peerReviews', where: { submission: 'sb2' },
+                reviews: section('Reviews', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.peerReviews', where: { submission: 'sb2' },
                     columns: columns({ reviewer: ['Reviewer', 'reviewer', { minWidth: '6.25rem' }],
                         recommendation: 'Recommends' }) } })
             } },

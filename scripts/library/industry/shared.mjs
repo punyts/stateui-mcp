@@ -76,7 +76,7 @@ export const stepper = (steps, active, completed = [], extra = {}) => ({ compone
 export const map = (records, label, lat, lng, zoom, extra = {}) => ({ component: 'map', _label: label, lat, lng, zoom,
     '<-markers': records, ...extra });
 /** A small table of a few columns: `cols` is `{ field: 'Title' | [title, { more }] }` */
-export const miniTable = (records, cols, extra = {}) => ({ component: 'table', '<-items': records,
+export const miniTable = (records, cols, extra = {}) => ({ component: 'table', stackBelow: 'sm', '<-items': records,
     columns: Object.fromEntries(Object.entries(cols).map(([field, v], i) => {
         const [title, more] = Array.isArray(v) ? v : [v, {}];
         return [field, { _title: title, field, ...(i === 0 ? { minWidth: '7.5rem' } : {}), ...more }];

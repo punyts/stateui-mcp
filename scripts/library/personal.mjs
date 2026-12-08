@@ -20,7 +20,7 @@ const chart = (type, records, x, series, extra = {}) => ({ component: 'chart', t
     series: Object.fromEntries(Object.entries(series).map(([field, label]) => [field, { field, _label: label }])),
     ...extra });
 /** A checklist: a table whose first column ticks each record's `checked` */
-const checklist = (records, labelField, labelTitle = 'Item', checkField = 'checked') => ({ component: 'table',
+const checklist = (records, labelField, labelTitle = 'Item', checkField = 'checked') => ({ component: 'table', stackBelow: 'sm',
     '<-items': records, columns: { [checkField]: { _title: 'Done', field: checkField, edit: 'check', width: '64px' },
         [labelField]: { _title: labelTitle, field: labelField, minWidth: '8.75rem' } } });
 /** An expression of the days from today to the date `date` (an expression); negative once it has passed */
@@ -116,7 +116,7 @@ const contacts_ = bundle('contacts', {
             tree: { component: 'panel', '<-_title': '$.data.contacts.maya.name', layout: grid(2), children: {
                 details: section('Details', { terms: terms('$.data.contacts.maya',
                     { phone: 'Phone', email: 'Email', birthday: 'Birthday', howWeMet: 'How we met' }) }),
-                connections: section('Connections', { list: { component: 'table', '<-items': '$.data.connections', where: { from: 'maya' },
+                connections: section('Connections', { list: { component: 'table', stackBelow: 'sm', '<-items': '$.data.connections', where: { from: 'maya' },
                     columns: { toName: { _title: 'Contact', field: 'toName', minWidth: '8.75rem' },
                         kind: { _title: 'Kind', field: 'kind', options: options({ family: 'Family', friend: 'Friend',
                             colleague: 'Colleague', neighbour: 'Neighbour', acquaintance: 'Acquaintance' }) } } } })
@@ -760,10 +760,10 @@ const health_ = bundle('health', {
                     pulse: { component: 'stat', _label: 'Resting heart rate', '<-value': '$.data.vitals.v6.value',
                         _unit: 'bpm' } } },
                 lists: { component: 'panel', padding: 'none', layout: grid(2), children: {
-                    meds: section('Medications', { table: { component: 'table', '<-items': '$.data.medications',
+                    meds: section('Medications', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.medications',
                         columns: { name: { _title: 'Medication', field: 'name', minWidth: '8.75rem' },
                             schedule: { _title: 'When', field: 'schedule' } } } }),
-                    conditions: section('Conditions', { table: { component: 'table', '<-items': '$.data.conditions',
+                    conditions: section('Conditions', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.conditions',
                         columns: { name: { _title: 'Condition', field: 'name', minWidth: '8.75rem' },
                             status: { _title: 'Status', field: 'status', options: options({ active: 'Active',
                                 remission: 'In remission', resolved: 'Resolved' }) } } } }) } }
@@ -773,7 +773,7 @@ const health_ = bundle('health', {
             purposes: ['weight trend', 'chart of my vitals', 'is my weight going down'],
             tree: { component: 'panel', _title: 'Weight', layout: grid(3), children: {
                 chart: chartSection('Trend', chart('line', '$.data.weightTrend', 'at', { value: 'kg' }), { placement: { span: 2 } }),
-                readings: section('Readings', { table: { component: 'table', '<-items': '$.data.weightTrend',
+                readings: section('Readings', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.weightTrend',
                     columns: { at: { _title: 'On', field: 'at', minWidth: '6.5rem' },
                         value: { _title: 'kg', field: 'value', align: 'end' },
                         bmi: { _title: 'BMI', field: 'bmi', align: 'end' } } } })
@@ -969,7 +969,7 @@ const recipes_ = bundle('recipes', {
                     time: { component: 'badge', variant: 'soft', _text: '35 minutes' },
                     serves: { component: 'badge', variant: 'outline', _text: 'Serves 4' } } },
                 body: { component: 'panel', padding: 'none', layout: grid(2), children: {
-                    ingredients: section('Ingredients', { table: { component: 'table',
+                    ingredients: section('Ingredients', { table: { component: 'table', stackBelow: 'sm',
                         '<-items': '$.data.recipes.soup.ingredients',
                         columns: { food: { _title: 'Food', field: 'food', minWidth: '7.5rem' },
                             amount: { _title: 'Amount', field: 'amount', align: 'end' },
@@ -1094,7 +1094,7 @@ const home_ = bundle('home', {
                 tree: section('Home', { tree: { component: 'tree', '<-records': '$.data.rooms', parentField: 'parent',
                     labelField: 'name', selectable: 'single', expanded: ['home'],
                     row: { component: 'text', truncate: 1, '<-_text': '$row.name' } } }),
-                things: section('Living room', { table: { component: 'table', '<-items': '$.data.homeAssets',
+                things: section('Living room', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.homeAssets',
                     where: { room: 'living' },
                     columns: { name: { _title: 'Thing', field: 'name', minWidth: '8.75rem' },
                         tag: { _title: 'Tag', field: 'tag' } } } }, { placement: { span: 2 } })
@@ -1126,7 +1126,7 @@ const home_ = bundle('home', {
             purposes: ['energy use per month', 'meter readings chart', 'is our power use going up'],
             tree: { component: 'panel', _title: 'Electricity', layout: grid(3), children: {
                 chart: chartSection('kWh a month', chart('bar', '$.data.meterReadings', 'date', { usage: 'kWh' }), { placement: { span: 2 } }),
-                readings: section('Readings', { table: { component: 'table', '<-items': '$.data.meterReadings',
+                readings: section('Readings', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.meterReadings',
                     columns: { date: { _title: 'On', field: 'date', minWidth: '6.5rem' },
                         reading: { _title: 'Reading', field: 'reading', align: 'end' } } } })
             } },
@@ -1224,7 +1224,7 @@ const learning_ = bundle('learning', {
                             again: { component: 'button', variant: 'soft', tone: 'danger', _title: 'Again' },
                             hard: { component: 'button', variant: 'soft', _title: 'Hard' },
                             good: { component: 'button', variant: 'soft', tone: 'success', _title: 'Good' } } } } },
-                due: section('Due', { table: { component: 'table', '<-items': '$.data.flashCards',
+                due: section('Due', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.flashCards',
                     columns: { front: { _title: 'Card', field: 'front', minWidth: '7.5rem' },
                         due: { _title: 'Due', field: 'due' } } } })
             } },
@@ -1461,7 +1461,7 @@ const travel_ = bundle('travel', {
             tree: { component: 'panel', _title: 'Map', layout: grid(3), children: {
                 map: { component: 'map', placement: { span: 2 }, _label: 'Trip', lat: 38.75, lng: -9.2, zoom: 10,
                     '<-markers': '$.data.itinerary' },
-                list: section('Places', { table: { component: 'table', '<-items': '$.data.itinerary', where: { trip: 'lisbon' },
+                list: section('Places', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.itinerary', where: { trip: 'lisbon' },
                     columns: { title: { _title: 'Place', field: 'title', minWidth: '8.75rem' },
                         where: { _title: 'Where', field: 'where' } } } })
             } },
@@ -1473,7 +1473,7 @@ const travel_ = bundle('travel', {
             tree: { component: 'panel', _title: 'Packing', layout: grid(3), children: {
                 list: section('Pack', { list: { ...checklist('$.data.packingItems', 'name', 'Item'), where: { trip: 'lisbon' } } },
                     { placement: { span: 2 } }),
-                docs: section('Documents', { table: { component: 'table', '<-items': '$.data.travelDocuments', where: { trip: 'lisbon' },
+                docs: section('Documents', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.travelDocuments', where: { trip: 'lisbon' },
                     columns: { holder: { _title: 'Holder', field: 'holder' }, expires: { _title: 'Expires', field: 'expires' } } } })
             } },
             params: { title: str('Packing', ['_title'], 'The heading'),
@@ -1631,7 +1631,7 @@ const pets_ = bundle('pets', {
             tree: { component: 'panel', _title: 'Pet care', layout: grid(3), children: {
                 calendar: { component: 'calendar', placement: { span: 2 }, view: 'month', date: '2026-12-01',
                     startField: 'date', titleField: 'title', '<-records': '$.data.petCare' },
-                next: section('Coming up', { table: { component: 'table', '<-items': '$.data.petCare', sortBy: 'date',
+                next: section('Coming up', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.petCare', sortBy: 'date',
                     columns: { title: { _title: 'What', field: 'title', minWidth: '7.5rem' },
                         date: { _title: 'On', field: 'date' } } } })
             } },
@@ -1692,7 +1692,7 @@ const records_ = bundle('records', {
             tree: { component: 'panel', _title: 'Expiry dates', layout: grid(3), children: {
                 calendar: { component: 'calendar', placement: { span: 2 }, view: 'month', date: '2027-01-01',
                     startField: 'expires', titleField: 'title', '<-records': '$.data.records' },
-                soon: section('Expires', { table: { component: 'table', '<-items': '$.data.records', sortBy: 'expires',
+                soon: section('Expires', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.records', sortBy: 'expires',
                     columns: { title: { _title: 'Record', field: 'title', minWidth: '7.5rem' },
                         expires: { _title: 'Expires', field: 'expires' } } } })
             } },

@@ -122,7 +122,7 @@ const collection = bundle('collection', {
                 bar: { component: 'actionBar', '<-selected': '#bulkTable.selected',
                     actions: { archive: { _label: 'Archive', icon: 'archive' },
                         remove: { _label: 'Delete', icon: 'trash', tone: 'danger' } } },
-                table: { component: 'table', '@id': 'bulkTable', selectable: 'multi', '<-items': '$.data.records',
+                table: { component: 'table', stackBelow: 'sm', '@id': 'bulkTable', selectable: 'multi', '<-items': '$.data.records',
                     columns: columns({ title: 'Title', status: 'Status', updated: 'Updated' }) }
             } },
             params: { title: str('Bulk edit', ['_title'], 'The heading'),
@@ -474,7 +474,7 @@ const classification = bundle('classification', {
                     children: { codes: { component: 'list', selectable: 'multi', '<-items': '$.data.codes',
                         row: { component: 'chip', '<-_text': '$row.label', '<-count': '$row.count',
                             variant: 'ghost' } } } },
-                results: { component: 'table', placement: { span: 3 }, '<-items': '$.data.classifications',
+                results: { component: 'table', stackBelow: 'sm', placement: { span: 3 }, '<-items': '$.data.classifications',
                     columns: columns({ subject: 'Record', code: 'Code', fromDate: 'From' }) }
             } },
             params: { title: str('Filter', ['_title'], 'The heading'),
@@ -538,7 +538,7 @@ const tag = bundle('tag', {
                     options: { urgent: { _label: 'Urgent' }, review: { _label: 'Review' }, idea: { _label: 'Idea' },
                         done: { _label: 'Done' } } },
                     field: { component: n('tag', 'tag-chips-field') },
-                    list: { component: 'table', '<-items': '$.data.taggings',
+                    list: { component: 'table', stackBelow: 'sm', '<-items': '$.data.taggings',
                         columns: columns({ subject: 'Record', code: 'Tag', fromDate: 'Tagged' }) } } },
             params: { title: str('By tag', ['_title'], 'The heading'),
                 records: path('$.data.taggings', ['children.list.<-items'], 'The tagged records') },
@@ -989,7 +989,7 @@ const timePeriod = bundle('timePeriod', {
                                     fourFourFive: { _label: '4-4-5 weeks' },
                                     fourFiveFour: { _label: '4-5-4 weeks' } } },
                             picker: { component: n('time-period', 'period-picker') } } } } },
-                periods: { component: 'table', placement: { span: 2 }, '<-items': '$.data.periods',
+                periods: { component: 'table', stackBelow: 'sm', placement: { span: 2 }, '<-items': '$.data.periods',
                     columns: columns({ name: 'Period', periodType: 'Type', fromDate: 'From', thruDate: 'Thru' }) }
             } },
             params: { title: str('Fiscal calendar', ['_title'], 'The heading'),
@@ -1228,7 +1228,7 @@ const contactMechanism = bundle('contactMechanism', {
             tree: { component: 'panel', _title: 'Contact',
                 layout: { type: 'grid', cols: 3, collapseBelow: 'md', gap: 'lg' }, children: {
                 card: { component: n('contact-mechanism', 'contact-card'), placement: { span: 1 } },
-                all: { component: 'table', placement: { span: 2 }, '<-items': '$.data.contactMechanisms',
+                all: { component: 'table', stackBelow: 'sm', placement: { span: 2 }, '<-items': '$.data.contactMechanisms',
                     columns: columns({ label: 'Label', subtype: 'Kind', formatted: 'Detail' }) }
             } },
             params: { title: str('Contact', ['_title'], 'The heading'),
@@ -1392,7 +1392,7 @@ const provenance = bundle('provenance', {
             tree: { component: 'panel', _title: 'Where this came from',
                 layout: { type: 'grid', cols: 2, collapseBelow: 'md', gap: 'lg' }, children: {
                 sources: { component: 'panel', bordered: true, _title: 'Derived from',
-                    children: { table: { component: 'table', '<-items': '$.data.derivations',
+                    children: { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.derivations',
                         columns: columns({ from: 'Record', to: 'Source', kind: 'How' }) } } },
                 steps: { component: 'panel', bordered: true, _title: 'Made by',
                     children: { list: { component: 'list', divided: true, '<-items': '$.data.activities',

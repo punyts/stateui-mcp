@@ -105,7 +105,7 @@ export function tableScreen({ id, title, records, cols, add = 'Add', description
             children: {
                 ...(Object.keys(tools).length ? { tools: { component: 'toolbar', align: 'end', overflow: 'wrap',
                     children: tools } } : {}),
-                table: { component: 'table', '<-items': records, columns: columns(spec),
+                table: { component: 'table', stackBelow: 'sm', '<-items': records, columns: columns(spec),
                     ...(filter ? { '<-filter': `#${id}Search.value` } : {}), _empty: 'Nothing here yet', ...extra }
             }
         },

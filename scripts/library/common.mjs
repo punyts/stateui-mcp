@@ -399,7 +399,7 @@ const event_ = bundle('event', {
                         options: options({ going: 'Going', maybe: 'Maybe', declined: 'No' }) }
                 } },
                 guests: section('Guests',
-                    { list: { component: 'table', '<-items': '$.data.participations', where: { from: 'e3' },
+                    { list: { component: 'table', stackBelow: 'sm', '<-items': '$.data.participations', where: { from: 'e3' },
                         columns: columns({ name: 'Name', rsvp: 'Answer' }) } })
             } },
             params: { title: str('Invitation', ['_title'], 'The heading'),
@@ -1231,7 +1231,7 @@ const access_ = bundle('access', {
                     permission: { component: 'selectField', _label: 'They can', value: 'view',
                         options: options({ view: 'View', comment: 'Comment', edit: 'Edit' }) }
                 }, actions: ok('Share') },
-                who: { component: 'table', '<-items': '$.data.grants',
+                who: { component: 'table', stackBelow: 'sm', '<-items': '$.data.grants',
                     columns: columns({ granteeName: 'Who', permission: 'Allows', thruDate: 'Until' }) }
             } },
             params: { title: str('Share', ['_title'], 'The heading'),
