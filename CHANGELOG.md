@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Stored audio and video play in the statenet view.** The shared server answers `GET`/`HEAD /streams/<app>/<steps>`
+  with the stream record at that path of the owner's instance (byte ranges, inline, the file policy), the view page's
+  Vite server forwards its `/streams/` there (`streamsServer`, `STATEUI_MCP_PORT`, default 4205) and writes
+  `data-streams`. Fix: a `mediaPlayer` of a stored file had no URL in the preview and stayed silent. Test:
+  `src/config/streamRoute.test.ts`.
 - **The system seed's build moved to magnetic.** Breaking: `scripts/buildSystemSeed.mjs`, `scripts/system/`,
   `test/systemSeed.test.ts` and `npm run system:build` are `@punyts/magnetic`'s now.
 - **The guide has scene3d-surface and scene3d-character** (statenet). Tests: the topics in `test/toolSet.test.ts`

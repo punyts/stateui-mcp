@@ -33,7 +33,7 @@ npm run dev
 node dist/cli.js --data-dir ./data
 ```
 
-`npm run dev` (`scripts/dev.mjs`) runs the statenet (its data in `./statenet-data`, letting in the pages of `http://127.0.0.1:5180` and `http://localhost:5180`) and Vite (`view/vite.config.ts`) in one process, so stopping it stops both. `npm run statenet` and `npm run view` run each alone. `STATENET_PORT` moves the statenet, `STATEUI_VIEW_PORT` the page (and the origin the statenet lets in), `STATEUI_VIEW_RUNTIME_PORT` the runtime frame.
+`npm run dev` (`scripts/dev.mjs`) runs the statenet (its data in `./statenet-data`, letting in the pages of `http://127.0.0.1:5180` and `http://localhost:5180`) and Vite (`view/vite.config.ts`) in one process, so stopping it stops both. `npm run statenet` and `npm run view` run each alone. `STATENET_PORT` moves the statenet, `STATEUI_VIEW_PORT` the page (and the origin the statenet lets in), `STATEUI_VIEW_RUNTIME_PORT` the runtime frame. Vite forwards `/streams/<app>/<steps>` to the shared server (`STATEUI_MCP_PORT`, default 4205), which sends the stored stream at that path of the owner's instance, so audio and video players in a view play stored files; without the shared server running they get a 502.
 
 | Option | Environment | Default |
 |---|---|---|

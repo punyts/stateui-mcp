@@ -11,6 +11,7 @@ import type { JSONRPCMessage, JSONRPCRequest } from '@modelcontextprotocol/sdk/t
 import type { UseCaseReport } from '@punyts/statenet/stateui';
 import { createStateUiMcpServer } from '../infrastructure/mcp/StateUiMcpServer.js';
 import { startServer } from './startServer.js';
+import { STREAMS_ROUTE, streamRoute } from './streamRoute.js';
 import type { RunningServer, ServerOptions } from './startServer.js';
 
 /** The loopback port the shared server listens on unless told otherwise */
@@ -66,7 +67,8 @@ async function readJson(request: IncomingMessage): Promise<unknown> {
  * Starts the shared server: one process that holds the data folder and serves MCP over Streamable HTTP on a loopback
  * port, a session per client. Every MCP client reaches it through `runBridge`, so Copilot and any number of Claude
  * sessions use the same parts and apps. It answers only requests addressed to its loopback names and none that carry an
- * Origin, so no web page can call it
+ * Origin, so no web page can call it. Beside `/mcp` it answers `/health` and the stream reads of `/streams/`
+ * (`streamRoute`), which the view page's Vite server forwards
  */
 export async function startSharedServer(options: SharedServerOptions): Promise<RunningSharedServer> {
     const server = await startServer({ ...options, transport: 'none' });
@@ -77,6 +79,9 @@ export async function startSharedServer(options: SharedServerOptions): Promise<R
         if (!hosts.includes(request.headers.host ?? '') || request.headers.origin !== undefined) return reply(response, 403, { error: 'forbidden' });
         const path = new URL(request.url ?? '/', 'http://127.0.0.1').pathname;
         if (path === '/health' && request.method === 'GET') return reply(response, 200, { dataDir: options.dataDir, pid: process.pid } satisfies SharedServerHealth);
+        if (path.startsWith(STREAMS_ROUTE) && (request.method === 'GET' || request.method === 'HEAD')) {
+            return streamRoute(server.services.streamEdge, request, response, path, (name) => options.report.info('A stream read failed', { error: name }));
+        }
         if (path !== '/mcp') return reply(response, 404, { error: 'not-found' });
         let body: unknown;
         if (request.method === 'POST') {
