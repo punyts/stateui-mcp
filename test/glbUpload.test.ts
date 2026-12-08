@@ -83,3 +83,24 @@ describe('GLB uploads', () => {
         expect((await storedHashes()).sort()).toEqual([...before].sort());
     });
 });
+
+describe('pictures in ui_state_get', () => {
+    /** A PNG of one pixel */
+    const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+    it('should return a stored picture at the path as an image next to its record, and no image for another value', async () => {
+        // Arrange
+        const response = await upload(Uint8Array.from(Buffer.from(PNG, 'base64')), 'dot.png', 'image/png', '$.data.photo');
+
+        // Act
+        const picture = await call(harness.client, 'ui_state_get', { app: 'models', path: '$.data.photo' });
+        const model = await call(harness.client, 'ui_state_get', { app: 'models', path: '$.data.model' });
+
+        // Assert
+        expect(response.status).toBe(201);
+        expect(picture.isError).toBe(false);
+        expect(picture.body.value).toMatchObject({ type: 'image/png', name: 'dot.png' });
+        expect(picture.images).toEqual([{ data: PNG, mimeType: 'image/png' }]);
+        expect(model.images).toEqual([]);
+    });
+});

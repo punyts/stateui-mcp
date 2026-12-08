@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **ui_state_get shows a stored picture, and the guide has scene3d-staging** (statenet). Tests:
+  `test/glbUpload.test.ts` ("should return a stored picture at the path as an image"), the topic in
+  `test/toolSet.test.ts` and `src/infrastructure/mcp/instructions.test.ts`.
 - **A bridge survives a restart of the shared server.** Fix: a bridge kept the session it opened at start, so after the
   shared server restarted every request failed with "Unknown session" until the client restarted its MCP connection.
   Now a bridge whose session is gone starts the server if none answers, opens a new session by replaying its client's
