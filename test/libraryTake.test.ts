@@ -191,17 +191,40 @@ describe('the theme org', () => {
         await install(THEMES_OWNER_ID, async () => readSeed(seedDirOf(SEED_OWNERS.themes)));
 
         // Act
-        const linked = await ok('ui_version', { take: 'link', from: 'themes.theme.universal.editor.nord@^1.0.0' });
+        const linked = await ok('ui_version', { take: 'link', from: 'themes.theme.universal.editor.nord@^2.0.0' });
         const copied = await ok('ui_version', { take: 'copy', from: 'themes.theme.universal.platform.material' });
         const hits = (await ok('ui_parts_search', { need: 'Windows 11 Fluent theme', library: true }))['hits'] as Array<Record<string, unknown>>;
         const nord = await get('themes', 'universal.editor.nord');
         const app = await call(harness.client, 'ui_app_create', { name: 'notes', themes: ['universal.editor.nord', 'universal.platform.material'], home: { component: 'text', _text: 'Notes' } });
 
         // Assert
-        expect((linked['parts'] as Array<Record<string, unknown>>).map((part) => [part['kind'], part['name'], part['take']])).toEqual([['themes', 'universal.editor.nord', 'link']]);
-        expect((copied['parts'] as Array<Record<string, unknown>>).map((part) => part['take'])).toEqual(['copy']);
-        expect(hits.map((hit) => hit['from'])).toContain('themes.theme.universal.platform.fluent@1.1.0');
-        expect((nord['value'] as { overlays: Record<string, unknown> }).overlays).toHaveProperty('dark');
+        expect((linked['parts'] as Array<Record<string, unknown>>).map((part) => [part['kind'], part['name'], part['take']])).toEqual([
+            ['themes', 'universal.editor.nord', 'link'],
+            ['themes', 'universal.palette.nord', 'link'],
+            ['themes', 'universal.typography.nord', 'link'],
+            ['themes', 'universal.shape.nord', 'link'],
+            ['themes', 'universal.elevation.nord', 'link']
+        ]);
+        expect((copied['parts'] as Array<Record<string, unknown>>).map((part) => part['take'])).toEqual(['copy', 'link', 'link', 'link', 'link', 'link', 'link']);
+        expect(hits.map((hit) => hit['from'])).toContain('themes.theme.universal.platform.fluent@2.0.0');
+        expect((nord['value'] as { facets: Record<string, unknown> }).facets).toMatchObject({ palette: 'universal.palette.nord', shape: 'universal.shape.nord' });
         expect(app.isError, JSON.stringify(app.body)).toBe(false);
+    });
+
+    it('should mix a theme from theme org facets by address, linking each', async () => {
+        // Arrange
+        const install = harness.services.installSeedOwner;
+        if (install === undefined) throw new Error('The services install no seed owners');
+        await install(THEMES_OWNER_ID, async () => readSeed(seedDirOf(SEED_OWNERS.themes)));
+
+        // Act
+        const created = await ok('ui_theme_create', { name: 'mixed', facets: { palette: 'themes.theme.universal.palette.nord@^1.0.0', shape: 'themes.theme.universal.shape.pill', spacing: 'themes.theme.universal.spacing.compact' } });
+        const mixed = await get('themes', 'mixed');
+        const palette = await get('themes', 'universal.palette.nord');
+
+        // Assert
+        expect(created).toMatchObject({ theme: 'mixed', revision: 1 });
+        expect((mixed['value'] as { facets: Record<string, unknown> }).facets).toEqual({ palette: 'universal.palette.nord', shape: 'universal.shape.pill', spacing: 'universal.spacing.compact' });
+        expect(palette['link']).toBeDefined();
     });
 });

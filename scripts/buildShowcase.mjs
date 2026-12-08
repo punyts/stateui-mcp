@@ -6,7 +6,7 @@
 // changes; a test checks that the committed seed is up to date. The files the examples use (showcase/files) are stream
 // records in the seed (`{ type, size, source, name }`), and their bytes go into the seed's `streams/<hash>`.
 import { createHash } from 'node:crypto';
-import { themeParts } from './themes/themeParts.mjs';
+import { flatTheme } from './themes/themeParts.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -37,9 +37,9 @@ const PRESET_ORDER = Object.freeze(['zinc', 'material', 'fluent', 'cupertino', '
 
 /** A theme org theme by preset name (the last segment of its name), as a theme part with its summary */
 function themeOrgPart(name) {
-    const part = themeParts().find((candidate) => candidate.name.split('.').at(-1) === name);
+    const part = flatTheme(name);
     if (part === undefined) throw new Error(`The theme org has no theme ${name}`);
-    return part.body;
+    return part;
 }
 
 /** The time every part and file was made, so a rebuild writes the same bytes */

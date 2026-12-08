@@ -1,0 +1,81 @@
+/**
+ * The theme org's hand-made facets (docs/design/theme-facets.md): choices on every axis beyond the facets the themes are
+ * split into, so a theme mixed from facets has more than the sources' own. A facet's name is its part name,
+ * `universal.<kind>.<name>`. Typography names system font stacks only; no font is shipped.
+ */
+
+const step = (px) => `calc(${px}px * {density.factor})`;
+const steps = ([sm, md, lg]) => ({ sm: step(sm), md: step(md), lg: step(lg) });
+
+function spacing(summary, factor, inset, gap, stack) {
+    return { kind: 'spacing', summary, tokens: { density: { factor }, space: { inset: steps(inset), gap: steps(gap), stack: steps(stack) } } };
+}
+
+function shape(summary, radius, extra = {}) {
+    return { kind: 'shape', summary, tokens: { radius, ...extra } };
+}
+
+/** A type scale: each role's size, weight and leading over the families, as the sources' `type` writes it */
+function typography(summary, sans, serif, mono, roles, headings = '{font.family.sans}') {
+    const text = {};
+    for (const [role, [size, weight, leading]] of Object.entries(roles)) {
+        const heading = ['display', 'title', 'heading'].includes(role);
+        text[role] = { size, weight, leading, family: heading ? headings : '{font.family.sans}' };
+    }
+    return { kind: 'typography', summary, tokens: { font: { family: { sans, serif, mono } }, text } };
+}
+
+function elevation(summary, shadows) {
+    const tokens = { elevation: Object.fromEntries(Object.entries(shadows).map(([level, shadow]) => [level, { shadow }])) };
+    return { kind: 'elevation', summary, tokens };
+}
+
+function motion(summary, duration, easing) {
+    return { kind: 'motion', summary, tokens: { motion: { duration, ...(easing !== undefined && { easing }) } } };
+}
+
+const SYSTEM_SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+const SYSTEM_SERIF = "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif";
+const SYSTEM_MONO = "ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace";
+const ROLES = {
+    display: ['2.25rem', '700', '1.15'],
+    title: ['1.5rem', '600', '1.25'],
+    heading: ['1.125rem', '600', '1.35'],
+    body: ['0.9375rem', '400', '1.55'],
+    label: ['0.875rem', '500', '1.4'],
+    caption: ['0.75rem', '400', '1.4']
+};
+
+/** @type {{ name: string, kind: string, summary: string, tokens: object }[]} */
+export const HANDMADE_FACETS = [
+    { name: 'universal.spacing.compact', ...spacing('Compact: tight padding and gaps for dense tools and tables', '0.85', [6, 10, 14], [4, 6, 10], [12, 16, 24]) },
+    { name: 'universal.spacing.comfortable', ...spacing('Comfortable: balanced padding and gaps for most apps', '1', [8, 12, 16], [4, 8, 12], [16, 24, 32]) },
+    { name: 'universal.spacing.spacious', ...spacing('Spacious: generous padding and wide sections for reading and marketing pages', '1.15', [12, 20, 28], [8, 12, 20], [24, 40, 56]) },
+
+    { name: 'universal.shape.sharp', ...shape('Sharp: square corners and thin borders, technical and precise', { none: '0', sm: '0', md: '2px', lg: '4px' }, { button: { radius: '2px' } }) },
+    { name: 'universal.shape.soft', ...shape('Soft: gently rounded corners, friendly but tidy', { none: '0', sm: '6px', md: '10px', lg: '16px' }) },
+    { name: 'universal.shape.round', ...shape('Round: large corners on cards and dialogs, playful', { none: '0', sm: '10px', md: '16px', lg: '24px' }, { modal: { radius: '28px' } }) },
+    {
+        name: 'universal.shape.pill',
+        ...shape('Pill: fully rounded buttons and fields over rounded cards', { none: '0', sm: '8px', md: '14px', lg: '20px' }, { button: { radius: '{radius.full}' }, control: { radius: '{radius.full}' }, segmented: { radius: '{radius.full}' } })
+    },
+
+    { name: 'universal.typography.geometric', ...typography('Geometric sans: clean, even letterforms for product UIs', "'Avenir Next', Avenir, Montserrat, Futura, " + SYSTEM_SANS, SYSTEM_SERIF, SYSTEM_MONO, ROLES) },
+    { name: 'universal.typography.humanist', ...typography('Humanist sans: warm, readable letterforms for content-heavy apps', "'Segoe UI Variable', 'Segoe UI', Frutiger, 'Gill Sans', Seravek, Ubuntu, Calibri, sans-serif", SYSTEM_SERIF, SYSTEM_MONO, ROLES) },
+    {
+        name: 'universal.typography.editorial',
+        ...typography('Editorial: serif headings over a sans body, for publishing and long reading', SYSTEM_SANS, SYSTEM_SERIF, SYSTEM_MONO, { ...ROLES, display: ['2.5rem', '600', '1.1'], title: ['1.75rem', '600', '1.2'] }, '{font.family.serif}')
+    },
+    {
+        name: 'universal.typography.technical',
+        ...typography('Technical: monospace headings and labels over a system sans body, for developer tools', SYSTEM_SANS, SYSTEM_SERIF, SYSTEM_MONO, { ...ROLES, display: ['2rem', '600', '1.15'], title: ['1.375rem', '600', '1.25'] }, '{font.family.mono}')
+    },
+
+    { name: 'universal.elevation.flat', ...elevation('Flat: no shadows; layers show by border and surface colour', { raised: 'none', overlay: '0 0 0 1px rgba(0, 0, 0, 0.12)', modal: '0 0 0 1px rgba(0, 0, 0, 0.16)' }) },
+    { name: 'universal.elevation.soft', ...elevation('Soft: faint, wide shadows', { raised: '0 1px 2px 0 rgba(0, 0, 0, 0.06)', overlay: '0 6px 20px -4px rgba(0, 0, 0, 0.12)', modal: '0 16px 40px -8px rgba(0, 0, 0, 0.18)' }) },
+    { name: 'universal.elevation.deep', ...elevation('Deep: strong, close shadows that lift cards off the page', { raised: '0 2px 6px 0 rgba(0, 0, 0, 0.2)', overlay: '0 10px 28px 0 rgba(0, 0, 0, 0.28)', modal: '0 24px 56px 0 rgba(0, 0, 0, 0.36)' }) },
+
+    { name: 'universal.motion.snappy', ...motion('Snappy: short, quick transitions', { fast: '80ms', base: '140ms', slow: '240ms' }, { standard: 'cubic-bezier(0.2, 0, 0, 1)', enter: 'cubic-bezier(0, 0, 0.2, 1)', exit: 'cubic-bezier(0.4, 0, 1, 1)' }) },
+    { name: 'universal.motion.calm', ...motion('Calm: slow, eased transitions', { fast: '160ms', base: '280ms', slow: '480ms' }, { standard: 'cubic-bezier(0.45, 0, 0.25, 1)', enter: 'cubic-bezier(0.16, 1, 0.3, 1)', exit: 'cubic-bezier(0.7, 0, 0.84, 0)' }) },
+    { name: 'universal.motion.still', ...motion('Still: no animation; every change is immediate', { fast: '0ms', base: '0ms', slow: '0ms' }) }
+];

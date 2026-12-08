@@ -1,3 +1,5 @@
+import { FACET_KINDS, facetOfPath } from '@punyts/stateui-app/core';
+import { HANDMADE_FACETS } from './facets.mjs';
 import { THEMES } from './sources.mjs';
 
 /** Text needs 4.5:1, chart colours 3:1; each target carries a small margin so rounding never drops a pair below */
@@ -120,7 +122,80 @@ export function themePartOf(theme) {
     };
 }
 
-/** Every theme of the theme org as a part, by part name, in source order */
+const KIND_WORDS = { palette: 'colours, light and dark', typography: 'type', spacing: 'spacing', shape: 'corners, borders and focus ring', elevation: 'shadows', motion: 'motion' };
+
+/** A token tree split by the kind of facet each leaf belongs to; leaves no facet holds go under `theme` */
+function splitTree(tree, prefix = [], into = {}) {
+    for (const [key, value] of Object.entries(tree)) {
+        const path = [...prefix, key];
+        if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+            splitTree(value, path, into);
+            continue;
+        }
+        const kind = facetOfPath(path) ?? 'theme';
+        let node = (into[kind] ??= {});
+        for (const segment of path.slice(0, -1)) node = node[segment] ??= {};
+        node[path.at(-1)] = value;
+    }
+    return into;
+}
+
+/**
+ * A theme source as facets and a theme that names them (docs/design/theme-facets.md): each kind of facet takes its
+ * groups from the base tokens and the mode overlays, and the theme keeps only what no facet holds. A facet is named
+ * after its theme (`universal.palette.nord`); shadcn/ui's themes share every facet but their palette
+ */
+function splitTheme(theme) {
+    const flat = themePartOf(theme);
+    const [, subject, short] = theme.name.split('.');
+    const title = subject === 'shadcn' ? 'shadcn/ui' : theme.summary.split(':')[0];
+    const base = splitTree(flat.tokens);
+    const overlays = Object.fromEntries(Object.entries(flat.overlays).map(([name, overlay]) => [name, splitTree(overlay.tokens)]));
+    const facets = [];
+    const named = {};
+    for (const kind of FACET_KINDS) {
+        const facetOverlays = Object.fromEntries(
+            Object.entries(overlays).filter(([, split]) => split[kind] !== undefined).map(([name, split]) => [name, { kind: flat.overlays[name].kind, tokens: split[kind] }])
+        );
+        if (base[kind] === undefined && Object.keys(facetOverlays).length === 0) continue;
+        const own = subject === 'shadcn' && kind !== 'palette' ? 'shadcn' : short;
+        const owner = subject === 'shadcn' && kind === 'palette' ? `${theme.summary.split(':')[0]} (shadcn/ui)` : title;
+        const name = `universal.${kind}.${own}`;
+        const body = {
+            summary: `${owner} ${KIND_WORDS[kind]}`,
+            facet: kind,
+            tokens: base[kind] ?? {},
+            ...(Object.keys(facetOverlays).length > 0 && { overlays: facetOverlays })
+        };
+        facets.push({ kind: 'themes', name, body });
+        named[kind] = name;
+    }
+    const leftover = Object.fromEntries(Object.entries(overlays).filter(([, split]) => split.theme !== undefined).map(([name, split]) => [name, { kind: flat.overlays[name].kind, tokens: split.theme }]));
+    const body = { summary: flat.summary, facets: named, tokens: base.theme ?? {}, ...(Object.keys(leftover).length > 0 && { overlays: leftover }) };
+    return { facets, theme: { kind: 'themes', name: theme.name, body } };
+}
+
+/**
+ * Every part of the theme org: the facets first (hand-made, then each theme's, once each), then the themes, each
+ * naming its facets. Two themes that give a facet the same name must give it the same body
+ */
 export function themeParts() {
-    return THEMES.map((theme) => ({ kind: 'themes', name: theme.name, body: themePartOf(theme) }));
+    const facets = new Map(HANDMADE_FACETS.map(({ name, kind, summary, tokens }) => [name, { kind: 'themes', name, body: { summary, facet: kind, tokens } }]));
+    const themes = [];
+    for (const source of THEMES) {
+        const split = splitTheme(source);
+        for (const facet of split.facets) {
+            const existing = facets.get(facet.name);
+            if (existing === undefined) facets.set(facet.name, facet);
+            else if (JSON.stringify({ ...existing.body, summary: '' }) !== JSON.stringify({ ...facet.body, summary: '' })) throw new Error(`The facet ${facet.name} differs between themes`);
+        }
+        themes.push(split.theme);
+    }
+    return [...facets.values(), ...themes];
+}
+
+/** A theme org theme by its short name with every token in place, as a preset gives it; undefined when there is none */
+export function flatTheme(short) {
+    const theme = THEMES.find((candidate) => candidate.name.split('.').at(-1) === short);
+    return theme === undefined ? undefined : themePartOf(theme);
 }

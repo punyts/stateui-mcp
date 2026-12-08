@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **The theme org is built as facets.** `npm run themes:build` writes each source theme's palette and other kinds as
+  facets (`universal.<kind>.<name>`; the shadcn/ui themes share one facet per kind but their palettes), adds the
+  hand-made facets of `scripts/themes/facets.mjs` (spacing, shape, typography, elevation, motion), and writes each
+  theme as a composition with no tokens of its own; a facet that differs between themes sharing it fails the build.
+  `flatTheme` gives the showcase a resolved theme. Tests: `test/themeTools.test.ts` (facet writes, a mixed theme, the
+  facet of each token), `test/libraryTake.test.ts` (linking a theme links its facets; a theme mixed from org addresses).
 - **The showcase and demo sources use corners and density.** avatar and image examples set shared `corners` in place
   of `shape` and `radius`, the recipes timeline sets `density` in place of `appearance`; the seeds are regenerated.
   The catalog test expects image's `radius` token. Tests: `src/infrastructure/StateUiComponentCatalog.test.ts`, the

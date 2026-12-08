@@ -133,3 +133,39 @@ describe('ui_theme_write', () => {
         expect(stale.body).toMatchObject({ error: 'conflict', currentRevision: 1 });
     });
 });
+
+describe('theme facets', () => {
+    it('should refuse a facet token outside its groups', async () => {
+        // Act
+        const refused = await call(harness.client, 'ui_theme_write', { theme: 'nord', facet: 'palette', operations: [{ op: 'set', path: 'radius.md', value: '4px' }] });
+
+        // Assert
+        expect(refused.body).toMatchObject({ error: 'invalid-theme', errors: [{ code: 'SUI-THEME-FACET', statePath: '$.tokens.radius.md' }] });
+    });
+
+    it('should mix a theme from facets that an app uses, and refuse a facet listed as an app theme', async () => {
+        // Arrange
+        await call(harness.client, 'ui_theme_write', { theme: 'nord', facet: 'palette', operations: [{ op: 'set', path: 'color.accent.base', value: '#5e81ac' }] });
+        await call(harness.client, 'ui_theme_write', { theme: 'soft', facet: 'shape', operations: [{ op: 'set', path: 'radius.md', value: '10px' }] });
+
+        // Act
+        const created = await call(harness.client, 'ui_theme_create', { name: 'mixed', facets: { palette: 'nord', shape: 'soft' } });
+        const badKind = await call(harness.client, 'ui_theme_create', { name: 'odd', facets: { palette: 'soft' } });
+        const app = await call(harness.client, 'ui_app_create', { name: 'mixedApp', title: 'Mixed', themes: ['mixed'] });
+        const listed = await call(harness.client, 'ui_app_create', { name: 'facetApp', title: 'Facet', themes: ['nord'] });
+
+        // Assert
+        expect(created.body).toMatchObject({ theme: 'mixed', revision: 1 });
+        expect(badKind.body).toMatchObject({ error: 'invalid-theme', errors: [{ code: 'SUI-THEME-FACET', statePath: '$.facets.palette' }] });
+        expect(app.body['error']).toBeUndefined();
+        expect(JSON.stringify(listed.body)).toContain('SUI-THEME-FACET');
+    });
+
+    it('should list each token with the kind of facet that sets it', async () => {
+        // Act
+        const listed = await call(harness.client, 'ui_tokens_list', { group: 'radius' });
+
+        // Assert
+        expect((listed.body['tokens'] as { facet?: string }[]).every((token) => token.facet === 'shape')).toBe(true);
+    });
+});
