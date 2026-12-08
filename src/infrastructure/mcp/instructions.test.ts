@@ -330,7 +330,7 @@ describe('scene3dSection', () => {
 
         // Assert
         expect(text).not.toContain(scene3dSection().split('\n')[0]);
-        const at = ['paint-field', 'scene3d', 'scene3d-models', 'scene3d-behavior', 'scene3d-play', 'scene3d-modeling', 'scene3d-shapes', 'scene3d-staging'].map((name) => text.indexOf(`read ui_guide topic ${name}.`));
+        const at = ['paint-field', 'scene3d', 'scene3d-models', 'scene3d-behavior', 'scene3d-play', 'scene3d-modeling', 'scene3d-shapes', 'scene3d-staging', 'scene3d-surface', 'scene3d-character'].map((name) => text.indexOf(`read ui_guide topic ${name}.`));
         expect(at.every((position) => position >= 0)).toBe(true);
         expect(at).toEqual([...at].sort((left, right) => left - right));
     });
@@ -388,7 +388,7 @@ ${START_HERE}`;
         const text = buildServerInstructions(INDEX, PRESETS);
 
         // Assert
-        expect(pointed.map((topic) => topic.name)).toEqual(['parts', 'paths', 'revisions', 'spacing', 'modules', 'logic', 'saving', 'similar', 'tables', 'effects', 'functions', 'live-view', 'files', 'drawing', 'paint-field', 'scene3d', 'scene3d-models', 'scene3d-behavior', 'scene3d-play', 'scene3d-modeling', 'scene3d-shapes', 'scene3d-staging', 'requests', 'frames', 'shortcuts', 'texts', 'safety']);
+        expect(pointed.map((topic) => topic.name)).toEqual(['parts', 'paths', 'revisions', 'spacing', 'modules', 'logic', 'saving', 'similar', 'tables', 'effects', 'functions', 'live-view', 'files', 'drawing', 'paint-field', 'scene3d', 'scene3d-models', 'scene3d-behavior', 'scene3d-play', 'scene3d-modeling', 'scene3d-shapes', 'scene3d-staging', 'scene3d-surface', 'scene3d-character', 'requests', 'frames', 'shortcuts', 'texts', 'safety']);
         expect(text.endsWith(`\n\n${pointed.map(pointerLine).join('\n')}`)).toBe(true);
         expect(pointerLine(guideTopic('logic')!)).toBe('Before a machine or rule, read ui_guide topic logic.');
         expect(guideTopic('spacing')?.text({} as never)).toContain('Use padding: none only on a panel that just arranges others.');

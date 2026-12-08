@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **The guide has scene3d-surface and scene3d-character** (statenet). Tests: the topics in `test/toolSet.test.ts`
+  and `src/infrastructure/mcp/instructions.test.ts`.
 - **ui_state_get shows a stored picture, and the guide has scene3d-staging** (statenet). Tests:
   `test/glbUpload.test.ts` ("should return a stored picture at the path as an image"), the topic in
   `test/toolSet.test.ts` and `src/infrastructure/mcp/instructions.test.ts`.
