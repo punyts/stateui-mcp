@@ -29,7 +29,6 @@
         "library:check": "node scripts/buildLibrarySeed.mjs --check",
         "themes:build": "node scripts/buildThemeSeed.mjs",
         "themes:check": "node scripts/buildThemeSeed.mjs --check",
-        "system:build": "node scripts/buildSystemSeed.mjs",
         "start": "node dist/cli.js",
         "statenet": "statenet --data-dir ./statenet-data --allow-origin http://127.0.0.1:5180 --allow-origin http://localhost:5180",
         "view": "vite --config view/vite.config.ts",

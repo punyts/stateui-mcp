@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **The system seed's build moved to magnetic.** Breaking: `scripts/buildSystemSeed.mjs`, `scripts/system/`,
+  `test/systemSeed.test.ts` and `npm run system:build` are `@punyts/magnetic`'s now.
 - **The guide has scene3d-surface and scene3d-character** (statenet). Tests: the topics in `test/toolSet.test.ts`
   and `src/infrastructure/mcp/instructions.test.ts`.
 - **ui_state_get shows a stored picture, and the guide has scene3d-staging** (statenet). Tests:
