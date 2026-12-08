@@ -44,7 +44,7 @@
             }
         },
         "image": {
-            "example": { "component": "image", "src": "@image:landscape", "_alt": "Green hills under a dusk sky", "ratio": "16:9", "radius": "md" }
+            "example": { "component": "image", "src": "@image:landscape", "_alt": "Green hills under a dusk sky", "ratio": "16:9", "corners": "rounded" }
         },
         "avatar": {
             "example": {
@@ -53,7 +53,7 @@
                     "ada": { "component": "avatar", "_name": "Ada Lovelace", "size": "sm" },
                     "grace": { "component": "avatar", "_name": "Grace Hopper" },
                     "alan": { "component": "avatar", "_name": "Alan Turing", "size": "lg" },
-                    "team": { "component": "avatar", "_name": "Platform team", "shape": "square", "size": "lg" }
+                    "team": { "component": "avatar", "_name": "Platform team", "corners": "rounded", "size": "lg" }
                 }
             }
         },

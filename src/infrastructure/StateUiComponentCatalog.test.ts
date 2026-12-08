@@ -43,7 +43,10 @@ describe('StateUiComponentCatalog', () => {
             const panel = catalog.get('panel');
 
             // Assert
-            expect(image?.tokens).toEqual([{ path: 'image.fill', type: 'color', default: '{color.surface.sunken}' }]);
+            expect(image?.tokens).toEqual([
+                { path: 'image.radius', type: 'dimension', default: '{radius.md}' },
+                { path: 'image.fill', type: 'color', default: '{color.surface.sunken}' }
+            ]);
             expect(panel?.tokens).toEqual(expect.arrayContaining([{ path: 'panel.padding', type: 'inset', default: '{space.inset.md} {space.inset.md}' }]));
             expect(catalog.get('confirmDialog')?.tokens).toEqual([]);
         });

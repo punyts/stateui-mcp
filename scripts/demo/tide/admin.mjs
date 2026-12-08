@@ -166,7 +166,7 @@ export function adminApp(brand) {
                     _title: 'The piece',
                     _description: 'Pick a piece to change it. Every change is live in the store at once',
                     children: {
-                        picture: { component: 'image', ratio: '16:9', radius: 'md', fit: 'cover', '<-src': '#catalog.current.image', _alt: 'The picked piece' },
+                        picture: { component: 'image', ratio: '16:9', corners: 'rounded', fit: 'cover', '<-src': '#catalog.current.image', _alt: 'The picked piece' },
                         title: { component: 'textField', _label: 'Name', '<-value': '#catalog.current.title' },
                         numbers: {
                             component: 'panel',

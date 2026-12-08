@@ -974,7 +974,7 @@ const recipes_ = bundle('recipes', {
                         columns: { food: { _title: 'Food', field: 'food', minWidth: '7.5rem' },
                             amount: { _title: 'Amount', field: 'amount', align: 'end' },
                             unit: { _title: 'Unit', field: 'unit' } } } }),
-                    steps: section('Method', { steps: { component: 'timeline', appearance: 'compact',
+                    steps: section('Method', { steps: { component: 'timeline', density: 'compact',
                         '<-entries': '$.data.recipes.soup.steps' } }) } }
             } },
             params: { recipe: path('$.data.recipes.soup.ingredients',

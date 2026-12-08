@@ -144,7 +144,7 @@ export function storeApp(brand) {
                         go: { component: 'button', size: 'lg', _title: 'Shop the collection', on: { press: [{ command: 'set', target: `${SESSION}.category`, value: 'all' }, { command: 'navigate', target: 'shop' }] } }
                     }
                 },
-                picture: { component: 'image', ratio: '4:3', radius: 'lg', '<-src': '$.data.products.wool-throw.image', _alt: 'A folded lambswool throw' }
+                picture: { component: 'image', ratio: '4:3', corners: 'rounded', '<-src': '$.data.products.wool-throw.image', _alt: 'A folded lambswool throw' }
             }
         },
         categories: {
@@ -208,7 +208,7 @@ export function storeApp(brand) {
             padding: 'none',
             layout: { type: 'grid', cols: 2, gap: 'lg', collapseBelow: 'md' },
             children: {
-                picture: { component: 'image', ratio: '4:3', radius: 'lg', placement: { rowSpan: 3 }, '<-src': `${SESSION}.product.image`, '<-_alt': `${SESSION}.product.title` },
+                picture: { component: 'image', ratio: '4:3', corners: 'rounded', placement: { rowSpan: 3 }, '<-src': `${SESSION}.product.image`, '<-_alt': `${SESSION}.product.title` },
                 words: {
                     component: 'panel',
                     padding: 'none',

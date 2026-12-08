@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **The showcase and demo sources use corners and density.** avatar and image examples set shared `corners` in place
+  of `shape` and `radius`, the recipes timeline sets `density` in place of `appearance`; the seeds are regenerated.
+  The catalog test expects image's `radius` token. Tests: `src/infrastructure/StateUiComponentCatalog.test.ts`, the
+  showcase and seed tests.
 - **Stored audio and video play in the statenet view.** The shared server answers `GET`/`HEAD /streams/<app>/<steps>`
   with the stream record at that path of the owner's instance (byte ranges, inline, the file policy), the view page's
   Vite server forwards its `/streams/` there (`streamsServer`, `STATEUI_MCP_PORT`, default 4205) and writes
