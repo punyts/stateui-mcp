@@ -1,0 +1,195 @@
+// Builds the images org's seed (docs/design/packs.md, "Images", owner 8, @punyts/statenet's seed/8) from
+// scripts/images/manifest.json. Each image is generated from its recipe (scripts/images/generate.mjs), encoded as a
+// raster image in state (`encodeImage`: lossless blocks through node's zlib, lossy `webp:` blocks through a headless
+// Chromium canvas) and written as one dataset of the `image` model, keyed `image`; each pack is a bundle of the model and
+// its images. Every part has its starter id, the showcase's fixed time and release 1.0.0.
+// `npm run images:build` writes the full seed to statenet's seed/built/8 (git-ignored, installed in place of the sample);
+// `--sample` writes the manifest's sample images to seed/8 (committed, lossless, for the seed test); `--check` builds the
+// sample and fails when the committed one differs. The manifest refuses `url` images: photo sourcing waits for the owner.
+import { readFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { deflateSync, inflateSync } from 'node:zlib';
+import { BUILT_AT } from './buildShowcase.mjs';
+import { dominantColors, generatePixels } from './images/generate.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+/** The manifest's file */
+export const MANIFEST_FILE = join(HERE, 'images', 'manifest.json');
+
+/** The model every image follows, and the record key of an image in its dataset */
+export const IMAGE_MODEL_NAME = 'universal.media.image';
+export const IMAGE_RECORD = 'image';
+
+/** The first release of every part */
+const FIRST_VERSION = '1.0.0';
+
+/** The `image` model: what an image is about (searchable), where it is from, and its raster state */
+export const IMAGE_MODEL = {
+    summary: 'A picture in state: its title, alt text, tags and purposes, its source and licence, and its raster blocks',
+    purposes: ['picture', 'texture', 'background', 'pattern', 'photo'],
+    fields: {
+        title: { type: 'string', required: true, embed: true },
+        alt: { type: 'string', default: '', embed: true },
+        tags: { type: 'array', default: [] },
+        purposes: { type: 'array', default: [] },
+        focal: { type: 'object', default: { x: 0.5, y: 0.5 }, description: 'The point to keep in view when the picture is cropped, in 0..1 of its width and height' },
+        colors: { type: 'array', default: [], description: 'The most common colours, #rrggbb, most common first' },
+        source: { type: 'string', default: '' },
+        licence: { type: 'string', default: '' },
+        credit: { type: 'string', default: '' },
+        width: { type: 'integer', required: true },
+        height: { type: 'integer', required: true },
+        block: { type: 'integer', required: true },
+        pixel: { type: 'string', required: true },
+        pixels: { type: 'object', required: true, description: 'The blocks, r<row>.c<col>: #rrggbbaa, deflate: or webp: and base64url' }
+    }
+};
+
+/** Reads the manifest and checks what the build relies on */
+export async function readManifest(file = MANIFEST_FILE) {
+    const manifest = JSON.parse(await readFile(file, 'utf8'));
+    const names = new Set();
+    for (const image of manifest.images) {
+        if (image.url !== undefined) throw new Error(`${image.name}: images from a url are not built yet (photo sourcing waits for the owner)`);
+        if (names.has(image.name)) throw new Error(`${image.name}: the name is used twice`);
+        names.add(image.name);
+        if (typeof manifest.packs[image.pack]?.subject !== 'string') throw new Error(`${image.name}: no pack "${image.pack}"`);
+        for (const key of ['title', 'alt', 'source', 'licence', 'credit']) if (typeof image[key] !== 'string' || image[key] === '') throw new Error(`${image.name}: needs ${key}`);
+    }
+    return manifest;
+}
+
+/** The dataset name of an image, `universal.<subject>.<name>` (`universal.texture.oakWood`), a dotted address's scope, subject and name */
+export const imagePartName = (image, manifest) => `universal.${manifest.packs[image.pack].subject}.${image.name}`;
+
+/** The bundle name of a pack, `universal.<pack>.bundle` (`universal.textures.bundle`) */
+export const packPartName = (pack) => `universal.${pack}.bundle`;
+
+/** Node's block compressor: zlib deflate, as `CompressionStream('deflate')` writes it, and a lossy codec when given */
+export function nodeCompressor(lossy) {
+    return {
+        deflate: async (bytes) => new Uint8Array(deflateSync(bytes, { level: 9 })),
+        inflate: async (bytes, maxBytes) => new Uint8Array(inflateSync(bytes, { maxOutputLength: Math.max(1, maxBytes) })),
+        ...(lossy !== undefined && { lossy })
+    };
+}
+
+/** A lossy codec over a headless Chromium page: each block is encoded with the canvas's `convertToBlob('image/webp')` */
+export async function chromiumCodec() {
+    const { chromium } = await import('playwright');
+    const browser = await chromium.launch();
+    const page = await browser.newPage();
+    const codec = {
+        async encode(pixels, width, height, quality) {
+            const encoded = await page.evaluate(
+                async ({ data, width, height, quality }) => {
+                    const bytes = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
+                    const canvas = new OffscreenCanvas(width, height);
+                    canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(bytes.buffer), width, height), 0, 0);
+                    const blob = await canvas.convertToBlob({ type: 'image/webp', quality });
+                    if (blob.type !== 'image/webp') return undefined;
+                    const out = new Uint8Array(await blob.arrayBuffer());
+                    let text = '';
+                    for (let at = 0; at < out.length; at += 0x8000) text += String.fromCharCode(...out.subarray(at, at + 0x8000));
+                    return btoa(text);
+                },
+                { data: Buffer.from(pixels.buffer, pixels.byteOffset, pixels.byteLength).toString('base64'), width, height, quality }
+            );
+            return encoded === undefined ? undefined : new Uint8Array(Buffer.from(encoded, 'base64'));
+        },
+        async decode() {
+            throw new Error('The build only encodes');
+        }
+    };
+    return { codec, close: () => browser.close() };
+}
+
+/** The namespace of a released part */
+function released(stateui, core, kind, name, body) {
+    const hash = core.partHash(kind, core.partContent(body));
+    const header = { id: stateui.starterId(`${kind}/${name}`), kind, createdAt: BUILT_AT };
+    return { path: `${stateui.PART_KEYS[kind]}/${name}`, state: stateui.partState(header, { ...body, [core.VERSION_KEY]: { version: FIRST_VERSION, hash } }) };
+}
+
+/** The record of an image: what it is about and where it is from, then its raster state */
+export async function imageRecord(image, compressor, core) {
+    const pixels = generatePixels(image.make, image.width, image.height);
+    const raster = await core.encodeImage(pixels, image.width, image.height, compressor, { lossy: image.lossy === true });
+    return {
+        title: image.title,
+        alt: image.alt,
+        tags: image.tags,
+        purposes: image.purposes,
+        focal: image.focal ?? { x: 0.5, y: 0.5 },
+        colors: dominantColors(pixels),
+        source: image.source,
+        licence: image.licence,
+        credit: image.credit,
+        ...raster
+    };
+}
+
+/** The images org as seed namespaces: the model, one dataset per image and one bundle per pack that has images */
+export async function imageSeed({ sample = false, manifest } = {}) {
+    const core = await import('@punyts/stateui-app/core');
+    const stateui = await import('@punyts/statenet/stateui');
+    const read = manifest ?? (await readManifest());
+    const images = read.images.filter((image) => !sample || image.sample === true);
+    const needsChromium = images.some((image) => image.lossy === true);
+    const chromium = needsChromium ? await chromiumCodec() : undefined;
+    try {
+        const compressor = nodeCompressor(chromium?.codec);
+        const seed = [released(stateui, core, 'models', IMAGE_MODEL_NAME, IMAGE_MODEL)];
+        for (const image of images) {
+            const record = await imageRecord(image, compressor, core);
+            seed.push(released(stateui, core, 'data', imagePartName(image, read), { model: IMAGE_MODEL_NAME, records: { [IMAGE_RECORD]: record } }));
+        }
+        for (const [pack, about] of Object.entries(read.packs)) {
+            const members = images.filter((image) => image.pack === pack).map((image) => imagePartName(image, read));
+            if (members.length === 0) continue;
+            const credits = [...new Set(images.filter((image) => image.pack === pack).map((image) => image.credit))];
+            const body = { title: about.title, summary: about.summary, sources: credits.map((credit) => `${credit} (CC0-1.0)`), parts: { models: [IMAGE_MODEL_NAME], data: members } };
+            seed.push(released(stateui, core, 'bundles', packPartName(pack), body));
+        }
+        return seed;
+    } finally {
+        await chromium?.close();
+    }
+}
+
+/** The largest namespace's size in bytes, which must stay under a part's limit */
+function largest(seed, seedFileText) {
+    return seed.reduce((most, namespace) => Math.max(most, Buffer.byteLength(seedFileText(namespace.state))), 0);
+}
+
+/** Builds the seed and writes it; with `--check`, compares the sample with the committed one instead */
+async function main(args) {
+    const { SEED_OWNERS, builtSeedDirOf, readSeed, seedDirOf, seedFileText, writeSeed } = await import('@punyts/statenet');
+    const check = args.includes('--check');
+    const sample = check || args.includes('--sample');
+    const dir = sample ? seedDirOf(SEED_OWNERS.images) : builtSeedDirOf(SEED_OWNERS.images);
+    const started = Date.now();
+    const seed = await imageSeed({ sample });
+    const size = largest(seed, seedFileText);
+    if (size > 1024 * 1024) throw new Error(`A part of the image seed is ${size} bytes, over a part's 1 MiB`);
+    if (!check) {
+        await writeSeed(dir, seed);
+        console.log(`Wrote the image seed to ${dir}: ${seed.length} parts, the largest ${Math.round(size / 1024)} KiB, in ${Math.round((Date.now() - started) / 1000)} s`);
+        return;
+    }
+    const committed = new Map((await readSeed(dir)).map((namespace) => [namespace.path, seedFileText(namespace.state)]));
+    const built = new Map(seed.map((namespace) => [namespace.path, seedFileText(namespace.state)]));
+    const differ = [...new Set([...committed.keys(), ...built.keys()])].filter((path) => committed.get(path) !== built.get(path));
+    if (differ.length === 0) {
+        console.log(`The image seed sample is current: ${seed.length} parts`);
+        return;
+    }
+    console.error(`The image seed sample is not current (npm run images:sample). Differs: ${differ.slice(0, 20).join(', ')}`);
+    process.exitCode = 1;
+}
+
+if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    await main(process.argv.slice(2));
+}
