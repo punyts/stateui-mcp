@@ -3,7 +3,7 @@ import { partHash } from '@punyts/stateui-app/core';
 import type { JsonObject as LibraryJsonObject } from '@punyts/stateui-app/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { LOCAL_OWNER_ID } from '@punyts/statenet/stateui';
-import { LIBRARY_OWNER_ID, THEMES_OWNER_ID } from '@punyts/statenet/stateui';
+import { LIBRARY_OWNER_ID, SHAPES_OWNER_ID, THEMES_OWNER_ID } from '@punyts/statenet/stateui';
 import { readSeed, SEED_OWNERS, seedDirOf } from '@punyts/statenet';
 import { PART_KEYS, partState, starterId } from '@punyts/statenet/stateui';
 import type { PartKind } from '@punyts/statenet/stateui';
@@ -226,5 +226,36 @@ describe('the theme org', () => {
         expect(created).toMatchObject({ theme: 'mixed', revision: 1 });
         expect((mixed['value'] as { facets: Record<string, unknown> }).facets).toEqual({ palette: 'universal.palette.nord', shape: 'universal.shape.pill', spacing: 'universal.spacing.compact' });
         expect(palette['link']).toBeDefined();
+    });
+});
+
+describe('the shapes org', () => {
+    it('should link a shape by its address and draw it twice in an app, stretched and relabelled', async () => {
+        // Arrange
+        const install = harness.services.installSeedOwner;
+        if (install === undefined) throw new Error('The services install no seed owners');
+        await install(SHAPES_OWNER_ID, async () => readSeed(seedDirOf(SEED_OWNERS.shapes)));
+
+        // Act
+        const linked = await ok('ui_version', { take: 'link', from: 'shapes.component.universal.flowchart.decision@^1.0.0' });
+        const shape = await get('components', 'universal.flowchart.decision');
+        await ok('ui_app_create', {
+            name: 'flow',
+            home: {
+                component: 'drawing',
+                viewBox: { x: -200, y: -100, width: 400, height: 200 },
+                children: {
+                    paid: { component: 'universal.flowchart.decision', x: -100, children: { label: { _text: 'Paid?' } } },
+                    wide: { component: 'universal.flowchart.decision', x: 100, children: { body: { scale: [1.4, 1] } } }
+                }
+            }
+        });
+        const validation = await ok('ui_validate', { app: 'flow' });
+
+        // Assert
+        expect(linked['parts']).toEqual([expect.objectContaining({ kind: 'components', name: 'universal.flowchart.decision', take: 'link', version: '1.0.0' })]);
+        expect(shape['link']).toEqual({ name: 'universal.flowchart.decision', range: '^1.0.0', version: '1.0.0' });
+        expect((shape['value'] as { anchors: Record<string, unknown> }).anchors).toEqual({ n: [0, -40], e: [60, 0], s: [0, 40], w: [-60, 0] });
+        expect(validation['valid']).toBe(true);
     });
 });

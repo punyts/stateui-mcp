@@ -87,6 +87,35 @@ describe('ui_composed_write', () => {
         expect(afterRemoved['value']).toEqual({ tree: { ...PRICE_FIELD, _label: 'Cost' }, exposes: EXPOSES, summary: SEARCH.summary, category: SEARCH.category });
     });
 
+    it("should store a shape's anchors beside its tree, keep them when an update leaves them out and remove them given as {}", async () => {
+        // Arrange
+        const shape = { component: 'drawGroup', children: { outline: { component: 'rect', x: -60, y: -30, width: 120, height: 60 } } };
+        const anchors = { n: [0, -30], e: [60, 0], s: [0, 30], w: [-60, 0] };
+
+        // Act
+        const created = await call(harness.client, 'ui_composed_write', { name: 'box', tree: shape, anchors });
+        const afterCreate = await stored('box');
+        await call(harness.client, 'ui_composed_write', { name: 'box', expectedRevision: 1, tree: { ...shape, x: 10 } });
+        const afterKept = await stored('box');
+        await call(harness.client, 'ui_composed_write', { name: 'box', expectedRevision: 2, anchors: {} });
+        const afterRemoved = await stored('box');
+
+        // Assert
+        expect(created.isError).toBe(false);
+        expect(afterCreate['value']).toEqual({ tree: shape, exposes: [], anchors });
+        expect((afterKept['value'] as Record<string, unknown>)['anchors']).toEqual(anchors);
+        expect(afterRemoved['value']).not.toHaveProperty('anchors');
+    });
+
+    it('should refuse anchors that are not named pairs of finite numbers, writing nothing', async () => {
+        // Act
+        const results = await Promise.all([{ n: [0] }, { n: [0, 'a'] }, { 'bad name': [0, 0] }, [[0, 0]]].map((anchors) => call(harness.client, 'ui_composed_write', { name: 'box', tree: PRICE_FIELD, anchors })));
+
+        // Assert
+        for (const result of results) expect(result.body).toMatchObject({ error: 'invalid-argument', argument: 'anchors' });
+        expect((await call(harness.client, 'ui_get', { kind: 'components', name: 'box' })).isError).toBe(true);
+    });
+
     it('should refuse each search field that breaks its rule, naming the field, and write nothing', async () => {
         // Act
         const cases = [

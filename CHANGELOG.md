@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **The shapes org's build.** `npm run shapes:build` writes `statenet/seed/6` through the tools from
+  `scripts/shapes/`: a drawing kit and 19 notation files of 405 shapes, each a `drawGroup` with a scaled `body` and a
+  `label`, in theme tokens only. It releases changed shapes, validates a sheet app per notation and, with
+  `--sheets <dir>`, saves light and dark screenshots of each; `shapes:check` fails when the seed is stale. Covered by
+  `test/shapes.test.ts` and `test/libraryTake.test.ts`.
 - **Library tables stack into cards on a phone.** Every table in the library's patterns and previews
   (`scripts/library/*.mjs`, `industry/shared.mjs`'s `miniTable`) sets `stackBelow` `sm`, so below 480 px of layout
   its rows are cards of label and value lines. The library seed (`statenet/seed/4`) is rebuilt: 476 parts take a
