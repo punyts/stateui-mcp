@@ -16,6 +16,7 @@ describe('parseOptions', () => {
             toolLog: undefined,
             showcase: true,
             mcpPort: 4205,
+            mcpHost: '127.0.0.1',
             help: false
         });
     });
