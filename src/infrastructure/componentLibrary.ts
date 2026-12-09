@@ -5,7 +5,7 @@ import type { CatalogFile, IconsFile, JsonObject, StateUiLibrary } from '@punyts
 
 /**
  * The files are read through `createRequire`, so Node resolves the package exports
- * `@punyts/stateui-components/catalog.json` and `/icons.json` itself, with or without a bundler alias
+ * `@punyts/stateui-components/catalog.json` itself, with or without a bundler alias
  */
 const requireJson = createRequire(import.meta.url);
 
@@ -22,7 +22,7 @@ export function loadCatalogFile(): CatalogFile {
     return loadStateUiLibrary().catalog;
 }
 
-/** `icons.json` of the component library, read once per process */
+/** The icons org's icons and packs, read from its seed (`statenet/seed/7`) once per process */
 export function loadIconsFile(): IconsFile {
     return loadStateUiLibrary().icons;
 }

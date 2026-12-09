@@ -27,6 +27,7 @@
   zlib), and writes one dataset of `universal.media.image` per image and one free pack per subject (`terms: { licence: "free", credit }`) to statenet's
   `seed/built/8`; `images:sample` writes the committed sample to `seed/8` and `images:check` checks it. An image with
   a `url` is refused until photo sourcing is decided. Tests: `test/images.test.ts`.
+- **The icons org's build.** `npm run icons:build` writes `statenet/seed/7` through the tools from the pinned `@tabler/icons` (`scripts/buildIconSeed.mjs`, `scripts/icons/tabler.mjs`, `scripts/icons/convert.ts`): every icon but `brand-*` as an icon part, the semantic names `close`, `delete`, `warning`, `error`, `success` and `info` drawn like their target, a `core` pack of the icons the components draw and a pack per Tabler category, each with `terms: { licence: "free", credit }`. `icons:check` fails when the seed is stale. `test/library.test.ts` installs every seed owner but the icons org, whose 4,800 parts double the install. Tests: `test/icons.test.ts`, `test/iconConvert.test.ts` (moved from stateui-components), `test/iconTools.test.ts`.
 - **The shapes org's build.** `npm run shapes:build` writes `statenet/seed/6` through the tools from
   `scripts/shapes/`: a drawing kit and 19 notation files of 405 shapes, each a `drawGroup` with a scaled `body` and a
   `label`, in theme tokens only. It releases changed shapes, validates a sheet app per notation and, with

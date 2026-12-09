@@ -31,6 +31,8 @@
         "themes:check": "node scripts/buildThemeSeed.mjs --check",
         "shapes:build": "node scripts/buildShapeSeed.mjs",
         "shapes:check": "node scripts/buildShapeSeed.mjs --check",
+        "icons:build": "node scripts/buildIconSeed.mjs",
+        "icons:check": "node scripts/buildIconSeed.mjs --check",
         "images:build": "node scripts/buildImageSeed.mjs",
         "images:sample": "node scripts/buildImageSeed.mjs --sample",
         "images:check": "node scripts/buildImageSeed.mjs --check",
@@ -65,6 +67,7 @@
         "@punyts/stateui-3d": "^0.1.0"
     },
     "devDependencies": {
+        "@tabler/icons": "3.50.0",
         "@types/node": "^26.1.1",
         "@types/ws": "^8.18.1",
         "typescript": "^5.9.3",

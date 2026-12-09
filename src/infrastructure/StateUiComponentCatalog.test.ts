@@ -4,7 +4,7 @@ import { createStateUiAdapters, DEFAULT_ICON_LIMIT, hasSearchKeys, MAX_ICON_LIMI
 import { InvalidSearchArgumentError } from '@punyts/statenet/stateui';
 import { loadCatalogFile, loadIconsFile, loadStateUiLibrary } from './componentLibrary.js';
 
-const catalog = new StateUiComponentCatalog(loadCatalogFile(), loadIconsFile(), loadStateUiLibrary().iconNames);
+const catalog = new StateUiComponentCatalog(loadCatalogFile(), loadIconsFile());
 
 describe('StateUiComponentCatalog', () => {
     describe('list', () => {
@@ -55,10 +55,17 @@ describe('StateUiComponentCatalog', () => {
             expect(result.total).toBeGreaterThan(3);
         });
 
-        it('should find an icon through an alias', () => {
+        it('should rank a semantic core icon first for its own name', () => {
             const result = catalog.searchIcons({ query: 'delete' });
 
-            expect(result.matches.map((match) => match.name)).toContain('trash');
+            expect(result.matches[0]?.name).toBe('delete');
+        });
+
+        it('should filter by pack', () => {
+            const core = catalog.searchIcons({ pack: 'core', limit: MAX_ICON_LIMIT });
+
+            expect(core.total).toBe(catalog.iconPacks()['core']);
+            expect(core.matches.map((match) => match.name)).toContain('close');
         });
 
         it('should require every word of the query', () => {
@@ -108,7 +115,7 @@ describe('StateUiComponentCatalog', () => {
     });
 
     describe('iconPaths', () => {
-        it('should return path data by name, resolve aliases and leave unknown names out', () => {
+        it('should return path data by name and leave unknown names out', () => {
             const paths = catalog.iconPaths(['trash', 'delete', 'not-an-icon']);
 
             expect(Object.keys(paths)).toEqual(['trash', 'delete']);
@@ -328,7 +335,7 @@ describe('StateUiComponentCatalog shape components', () => {
         tokens: [{ path: 'bar.fill', group: 'bar', type: 'color', default: '{color.accent.base}' }]
     };
     const file = loadCatalogFile();
-    const withShape = new StateUiComponentCatalog({ ...file, components: [...file.components, SHAPE_ENTRY] }, loadIconsFile(), loadStateUiLibrary().iconNames);
+    const withShape = new StateUiComponentCatalog({ ...file, components: [...file.components, SHAPE_ENTRY] }, loadIconsFile());
 
     it('should give a shape entry with tier shape, its shape, events and tokens and no slots or commands', () => {
         const entry = withShape.get('chartBar');

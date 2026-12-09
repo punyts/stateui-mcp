@@ -105,7 +105,7 @@ describe('ui_list', () => {
 
         // Assert
         expect(badKind.body).toMatchObject({ error: 'invalid-argument', argument: 'kind' });
-        expect(badKind.body['message']).toBe('kind must be one of: apps, themes, logic, models, references, lenses, data, components, patterns, bundles, screens');
+        expect(badKind.body['message']).toBe('kind must be one of: apps, themes, logic, models, references, lenses, data, components, patterns, icons, bundles, screens');
         expect(noApp.body).toMatchObject({ error: 'invalid-argument', argument: 'app' });
         expect(missing.body).toMatchObject({ error: 'not-found' });
     });

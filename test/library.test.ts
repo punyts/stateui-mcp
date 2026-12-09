@@ -9,7 +9,7 @@ import type { JsonObject as LibraryJsonObject, LensPart, ModelPart, ReferencePar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LIBRARY_SEED_DIR, recordedDigest, seedFolderDigest, sourcesDigest } from '../scripts/library/digest.mjs';
 import { createServices } from '../src/config/createServices.js';
-import { installSeedOwners, LIBRARY_OWNER_ID } from '@punyts/statenet/stateui';
+import { ICONS_OWNER_ID, installSeedOwners, LIBRARY_OWNER_ID, SEED_OWNER_IDS } from '@punyts/statenet/stateui';
 import type { UseCaseReport } from '@punyts/statenet/stateui';
 import { seedReleaseProblem, starterId } from '@punyts/statenet/stateui';
 import { createAgentTools } from '@punyts/statenet/stateui';
@@ -21,8 +21,14 @@ async function storedNamespace(dataDir: string, address: string): Promise<{ revi
     return JSON.parse(await readFile(join(dataDir, 'state', address.split('/').join('.'), 'namespace.json'), 'utf8')) as { revision: number; state: Record<string, unknown> };
 }
 
+/**
+ * The seed owners the server installs, but the icons org: its 4,800 icons take as long to install as all the others,
+ * and `icons.test.ts` and `npm run icons:check` cover its seed
+ */
+const OWNERS_BUT_ICONS = SEED_OWNER_IDS.filter(([ownerId]) => ownerId !== ICONS_OWNER_ID).map(([ownerId, owner]) => [ownerId, seedDirOf(owner)] as const);
+
 /** Installs the seed owners into a data directory, as the server does when it starts */
-async function installOwners(dataDir: string, report: UseCaseReport = silentReport, owners?: ReadonlyArray<readonly [string, string]>): Promise<boolean> {
+async function installOwners(dataDir: string, report: UseCaseReport = silentReport, owners: ReadonlyArray<readonly [string, string]> = OWNERS_BUT_ICONS): Promise<boolean> {
     const services = createServices({ dataDir, report: silentReport, origin: () => 'http://127.0.0.1' });
     try {
         return await installSeedOwners(services, report, owners);
