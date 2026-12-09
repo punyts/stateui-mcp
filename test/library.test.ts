@@ -156,6 +156,9 @@ describe('the library lenses', () => {
     });
 });
 
+/** An install writes the whole library: about 40 s for two alone, and far longer while the whole suite runs */
+const INSTALL_TIMEOUT = 180_000;
+
 describe('installSeedOwners', () => {
     let data: TempData;
 
@@ -180,7 +183,7 @@ describe('installSeedOwners', () => {
         expect(stored.revision).toBe(1);
         expect(stored.state['@version']).toEqual({ version: '1.0.0', hash: expect.any(String), revision: 1 });
         expect(own).toEqual([]);
-    }, 60_000);
+    }, INSTALL_TIMEOUT);
 
     it('should plan an installed part as unchanged at 1.0.0, so the release names the installed body', async () => {
         // Arrange
@@ -196,7 +199,7 @@ describe('installSeedOwners', () => {
         // Assert
         expect(plan.isError).toBeFalsy();
         expect(plan.body).toMatchObject({ version: '1.0.0', unchanged: true, revision: 1 });
-    }, 60_000);
+    }, INSTALL_TIMEOUT);
 
     it('should leave a seed owner that holds its seed as it is', async () => {
         // Arrange
@@ -208,7 +211,7 @@ describe('installSeedOwners', () => {
         // Assert
         expect(again).toBe(false);
         expect((await storedNamespace(data.dir, `${LIBRARY_OWNER_ID}/model/universal.role.role`)).revision).toBe(1);
-    }, 60_000);
+    }, INSTALL_TIMEOUT);
 
     it('should replace the parts of a seed owner whose seed changed, each release at the revision it lands at', async () => {
         // Arrange
@@ -236,7 +239,7 @@ describe('installSeedOwners', () => {
         expect(changed.state['summary']).toBe('The direction a collection is sorted in, up or down');
         expect(changed.state['@version']).toEqual({ version: '1.0.1', hash, revision: 2 });
         expect(kept.revision).toBe(1);
-    }, 60_000);
+    }, INSTALL_TIMEOUT);
 
     it("should refuse a seeded release whose hash is not its content's, report it and install nothing", async () => {
         // Arrange

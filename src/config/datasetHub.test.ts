@@ -446,11 +446,12 @@ describe('DatasetHub', () => {
 
             // Act
             view(a).change('$.data.request', true);
-            await new Promise((resolve) => setTimeout(resolve, 10));
+            // waits for the state each step checks, not a fixed time: a full test run is slow
+            await vi.waitFor(() => expect(a.get('$.data.products.p9')).toBeDefined());
             const before = { record: a.get('$.data.products.p9'), status: a.get('$.data.status'), stored: ((await stored()).records as Record<string, unknown>)['p9'] };
             release();
             await hub.settled();
-            await new Promise((resolve) => setTimeout(resolve, 0));
+            await vi.waitFor(() => expect(a.get('$.data.status')).toBe('Saved'));
 
             // Assert
             expect(before).toEqual({ record: { name: 'Desk', price: 5, gross: 10 }, status: undefined, stored: undefined });
