@@ -153,10 +153,10 @@ describe('ui_version take of a bundle', () => {
         parts: { models: ['common.party.person'], references: ['common.party.state'], data: ['common.party.people'] }
     };
 
-    async function installBundle(): Promise<void> {
+    async function installBundle(terms?: Record<string, unknown>): Promise<void> {
         const install = harness.services.installSeedOwner;
         if (install === undefined) throw new Error('The services install no seed owners');
-        const seed = [...librarySeed(), released('data', 'common.party.people', PEOPLE, '1.0.0'), released('bundles', 'common.party.bundle', BUNDLE, '1.0.0')];
+        const seed = [...librarySeed(), released('data', 'common.party.people', PEOPLE, '1.0.0'), released('bundles', 'common.party.bundle', terms === undefined ? BUNDLE : { ...BUNDLE, terms }, '1.0.0')];
         await install(LIBRARY_OWNER_ID, async () => seed.sort((a, b) => (a.path < b.path ? -1 : 1)));
     }
 
@@ -180,6 +180,34 @@ describe('ui_version take of a bundle', () => {
         ]);
         expect(person['link']).toEqual({ name: 'common.party.person', range: '^1.0.0', version: '1.0.0' });
         expect([people['link'], (people['value'] as Record<string, unknown>)['records']]).toEqual([undefined, PEOPLE.records]);
+    });
+
+    it("should show a free pack's terms in search and its credit on the take", async () => {
+        // Arrange
+        await installBundle({ licence: 'free', credit: 'Parties, CC0' });
+
+        // Act
+        const hits = (await ok('ui_parts_search', { need: 'parties', library: true, kinds: ['bundles'] }))['hits'] as Array<Record<string, unknown>>;
+        const taken = await ok('ui_version', { take: 'copy', from: 'library.bundle.common.party.bundle' });
+
+        // Assert
+        expect(hits[0]?.['terms']).toEqual({ licence: 'free', credit: 'Parties, CC0' });
+        expect(taken['credit']).toBe('Parties, CC0');
+    });
+
+    it('should refuse to take a pack for sale or lease (SUI-BUNDLE-TERMS), writing nothing', async () => {
+        // Arrange
+        await installBundle({ licence: 'lease', credit: 'Ours', price: { amount: 500, currency: 'USD', period: 'month' } });
+
+        // Act
+        const result = await call(harness.client, 'ui_version', { take: 'link', from: 'library.bundle.common.party.bundle' });
+        const listed = await ok('ui_list', { kind: 'models' });
+
+        // Assert
+        expect(result.isError).toBe(true);
+        expect(result.body).toMatchObject({ error: 'pack-terms' });
+        expect(((result.body['errors'] as Array<Record<string, unknown>>)[0] as Record<string, unknown>)['code']).toBe('SUI-BUNDLE-TERMS');
+        expect(JSON.stringify(listed)).not.toContain('common.party.person');
     });
 });
 
