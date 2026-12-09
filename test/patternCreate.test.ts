@@ -1,13 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { CreateScreen, createStateUiAdapters } from '@punyts/statenet/stateui';
-import type { PartKind, PatternCatalog, PatternEntry, UiPartBodies } from '@punyts/statenet/stateui';
+import { CreateScreen, createStateUiAdapters, StateUiPatternCatalog } from '@punyts/statenet/stateui';
+import type { PartKind, PatternEntry, UiPartBodies } from '@punyts/statenet/stateui';
 import { createStatenetParts } from '@punyts/statenet/stateui';
 import { call, inMemoryHarness, silentReport, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
-import { loadCatalogFile, loadStateUiLibrary } from '../src/infrastructure/componentLibrary.js';
-
-const CATALOG_PATTERNS = loadCatalogFile().patterns as readonly PatternEntry[];
-const SCREENS = CATALOG_PATTERNS.filter((pattern) => pattern.kind === 'screen');
+import { loadStateUiLibrary } from '../src/infrastructure/componentLibrary.js';
+import { installLibraryScreens, SCREENS } from './libraryScreens.js';
 
 /** A model loose enough for the records every pattern's fixture datasets hold */
 const ITEM = { fields: { title: { type: 'string' }, price: { type: 'number' }, description: { type: 'string' }, image: { type: 'string' } } } as unknown as UiPartBodies['models'];
@@ -79,6 +77,7 @@ async function screenRoot(app: string, screen: string): Promise<unknown> {
 beforeEach(async () => {
     data = await tempData();
     harness = await inMemoryHarness(data.dir);
+    await installLibraryScreens(harness);
 });
 
 afterEach(async () => {
@@ -86,7 +85,7 @@ afterEach(async () => {
     await data.cleanup();
 });
 
-describe('creating from every pattern of the built catalog', () => {
+describe('creating from every screen pattern of the library', () => {
     it('should have screen patterns to create from', () => {
         // Assert
         expect(SCREENS.length).toBeGreaterThan(0);
@@ -151,7 +150,7 @@ describe('pattern params and errors', () => {
             app: 'shop',
             name: 'plants',
             expectedRevision: 1,
-            pattern: 'product-grid',
+            pattern: 'universal.screen.productGrid',
             patternParams: { title: 'Our plants' }
         });
 
@@ -166,7 +165,7 @@ describe('pattern params and errors', () => {
             app: 'shop',
             name: 'plants',
             expectedRevision: 1,
-            pattern: 'product-grid',
+            pattern: 'universal.screen.productGrid',
             patternParams: { title: 7, colour: 'green' }
         });
 
@@ -179,21 +178,21 @@ describe('pattern params and errors', () => {
 
     it('should refuse a misspelt pattern with the nearest names', async () => {
         // Act
-        const result = await call(harness.client, 'ui_screen_create', { app: 'shop', name: 'plants', expectedRevision: 1, pattern: 'product-gird' });
+        const result = await call(harness.client, 'ui_screen_create', { app: 'shop', name: 'plants', expectedRevision: 1, pattern: 'universal.screen.productGird' });
 
         // Assert
         expect(result.body).toMatchObject({ error: 'invalid-argument', argument: 'pattern' });
-        expect(result.body['nearest']).toContain('product-grid');
+        expect(result.body['nearest']).toContain('universal.screen.productGrid');
     });
 
     it('should refuse a misspelt home pattern with the nearest names and create nothing', async () => {
         // Act
-        const result = await call(harness.client, 'ui_app_create', { name: 'store', home: { pattern: 'product-gird' } });
+        const result = await call(harness.client, 'ui_app_create', { name: 'store', home: { pattern: 'universal.screen.productGird' } });
         const listed = await call(harness.client, 'ui_list', { kind: 'apps' });
 
         // Assert
         expect(result.body).toMatchObject({ error: 'invalid-argument', argument: 'home' });
-        expect(result.body['nearest']).toContain('product-grid');
+        expect(result.body['nearest']).toContain('universal.screen.productGrid');
         expect(JSON.stringify(listed.body)).not.toContain('"store"');
     });
 
@@ -203,7 +202,7 @@ describe('pattern params and errors', () => {
             app: 'shop',
             name: 'plants',
             expectedRevision: 1,
-            pattern: 'product-grid',
+            pattern: 'universal.screen.productGrid',
             patternParams: { products: '$.data.plants' }
         });
 
@@ -223,12 +222,7 @@ describe('a copied pattern is ordinary nodes', () => {
         const parts = made.parts;
         const { validator } = createStateUiAdapters(loadStateUiLibrary());
         let tree: object = { component: 'panel', _title: 'First' };
-        const patterns: PatternCatalog = {
-            get: (name) => (name === 'note' ? ({ name, kind: 'screen', summary: 'A note', purposes: ['note'], tree, slots: {}, params: {} } as unknown as PatternEntry) : undefined),
-            names: () => ['note'],
-            search: () => ({ results: [], weak: true }),
-            withOwner: () => patterns
-        };
+        const patterns = { catalog: async () => new StateUiPatternCatalog([{ name: 'note', kind: 'screen', summary: 'A note', purposes: ['note'], tree, slots: {}, params: {} } as unknown as PatternEntry]) };
         await parts.create({ kind: 'apps', name: 'notes', body: { start: 'home', app: { component: 'app' }, screens: { home: { root: { component: 'panel' } } } } as unknown as UiPartBodies['apps'] });
         const createScreen = new CreateScreen(parts, validator, patterns, silentReport);
 

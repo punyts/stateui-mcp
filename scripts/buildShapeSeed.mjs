@@ -3,7 +3,7 @@
 // content changed is written over it and released again (`ui_version` publish picks the patch, minor or major version),
 // a new shape gets its first release, and a shape the notations dropped is deleted. Each notation's shapes are then
 // drawn on a sheet app that `ui_validate` checks; the sheets are deleted before the owner is exported with `seedOf`, each
-// part with its starter id and the showcase's fixed time, so the same notations always give the same seed.
+// part with its starter id (each notation's pack, a bundle of its shapes, is written and released beside them) and the showcase's fixed time, so the same notations always give the same seed.
 // `npm run shapes:build` (after `npm run build`) writes it; `npm run shapes:check` builds it and fails when the committed
 // seed differs byte for byte; `--sheets <dir>` also saves a screenshot of each notation's sheet there, for review.
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -33,11 +33,24 @@ function bodyOf(part) {
 }
 
 /** Whether a part's content is the content its release names */
-function releasedAsIs(core, body, released) {
+function releasedAsIs(core, body, released, kind = 'components') {
     const stamp = released[core.VERSION_KEY];
     if (typeof stamp !== 'object' || stamp === null) return false;
     const base = typeof stamp.base === 'string' ? stamp.base : undefined;
-    return core.partHash('components', core.partContent(body), base) === stamp.hash;
+    return core.partHash(kind, core.partContent(body), base) === stamp.hash;
+}
+
+/**
+ * The notations' packs (docs/design/packs.md): one free bundle per notation, `universal.<notation>.bundle`, of its
+ * shapes. The shapes are drawn here in the style of the standards they follow, so no source asks for a credit
+ */
+export function shapeBundles() {
+    return NOTATIONS.map((notation) => {
+        const names = notation.parts.map((part) => part.name);
+        const scope = names[0].split('.').slice(0, 2).join('.');
+        const summary = `${notation.title} shapes: ${notation.purposes.join(', ')}`;
+        return { kind: 'bundles', name: `${scope}.bundle`, body: { title: notation.title, summary, sources: [], parts: { components: names }, terms: { licence: 'free' } } };
+    });
 }
 
 /** The size of a shape's outline, from its anchors: the widest pair across and down */
@@ -113,12 +126,24 @@ export async function shapeSeed({ sheets } = {}) {
                 await call('ui_composed_write', { name: part.name, ...bodyOf(part), ...(was !== undefined && { expectedRevision: was.revision }) });
                 changed.push(part);
             }
-            const kept = new Set(parts.map((part) => part.name));
+            const bundles = shapeBundles();
+            const changedBundles = [];
+            for (const bundle of bundles) {
+                const was = await services.parts.findByName('bundles', bundle.name);
+                if (was !== undefined && releasedAsIs(core, bundle.body, was.body, 'bundles')) continue;
+                const outcome = was === undefined
+                    ? await services.parts.create({ kind: 'bundles', name: bundle.name, body: bundle.body })
+                    : await services.parts.write('bundles', bundle.name, { ...bundle.body, [core.VERSION_KEY]: was.body[core.VERSION_KEY] }, was.revision);
+                if (outcome.kind !== 'created' && outcome.kind !== 'written') throw new Error(`${bundle.name} not written: ${outcome.kind}`);
+                changedBundles.push(bundle);
+            }
+            const kept = new Set([...parts, ...bundles].map((part) => part.name));
             for (const namespace of committed) {
-                const name = namespace.path.split('/')[1];
+                const [key, name] = namespace.path.split('/');
                 if (kept.has(name)) continue;
-                const part = await services.parts.findByName('components', name);
-                const outcome = await services.parts.delete('components', name, part.revision);
+                const kind = key === 'bundle' ? 'bundles' : 'components';
+                const part = await services.parts.findByName(kind, name);
+                const outcome = await services.parts.delete(kind, name, part.revision);
                 if (outcome.kind !== 'deleted') throw new Error(`${name} not deleted: ${outcome.kind}`);
             }
             if (sheets !== undefined) await mkdir(sheets, { recursive: true });
@@ -145,13 +170,17 @@ export async function shapeSeed({ sheets } = {}) {
                 const release = await call('ui_version', { kind: 'components', name: part.name, publish: true });
                 released.push({ name: part.name, version: release.version });
             }
+            for (const bundle of changedBundles) {
+                const release = await call('ui_version', { kind: 'bundles', name: bundle.name, publish: true });
+                released.push({ name: bundle.name, version: release.version });
+            }
         } finally {
             await services.browser.close();
             await close();
             await services.authorities.close();
         }
         const exported = await seedOf(fileSeedSource(join(root, 'shapes', 'state')), LOCAL_OWNER_ID);
-        const strays = exported.filter(({ path }) => !path.startsWith('component/')).map(({ path }) => path);
+        const strays = exported.filter(({ path }) => !path.startsWith('component/') && !path.startsWith('bundle/')).map(({ path }) => path);
         if (strays.length > 0) throw new Error(`The shape seed holds more than shapes: ${strays.join(', ')}`);
         const seed = exported.map(({ path, state }) => {
             const part = state['@part'];

@@ -105,17 +105,6 @@
                 }
             }
         },
-        "confirmDialog": {
-            "children": {
-                "open": { "component": "button", "tone": "danger", "variant": "soft", "icon": "trash", "_title": "Delete project", "on": { "press": { "command": "open", "target": "$card.children.confirm" } } },
-                "confirm": {
-                    "component": "confirmDialog",
-                    "_title": "Delete the project?",
-                    "body": { "_text": "Moonshot and its 14 tasks will be deleted. This cannot be undone." },
-                    "footer": { "children": { "confirm": { "_title": "Delete project", "on": { "press": [{ "command": "close", "target": "#confirmDialog" }, { "command": "show", "target": "$.app.toasts", "value": "deleted" }] } } } }
-                }
-            }
-        },
         "commandPalette": {
             "children": {
                 "open": { "component": "button", "icon": "command", "_title": "Open the command palette", "on": { "press": { "command": "open", "target": "$card.children.palette" } } },

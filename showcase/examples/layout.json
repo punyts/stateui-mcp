@@ -162,24 +162,6 @@
                     "body": { "component": "text", "element": "p", "_text": "On a desktop with an adhoc layout this window is dragged by its title bar and resized by its edge. Here it holds its content as a framed panel." }
                 }
             }
-        },
-        "dashboardGrid": {
-            "wide": true,
-            "example": {
-                "component": "dashboardGrid",
-                "children": {
-                    "revenue": { "_title": "Revenue", "children": { "stat": { "_label": "November", "format": "currency", "currency": "EUR", "fractionDigits": 0, "value": 31200, "delta": 3300, "trend": "up", "tone": "success" } } },
-                    "orders": { "_title": "Orders", "children": { "stat": { "_label": "November", "value": 1284, "delta": 64, "trend": "up", "tone": "success" } } },
-                    "customers": { "_title": "Customers", "children": { "stat": { "_label": "Active", "value": 412, "delta": -6, "trend": "down", "tone": "danger" } } }
-                }
-            }
-        },
-        "settingsPanel": {
-            "wide": true,
-            "example": {
-                "component": "settingsPanel",
-                "_title": "Account settings"
-            }
         }
     }
 }

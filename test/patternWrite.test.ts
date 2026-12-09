@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { WritePattern } from '@punyts/statenet/stateui';
-import type { PatternCatalog, PatternEntry } from '@punyts/statenet/stateui';
-import { call, inMemoryHarness, silentReport, tempData } from './helpers.js';
+import { call, inMemoryHarness, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
+import { installLibraryScreens } from './libraryScreens.js';
 
 const ROOT = Object.freeze({
     component: 'panel',
@@ -22,6 +21,7 @@ async function patternNames(): Promise<string[]> {
 beforeEach(async () => {
     data = await tempData();
     harness = await inMemoryHarness(data.dir);
+    await installLibraryScreens(harness);
     const created = await call(harness.client, 'ui_app_create', { name: 'shop' });
     if (created.isError) throw new Error(JSON.stringify(created.body));
     const written = await call(harness.client, 'ui_nodes_write', { app: 'shop', screen: 'home', expectedRevision: 1, operations: [{ op: 'set', path: 'root', value: ROOT }] });
@@ -116,7 +116,7 @@ describe('ui_pattern_write', () => {
 });
 
 describe('owner patterns in search and creation', () => {
-    type Hit = { name: string; source: string; components: string[] };
+    type Hit = { name: string; from?: string; components: string[] };
     async function search(need: string): Promise<Hit[]> {
         const found = await call(harness.client, 'ui_patterns_search', { need });
         if (found.isError) throw new Error(JSON.stringify(found.body));
@@ -139,15 +139,16 @@ describe('owner patterns in search and creation', () => {
         const read = await call(harness.client, 'ui_get', { kind: 'apps', name: 'shop' });
 
         // Assert
-        expect(results[0]).toMatchObject({ name: 'opening-hours', source: 'owner' });
+        expect(results[0]).toMatchObject({ name: 'opening-hours' });
+        expect(results[0]!.from).toBeUndefined();
         expect(results[0]!.components).toEqual(['panel', 'text']);
-        expect(results.filter((hit) => hit.name !== 'opening-hours').every((hit) => hit.source === 'library')).toBe(true);
+        expect(results.filter((hit) => hit.name !== 'opening-hours').every((hit) => hit.from === `library.component.${hit.name}@1.0.0`)).toBe(true);
         expect(screen.isError, JSON.stringify(screen.body)).toBeFalsy();
         const screens = (read.body['value'] as { screens: Record<string, { root: unknown }> }).screens;
         expect(screens['hours']!.root).toEqual({ ...ROOT, _title: 'Hours' });
     });
 
-    it('should rank an owner pattern with the purposes of a library pattern beside it, each with its source', async () => {
+    it('should rank an owner pattern with the purposes of a library pattern beside it, the library one with its release', async () => {
         // Arrange
         const purposes = ['show key figures and a chart on one screen', 'overview of income and spending', 'finance dashboard with totals and a trend'];
         await call(harness.client, 'ui_pattern_write', { name: 'my-dashboard', kind: 'screen', summary: 'Our own figures screen', purposes, tree: ROOT });
@@ -156,10 +157,11 @@ describe('owner patterns in search and creation', () => {
         const results = await search('finance dashboard with totals and a trend');
 
         // Assert
-        const sources = new Map(results.map((hit) => [hit.name, hit.source]));
-        expect(sources.get('dashboard')).toBe('library');
-        expect(sources.get('my-dashboard')).toBe('owner');
-        expect(results.slice(0, 2).map((hit) => hit.name).sort()).toEqual(['dashboard', 'my-dashboard']);
+        const releases = new Map(results.map((hit) => [hit.name, hit.from]));
+        expect(releases.get('universal.screen.dashboard')).toBe('library.component.universal.screen.dashboard@1.0.0');
+        expect(releases.has('my-dashboard')).toBe(true);
+        expect(releases.get('my-dashboard')).toBeUndefined();
+        expect(results.slice(0, 2).map((hit) => hit.name).sort()).toEqual(['my-dashboard', 'universal.screen.dashboard']);
     });
 
     it('should no longer find an owner pattern deleted with ui_delete', async () => {
@@ -189,19 +191,16 @@ describe('owner patterns in search and creation', () => {
     });
 });
 
-describe('WritePattern and the library names', () => {
-    it('should refuse the name of a library pattern, naming it, and write nothing', async () => {
-        // Arrange
-        const library: Pick<PatternCatalog, 'get'> = { get: (name) => (name === 'opening-hours' ? ({ name } as unknown as PatternEntry) : undefined) };
-        const parts = harness.services.parts;
-        const writePattern = new WritePattern(parts, harness.services.useCases.writePart!, library, silentReport);
-
+describe('an own pattern of a library name', () => {
+    it('should be written and found in place of the library pattern', async () => {
         // Act
-        const result = await writePattern.execute({ name: 'opening-hours', kind: 'screen', ...SEARCH, tree: { ...ROOT } });
+        const written = await call(harness.client, 'ui_pattern_write', { name: 'universal.screen.dashboard', kind: 'screen', ...SEARCH, tree: { ...ROOT } });
+        const found = await call(harness.client, 'ui_patterns_search', { need: 'when the shop is open' });
 
         // Assert
-        expect(result).toMatchObject({ kind: 'invalid-name' });
-        expect(result.kind === 'invalid-name' && result.reason).toContain('"opening-hours" is a library pattern');
-        expect(await parts.findByName('patterns', 'opening-hours')).toBeUndefined();
+        expect(written.isError, JSON.stringify(written.body)).toBeFalsy();
+        const hits = (found.body['results'] as { name: string; from?: string }[]).filter((hit) => hit.name === 'universal.screen.dashboard');
+        expect(hits).toHaveLength(1);
+        expect(hits[0]!.from).toBeUndefined();
     });
 });

@@ -2,7 +2,8 @@
 // scripts/themes/sources.mjs. The themes are written into an owner that has the committed seed installed: a theme
 // whose content changed is written over it and released again (`ui_version` publish, so `planRelease` picks the patch,
 // minor or major version), a new theme gets its first release (1.0.0), and a theme the sources dropped is deleted. The
-// owner is exported with `seedOf`, each part with its starter id and the showcase's fixed time, so the same sources
+// themes are followed by their packs (scripts/themes/themeBundles.mjs), one per facet kind and per group of whole themes.
+// The owner is exported with `seedOf`, each part with its starter id and the showcase's fixed time, so the same sources
 // always give the same seed.
 // `npm run themes:build` (after `npm run build`) writes it when a source changes; `npm run themes:check` builds it and
 // fails when the committed seed differs byte for byte.
@@ -12,6 +13,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BUILT_AT } from './buildShowcase.mjs';
 import { caller } from './library/author.mjs';
+import { themeBundles } from './themes/themeBundles.mjs';
 import { themeParts } from './themes/themeParts.mjs';
 
 /** What a build reports: nothing, since its parts are the seed */
@@ -48,7 +50,8 @@ export async function themeSeed() {
                 const installed = await services.parts.installSeed(async () => committed);
                 if (installed.result !== 'installed') throw new Error('The committed theme seed was not installed');
             }
-            const parts = themeParts();
+            const themes = themeParts();
+            const parts = [...themes, ...themeBundles(themes)];
             const changed = [];
             for (const part of parts) {
                 const was = await services.parts.findByName(part.kind, part.name);
@@ -66,10 +69,11 @@ export async function themeSeed() {
             }
             const kept = new Set(parts.map((part) => part.name));
             for (const namespace of committed) {
-                const name = namespace.path.split('/')[1];
+                const [key, name] = namespace.path.split('/');
                 if (kept.has(name)) continue;
-                const part = await services.parts.findByName('themes', name);
-                const outcome = await services.parts.delete('themes', name, part.revision);
+                const kind = key === 'bundle' ? 'bundles' : 'themes';
+                const part = await services.parts.findByName(kind, name);
+                const outcome = await services.parts.delete(kind, name, part.revision);
                 if (outcome.kind !== 'deleted') throw new Error(`${name} not deleted: ${outcome.kind}`);
             }
             const call = caller(createAgentTools(services));

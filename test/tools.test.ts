@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ViewMessage } from '@punyts/statenet/stateui';
 import { call, createApp, inMemoryHarness, noBrowser, rootOf, tempData } from './helpers.js';
 import type { CreatedApp, InMemoryHarness, TempData } from './helpers.js';
+import { installLibraryScreens } from './libraryScreens.js';
 import { type PreviewBrowser, BrowserUnavailableError } from '@punyts/statenet/stateui';
 
 const PNG = Buffer.from('89504e470d0a1a0a', 'hex');
@@ -58,6 +59,7 @@ beforeEach(async () => {
     data = await tempData();
     browser = createBrowser();
     harness = await inMemoryHarness(data.dir, browser as unknown as PreviewBrowser);
+    await installLibraryScreens(harness);
 });
 
 afterEach(async () => {
@@ -114,7 +116,7 @@ describe('catalog tools', () => {
 
         expect(result.isError).toBe(false);
         expect(result.body['weak']).toBe(false);
-        expect(results[0]?.name).toBe('product-detail');
+        expect(results[0]?.name).toBe('universal.screen.productDetail');
         expect(results[0]?.kind).toBe('screen');
         expect(results[0]?.slots).toHaveProperty('detail');
         expect(results[0]?.params).toHaveProperty('product');

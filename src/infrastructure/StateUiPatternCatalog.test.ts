@@ -1,7 +1,8 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { InvalidSearchArgumentError, StateUiPatternCatalog } from '@punyts/statenet/stateui';
 import type { PatternEntry } from '@punyts/statenet/stateui';
-import { loadCatalogFile } from './componentLibrary.js';
 
 const TOP_NAV: PatternEntry = Object.freeze({
     name: 'top-nav',
@@ -13,39 +14,60 @@ const TOP_NAV: PatternEntry = Object.freeze({
     params: {}
 }) as PatternEntry;
 
-const real = (): StateUiPatternCatalog => new StateUiPatternCatalog(loadCatalogFile());
+/** The library's screen patterns (scripts/library/screens), as the library owner releases them */
+const SCREENS = resolve(import.meta.dirname, '..', '..', 'scripts', 'library', 'screens');
+
+/** Every component name in a tree, sorted */
+function componentsOf(value: unknown, names = new Set<string>()): Set<string> {
+    if (Array.isArray(value)) for (const item of value) componentsOf(item, names);
+    else if (value !== null && typeof value === 'object') {
+        const record = value as Record<string, unknown>;
+        if (typeof record['component'] === 'string') names.add(record['component']);
+        for (const item of Object.values(record)) componentsOf(item, names);
+    }
+    return names;
+}
+
+const LIBRARY: readonly PatternEntry[] = readdirSync(SCREENS).filter((file) => file.endsWith('.pattern.json')).sort().map((file) => {
+    const name = `universal.screen.${file.slice(0, -'.pattern.json'.length)}`;
+    const body = JSON.parse(readFileSync(join(SCREENS, file), 'utf8')) as Omit<PatternEntry, 'name'>;
+    return { ...body, kind: 'screen', name, from: `${name}@1.0.0`, components: [...componentsOf(body.tree)].sort() } as PatternEntry;
+});
+
+const real = (): StateUiPatternCatalog => new StateUiPatternCatalog(LIBRARY);
 
 describe('StateUiPatternCatalog', () => {
     describe('get', () => {
-        it('should find the library patterns of the built catalog by name', () => {
+        it('should find the library patterns by their part names', () => {
             // Arrange
             const catalog = real();
 
             // Act
-            const pattern = catalog.get('product-detail');
-            const missing = catalog.get('checkout');
+            const pattern = catalog.get('universal.screen.productDetail');
+            const missing = catalog.get('product-detail');
 
             // Assert
             expect(pattern?.kind).toBe('screen');
+            expect(pattern?.from).toBe('universal.screen.productDetail@1.0.0');
             expect(missing).toBeUndefined();
         });
 
-        it('should find a pattern of a patterns section by name', () => {
+        it('should keep the first entry of a name given twice, so an own pattern wins over a library one', () => {
             // Arrange
-            const catalog = new StateUiPatternCatalog({ patterns: [TOP_NAV] });
+            const own = { ...TOP_NAV, summary: 'Our own header' };
+            const catalog = new StateUiPatternCatalog([own, { ...TOP_NAV, from: 'top-nav@1.0.0' }]);
 
             // Act
             const found = catalog.get('top-nav');
-            const missing = catalog.get('side-nav');
 
             // Assert
-            expect(found).toBe(TOP_NAV);
-            expect(missing).toBeUndefined();
+            expect(found).toBe(own);
+            expect(catalog.names()).toEqual(['top-nav']);
         });
     });
 
     describe('search', () => {
-        it('should rank product-detail first for an online store product page', () => {
+        it('should rank productDetail first for an online store product page', () => {
             // Arrange
             const catalog = real();
 
@@ -54,13 +76,13 @@ describe('StateUiPatternCatalog', () => {
 
             // Assert
             expect(result.weak).toBe(false);
-            expect(result.results[0]?.name).toBe('product-detail');
-            expect(result.results[0]?.source).toBe('library');
+            expect(result.results[0]?.name).toBe('universal.screen.productDetail');
+            expect(result.results[0]?.from).toBe('universal.screen.productDetail@1.0.0');
             expect(result.results[0]?.slots).toHaveProperty('detail');
             expect(result.results[0]?.params['product']?.type).toBe('path');
         });
 
-        it('should rank sign-in-form first for sign in', () => {
+        it('should rank signInForm first for sign in', () => {
             // Arrange
             const catalog = real();
 
@@ -69,13 +91,13 @@ describe('StateUiPatternCatalog', () => {
 
             // Assert
             expect(result.weak).toBe(false);
-            expect(result.results[0]?.name).toBe('sign-in-form');
+            expect(result.results[0]?.name).toBe('universal.screen.signInForm');
             expect(result.results[0]?.components.length).toBeGreaterThan(0);
         });
 
         it.each([
-            ['book a room for some dates', 'booking'],
-            ['a personal finance dashboard with income and spending charts', 'dashboard']
+            ['book a room for some dates', 'universal.screen.booking'],
+            ['a personal finance dashboard with income and spending charts', 'universal.screen.dashboard']
         ])('should rank the pattern of a measured request first: %s', (need, name) => {
             // Arrange
             const catalog = real();
@@ -104,7 +126,7 @@ describe('StateUiPatternCatalog', () => {
 
         it('should keep to the screen kind and refuse the kind of the old shells', () => {
             // Arrange
-            const catalog = new StateUiPatternCatalog({ patterns: [TOP_NAV, ...loadCatalogFile().patterns] });
+            const catalog = new StateUiPatternCatalog([TOP_NAV, ...LIBRARY]);
 
             // Act
             const screens = catalog.search({ need: 'site header', kind: 'screen' });
@@ -117,7 +139,7 @@ describe('StateUiPatternCatalog', () => {
 
         it('should mark weak a best match that holds no purpose phrase', () => {
             // Arrange
-            const catalog = new StateUiPatternCatalog({ patterns: [TOP_NAV] });
+            const catalog = new StateUiPatternCatalog([TOP_NAV]);
 
             // Act
             const byPurpose = catalog.search({ need: 'header' });
@@ -129,10 +151,21 @@ describe('StateUiPatternCatalog', () => {
             expect(bySummary.weak).toBe(true);
         });
 
+        it('should find a pattern by the words of its dotted camelCase name', () => {
+            // Arrange
+            const catalog = real();
+
+            // Act
+            const result = catalog.search({ need: 'bottom tabs' });
+
+            // Assert
+            expect(result.results[0]?.name).toBe('universal.screen.bottomTabs');
+        });
+
         it('should cap the limit at 20 and raise it to at least 1', () => {
             // Arrange
             const many = Array.from({ length: 25 }, (_, index) => ({ ...TOP_NAV, name: `nav-${String(index).padStart(2, '0')}` }));
-            const catalog = new StateUiPatternCatalog({ patterns: many });
+            const catalog = new StateUiPatternCatalog(many);
 
             // Act
             const capped = catalog.search({ need: 'site header', limit: 50 });
@@ -151,55 +184,20 @@ describe('StateUiPatternCatalog', () => {
             expect(() => catalog.search({ need: 'sign in', kind: 'page' })).toThrow(InvalidSearchArgumentError);
         });
     });
-    describe('withOwner', () => {
-        const OWN_FRAME = Object.freeze({ ...TOP_NAV, summary: 'Our own header frame', purposes: ['site header', 'our frame'] });
-
-        it('should leave out an owner pattern with a library name, so get never meets two patterns of one name', () => {
-            // Arrange
-            const catalog = new StateUiPatternCatalog({ patterns: [TOP_NAV] }).withOwner([
-                { name: 'top-nav', body: { ...OWN_FRAME, summary: 'A copy with the library name' } },
-                { name: 'own-frame', body: OWN_FRAME }
-            ]);
-
-            // Act
-            const library = catalog.get('top-nav');
-            const owner = catalog.get('own-frame');
-
-            // Assert
-            expect(library).toMatchObject({ summary: TOP_NAV.summary });
-            expect(library?.source ?? 'library').toBe('library');
-            expect(owner).toMatchObject({ source: 'owner', summary: OWN_FRAME.summary });
-            expect(catalog.names()).toEqual(['top-nav', 'own-frame']);
-        });
-
-        it('should rank an owner pattern with the purpose of a library pattern beside it, each with its source', () => {
-            // Arrange
-            const catalog = new StateUiPatternCatalog({ patterns: [TOP_NAV] }).withOwner([{ name: 'own-frame', body: OWN_FRAME }]);
-
-            // Act
-            const { results } = catalog.search({ need: 'site header' });
-
-            // Assert
-            expect(results.map((hit) => [hit.name, hit.source]).sort()).toEqual([
-                ['own-frame', 'owner'],
-                ['top-nav', 'library']
-            ]);
-        });
-    });
 
     describe('search by meaning', () => {
         it('should merge a weak keyword result with the library ranked by meaning, library patterns only', () => {
             // Arrange
-            const catalog = real().withOwner([{ name: 'top-nav', body: TOP_NAV }]);
+            const catalog = new StateUiPatternCatalog([TOP_NAV, ...LIBRARY]);
             const need = { need: 'zebra quartz' };
-            const library = real().names()[0] as string;
+            const library = (LIBRARY[0] as PatternEntry).name;
             expect(catalog.search(need).weak).toBe(true);
 
             // Act
             const result = catalog.search(need, { ranked: ['top-nav', library], close: true });
 
             // Assert
-            expect(result.results[0]).toMatchObject({ name: library, byMeaning: true, source: 'library' });
+            expect(result.results[0]).toMatchObject({ name: library, byMeaning: true, from: `${library}@1.0.0` });
             expect(result.results.map((found) => found.name)).not.toContain('top-nav');
             expect(result.weak).toBe(false);
         });

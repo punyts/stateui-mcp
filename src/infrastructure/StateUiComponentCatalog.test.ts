@@ -11,7 +11,7 @@ describe('StateUiComponentCatalog', () => {
         it('should list every component with its tier, size and summary', () => {
             const names = catalog.list().map((component) => component.name);
 
-            expect(names).toEqual(expect.arrayContaining(['app', 'panel', 'form', 'textField', 'list', 'confirmDialog']));
+            expect(names).toEqual(expect.arrayContaining(['app', 'panel', 'form', 'textField', 'list']));
             expect(catalog.list().every((component) => component.summary !== '' && component.size !== '')).toBe(true);
         });
     });
@@ -28,15 +28,6 @@ describe('StateUiComponentCatalog', () => {
             expect(entry.commands).toEqual(['clearSelection', 'selectAll']);
         });
 
-        it('should return a composed component with its tree and exposed paths', () => {
-            const entry = catalog.get('confirmDialog');
-
-            expect(entry?.tier).toBe('composed');
-            if (entry?.tier !== 'composed') return;
-            expect(entry.tree['component']).toBe('modal');
-            expect(entry.exposes.length).toBeGreaterThan(0);
-        });
-
         it('should list the component tokens with their type and default, and none for a component without', () => {
             // Arrange / Act
             const image = catalog.get('image');
@@ -48,7 +39,6 @@ describe('StateUiComponentCatalog', () => {
                 { path: 'image.fill', type: 'color', default: '{color.surface.sunken}' }
             ]);
             expect(panel?.tokens).toEqual(expect.arrayContaining([{ path: 'panel.padding', type: 'inset', default: '{space.inset.md} {space.inset.md}' }]));
-            expect(catalog.get('confirmDialog')?.tokens).toEqual([]);
         });
 
         it('should return undefined for an unknown name', () => {
@@ -200,10 +190,10 @@ describe('StateUiComponentCatalog search', () => {
         expect(result.results[0]?.matched).toContain('choose start and end dates');
     });
 
-    it('should return stepper or wizard in the top three for "step through checkout"', () => {
+    it('should return stepper in the top three for "step through checkout"', () => {
         const top = namesFor('step through checkout', 3);
 
-        expect(top.some((name) => name === 'stepper' || name === 'wizard')).toBe(true);
+        expect(top).toContain('stepper');
     });
 
     it('should find every need of the measurement fixture within five, and at least 80% within three', () => {
@@ -260,11 +250,10 @@ describe('StateUiComponentCatalog search', () => {
 
     it('should narrow by category and by tier before ranking', () => {
         const forms = catalog.search({ need: 'pick a date', category: 'forms', limit: 20 });
-        const composed = catalog.search({ need: 'confirm before deleting', tier: 'composed', limit: 20 });
+        const shapes = catalog.search({ need: 'draw a circle', tier: 'shape', limit: 20 });
 
         expect(forms.results.every((hit) => hit.category === 'forms')).toBe(true);
-        expect(composed.results.every((hit) => hit.tier === 'composed')).toBe(true);
-        expect(composed.results[0]?.name).toBe('confirmDialog');
+        expect(shapes.results.every((hit) => hit.tier === 'shape')).toBe(true);
     });
 
     it('should default the limit to five and cap it at twenty', () => {

@@ -198,26 +198,6 @@
                 }
             }
         },
-        "formDialog": {
-            "children": {
-                "open": { "component": "button", "icon": "user-plus", "_title": "Add a person", "on": { "press": { "command": "open", "target": "$card.children.dialog" } } },
-                "dialog": {
-                    "component": "formDialog",
-                    "_title": "Add a person",
-                    "body": {
-                        "children": {
-                            "name": { "_label": "Full name" },
-                            "email": { "component": "textField", "_label": "Email address", "inputType": "email", "pattern": "email" }
-                        },
-                        "on": { "submitted": [{ "command": "close", "target": "#formDialog" }, { "command": "show", "target": "$.app.toasts", "value": "saved" }] }
-                    }
-                }
-            }
-        },
-        "wizard": {
-            "wide": true,
-            "example": { "component": "wizard" }
-        },
         "toggleButton": {
             "example": {
                 "component": "toolbar",

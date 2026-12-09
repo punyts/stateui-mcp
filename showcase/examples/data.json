@@ -167,53 +167,6 @@
                 }
             }
         },
-        "crudTable": {
-            "wide": true,
-            "example": {
-                "component": "crudTable",
-                "children": {
-                    "table": {
-                        "<-items": "$.data.people",
-                        "columns": {
-                            "role": { "_title": "Role", "field": "role" },
-                            "city": { "_title": "City", "field": "city", "sortable": true }
-                        }
-                    },
-                    "form": {
-                        "_title": "Edit person",
-                        "body": { "children": { "role": { "component": "textField", "_label": "Role" } } }
-                    },
-                    "confirm": { "_title": "Delete this person?" }
-                }
-            }
-        },
-        "masterDetail": {
-            "wide": true,
-            "example": {
-                "component": "masterDetail",
-                "children": {
-                    "list": { "<-items": "$.data.people" },
-                    "detail": {
-                        "children": {
-                            "view": {
-                                "items": {
-                                    "description": null,
-                                    "role": { "_term": "Role", "field": "role" },
-                                    "email": { "_term": "Email", "field": "email" },
-                                    "team": { "_term": "Team", "field": "team" }
-                                }
-                            },
-                            "form": {
-                                "children": {
-                                    "description": null,
-                                    "role": { "component": "textField", "_label": "Role", "<-value": "#masterDetail.children.list.current.role" }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "timeline": {
             "example": {
                 "component": "timeline",

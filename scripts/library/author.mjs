@@ -4,9 +4,10 @@
 // bundle's parts are written before any preview app or bundle part, since an app and a bundle refuse a part that is
 // missing, and a release refuses a part whose models, reference sets or datasets are missing. The bundles are defined
 // in universal.mjs, common.mjs, business.mjs, science.mjs, personal.mjs, the industry verticals in industry/ and the
-// science verticals in science/ (helpers in lib.mjs and kit.mjs); part names are `<scope>.<subject>.<name>`, the
+// science verticals in science/, the general screens and composed components in screens.mjs (helpers in lib.mjs and kit.mjs); part names are `<scope>.<subject>.<name>`, the
 // address `library.<kind>.<scope>.<subject>.<name>` (lib.mjs `addressOf`). buildLibrarySeed.mjs releases them.
 import { bundles as universal } from './universal.mjs';
+import { bundles as screens } from './screens.mjs';
 import { bundles as common } from './common.mjs';
 import { bundles as business } from './business.mjs';
 import { bundles as science } from './science.mjs';
@@ -28,7 +29,7 @@ const preview = scopeKit('universal').bundle('preview', {
 });
 
 /** Every bundle of the library, in the order they are written */
-export const BUNDLES = Object.freeze([preview, ...universal, ...common,
+export const BUNDLES = Object.freeze([preview, ...universal, ...screens, ...common,
     ...labelCodes([...business, ...science, ...personal, ...industry, ...scienceVerticals],
         [...universal, ...common, ...business, ...science, ...personal, ...industry, ...scienceVerticals])]);
 
@@ -121,6 +122,17 @@ const screenName = (pattern) => pattern.split('.').pop().replace(/[A-Z]/g, (c) =
 /** The preview apps written, by name: a bundle whose every screen pattern was refused has none */
 const previews = new Set();
 
+/**
+ * A bundle's pack terms (docs/design/packs.md, "Packs"): its own, or free with the credit its sources' licences ask for,
+ * each source under an attribution licence (CC BY) named with its licence
+ */
+export function termsOf(bundle) {
+    if (bundle.terms !== undefined) return bundle.terms;
+    const credited = (bundle.sources ?? []).filter((source) => /\bCC BY\b/.test(source))
+        .map((source) => source.replace(/,\s*[^,()]*\)$/, ')'));
+    return { licence: 'free', ...(credited.length > 0 && { credit: credited.join('; ') }) };
+}
+
 /** The binding names a bundle's patterns read, `$.data.<name>` */
 const readBindings = (bundle) => new Set([...JSON.stringify(bundle.patterns ?? [])
     .matchAll(/\$\.data\.([A-Za-z_]\w*)/g)].map((match) => match[1]));
@@ -171,7 +183,16 @@ async function writePreview(call, bundle, bundles, skipped) {
             skipped.push(`${pattern.name}: ${reason}`);
         }
     }
-    if (revision !== undefined) previews.add(bundle.preview);
+    if (revision === undefined) return;
+    previews.add(bundle.preview);
+    const { credit } = termsOf(bundle);
+    if (credit === undefined) return;
+    try {
+        await call('ui_nodes_write', { app: bundle.preview, screen: 'home', expectedRevision: revision, operations: [
+            { op: 'set', path: 'root.children.packCredit', value: { component: 'text', textRole: 'caption', _text: `Credit: ${credit}` } }] });
+    } catch (error) {
+        skipped.push(`${bundle.preview} credit: ${String(error.message ?? error).replace(/^.*? failed: /, '').slice(0, 500)}`);
+    }
 }
 
 /** The part kind of each group of a bundle, in release order; the bundle part, which names them, comes last */
@@ -188,14 +209,14 @@ export function bundleParts(bundle) {
     return [...RELEASE_GROUPS.flatMap(partsOf), { kind: 'bundles', name: bundleName(bundle) }];
 }
 
-/** Writes a bundle's bundle part: its title, summary, sources, fits and the name of every part it ships */
+/** Writes a bundle's bundle part: its title, summary, sources, fits, the name of every part it ships and its pack terms */
 async function writeBundlePart(call, bundle) {
     const parts = {};
     for (const { kind, name } of bundleParts(bundle)) if (kind !== 'bundles') (parts[kind] ??= []).push(name);
     const models = (bundle.models ?? []).map((model) => model.name.split('.').pop());
     const summary = bundle.summary ?? (models.length > 0 ? `${bundle.title}: ${models.join(', ')}` : bundle.title);
     await call('ui_bundle_write', { name: bundleName(bundle), bundle: { title: bundle.title, summary,
-        sources: bundle.sources ?? [], ...(bundle.fits !== undefined ? { fits: bundle.fits } : {}), parts } });
+        sources: bundle.sources ?? [], ...(bundle.fits !== undefined ? { fits: bundle.fits } : {}), parts, terms: termsOf(bundle) } });
 }
 
 /**

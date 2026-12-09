@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+- **The library build writes pack terms, the screens and the composed components.** Every bundle gets
+  `terms: { licence: 'free' }` with a `credit` joining its CC BY sources (`termsOf`); a preview with a credit shows it as
+  a caption on its home screen. `scripts/library/screens.mjs` writes the 22 screen patterns
+  (`universal.screen.<name>`, from `screens/`) and the 8 composed components (`universal.composed.<name>`, from
+  `composed/`, each placed after the ones it places) as two packs. Tests: `test/libraryTake.test.ts` (free terms and
+  credit, a lease refused).
+- **The themes and shapes builds write packs.** `themes:build` adds nine bundles (`scripts/themes/themeBundles.mjs`): one
+  per facet kind and one per group of whole themes, free, credited to their MIT and Apache-2.0 sources. `shapes:build`
+  adds one free bundle per notation (`shapeBundles`). Both release a changed bundle and delete a dropped one.
+- **Pattern tests run on the library's patterns.** `test/patternCreate.test.ts` installs the screen patterns as the
+  library seed and creates a screen and an app from each; `StateUiPatternCatalog.test.ts` reads them from
+  `scripts/library/screens/`. The composed components leave the showcase examples and the component search fixture.
 - **The scene org's build.** `npm run scene:build` writes `statenet/seed/9` through the tools from
   `scripts/scene/`: 12 rigged figures in six families with 48 clips, the clip and mover models, the walker, pacer,
   flyer and swimmer controllers, 44 props in five kits with sockets, 7 mechanism clips, 6 light rigs, 7 camera moves and

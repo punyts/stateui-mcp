@@ -10,20 +10,6 @@
                 "<-records": "$.data.messages"
             }
         },
-        "chatView": {
-            "wide": true,
-            "example": {
-                "component": "chatView",
-                "children": {
-                    "messages": {
-                        "<-records": "$.data.messages"
-                    },
-                    "composer": {
-                        "_placeholder": "Reply to Grace"
-                    }
-                }
-            }
-        },
         "composer": {
             "example": {
                 "component": "composer",
