@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+- **The shared server can serve other computers on the network.** `--mcp-host 0.0.0.0` (or `::`, env `STATEUI_MCP_HOST`) makes `daemon` listen on every address; requests from other computers must carry `Authorization: Bearer <token>` with the token in the data folder's `shared-token` (made at the first network start), and get 401 without it. Requests from this computer to a loopback name need no token, so bridges are unchanged. Covered by `test/sharedServer.test.ts` ("should answer another computer only with the token when it listens on every address").
 - **Media records replace stream records.** Breaking. The shared server's `/streams/<app>/<steps>` route
   (`streamRoute`) is `/paths/<app>/<steps>` (`mediaRoute`), which joins a media record's `init` and segments over
   statenet's `MediaEdge`; the dev view forwards `/paths/` there (`stateuiView`'s `streamsServer` option is

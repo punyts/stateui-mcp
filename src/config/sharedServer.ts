@@ -1,7 +1,8 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import type { IncomingMessage, Server as HttpServer, ServerResponse } from 'node:http';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { StreamableHTTPClientTransport, StreamableHTTPError } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
@@ -23,9 +24,19 @@ const MAX_BODY_BYTES = 32 * 1024 * 1024;
 /** How long a bridge waits for a shared server it started to answer */
 const START_TIMEOUT_MS = 120_000;
 
+/** The addresses the shared server may listen on: loopback, or every address of this computer */
+export const MCP_HOSTS: readonly string[] = Object.freeze(['127.0.0.1', '0.0.0.0', '::']);
+
+/** The file in the data folder that holds the token network clients send */
+export const TOKEN_FILE = 'shared-token';
+
 export interface SharedServerOptions extends Omit<ServerOptions, 'transport'> {
-    /** The loopback port to listen on */
+    /** The port to listen on */
     readonly port: number;
+    /** The address to listen on, one of `MCP_HOSTS`; default 127.0.0.1 */
+    readonly host?: string;
+    /** The token a request from another computer must send as `Authorization: Bearer <token>`; required off loopback */
+    readonly token?: string;
 }
 
 export interface RunningSharedServer {
@@ -52,6 +63,36 @@ function rpcError(response: ServerResponse, status: number, message: string): vo
     reply(response, status, { jsonrpc: '2.0', error: { code: -32000, message }, id: null });
 }
 
+/** Whether the request came from this computer, addressed to a loopback name */
+function fromThisComputer(request: IncomingMessage, hosts: readonly string[]): boolean {
+    const address = request.socket.remoteAddress ?? '';
+    const loopback = address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1';
+    return loopback && hosts.includes(request.headers.host ?? '');
+}
+
+/** Whether the request carries the token as a bearer credential, compared in constant time */
+function carriesToken(request: IncomingMessage, token: string): boolean {
+    const header = request.headers.authorization ?? '';
+    if (!header.startsWith('Bearer ')) return false;
+    const [given, expected] = [Buffer.from(header.slice('Bearer '.length).trim()), Buffer.from(token)];
+    return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
+/** The data folder's network token, made (32 random bytes, hex) when the folder has none */
+export async function loadToken(dataDir: string): Promise<string> {
+    const file = join(dataDir, TOKEN_FILE);
+    try {
+        const token = (await readFile(file, 'utf8')).trim();
+        if (token.length >= 32) return token;
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    }
+    const token = randomBytes(32).toString('hex');
+    await mkdir(dataDir, { recursive: true });
+    await writeFile(file, `${token}\n`, { mode: 0o600 });
+    return token;
+}
+
 async function readJson(request: IncomingMessage): Promise<unknown> {
     const chunks: Buffer[] = [];
     let size = 0;
@@ -64,19 +105,28 @@ async function readJson(request: IncomingMessage): Promise<unknown> {
 }
 
 /**
- * Starts the shared server: one process that holds the data folder and serves MCP over Streamable HTTP on a loopback
- * port, a session per client. Every MCP client reaches it through `runBridge`, so Copilot and any number of Claude
- * sessions use the same parts and apps. It answers only requests addressed to its loopback names and none that carry an
- * Origin, so no web page can call it. Beside `/mcp` it answers `/health` and the media reads of `/paths/`
+ * Starts the shared server: one process that holds the data folder and serves MCP over Streamable HTTP on a port, a
+ * session per client. Every MCP client on this computer reaches it through `runBridge`, so Copilot and any number of
+ * Claude sessions use the same parts and apps. It answers requests from this computer addressed to its loopback names;
+ * listening on every address (`host` 0.0.0.0 or ::), it also answers other computers' requests that carry the token as
+ * a bearer credential. It answers none that carry an Origin, so no web page can call it. Beside `/mcp` it answers `/health` and the media reads of `/paths/`
  * (`mediaRoute`), which the view page's Vite server forwards
  */
 export async function startSharedServer(options: SharedServerOptions): Promise<RunningSharedServer> {
+    const host = options.host ?? '127.0.0.1';
+    if (!MCP_HOSTS.includes(host)) throw new Error(`The shared server listens on ${MCP_HOSTS.join(', ')}, not ${host}`);
+    const token = options.token;
+    if (host !== '127.0.0.1' && (token === undefined || token.length < 32)) throw new Error('A shared server on the network needs a token of at least 32 characters');
     const server = await startServer({ ...options, transport: 'none' });
     const sessions = new Map<string, StreamableHTTPServerTransport>();
     const hosts = [`127.0.0.1:${options.port}`, `localhost:${options.port}`];
 
     async function handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
-        if (!hosts.includes(request.headers.host ?? '') || request.headers.origin !== undefined) return reply(response, 403, { error: 'forbidden' });
+        if (request.headers.origin !== undefined) return reply(response, 403, { error: 'forbidden' });
+        if (!fromThisComputer(request, hosts)) {
+            if (host === '127.0.0.1') return reply(response, 403, { error: 'forbidden' });
+            if (token === undefined || !carriesToken(request, token)) return reply(response, 401, { error: 'unauthorized' });
+        }
         const path = new URL(request.url ?? '/', 'http://127.0.0.1').pathname;
         if (path === '/health' && request.method === 'GET') return reply(response, 200, { dataDir: options.dataDir, pid: process.pid } satisfies SharedServerHealth);
         if (path.startsWith(MEDIA_ROUTE) && (request.method === 'GET' || request.method === 'HEAD')) {
@@ -121,7 +171,7 @@ export async function startSharedServer(options: SharedServerOptions): Promise<R
     try {
         await new Promise<void>((done, fail) => {
             http.once('error', fail);
-            http.listen(options.port, '127.0.0.1', () => {
+            http.listen(options.port, host, () => {
                 http.off('error', fail);
                 done();
             });
@@ -131,7 +181,7 @@ export async function startSharedServer(options: SharedServerOptions): Promise<R
         throw error;
     }
     const port = (http.address() as { port: number }).port;
-    options.report.info('Shared server listening', { port });
+    options.report.info('Shared server listening', { port, host });
 
     let stopped = false;
     return {

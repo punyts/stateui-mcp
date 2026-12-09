@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createStderrReporter, listenToLibraries } from './config/reporter.js';
 import { HELP_TEXT, isNodeUrl, parseOptions, UsageError } from './config/options.js';
 import type { CliOptions } from './config/options.js';
-import { runBridge, startSharedServer } from './config/sharedServer.js';
+import { loadToken, runBridge, startSharedServer, TOKEN_FILE } from './config/sharedServer.js';
 import { startNodeServer } from './config/startNodeServer.js';
 import { startServer } from './config/startServer.js';
 import { NodeClient } from './infrastructure/statenet/NodeClient.js';
@@ -103,8 +103,11 @@ async function main(): Promise<void> {
     const serverKey = await loadSecretKey(options.secretKeyFile, options.secretKey);
     const reporter = createStderrReporter();
     if (command === 'daemon') {
+        const network = options.mcpHost !== '127.0.0.1';
         const shared = await startSharedServer({
             port: options.mcpPort,
+            host: options.mcpHost,
+            ...(network && { token: await loadToken(options.dataDir) }),
             dataDir: options.dataDir,
             statenetUrl: options.statenet,
             viewUrl: options.viewUrl,
@@ -115,6 +118,7 @@ async function main(): Promise<void> {
         });
         process.stderr.write(`stateui-mcp: shared server at ${shared.url}, holding ${options.dataDir}, state to ${shared.server.statenetUrl}
 `);
+        if (network) process.stderr.write(`stateui-mcp: other computers reach it on port ${options.mcpPort} at every address of this computer, with the token in ${join(options.dataDir, TOKEN_FILE)}\n`);
         stopOnSignals(() => shared.stop());
         return;
     }

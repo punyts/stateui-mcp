@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import { DEFAULT_MCP_PORT } from './sharedServer.js';
+import { DEFAULT_MCP_PORT, MCP_HOSTS } from './sharedServer.js';
 import { DEFAULT_STATENET_URL, DEFAULT_VIEW_URL } from './startServer.js';
 
 export interface CliOptions {
@@ -23,6 +23,8 @@ export interface CliOptions {
     readonly showcase: boolean;
     /** The loopback port of the shared server (`shared`, `daemon`) */
     readonly mcpPort: number;
+    /** The address the shared server listens on: 127.0.0.1, or 0.0.0.0 or :: for other computers too (`daemon`) */
+    readonly mcpHost: string;
     readonly help: boolean;
 }
 
@@ -55,6 +57,12 @@ Options:
                        (env STATEUI_MCP_VIEW_URL, default ${DEFAULT_VIEW_URL})
   --mcp-port <port>    The shared server's loopback port (env STATEUI_MCP_PORT, default ${DEFAULT_MCP_PORT});
                        each data folder shared at once needs its own
+  --mcp-host <address> Where the shared server listens (env STATEUI_MCP_HOST, default 127.0.0.1):
+                       0.0.0.0 or :: lets other computers on the network use it at
+                       http://<this computer>:<port>/mcp with the header
+                       "Authorization: Bearer <token>", the token being the file shared-token
+                       in the data folder (made at the first start). Clients on this
+                       computer need no token
   --stdio              Accepted for older client configurations: stdio is the only transport
   --secret-key-file <file>
                        The key that encrypts $.server at rest: 32 raw bytes, 64 hex
@@ -115,6 +123,12 @@ function port(text: string): number {
     return value;
 }
 
+/** An address the shared server may listen on */
+function mcpHostOf(text: string): string {
+    if (!MCP_HOSTS.includes(text)) throw new UsageError(`Invalid --mcp-host: ${text} (${MCP_HOSTS.join(', ')})`);
+    return text;
+}
+
 /** The values of STATEUI_MCP_SHOWCASE that turn the showcase off */
 const SHOWCASE_OFF: readonly string[] = Object.freeze(['off', 'false', 'no', '0']);
 
@@ -128,6 +142,7 @@ export function parseOptions(argv: readonly string[], env: Readonly<Record<strin
     let toolLog = env['STATEUI_MCP_TOOL_LOG'];
     let showcase = !SHOWCASE_OFF.includes((env['STATEUI_MCP_SHOWCASE'] ?? '').trim().toLowerCase());
     let mcpPort = port(env['STATEUI_MCP_PORT'] ?? String(DEFAULT_MCP_PORT));
+    let mcpHost = mcpHostOf(env['STATEUI_MCP_HOST'] ?? '127.0.0.1');
     let help = false;
 
     for (let index = 0; index < argv.length; index++) {
@@ -161,6 +176,9 @@ export function parseOptions(argv: readonly string[], env: Readonly<Record<strin
             case '--mcp-port':
                 mcpPort = port(value());
                 break;
+            case '--mcp-host':
+                mcpHost = mcpHostOf(value());
+                break;
             case '--stdio':
                 break;
             case '--no-showcase':
@@ -185,6 +203,7 @@ export function parseOptions(argv: readonly string[], env: Readonly<Record<strin
         toolLog: toolLog === undefined || toolLog === '' ? undefined : resolve(toolLog),
         showcase,
         mcpPort,
+        mcpHost,
         help
     };
 }

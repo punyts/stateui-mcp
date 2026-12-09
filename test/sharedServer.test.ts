@@ -1,6 +1,8 @@
 import { createServer } from 'node:net';
+import { networkInterfaces } from 'node:os';
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { startStatenet } from '@punyts/statenet';
 import type { RunningStatenet } from '@punyts/statenet';
@@ -19,6 +21,13 @@ async function freePort(): Promise<number> {
     const { port } = probe.address() as { port: number };
     await new Promise<void>((done) => probe.close(() => done()));
     return port;
+}
+
+/** An IPv4 address of this computer other than loopback, as another computer on the network reaches it */
+function networkAddress(): string {
+    const address = Object.values(networkInterfaces()).flat().find((entry) => entry !== undefined && entry.family === 'IPv4' && !entry.internal);
+    if (address === undefined) throw new Error('This computer has no network address to test with');
+    return address.address;
 }
 
 /** An MCP client connected to the shared server through its own bridge */
@@ -132,5 +141,28 @@ describe('the shared server', () => {
         // Assert
         await expect(attempt).rejects.toThrow(`did not answer on port ${idle}`);
         expect(starts).toBe(1);
+    });
+
+    it('should answer another computer only with the token when it listens on every address', async () => {
+        // Arrange
+        const token = 'a'.repeat(64);
+        await shared.stop();
+        shared = await startSharedServer({ port, host: '0.0.0.0', token, dataDir, report: silentReport, statenetUrl: statenet.url, viewUrl: VIEW_URL, browser: noBrowser });
+        const remote = `http://${networkAddress()}:${port}`;
+        const client = new Client({ name: 'remote', version: '1.0.0' });
+
+        // Act
+        const without = await fetch(`${remote}/health`);
+        const wrong = await fetch(`${remote}/health`, { headers: { authorization: `Bearer ${'b'.repeat(64)}` } });
+        const local = await readHealth(port);
+        await client.connect(new StreamableHTTPClientTransport(new URL(`${remote}/mcp`), { requestInit: { headers: { authorization: `Bearer ${token}` } } }));
+        const listed = await call(client, 'ui_list', { kind: 'apps' });
+
+        // Assert
+        expect(without.status).toBe(401);
+        expect(wrong.status).toBe(401);
+        expect(local?.dataDir).toBe(dataDir);
+        expect(JSON.stringify(listed.body)).toContain('shared-contact');
+        await client.close();
     });
 });
