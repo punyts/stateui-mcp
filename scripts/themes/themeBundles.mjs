@@ -41,6 +41,7 @@ const PACKS = {
     spacing: ['Spacing', 'Densities and the space between and around things, from compact to spacious'],
     elevation: ['Elevation', 'Shadows for raised, overlay and modal surfaces, from flat to deep'],
     motion: ['Motion', 'Durations and easing, from still to snappy'],
+    material: ['Materials', 'Material sets for 3D scenes: the colour, roughness and metalness of each material, from toy to industrial'],
     platform: ['Platform themes', 'Whole themes that follow Material Design 3, Fluent 2 and Apple’s iOS'],
     shadcn: ['shadcn/ui themes', 'Whole themes after shadcn/ui: neutral greys with a coloured or near-black accent'],
     editor: ['Editor themes', 'Whole themes after popular code editor colour schemes, each in light and dark']

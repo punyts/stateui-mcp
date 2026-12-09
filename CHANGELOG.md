@@ -7,7 +7,7 @@
   (`universal.screen.<name>`, from `screens/`) and the 8 composed components (`universal.composed.<name>`, from
   `composed/`, each placed after the ones it places) as two packs. Tests: `test/libraryTake.test.ts` (free terms and
   credit, a lease refused).
-- **The themes and shapes builds write packs.** `themes:build` adds nine bundles (`scripts/themes/themeBundles.mjs`): one
+- **The themes and shapes builds write packs.** `themes:build` adds ten bundles (`scripts/themes/themeBundles.mjs`): one
   per facet kind and one per group of whole themes, free, credited to their MIT and Apache-2.0 sources. `shapes:build`
   adds one free bundle per notation (`shapeBundles`). Both release a changed bundle and delete a dropped one.
 - **Pattern tests run on the library's patterns.** `test/patternCreate.test.ts` installs the screen patterns as the
