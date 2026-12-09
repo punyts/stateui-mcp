@@ -4,7 +4,7 @@
 - **images:build makes the images org's seed.** `npm run images:build` generates the 44 CC0 images of
   `scripts/images/manifest.json` (24 tileable textures, 11 backgrounds, 9 patterns) from their recipes
   (`scripts/images/generate.mjs`), encodes them as raster state (lossy through headless Chromium, lossless through
-  zlib), and writes one dataset of `universal.media.image` per image and one bundle per pack to statenet's
+  zlib), and writes one dataset of `universal.media.image` per image and one free pack per subject (`terms: { licence: "free", credit }`) to statenet's
   `seed/built/8`; `images:sample` writes the committed sample to `seed/8` and `images:check` checks it. An image with
   a `url` is refused until photo sourcing is decided. Tests: `test/images.test.ts`.
 - **The shapes org's build.** `npm run shapes:build` writes `statenet/seed/6` through the tools from

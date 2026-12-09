@@ -150,7 +150,7 @@ export async function imageSeed({ sample = false, manifest } = {}) {
             const members = images.filter((image) => image.pack === pack).map((image) => imagePartName(image, read));
             if (members.length === 0) continue;
             const credits = [...new Set(images.filter((image) => image.pack === pack).map((image) => image.credit))];
-            const body = { title: about.title, summary: about.summary, sources: credits.map((credit) => `${credit} (CC0-1.0)`), parts: { models: [IMAGE_MODEL_NAME], data: members } };
+            const body = { title: about.title, summary: about.summary, sources: credits.map((credit) => `${credit} (CC0-1.0)`), parts: { models: [IMAGE_MODEL_NAME], data: members }, terms: { licence: 'free', credit: `${credits.join(', ')}, CC0-1.0` } };
             seed.push(released(stateui, core, 'bundles', packPartName(pack), body));
         }
         return seed;

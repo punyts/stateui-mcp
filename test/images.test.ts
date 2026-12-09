@@ -104,5 +104,6 @@ describe('the images org in the library', () => {
         const names = (taken.body['parts'] as Array<{ kind: string; name: string }>).map((part) => `${part.kind}/${part.name}`);
         expect(names).toEqual(expect.arrayContaining(['bundles/universal.patterns.bundle', 'models/universal.media.image', 'data/universal.pattern.polkaDots']));
         expect(image.isError).toBeFalsy();
+        expect(taken.body['credit']).toBe('Magnetic, CC0-1.0');
     });
 });
