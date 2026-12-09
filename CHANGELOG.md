@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- **The scene org's build.** `npm run scene:build` writes `statenet/seed/9` through the tools from
+  `scripts/scene/`: 12 rigged figures in six families with 48 clips, the clip and mover models, the walker, pacer,
+  flyer and swimmer controllers, 44 props in five kits with sockets, 7 mechanism clips, 6 light rigs, 7 camera moves and
+  a pack per family, kit and staging. It releases changed parts, validates a sheet app per family and kit and, with
+  `--sheets <dir>`, saves their screenshots. `npm run scene:check` fails when the seed is stale. Test:
+  `test/scene.test.ts`.
+- **Material facets in the theme org.** `universal.material.natural`, `toy`, `industrial` and `night` restyle the
+  material tokens; `npm run themes:build` released them into `statenet/seed/5`.
 - **images:build makes the images org's seed.** `npm run images:build` generates the 44 CC0 images of
   `scripts/images/manifest.json` (24 tileable textures, 11 backgrounds, 9 patterns) from their recipes
   (`scripts/images/generate.mjs`), encodes them as raster state (lossy through headless Chromium, lossless through

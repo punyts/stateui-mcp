@@ -116,6 +116,38 @@ describe('ui_composed_write', () => {
         expect((await call(harness.client, 'ui_get', { kind: 'components', name: 'box' })).isError).toBe(true);
     });
 
+    it("should store a figure's rig and a prop's sockets beside the tree, keep them when left out and remove them given empty", async () => {
+        // Arrange
+        const prop = { component: 'group3d', children: { seat: { component: 'mesh', geometry: { kind: 'box', width: 0.5, height: 0.45, depth: 0.5 } } } };
+        const sockets = { seat: { at: [0, 0.45, 0], facing: [0, 0, 1] }, back: { at: [0, 0.9, -0.2] } };
+
+        // Act
+        await call(harness.client, 'ui_composed_write', { name: 'chair', tree: prop, rig: 'biped', sockets });
+        const afterCreate = await stored('chair');
+        await call(harness.client, 'ui_composed_write', { name: 'chair', expectedRevision: 1, tree: { ...prop, scale: [2, 2, 2] } });
+        const afterKept = await stored('chair');
+        await call(harness.client, 'ui_composed_write', { name: 'chair', expectedRevision: 2, rig: '', sockets: {} });
+        const afterRemoved = await stored('chair');
+
+        // Assert
+        expect(afterCreate['value']).toEqual({ tree: prop, exposes: [], rig: 'biped', sockets });
+        expect(afterKept['value']).toMatchObject({ rig: 'biped', sockets });
+        expect(afterRemoved['value']).not.toHaveProperty('rig');
+        expect(afterRemoved['value']).not.toHaveProperty('sockets');
+    });
+
+    it('should refuse a rig that is not a family and sockets that are not named points, writing nothing', async () => {
+        // Act
+        const results = [
+            await call(harness.client, 'ui_composed_write', { name: 'chair', tree: PRICE_FIELD, rig: 'octopus' }),
+            ...(await Promise.all([{ seat: { at: [0, 1] } }, { '1seat': { at: [0, 0, 0] } }, { seat: { at: [0, 0, 0], facing: [0, 0, 0] } }].map((sockets) => call(harness.client, 'ui_composed_write', { name: 'chair', tree: PRICE_FIELD, sockets }))))
+        ];
+
+        // Assert
+        expect(results.map((result) => result.body['argument'])).toEqual(['rig', 'sockets', 'sockets', 'sockets']);
+        expect((await call(harness.client, 'ui_get', { kind: 'components', name: 'chair' })).isError).toBe(true);
+    });
+
     it('should refuse each search field that breaks its rule, naming the field, and write nothing', async () => {
         // Act
         const cases = [

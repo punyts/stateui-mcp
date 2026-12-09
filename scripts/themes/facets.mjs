@@ -34,6 +34,12 @@ function motion(summary, duration, easing) {
     return { kind: 'motion', summary, tokens: { motion: { duration, ...(easing !== undefined && { easing }) } } };
 }
 
+/** A material facet: the material tokens it changes, each [colour, roughness, metalness]; a material left out keeps the default */
+function material(summary, sets) {
+    const tokens = { material: Object.fromEntries(Object.entries(sets).map(([name, [color, roughness, metalness]]) => [name, { color, roughness, metalness }])) };
+    return { kind: 'material', summary, tokens };
+}
+
 const SYSTEM_SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 const SYSTEM_SERIF = "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif";
 const SYSTEM_MONO = "ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace";
@@ -77,5 +83,36 @@ export const HANDMADE_FACETS = [
 
     { name: 'universal.motion.snappy', ...motion('Snappy: short, quick transitions', { fast: '80ms', base: '140ms', slow: '240ms' }, { standard: 'cubic-bezier(0.2, 0, 0, 1)', enter: 'cubic-bezier(0, 0, 0.2, 1)', exit: 'cubic-bezier(0.4, 0, 1, 1)' }) },
     { name: 'universal.motion.calm', ...motion('Calm: slow, eased transitions', { fast: '160ms', base: '280ms', slow: '480ms' }, { standard: 'cubic-bezier(0.45, 0, 0.25, 1)', enter: 'cubic-bezier(0.16, 1, 0.3, 1)', exit: 'cubic-bezier(0.7, 0, 0.84, 0)' }) },
-    { name: 'universal.motion.still', ...motion('Still: no animation; every change is immediate', { fast: '0ms', base: '0ms', slow: '0ms' }) }
+    { name: 'universal.motion.still', ...motion('Still: no animation; every change is immediate', { fast: '0ms', base: '0ms', slow: '0ms' }) },
+
+    {
+        name: 'universal.material.natural',
+        ...material('Natural: warm wood, matt stone, soft fabric and green foliage, for parks, homes and nature scenes', {
+            wood: ['{palette.amber.700}', '0.85', '0'], stone: ['{palette.neutral.500}', '0.95', '0'], fabric: ['{palette.green.200}', '1', '0'],
+            leather: ['{palette.amber.800}', '0.7', '0'], foliage: ['{palette.green.600}', '0.85', '0'], ground: ['{palette.green.800}', '1', '0'], water: ['{palette.teal.600}', '0.15', '0']
+        })
+    },
+    {
+        name: 'universal.material.toy',
+        ...material('Toy: bright glossy plastic and rubber in the accent colours, for games and play scenes', {
+            wood: ['{palette.amber.400}', '0.5', '0'], metal: ['{palette.neutral.300}', '0.25', '0.6'], plastic: ['{color.accent.base}', '0.25', '0'],
+            rubber: ['{palette.red.500}', '0.6', '0'], fabric: ['{palette.violet.400}', '0.8', '0'], fur: ['{palette.amber.500}', '0.9', '0'],
+            foliage: ['{palette.green.400}', '0.5', '0'], ground: ['{palette.green.500}', '0.8', '0'], stone: ['{palette.neutral.300}', '0.6', '0']
+        })
+    },
+    {
+        name: 'universal.material.industrial',
+        ...material('Industrial: brushed steel, dark rubber and raw concrete, for factories, machines and robots', {
+            metal: ['{palette.neutral.400}', '0.35', '1'], brushedmetal: ['{palette.neutral.300}', '0.6', '1'], plastic: ['{palette.amber.400}', '0.45', '0'],
+            rubber: ['{palette.neutral.900}', '0.9', '0'], concrete: ['{palette.neutral.400}', '1', '0'], stone: ['{palette.neutral.600}', '0.95', '0'], wood: ['{palette.amber.900}', '0.9', '0']
+        })
+    },
+    {
+        name: 'universal.material.night',
+        ...material('Night: dark, low-saturation surfaces with a sheen on metal and water, for evening and night scenes', {
+            wood: ['{palette.amber.900}', '0.85', '0'], metal: ['{palette.neutral.500}', '0.25', '1'], stone: ['{palette.neutral.700}', '0.9', '0'],
+            concrete: ['{palette.neutral.600}', '0.95', '0'], foliage: ['{palette.green.900}', '0.85', '0'], ground: ['{palette.neutral.800}', '1', '0'],
+            water: ['{palette.blue.800}', '0.05', '0'], glass: ['{palette.blue.200}', '0.02', '0']
+        })
+    }
 ];
