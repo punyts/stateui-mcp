@@ -90,7 +90,7 @@ async function previewServices(dataDir) {
         host: '127.0.0.1',
         port: 0,
         runtimePort: 0,
-        tenant: { useCases: services.useCases, hub: services.hub, liveViews: services.liveViews, instances: services.instanceViews, streams: services.streamEdge },
+        tenant: { useCases: services.useCases, hub: services.hub, liveViews: services.liveViews, instances: services.instanceViews, streams: services.mediaEdge },
         runtime: loadRuntimeBundle(undefined, loadCatalogFile().components.map((component) => component.name)),
         hostScript: loadHostScript(),
         report: QUIET

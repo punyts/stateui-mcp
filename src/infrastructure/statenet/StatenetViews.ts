@@ -5,10 +5,10 @@ import type { Authority, AuthoritySession } from '@punyts/state-sync/authority';
 import { buildRecordsCsv, csvHeaders, DECIDE_EMIT, DIRECTORY_NAMESPACE, fromBase64, isAppId, isJsonObject, isRelayEnvelope, OPEN_EMIT, RelayAssembler, REQUESTS_EMIT, SERVER_EMIT, takeViewReport, toBase64, toEnvelopes, VIEW_EMIT } from '@punyts/statenet/stateui';
 import type { DirectoryEntry, UseCaseReport, ViewConnection, ViewMessage } from '@punyts/statenet/stateui';
 import type { Services } from '../../config/createServices.js';
-import { MAX_STREAM_BYTES } from '@punyts/statenet';
+import { MAX_MEDIA_BYTES } from '@punyts/stateui-app/core';
 import { diffState, diffWrites, StatenetLink } from './StatenetLink.js';
 
-/** Most bytes a stream read over the relay carries: the message holds the whole file, base64 */
+/** Most bytes a media read over the relay carries: the message holds the whole file, base64 */
 export const MAX_RELAY_READ_BYTES = 32 * 1024 * 1024;
 
 /** The emit a statenet sends when a client of the namespace left (`@punyts/statenet`'s `LEFT_EMIT`) */
@@ -18,7 +18,7 @@ const REATTACH_MS = 50;
 /** The directory is written at most this often while parts change */
 const DIRECTORY_DELAY_MS = 50;
 
-type Dependencies = Pick<Services, 'useCases' | 'hub' | 'liveViews' | 'instanceViews' | 'onPartChange' | 'streamEdge'>;
+type Dependencies = Pick<Services, 'useCases' | 'hub' | 'liveViews' | 'instanceViews' | 'onPartChange' | 'mediaEdge'>;
 
 export interface StatenetViewsOptions {
     /** The statenet's WebSocket, such as `ws://127.0.0.1:4200/sync` */
@@ -335,21 +335,21 @@ class AppBridge {
     }
 
     /**
-     * The page's HTTP routes over the relay, answered as the HTTP routes answer: an export, and the stream routes of
-     * the owner's own instance (a statenet view runs the owner's own), `GET` and `POST /streams/<steps>`. A relay
-     * message carries a whole file, so a read is at most `MAX_RELAY_READ_BYTES`. Every statenet view is the owner's, so
-     * there is no look-only view here to refuse an upload to
+     * The page's HTTP routes over the relay, answered as the HTTP routes answer: an export, and the media routes of the
+     * owner's own instance (a statenet view runs the owner's own), `GET` and `POST /paths/<steps>` (`MediaEdge`). A
+     * relay message carries a whole file, so a read is at most `MAX_RELAY_READ_BYTES`. Every statenet view is the
+     * owner's, so there is no look-only view here to refuse an upload to
      */
     private async fileRequest(message: Record<string, JsonValue>): Promise<{ status: number; json?: JsonValue; bytes?: string; headers?: Record<string, string> }> {
         const parts = String(message['path'] ?? '').split('/').filter((part) => part !== '');
         if (parts[0] === 'apps' && parts[1]?.toLowerCase() === this.appId && parts[2] === 'export' && parts.length === 3 && message['method'] === 'POST') return this.exportRequest(message['body']);
-        if (parts[0] !== 'streams') return { status: 404 };
-        const edge = this.services.streamEdge;
+        if (parts[0] !== 'paths') return { status: 404 };
+        const edge = this.services.mediaEdge;
         const place = await edge.place([...edge.addressOf(this.appId).split('/'), ...parts.slice(1)]);
         if (place === undefined || place.app.id !== this.appId) return { status: 404 };
         if (message['method'] === 'POST') {
             const body = message['body'];
-            if (typeof body !== 'string' || body.length > Math.ceil((MAX_STREAM_BYTES + 3) / 3) * 4 + 4) return { status: 413 };
+            if (typeof body !== 'string' || body.length > Math.ceil((MAX_MEDIA_BYTES + 3) / 3) * 4 + 4) return { status: 413 };
             const result = await edge.upload(place, typeof message['name'] === 'string' ? message['name'] : 'file', Readable.from([fromBase64(body)]));
             switch (result.kind) {
                 case 'uploaded':
@@ -370,16 +370,15 @@ class AppBridge {
         const found = await edge.read(place);
         if (found.kind === 'not-found') return { status: 404 };
         // a relay message holds the whole file: a larger one is refused rather than held in memory
-        if (found.record.size > MAX_RELAY_READ_BYTES) return { status: 413, json: { error: 'too_large' } };
-        const content = await edge.open(found.hash);
+        if (found.size > MAX_RELAY_READ_BYTES) return { status: 413, json: { error: 'too_large' } };
+        const content = await edge.open(found);
         if (content === undefined) return { status: 404 };
         const chunks: Buffer[] = [];
         for await (const chunk of content) chunks.push(Buffer.from(chunk));
-        const encoded = encodeURIComponent(found.record.name ?? 'file').replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
         return {
             status: 200,
             bytes: toBase64(Buffer.concat(chunks)),
-            headers: { 'content-type': found.record.type, 'content-disposition': `${found.inline ? 'inline' : 'attachment'}; filename*=UTF-8''${encoded}` }
+            headers: { 'content-type': found.type, 'content-disposition': found.inline ? 'inline' : 'attachment' }
         };
     }
 

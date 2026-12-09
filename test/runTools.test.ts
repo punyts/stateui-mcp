@@ -196,7 +196,7 @@ describe('a text upload on an instance', () => {
     it('should import an uploaded CSV as state that ui_state_get reads', async () => {
         // Arrange
         const appId = (await call(harness.client, 'ui_get', { kind: 'apps', name: 'shop' })).body['id'] as string;
-        const edge = harness.services.streamEdge;
+        const edge = harness.services.mediaEdge;
         const place = await edge.place([...edge.addressOf(appId).split('/'), 'data', 'prices']);
         if (place === undefined) throw new Error('no place');
 

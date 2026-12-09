@@ -1,26 +1,21 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { report as coreReport } from '@punyts/core';
-import { readSeed, readSeedStreams, SEED_OWNERS, seedDirOf, writeSeed } from '@punyts/statenet';
+import { readSeed, SEED_OWNERS, seedDirOf, writeSeed } from '@punyts/statenet';
 import type { Seed } from '@punyts/statenet';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildShowcase, BUILT_AT, CATEGORY_ORDER, EXCLUDED, FILES_DIR, landscapePng, SHOWCASE_APP as BUILT_APP, loadCatalog, showcaseInputs, showcaseStreams } from '../scripts/buildShowcase.mjs';
+import { buildShowcase, BUILT_AT, CATEGORY_ORDER, EXCLUDED, FILES_DIR, landscapePng, SHOWCASE_APP as BUILT_APP, loadCatalog, showcaseInputs, showcaseMedia } from '../scripts/buildShowcase.mjs';
 import { isTide, tideSeed } from '../scripts/buildDemoSeed.mjs';
 import { DEMO_PROCEDURES, installStarters, partsSeed, PAYMENT_PROCEDURE, SHOWCASE_APP, starterId } from '@punyts/statenet/stateui';
 import type { UseCaseReport } from '@punyts/statenet/stateui';
 import { call, createApp, httpHarness, inMemoryHarness, noBrowser, silentReport, tempData } from './helpers.js';
-import type { InMemoryHarness, TempData } from './helpers.js';
-
-/** The harness's stream store and the owner's name there, as `installStarters` takes them */
-function streamsOf(harness: InMemoryHarness): { store: InMemoryHarness['services']['streams']['store']; owner: string } {
-    return { store: harness.services.streams.store, owner: harness.services.streamEdge.storeOwner };
-}
+import type { TempData } from './helpers.js';
 
 /** Installs the starter seeds into the workspace of a data directory, as the server does when it starts */
 async function install(dataDir: string, report: UseCaseReport = silentReport): Promise<boolean> {
     const harness = await inMemoryHarness(dataDir);
     try {
-        return await installStarters({ parts: harness.services.parts, streams: streamsOf(harness), report });
+        return await installStarters({ parts: harness.services.parts, report });
     } finally {
         await harness.close();
     }
@@ -106,22 +101,21 @@ describe('the showcase build', () => {
         // Assert
         expect(committed.map((namespace) => namespace.path)).toEqual(built.map((namespace) => namespace.path));
         for (const [index, namespace] of built.entries()) expect(committed[index]?.state, namespace.path).toEqual(namespace.state);
-        const streams = await readSeedStreams(seedDirOf(SEED_OWNERS.showcase));
-        expect(streams.map((stream) => stream.hash).sort()).toEqual(showcaseStreams().map((stream) => stream.hash).sort());
+        expect(await readdir(seedDirOf(SEED_OWNERS.showcase))).not.toContain('streams');
     });
 
-    it('should make the shipped files stream records whose bytes the seed carries', async () => {
+    it('should make the shipped files media records whose bytes the seed carries inline', async () => {
         // Arrange
-        const hashes = new Set(showcaseStreams().map((stream) => stream.hash));
+        const records = showcaseMedia();
 
         // Act
         const text = JSON.stringify(await readSeed(seedDirOf(SEED_OWNERS.showcase)));
-        const sources = [...text.matchAll(/"source":"sha256:([0-9a-f]{64})"/g)].map((match) => match[1]);
 
         // Assert
-        expect(sources.length).toBeGreaterThan(0);
-        expect(sources.every((hash) => hashes.has(hash as string))).toBe(true);
-        expect(text).not.toMatch(/"id":"[0-9a-f-]{36}","name":"(landscape\.png|box\.glb)"/);
+        expect([...records.keys()]).toEqual(['box.glb', 'landscape.png']);
+        for (const [name, record] of records) expect(text, name).toContain(JSON.stringify(record));
+        expect(text).not.toContain('"@bytes"');
+        expect(text).not.toContain('"source":"sha256:');
     });
 
     it('should hold the landscape picture the build draws (run npm run showcase:build after changing it)', async () => {
@@ -295,9 +289,7 @@ describe('installing the starter seeds', () => {
 
         // Assert
         expect(second).toBe(false);
-        // the stream collection's index is derived state, written whenever a sweep runs
-        const derived = (path: string): boolean => path.includes('.system.streams/');
-        expect([...(await filesUnder(data.dir)).keys()].filter((path) => !derived(path)).sort()).toEqual([...before.keys()].filter((path) => !derived(path)).sort());
+        expect([...(await filesUnder(data.dir)).keys()].sort()).toEqual([...before.keys()].sort());
     });
 
     it('should install when the server starts on an empty data directory with showcase on, and not with it off', async () => {
@@ -348,7 +340,7 @@ describe('checking a seed before it is installed', () => {
         const harness = await inMemoryHarness(data.dir);
         try {
             // Act
-            const installed = await installStarters({ parts: harness.services.parts, streams: streamsOf(harness), report: silentReport, seedDirs: [seedDir] });
+            const installed = await installStarters({ parts: harness.services.parts, report: silentReport, seedDirs: [seedDir] });
             const themes = await listedNames(harness.client, 'themes');
 
             // Assert
@@ -368,7 +360,7 @@ describe('checking a seed before it is installed', () => {
         const harness = await inMemoryHarness(data.dir);
         try {
             // Act
-            const installed = await installStarters({ parts: harness.services.parts, streams: streamsOf(harness), report: silentReport, seedDirs: [seedDir] });
+            const installed = await installStarters({ parts: harness.services.parts, report: silentReport, seedDirs: [seedDir] });
 
             // Assert
             expect(installed).toBe(false);
@@ -385,7 +377,7 @@ describe('checking a seed before it is installed', () => {
         const harness = await inMemoryHarness(data.dir);
         try {
             // Act
-            const installed = await installStarters({ parts: harness.services.parts, streams: streamsOf(harness), report: silentReport, seedDirs: [seedDir] });
+            const installed = await installStarters({ parts: harness.services.parts, report: silentReport, seedDirs: [seedDir] });
 
             // Assert
             expect(installed).toBe(true);
@@ -413,16 +405,31 @@ describe('checking a seed before it is installed', () => {
         }
     });
 
-    it("should store the seed's streams in the owner's stream store with the seed", async () => {
+    it("should hold the seed's byte values once installed, so its media records join to the shipped files", async () => {
         // Arrange
         await install(data.dir);
         const harness = await inMemoryHarness(data.dir);
+        /** The first value in a part body that is a record of a type */
+        const recordOf = (value: unknown, type: string): unknown => {
+            if (typeof value !== 'object' || value === null) return undefined;
+            if ((value as Record<string, unknown>)['type'] === type && 'segments' in value) return value;
+            for (const item of Object.values(value)) {
+                const found = recordOf(item, type);
+                if (found !== undefined) return found;
+            }
+            return undefined;
+        };
         try {
+            const app = await harness.services.instanceViews.find(starterId(`apps/${SHOWCASE_APP}`));
+            if (app === undefined) throw new Error('the showcase is installed');
+            const glb = recordOf(app.body, 'model/gltf-binary');
+
             // Act
-            const stored = await harness.services.streams.store.list(harness.services.streamEdge.storeOwner);
+            const joined = await harness.services.mediaEdge.joined(glb);
 
             // Assert
-            expect(stored.map((stream) => stream.hash).sort()).toEqual(showcaseStreams().map((stream) => stream.hash).sort());
+            expect(JSON.stringify(glb)).toContain('"@bytes"');
+            expect(Buffer.from(joined ?? new Uint8Array()).equals(await readFile(join(FILES_DIR, 'box.glb')))).toBe(true);
         } finally {
             await harness.close();
         }

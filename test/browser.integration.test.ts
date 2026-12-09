@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import type { Browser, Page, WebSocketRoute } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BrowserPreview } from '../src/infrastructure/preview/BrowserPreview.js';
-import { call, createApp, FORM_ROOT, httpHarness, rootOf, streamUrlOf, tempData } from './helpers.js';
+import { call, createApp, FORM_ROOT, httpHarness, rootOf, pathUrlOf, tempData } from './helpers.js';
 import type { HttpHarness, TempData, ToolResult } from './helpers.js';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -1230,7 +1230,6 @@ describe.skipIf(!installed)('paintField painting into raster state through the l
         const bottom = rows[rows.length - 1] as string;
         expect(second.pixels[top]).toEqual(first.pixels[top]);
         expect(second.pixels[bottom]).not.toEqual(first.pixels[bottom]);
-        expect(await harness.server.services.streams.store.list(harness.server.services.streamEdge.storeOwner)).toEqual([]);
         await page.close();
     });
 });
@@ -1291,7 +1290,7 @@ describe.skipIf(!installed)('a drawImage of an uploaded file through the agent t
         const uploadTo = async (path: string): Promise<Response> => {
             const form = new FormData();
             form.append('file', new Blob([new Uint8Array(png)], { type: 'image/png' }), 'plan.png');
-            return fetch(streamUrlOf(harness.server, appId, path), { method: 'POST', body: form });
+            return fetch(pathUrlOf(harness.server, appId, path), { method: 'POST', body: form });
         };
         const uploaded = await uploadTo(`${SVG_PLAN}.children.backdrop.src`);
         await uploadTo(`${CANVAS_PLAN}.children.backdrop.src`);
@@ -1699,7 +1698,7 @@ describe.skipIf(!installed || MODEL_FIXTURE === undefined)('a model from an uplo
         const written = await writeShell(harness, 'product', 1, [{ op: 'set', path: 'root.children.product', value: product }]);
         const form = new FormData();
         form.append('file', new Blob([new Uint8Array(await readFile(MODEL_FIXTURE as string))], { type: 'model/gltf-binary' }), 'box.glb');
-        const uploaded = await fetch(streamUrlOf(harness.server, appId, `${SCENE}.children.box.src`), { method: 'POST', body: form });
+        const uploaded = await fetch(pathUrlOf(harness.server, appId, `${SCENE}.children.box.src`), { method: 'POST', body: form });
         const reference = ((await uploaded.json()) as { record: { type: string } }).record;
 
         // Act
@@ -2434,23 +2433,11 @@ describe.skipIf(!installed)('a mediaPlayer of an uploaded clip, read by the runt
         await data.cleanup();
     });
 
-    /** A WAV of one second of silence: 8 kHz, mono, 8 bits */
-    function silentWav(): Buffer {
-        const samples = 8000;
-        const header = Buffer.alloc(44);
-        header.write('RIFF', 0);
-        header.writeUInt32LE(36 + samples, 4);
-        header.write('WAVEfmt ', 8);
-        header.writeUInt32LE(16, 16);
-        header.writeUInt16LE(1, 20);
-        header.writeUInt16LE(1, 22);
-        header.writeUInt32LE(8000, 24);
-        header.writeUInt32LE(8000, 28);
-        header.writeUInt16LE(1, 32);
-        header.writeUInt16LE(8, 34);
-        header.write('data', 36);
-        header.writeUInt32LE(samples, 40);
-        return Buffer.concat([header, Buffer.alloc(samples, 128)]);
+    /** An MP3 of about one second of silence: 38 MPEG-1 Layer III frames, 128 kbit/s, 44.1 kHz, every frame zeros */
+    function silentMp3(): Buffer {
+        const frame = Buffer.alloc(417);
+        frame.set([0xff, 0xfb, 0x90, 0x64]);
+        return Buffer.concat(Array.from({ length: 38 }, () => frame));
     }
 
     it('should load the clip in the frame from its record path on /paths with the page grant', { timeout: 60_000 }, async () => {
@@ -2458,8 +2445,8 @@ describe.skipIf(!installed)('a mediaPlayer of an uploaded clip, read by the runt
         const app = await createApp(harness.client, 'clips', rootOf({}));
         const written = await writeShell(harness, 'clips', 1, [{ op: 'set', path: 'root.children.clip', value: { component: 'mediaPlayer', kind: 'audio', _label: 'Briefing' } }]);
         const form = new FormData();
-        form.append('file', new Blob([new Uint8Array(silentWav())], { type: 'audio/wav' }), 'briefing.wav');
-        const uploaded = await fetch(streamUrlOf(harness.server, app.id, '$.screens.home.children.clip.file'), { method: 'POST', body: form });
+        form.append('file', new Blob([new Uint8Array(silentMp3())], { type: 'audio/mpeg' }), 'briefing.mp3');
+        const uploaded = await fetch(pathUrlOf(harness.server, app.id, '$.screens.home.children.clip.file'), { method: 'POST', body: form });
         const page = await browser.newPage();
 
         // Act
@@ -2475,7 +2462,7 @@ describe.skipIf(!installed)('a mediaPlayer of an uploaded clip, read by the runt
         expect(written.isError).toBe(false);
         expect(grant).not.toBe('');
         expect(src.startsWith(`${harness.server.origin}/paths/`)).toBe(true);
-        expect(src).toBe(`${streamUrlOf(harness.server, app.id, '$.screens.home.children.clip.file')}?g=${grant}`);
+        expect(src).toBe(`${pathUrlOf(harness.server, app.id, '$.screens.home.children.clip.file')}?g=${grant}`);
         await page.close();
     });
 });

@@ -20,12 +20,12 @@ let owner = '';
 
 /** The `/paths` URL of a state path of the form app's test run, such as `$.data.photo`, without the origin */
 function pathOf(path: string, app = appId): string {
-    return `${harness.server.services.streamEdge.pathsOf(app)}/${path.slice(2).split('.').join('/')}`;
+    return `${harness.server.services.mediaEdge.pathsOf(app)}/${path.slice(2).split('.').join('/')}`;
 }
 
 /** The owner's name in `/paths` URLs */
 function storeOwnerName(): string {
-    return harness.server.services.streamEdge.storeOwner;
+    return harness.server.services.mediaEdge.storeOwner;
 }
 
 beforeAll(async () => {
@@ -110,7 +110,7 @@ describe('GET /apps/:appId', () => {
         expect(html).toContain(`data-app-id="${appId}"`);
         expect(html).toContain('<title>form</title>');
         expect(html).toContain(`data-namespace="${appNamespace}"`);
-        expect(html).toContain(`data-paths="${harness.server.services.streamEdge.pathsOf(appId)}"`);
+        expect(html).toContain(`data-paths="${harness.server.services.mediaEdge.pathsOf(appId)}"`);
         expect(html).toMatch(/data-grant="[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+"/);
         expect(csp).toContain("script-src 'self'");
         expect(csp).not.toContain('unsafe');
@@ -367,7 +367,7 @@ describe('request checks', () => {
 });
 
 describe('POST /paths/<owner>/instance/<app>/<steps>', () => {
-    it('should store a picture as a stream record at the path and serve it there', async () => {
+    it('should store a picture as a media record at the path and serve it there', async () => {
         // Act
         const response = await upload(pathOf('$.data.photo'), PNG_BYTES, 'plan.png');
         const body = (await response.json()) as { path: string; record: Record<string, unknown> };
@@ -377,8 +377,8 @@ describe('POST /paths/<owner>/instance/<app>/<steps>', () => {
         // Assert
         expect(response.status).toBe(201);
         expect(body.path).toBe('$.data.photo');
-        expect(body.record).toEqual({ type: 'image/png', size: PNG_BYTES.length, source: expect.stringMatching(/^sha256:[0-9a-f]{64}$/), name: 'plan.png' });
-        expect(JSON.stringify(state.body)).toContain(body.record['source'] as string);
+        expect(body.record).toMatchObject({ type: 'image/png', size: PNG_BYTES.length, segments: { s0: { at: 0, bytes: { '@bytes': expect.stringMatching(/^[0-9a-f]{64}$/), size: PNG_BYTES.length } } } });
+        expect((state.body['value'] as Record<string, unknown>)['type']).toBe('image/png');
         expect(read.status).toBe(200);
         expect(Buffer.from(await read.arrayBuffer()).equals(PNG_BYTES)).toBe(true);
     });
@@ -395,7 +395,7 @@ describe('POST /paths/<owner>/instance/<app>/<steps>', () => {
         expect(((await response.json()) as { record: { type: string } }).record.type).toBe('image/png');
     });
 
-    it('should import a CSV as state with no stream, so its path serves nothing', async () => {
+    it('should import a CSV as state with no media record, so its path serves nothing', async () => {
         // Act
         const response = await upload(pathOf('$.data.rows'), Buffer.from('name,price\nlamp,30\n'), 'rows.csv');
         const body = (await response.json()) as { record: Record<string, unknown> };
@@ -420,7 +420,7 @@ describe('POST /paths/<owner>/instance/<app>/<steps>', () => {
 
         // Assert
         expect([first.path, second.path]).toEqual(['$.data.album.0', '$.data.album.1']);
-        expect(item.headers.get('content-disposition')).toBe("inline; filename*=UTF-8''two.png");
+        expect(item.headers.get('content-length')).toBe(String(PNG_BYTES.length + 1));
     });
 
     it('should write to a node property the instance does not hold yet, and serve it there', async () => {
@@ -436,12 +436,7 @@ describe('POST /paths/<owner>/instance/<app>/<steps>', () => {
         expect(read.status).toBe(200);
     });
 
-    it('should refuse HTML, SVG, executables and empty files with 415 and keep none of their bytes', async () => {
-        // Arrange
-        const store = harness.server.services.streams.store;
-        const storeOwner = harness.server.services.streamEdge.storeOwner;
-        const before = (await store.list(storeOwner)).length;
-
+    it('should refuse HTML, SVG, executables and empty files with 415 and write nothing at their paths', async () => {
         // Act
         const statuses = await Promise.all(
             [
@@ -454,7 +449,7 @@ describe('POST /paths/<owner>/instance/<app>/<steps>', () => {
 
         // Assert
         expect(statuses).toEqual([415, 415, 415, 415]);
-        expect((await store.list(storeOwner)).length).toBe(before);
+        for (const index of [0, 1, 2, 3]) expect((await call(harness.client, 'ui_state_get', { app: 'form', path: `$.data.refused${index}` })).body['value']).toBeUndefined();
     });
 
     it('should refuse text over 1 MiB with 413, a wrong field or body with 400, and a cross-origin upload with 403', async () => {
@@ -484,9 +479,9 @@ describe('POST /paths/<owner>/instance/<app>/<steps>', () => {
         expect(list).toHaveLength(3);
     });
 
-    it('should refuse imported JSON that makes up a stream record or brings a key state refuses with 415', async () => {
+    it('should refuse imported JSON that makes up a byte reference or brings a key state refuses with 415', async () => {
         // Arrange
-        const forged = JSON.stringify({ cover: { type: 'image/png', size: 40, source: `sha256:${'d'.repeat(64)}` } });
+        const forged = JSON.stringify({ cover: { type: 'image/png', size: 40, segments: { s0: { at: 0, bytes: { '@bytes': 'd'.repeat(64), size: 40 } } } } });
         const proto = '{"a":{"__proto__":{"polluted":true}}}';
         const integer = '{"items":{"1":"one","0":"zero"}}';
 
@@ -504,7 +499,7 @@ describe('POST /paths/<owner>/instance/<app>/<steps>', () => {
     it('should answer 404 for the runtime and server branches, another app and another owner', async () => {
         // Arrange
         const otherApp = (await createApp(harness.client, 'upload-other', rootOf({}))).id;
-        const otherPath = `${harness.server.services.streamEdge.pathsOf(otherApp).replace(otherApp.toLowerCase(), 'not-an-app')}/data/x`;
+        const otherPath = `${harness.server.services.mediaEdge.pathsOf(otherApp).replace(otherApp.toLowerCase(), 'not-an-app')}/data/x`;
         const paths = [pathOf('$.runtime.x'), pathOf('$.server.x'), otherPath, pathOf('$.data.x').replace(`/paths/${storeOwnerName()}/`, '/paths/someone-else/')];
 
         // Act
@@ -516,8 +511,8 @@ describe('POST /paths/<owner>/instance/<app>/<steps>', () => {
 });
 
 describe('GET /paths/<owner>/instance/<app>/<steps>', () => {
-    async function stored(path: string, bytes: Buffer, name: string): Promise<{ source: string }> {
-        return ((await (await upload(pathOf(path), bytes, name)).json()) as { record: { source: string } }).record;
+    async function stored(path: string, bytes: Buffer, name: string): Promise<{ segments: Record<string, { bytes: { '@bytes': string } }> }> {
+        return ((await (await upload(pathOf(path), bytes, name)).json()) as { record: { segments: Record<string, { bytes: { '@bytes': string } }> } }).record;
     }
 
     async function pageGrant(): Promise<string> {
@@ -525,7 +520,7 @@ describe('GET /paths/<owner>/instance/<app>/<steps>', () => {
         return /data-grant="([^"]+)"/.exec(html)?.[1] ?? '';
     }
 
-    it('should serve a picture inline, immutable, with its hash as the ETag and byte ranges offered', async () => {
+    it('should serve a picture inline, revalidated, with a tag of its pieces as the ETag and byte ranges offered', async () => {
         // Arrange
         await stored('$.data.served', PNG_BYTES, 'plan.png');
 
@@ -536,10 +531,10 @@ describe('GET /paths/<owner>/instance/<app>/<steps>', () => {
         // Assert
         expect(response.status).toBe(200);
         expect(response.headers.get('content-type')).toBe('image/png');
-        expect(response.headers.get('content-disposition')).toBe("inline; filename*=UTF-8''plan.png");
+        expect(response.headers.get('content-disposition')).toMatch(/^inline/);
         expect(response.headers.get('x-content-type-options')).toBe('nosniff');
         expect(response.headers.get('content-security-policy')).toBe("sandbox; default-src 'none'");
-        expect(response.headers.get('cache-control')).toBe('private, max-age=31536000, immutable');
+        expect(response.headers.get('cache-control')).toBe('private, no-cache');
         expect(response.headers.get('accept-ranges')).toBe('bytes');
         expect(response.headers.get('etag')).toMatch(/^"[0-9a-f]{64}"$/);
         expect(body.equals(PNG_BYTES)).toBe(true);
@@ -554,10 +549,10 @@ describe('GET /paths/<owner>/instance/<app>/<steps>', () => {
 
         // Assert
         expect(response.headers.get('content-type')).toBe('application/pdf');
-        expect(response.headers.get('content-disposition')).toBe("attachment; filename*=UTF-8''doc.pdf");
+        expect(response.headers.get('content-disposition')).toMatch(/^attachment/);
     });
 
-    it('should answer one byte range with 206, a range past the end with 416, and several ranges with the whole stream', async () => {
+    it('should answer one byte range with 206, a range past the end with 416, and several ranges with the whole record', async () => {
         // Arrange
         await stored('$.data.ranged', PNG_BYTES, 'ranged.png');
         const read = (range: string) => fetch(`${origin}${pathOf('$.data.ranged')}`, { headers: { range } });
@@ -591,16 +586,16 @@ describe('GET /paths/<owner>/instance/<app>/<steps>', () => {
 
     it('should read nothing by a hash alone: a forged record, the hash as a path and a path with no record are 404', async () => {
         // Arrange
-        const { source } = await stored('$.data.real', PNG_BYTES, 'real.png');
-        const hash = source.slice('sha256:'.length);
-        await call(harness.client, 'ui_state_set', { app: 'form', path: '$.data.forged', value: { type: 'image/png', size: 40, source: `sha256:${'c'.repeat(64)}` } });
+        const { segments } = await stored('$.data.real', PNG_BYTES, 'real.png');
+        const hash = segments['s0']?.bytes['@bytes'] ?? '';
+        await call(harness.client, 'ui_state_set', { app: 'form', path: '$.data.forged', value: { type: 'image/png', codec: 'png', size: 40, segments: { s0: { at: 0, bytes: { '@bytes': 'c'.repeat(64), size: 40 } } } } });
         const otherApp = (await createApp(harness.client, 'paths-other', rootOf({}))).id;
         const paths = [
             pathOf('$.data.forged'),
             pathOf('$.data.nothing'),
             `/paths/${hash}`,
-            `/paths/${storeOwnerName()}/streams/${hash}`,
-            `${harness.server.services.streamEdge.pathsOf(otherApp)}/data/real`,
+            `/paths/${storeOwnerName()}/bytes/${hash}`,
+            `${harness.server.services.mediaEdge.pathsOf(otherApp)}/data/real`,
             pathOf('$.data.real').replace(`/paths/${storeOwnerName()}/`, '/paths/someone-else/'),
             `${pathOf('$.data.real')}/more`,
             `${pathOf('$.data')}/a.b`,
@@ -633,12 +628,12 @@ describe('GET /paths/<owner>/instance/<app>/<steps>', () => {
         const [body, mac] = grant.split('.') as [string, string];
         const tampered = `${body}.${mac.startsWith('A') ? 'B' : 'A'}${mac.slice(1)}`;
         const otherApp = (await createApp(harness.client, 'paths-grant-other', rootOf({}))).id;
-        await upload(`${harness.server.services.streamEdge.pathsOf(otherApp)}/data/granted`, PNG_BYTES, 'granted.png');
+        await upload(`${harness.server.services.mediaEdge.pathsOf(otherApp)}/data/granted`, PNG_BYTES, 'granted.png');
 
         // Act
         const good = await fetch(`${origin}${pathOf('$.data.granted')}?g=${grant}`);
         const bad = await fetch(`${origin}${pathOf('$.data.granted')}?g=${tampered}`);
-        const elsewhere = await fetch(`${origin}${harness.server.services.streamEdge.pathsOf(otherApp)}/data/granted?g=${grant}`);
+        const elsewhere = await fetch(`${origin}${harness.server.services.mediaEdge.pathsOf(otherApp)}/data/granted?g=${grant}`);
 
         // Assert
         expect(good.status).toBe(200);

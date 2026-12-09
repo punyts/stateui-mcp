@@ -3,9 +3,10 @@
 // `writeSeed`). It reads the component catalog of @punyts/stateui-components and the hand-written examples under
 // showcase/examples. Ids and timestamps are fixed, so the same catalog and examples always give the same seed. Run it
 // with `npm run showcase:build` (after `npm run build`) when a component is added to the library or an example
-// changes; a test checks that the committed seed is up to date. The files the examples use (showcase/files) are stream
-// records in the seed (`{ type, size, source, name }`), and their bytes go into the seed's `streams/<hash>`.
-import { createHash } from 'node:crypto';
+// changes; a test checks that the committed seed is up to date. The files the examples use (showcase/files) are media
+// records in the seed (`toMediaRecord`: `{ type, codec, size, segments }`), their bytes inline as base64url text; the node
+// keeps a byte value over 1 KiB as a reference in its byte tier when the seed is installed (docs/design/statenet-media.md).
+import { toMediaRecord } from '@punyts/stateui-app/core';
 import { flatTheme } from './themes/themeParts.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -140,7 +141,7 @@ function titleOf(category) {
 
 /**
  * Replaces the markers of the example sources in every string of a value: `$card` (alone or before a dot) is the path of
- * the component's card, `@file:<name>` the stream record of a shipped file and `@image:landscape` the picture
+ * the component's card, `@file:<name>` the media record of a shipped file and `@image:landscape` the picture
  */
 function expand(value, markers) {
     if (typeof value === 'string') {
@@ -158,16 +159,16 @@ function expand(value, markers) {
     return value;
 }
 
-/** The files of showcase/files with their stream record and hash, by file name */
+/** The files of showcase/files with their media record, by file name; a file whose type the record does not detect fails */
 function shippedFiles(filesDir) {
     const types = { '.glb': 'model/gltf-binary', '.png': 'image/png' };
     const files = new Map();
     for (const name of readdirSync(filesDir).sort()) {
         const type = types[name.slice(name.lastIndexOf('.'))];
         if (type === undefined) throw new Error(`showcase/files/${name}: no file type for this extension`);
-        const bytes = readFileSync(join(filesDir, name));
-        const hash = createHash('sha256').update(bytes).digest('hex');
-        files.set(name, { bytes, hash, record: { type, size: bytes.length, source: `sha256:${hash}`, name } });
+        const record = toMediaRecord(new Uint8Array(readFileSync(join(filesDir, name))));
+        if (record.type !== type) throw new Error(`showcase/files/${name}: detected as ${record.type}, not ${type}`);
+        files.set(name, { record });
     }
     return files;
 }
@@ -448,9 +449,9 @@ export function buildShowcase(catalog = loadCatalog(), examplesDir = EXAMPLES_DI
     return output;
 }
 
-/** The streams of the shipped files, as `writeSeed` takes them */
-export function showcaseStreams(filesDir = FILES_DIR) {
-    return [...shippedFiles(filesDir).values()].map((file) => ({ hash: file.hash, bytes: new Uint8Array(file.bytes) }));
+/** The media records of the shipped files, by file name */
+export function showcaseMedia(filesDir = FILES_DIR) {
+    return new Map([...shippedFiles(filesDir)].map(([name, file]) => [name, file.record]));
 }
 
 /** The built parts as the inputs that make them, each with its id */
@@ -465,7 +466,7 @@ if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(
     const { partsSeed } = await import('@punyts/statenet/stateui');
     const { SEED_OWNERS, seedDirOf, writeSeed } = await import('@punyts/statenet');
     const seed = await partsSeed(showcaseInputs(), BUILT_AT);
-    await writeSeed(seedDirOf(SEED_OWNERS.showcase), seed, { streams: showcaseStreams() });
+    await writeSeed(seedDirOf(SEED_OWNERS.showcase), seed);
     process.stdout.write(`Wrote the showcase seed: ${seed.length} namespaces in ${seedDirOf(SEED_OWNERS.showcase)}
 `);
 }

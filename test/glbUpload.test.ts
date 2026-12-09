@@ -1,6 +1,6 @@
 import { GLB_TYPE } from '@punyts/statenet';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { FORM_ROOT, call, createApp, httpHarness, noBrowser, streamUrlOf, tempData } from './helpers.js';
+import { FORM_ROOT, call, createApp, httpHarness, noBrowser, pathUrlOf, tempData } from './helpers.js';
 import type { HttpHarness, TempData } from './helpers.js';
 
 let data: TempData;
@@ -21,7 +21,7 @@ afterAll(async () => {
 function upload(bytes: Uint8Array, name: string, claimed = '', path = '$.data.model'): Promise<Response> {
     const form = new FormData();
     form.append('file', new Blob([new Uint8Array(bytes)], { type: claimed }), name);
-    return fetch(streamUrlOf(harness.server, appId, path), { method: 'POST', body: form });
+    return fetch(pathUrlOf(harness.server, appId, path), { method: 'POST', body: form });
 }
 
 /** A GLB 2 with one JSON chunk; the header length is the file size unless given */
@@ -38,33 +38,34 @@ function glb(options: { version?: number; length?: number } = {}): Uint8Array {
     return bytes;
 }
 
-/** The hashes the owner's stream store holds */
-async function storedHashes(): Promise<string[]> {
-    return (await harness.server.services.streams.store.list(harness.server.services.streamEdge.storeOwner)).map((stream) => stream.hash);
+/** The value at a state path of the owner's test run */
+async function valueAt(path: string): Promise<unknown> {
+    return (await call(harness.client, 'ui_state_get', { app: 'models', path })).body['value'];
 }
 
 describe('GLB uploads', () => {
-    it('should store a valid GLB as a model/gltf-binary stream record that ui_state_get lists', async () => {
+    it('should store a valid GLB as a model/gltf-binary media record whose joined bytes are the file', async () => {
         // Arrange
         const bytes = glb();
 
         // Act
         const response = await upload(bytes, 'chair.glb', 'model/gltf-binary');
-        const body = (await response.json()) as { record: { type: string; size: number; source: string; name: string } };
-        const state = await call(harness.client, 'ui_state_get', { app: 'models', path: '$.data.model' });
+        const body = (await response.json()) as { record: { type: string; size: number; segments: Record<string, unknown> } };
+        const stored = await valueAt('$.data.model');
+        const joined = await harness.server.services.mediaEdge.joined(stored);
 
         // Assert
         expect(response.status).toBe(201);
-        expect(body.record).toMatchObject({ name: 'chair.glb', size: bytes.length, type: GLB_TYPE });
-        expect(JSON.stringify(state.body)).toContain(body.record.source);
-        expect(await storedHashes()).toContain(body.record.source.slice('sha256:'.length));
+        expect(body.record).toMatchObject({ size: bytes.length, type: GLB_TYPE });
+        expect(Object.keys(body.record.segments)).toEqual(['s0']);
+        expect(stored).toMatchObject({ type: GLB_TYPE, size: bytes.length });
+        expect(joined === undefined ? undefined : Buffer.from(joined).equals(Buffer.from(bytes))).toBe(true);
     });
 
-    it('should refuse a .gltf, a truncated GLB, a wrong version, HTML renamed .glb and an SVG with 415, storing nothing', async () => {
+    it('should refuse a .gltf, a truncated GLB, a wrong version, HTML renamed .glb and an SVG with 415, writing nothing', async () => {
         // Arrange
         const encode = (text: string) => new TextEncoder().encode(text);
         const valid = glb();
-        const before = await storedHashes();
 
         // Act
         const refused = [
@@ -80,7 +81,7 @@ describe('GLB uploads', () => {
             expect(response.status).toBe(415);
             expect(((await response.json()) as { error: string }).error).toBe('unsupported_type');
         }
-        expect((await storedHashes()).sort()).toEqual([...before].sort());
+        for (const path of ['$.data.gltf', '$.data.cut', '$.data.old', '$.data.page', '$.data.svg']) expect(await valueAt(path), path).toBeUndefined();
     });
 });
 
@@ -99,7 +100,7 @@ describe('pictures in ui_state_get', () => {
         // Assert
         expect(response.status).toBe(201);
         expect(picture.isError).toBe(false);
-        expect(picture.body.value).toMatchObject({ type: 'image/png', name: 'dot.png' });
+        expect(picture.body.value).toMatchObject({ type: 'image/png' });
         expect(picture.images).toEqual([{ data: PNG, mimeType: 'image/png' }]);
         expect(model.images).toEqual([]);
     });

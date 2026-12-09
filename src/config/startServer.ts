@@ -90,7 +90,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     // An owner with no part yet gets the starter apps
     // and the seed owners (the library) hold their seeds beside it
     if (options.showcase === true) {
-        await installStarters({ parts: services.parts, streams: { store: services.streams.store, owner: services.streamEdge.storeOwner }, report: options.report });
+        await installStarters({ parts: services.parts, report: options.report });
         await installSeedOwners(services, options.report);
     }
     const views = new StatenetViews(services, { url: statenetUrl, report: options.report });

@@ -8,8 +8,8 @@ import { loadCatalogFile } from '../componentLibrary.js';
 
 /** The runtime frame's page, under the runtime origin and in a build */
 export const RUNTIME_PAGE_PATH = '/runtime/runtime.html';
-/** Where the dev server forwards stored streams from: `/streams/<app>/<steps>` */
-const STREAMS_PATH = '/streams/';
+/** Where the dev server forwards media records from: `/paths/<app>/<steps>` */
+const MEDIA_PATH = '/paths/';
 
 export interface StateUiViewPluginOptions {
     /** The folder of the built runtime bundle; default the one in `@punyts/stateui-app` */
@@ -25,11 +25,11 @@ export interface StateUiViewPluginOptions {
      */
     readonly runtimeUrl?: string;
     /**
-     * The origin of stateui-mcp's shared server (`http://127.0.0.1:4205`), whose `/streams/<app>/<steps>` the dev server
-     * forwards from its own `/streams/`, so the view's audio and video players load stored streams from the page's origin;
-     * absent: the pages name no streams URL, and only pictures and uploads (over the relay) reach stored streams
+     * The origin of stateui-mcp's shared server (`http://127.0.0.1:4205`), whose `/paths/<app>/<steps>` the dev server
+     * forwards from its own `/paths/`, so the view's audio and video players load media records from the page's origin;
+     * absent: the pages name no media URL, and only pictures and uploads (over the relay) reach media records
      */
-    readonly streamsServer?: string;
+    readonly mediaServer?: string;
 }
 
 /**
@@ -40,10 +40,10 @@ export interface StateUiViewPluginOptions {
  *   chunk) on a second port, so the sandboxed frame keeps an origin of its own and cannot reach the page, under the
  *   runtime policy (no network, framed by the page's origin only); and `/page.css`.
  * - In a build, `runtime/` and `page.css` beside the pages, for a CDN.
- * - In the dev server with `streamsServer`, `/streams/` forwarded to the shared server's stream route (`GET` and `HEAD`,
+ * - In the dev server with `mediaServer`, `/paths/` forwarded to the shared server's media route (`GET` and `HEAD`,
  *   with the range and `If-None-Match` headers and nothing else of the request).
- * - The page's body gets `data-runtime-url`, `data-chunk-3d` and, in the dev server with `streamsServer`, `data-streams`
- *   (`/streams/{app}`), which statenet's view page (`@punyts/statenet/stateui/view`) reads.
+ * - The page's body gets `data-runtime-url`, `data-chunk-3d` and, in the dev server with `mediaServer`, `data-streams`
+ *   (`/paths/{app}`), which statenet's view page (`@punyts/statenet/stateui/view`) reads.
  */
 export function stateuiView(options: StateUiViewPluginOptions = {}): Plugin {
     let runtime: RuntimeBundle | undefined;
@@ -86,8 +86,8 @@ export function stateuiView(options: StateUiViewPluginOptions = {}): Plugin {
         }
         send(response, 404, 'text/plain', 'Not found');
     };
-    /** `/streams/` of the page's origin, forwarded to the shared server's stream route */
-    const forwardStream = (request: IncomingMessage, response: ServerResponse, server: string): void => {
+    /** `/paths/` of the page's origin, forwarded to the shared server's media route */
+    const forwardMedia = (request: IncomingMessage, response: ServerResponse, server: string): void => {
         if (request.method !== 'GET' && request.method !== 'HEAD') return send(response, 405, 'text/plain', 'Method not allowed');
         const target = new URL(new URL(request.url ?? '/', 'http://localhost').pathname, server);
         const headers: Record<string, string> = { host: target.host };
@@ -128,7 +128,7 @@ export function stateuiView(options: StateUiViewPluginOptions = {}): Plugin {
             load();
             server.middlewares.use((request, response, next) => {
                 if (request.url?.split('?')[0] === '/page.css') return send(response, 200, 'text/css; charset=utf-8', PAGE_CSS, { 'Cache-Control': 'no-cache' });
-                if (options.streamsServer !== undefined && request.url?.startsWith(STREAMS_PATH)) return forwardStream(request, response, options.streamsServer);
+                if (options.mediaServer !== undefined && request.url?.startsWith(MEDIA_PATH)) return forwardMedia(request, response, options.mediaServer);
                 next();
             });
             server.httpServer?.once('listening', () => {
@@ -144,7 +144,7 @@ export function stateuiView(options: StateUiViewPluginOptions = {}): Plugin {
             const attributes = [
                 `data-runtime-url="${runtimeUrl()}"`,
                 ...(chunk3d === undefined ? [] : [`data-chunk-3d="${chunk3d.hash}"`]),
-                ...(building || options.streamsServer === undefined ? [] : [`data-streams="${STREAMS_PATH}{app}"`])
+                ...(building || options.mediaServer === undefined ? [] : [`data-streams="${MEDIA_PATH}{app}"`])
             ].join(' ');
             return html.replace(/<body([^>]*)>/, `<body$1 ${attributes}>`);
         },

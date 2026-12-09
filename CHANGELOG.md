@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- **Media records replace stream records.** Breaking. The shared server's `/streams/<app>/<steps>` route
+  (`streamRoute`) is `/paths/<app>/<steps>` (`mediaRoute`), which joins a media record's `init` and segments over
+  statenet's `MediaEdge`; the dev view forwards `/paths/` there (`stateuiView`'s `streamsServer` option is
+  `mediaServer`). The statenet view's relay answers `GET` and `POST /paths/<steps>` in place of `/streams/<steps>`.
+  The showcase build writes `landscape.png` and `box.glb` as media records (`toMediaRecord`) with their bytes inline
+  as base64url text, and `statenet/seed/3` has no `streams/` folder; `showcaseStreams` is `showcaseMedia`. Tests:
+  `src/config/mediaRoute.test.ts`, `test/showcase.test.ts`, `test/glbUpload.test.ts`, `test/http.test.ts`,
+  `test/statenetBridge.test.ts`.
 - **The library build writes pack terms, the screens and the composed components.** Every bundle gets
   `terms: { licence: 'free' }` with a `credit` joining its CC BY sources (`termsOf`); a preview with a credit shows it as
   a caption on its home screen. `scripts/library/screens.mjs` writes the 22 screen patterns

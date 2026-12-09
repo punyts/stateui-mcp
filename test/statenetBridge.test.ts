@@ -255,14 +255,14 @@ describe('the server and its views through a statenet', () => {
         };
 
         // Act
-        const uploaded = await request({ method: 'POST', path: '/streams/data/dot', name: 'dot.png', mediaType: 'image/png', body: PNG.toString('base64') });
-        const read = await request({ method: 'GET', path: '/streams/data/dot' });
-        const nothing = await request({ method: 'GET', path: '/streams/data/nothing' });
-        const runtime = await request({ method: 'POST', path: '/streams/runtime/dot', name: 'dot.png', mediaType: 'image/png', body: PNG.toString('base64') });
+        const uploaded = await request({ method: 'POST', path: '/paths/data/dot', name: 'dot.png', mediaType: 'image/png', body: PNG.toString('base64') });
+        const read = await request({ method: 'GET', path: '/paths/data/dot' });
+        const nothing = await request({ method: 'GET', path: '/paths/data/nothing' });
+        const runtime = await request({ method: 'POST', path: '/paths/runtime/dot', name: 'dot.png', mediaType: 'image/png', body: PNG.toString('base64') });
         const old = await request({ method: 'POST', path: `/apps/${appId}/files`, name: 'dot.png', mediaType: 'image/png', body: PNG.toString('base64') });
 
         // Assert
-        expect(uploaded).toMatchObject({ status: 201, json: { path: '$.data.dot', record: { name: 'dot.png', size: PNG.length, type: 'image/png' } } });
+        expect(uploaded).toMatchObject({ status: 201, json: { path: '$.data.dot', record: { size: PNG.length, type: 'image/png' } } });
         expect(read['status']).toBe(200);
         expect(Buffer.from(read['bytes'] as string, 'base64').equals(PNG)).toBe(true);
         expect((read['headers'] as Message)['content-type']).toBe('image/png');

@@ -13,7 +13,7 @@ const env = process.env;
  * - STATEUI_VIEW_BASE: the base path or URL the built files are served from (Vite's `base`), such as https://cdn.example.com/stateui/
  * - STATEUI_VIEW_RUNTIME_URL: where the pages load the runtime frame from, such as https://runtime.example.com/runtime/runtime.html
  *   (`{host}` is the page's host name); keep it on another origin than the pages
- * - STATEUI_MCP_PORT: the stateui-mcp shared server whose stored streams the dev server forwards from /streams/ (default 4205)
+ * - STATEUI_MCP_PORT: the stateui-mcp shared server whose media records the dev server forwards from /paths/ (default 4205)
  * - VITE_STATENET_URL: the statenet the pages connect to (default ws://<page host>:4200/sync; `?statenet=` overrides it)
  */
 export default defineConfig({
@@ -30,7 +30,7 @@ export default defineConfig({
     build: { outDir: resolve(here, '../dist/view'), emptyOutDir: true, target: 'es2022' },
     plugins: [
         stateuiView({
-            streamsServer: `http://127.0.0.1:${env.STATEUI_MCP_PORT ?? 4205}`,
+            mediaServer: `http://127.0.0.1:${env.STATEUI_MCP_PORT ?? 4205}`,
             ...(env.STATEUI_VIEW_RUNTIME_PORT !== undefined && { runtimePort: Number(env.STATEUI_VIEW_RUNTIME_PORT) }),
             ...(env.STATEUI_VIEW_RUNTIME_URL !== undefined && { runtimeUrl: env.STATEUI_VIEW_RUNTIME_URL })
         })
