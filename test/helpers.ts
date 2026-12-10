@@ -70,7 +70,7 @@ export interface InMemoryHarness {
 
 /** The real tools, use cases and file storage, with an in-memory MCP client and a stand-in browser */
 /** `toolLog` turns the tool-call log on, writing to that file */
-export async function inMemoryHarness(dataDir: string, browser: PreviewBrowser = noBrowser, toolLog?: string, extra: Partial<Pick<ServicesOptions, 'packLicences'>> = {}): Promise<InMemoryHarness> {
+export async function inMemoryHarness(dataDir: string, browser: PreviewBrowser = noBrowser, toolLog?: string, extra: Partial<Pick<ServicesOptions, 'packLicences' | 'catalogMeanings'>> = {}): Promise<InMemoryHarness> {
     const services = createServices({ dataDir, report: silentReport, origin: () => 'http://127.0.0.1:4100', browser, ...(toolLog !== undefined && { toolLog }), ...extra });
     const server = createStateUiMcpServer(services);
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();

@@ -234,6 +234,32 @@ describe('the images org in the library', () => {
         expect(hits[0]).toMatchObject({ kind: 'data', name: 'universal.pattern.checkerboard', from: 'universal.pattern.checkerboard@1.0.0' });
     });
 
+    it('should fill the places words leave with the images closest in meaning, ranked by their alt text', async () => {
+        // Arrange: a meaning that ranks the image whose text speaks of dots first, as an embedder would for "spots"
+        const asked: { kind: string; need: string; texts: string[] }[] = [];
+        await harness.close();
+        harness = await inMemoryHarness(data.dir, undefined, undefined, {
+            catalogMeanings: {
+                rank: async (kind, need, entries) => {
+                    asked.push({ kind, need, texts: entries.map((entry) => entry.text) });
+                    const dots = entries.filter((entry) => /dot/i.test(entry.text)).map((entry) => entry.name);
+                    return { ranked: [...dots, ...entries.map((entry) => entry.name).filter((name) => !dots.includes(name))], close: true };
+                }
+            }
+        });
+        await (harness.services.installSeedOwner as NonNullable<typeof harness.services.installSeedOwner>)(IMAGES_OWNER_ID, async () => readSeed(seedDirOf(SEED_OWNERS.images)));
+
+        // Act
+        const result = await call(harness.client, 'ui_parts_search', { need: 'spots', library: true, limit: 2 });
+
+        // Assert
+        const hits = result.body['hits'] as Array<Record<string, unknown>>;
+        expect(asked[0]?.kind).toBe('image');
+        expect(asked[0]?.texts.some((text) => text.includes('\n'))).toBe(true);
+        expect(hits[0]).toMatchObject({ kind: 'data', name: 'universal.pattern.polkaDots', byMeaning: true });
+        expect(hits).toHaveLength(2);
+    });
+
     it('should take a pack with its model and images', async () => {
         // Act
         const taken = await call(harness.client, 'ui_version', { take: 'copy', from: 'images.bundle.universal.patterns.bundle@^1.0.0' });
