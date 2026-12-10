@@ -153,10 +153,11 @@ describe('ui_version take of a bundle', () => {
         parts: { models: ['common.party.person'], references: ['common.party.state'], data: ['common.party.people'] }
     };
 
-    async function installBundle(terms?: Record<string, unknown>): Promise<void> {
+    async function installBundle(terms?: Record<string, unknown>, data = true): Promise<void> {
         const install = harness.services.installSeedOwner;
         if (install === undefined) throw new Error('The services install no seed owners');
-        const seed = [...librarySeed(), released('data', 'common.party.people', PEOPLE, '1.0.0'), released('bundles', 'common.party.bundle', terms === undefined ? BUNDLE : { ...BUNDLE, terms }, '1.0.0')];
+        const body = data ? BUNDLE : { ...BUNDLE, parts: { models: BUNDLE.parts.models, references: BUNDLE.parts.references } };
+        const seed = [...librarySeed(), released('data', 'common.party.people', PEOPLE, '1.0.0'), released('bundles', 'common.party.bundle', terms === undefined ? body : { ...body, terms }, '1.0.0')];
         await install(LIBRARY_OWNER_ID, async () => seed.sort((a, b) => (a.path < b.path ? -1 : 1)));
     }
 
@@ -195,9 +196,9 @@ describe('ui_version take of a bundle', () => {
         expect(taken['credit']).toBe('Parties, CC0');
     });
 
-    it('should refuse to take a pack for sale or lease (SUI-BUNDLE-TERMS), writing nothing', async () => {
+    it('should refuse to take a pack for sale or lease the owner does not hold (SUI-BUNDLE-TERMS), writing nothing', async () => {
         // Arrange
-        await installBundle({ licence: 'lease', credit: 'Ours', price: { amount: 500, currency: 'USD', period: 'month' } });
+        await installBundle({ licence: 'lease', credit: 'Ours', price: { amount: 500, currency: 'USD', period: 'month' } }, false);
 
         // Act
         const result = await call(harness.client, 'ui_version', { take: 'link', from: 'library.bundle.common.party.bundle' });
@@ -208,6 +209,60 @@ describe('ui_version take of a bundle', () => {
         expect(result.body).toMatchObject({ error: 'pack-terms' });
         expect(((result.body['errors'] as Array<Record<string, unknown>>)[0] as Record<string, unknown>)['code']).toBe('SUI-BUNDLE-TERMS');
         expect(JSON.stringify(listed)).not.toContain('common.party.person');
+    });
+});
+
+describe('ui_version take of a pack sold or leased', () => {
+    const BUNDLE = { title: 'Parties', summary: 'The people an owner deals with', sources: ['A data model resource book'], parts: { models: ['common.party.person'], references: ['common.party.state'] } };
+    /** The licences the owner holds, by pack key; a test changes it to end a lease */
+    const holds = new Map<string, 'sale' | 'lease'>();
+
+    beforeEach(async () => {
+        await harness.close();
+        holds.clear();
+        harness = await inMemoryHarness(data.dir, undefined, undefined, { packLicences: { held: async (pack) => holds.get(pack) } });
+    });
+
+    async function installPack(terms: Record<string, unknown>): Promise<string> {
+        const install = harness.services.installSeedOwner;
+        if (install === undefined) throw new Error('The services install no seed owners');
+        const pack = released('bundles', 'common.party.bundle', { ...BUNDLE, terms }, '1.0.0');
+        await install(LIBRARY_OWNER_ID, async () => [...librarySeed(), pack].sort((a, b) => (a.path < b.path ? -1 : 1)));
+        return `${LIBRARY_OWNER_ID}/${starterId('bundles/common.party.bundle')}`;
+    }
+
+    it('should let an owner that bought a pack copy it, and refuse it before', async () => {
+        // Arrange
+        const key = await installPack({ licence: 'sale', price: { amount: 900, currency: 'USD' } });
+        const before = await call(harness.client, 'ui_version', { take: 'copy', from: 'library.bundle.common.party.bundle' });
+        holds.set(key, 'sale');
+
+        // Act
+        const taken = await ok('ui_version', { take: 'copy', from: 'library.bundle.common.party.bundle' });
+
+        // Assert
+        expect(before.body).toMatchObject({ error: 'pack-terms' });
+        expect((taken['parts'] as Array<Record<string, unknown>>).map((part) => `${part['kind']}/${part['name']}:${part['take']}`)).toEqual(['bundles/common.party.bundle:copy', 'models/common.party.person:link', 'references/common.party.state:link']);
+    });
+
+    it('should link a leased pack but never copy it, and stop resolving its links when the lease ends', async () => {
+        // Arrange
+        const key = await installPack({ licence: 'lease', price: { amount: 300, currency: 'USD', period: 'month' } });
+        holds.set(key, 'lease');
+        const copy = await call(harness.client, 'ui_version', { take: 'copy', from: 'library.bundle.common.party.bundle' });
+        const alone = await call(harness.client, 'ui_version', { take: 'copy', from: 'library.model.common.party.person' });
+        await ok('ui_version', { take: 'link', from: 'library.bundle.common.party.bundle' });
+        const during = await get('models', 'common.party.person');
+
+        // Act
+        holds.delete(key);
+        const after = await get('models', 'common.party.person');
+
+        // Assert
+        expect(copy.body).toMatchObject({ error: 'pack-terms' });
+        expect(alone.body).toMatchObject({ error: 'pack-terms' });
+        expect(during['link']).toEqual({ name: 'common.party.person', range: '^1.0.0', version: '1.0.0' });
+        expect(after['link']).toEqual({ name: 'common.party.person', range: '^1.0.0' });
     });
 });
 

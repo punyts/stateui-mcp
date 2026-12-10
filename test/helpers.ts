@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServices } from '../src/config/createServices.js';
-import type { Services } from '../src/config/createServices.js';
+import type { Services, ServicesOptions } from '../src/config/createServices.js';
 import { installStarters, loadChunk3d, loadHostScript, loadRuntimeBundle, type PreviewBrowser, startHttpServer } from '@punyts/statenet/stateui';
 import type { HttpServerOptions } from '@punyts/statenet/stateui';
 import { createStateUiMcpServer } from '../src/infrastructure/mcp/StateUiMcpServer.js';
@@ -70,8 +70,8 @@ export interface InMemoryHarness {
 
 /** The real tools, use cases and file storage, with an in-memory MCP client and a stand-in browser */
 /** `toolLog` turns the tool-call log on, writing to that file */
-export async function inMemoryHarness(dataDir: string, browser: PreviewBrowser = noBrowser, toolLog?: string): Promise<InMemoryHarness> {
-    const services = createServices({ dataDir, report: silentReport, origin: () => 'http://127.0.0.1:4100', browser, ...(toolLog !== undefined && { toolLog }) });
+export async function inMemoryHarness(dataDir: string, browser: PreviewBrowser = noBrowser, toolLog?: string, extra: Partial<Pick<ServicesOptions, 'packLicences'>> = {}): Promise<InMemoryHarness> {
+    const services = createServices({ dataDir, report: silentReport, origin: () => 'http://127.0.0.1:4100', browser, ...(toolLog !== undefined && { toolLog }), ...extra });
     const server = createStateUiMcpServer(services);
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
     const client = new Client({ name: 'test', version: '1.0.0' });
