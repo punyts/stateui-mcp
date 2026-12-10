@@ -89,8 +89,14 @@ export class SharedChromium {
     }
 
     private async newPage(key: string, prepare: PrepareContext, viewport: Viewport): Promise<Page> {
-        const held = await this.contextOf(key, prepare);
-        const context = await held.context;
+        let held = await this.contextOf(key, prepare);
+        let context = await held.context;
+        if (context.browser()?.isConnected() === false) {
+            // Chromium closed or crashed before its `disconnected` event arrived: drop it and open the context again
+            this.forgetBrowser(this.browser);
+            held = await this.contextOf(key, prepare);
+            context = await held.context;
+        }
         const page = await context.newPage();
         await page.setViewportSize(viewport);
         held.pages.push(page);
@@ -181,22 +187,44 @@ export class SharedChromium {
         }
     }
 
+    /**
+     * The running browser, started with the first context. A browser that closed or crashed is dropped with every
+     * context on its `disconnected` event, so the next page starts a new browser instead of failing on the dead one
+     */
     private async launch(): Promise<Browser> {
-        if (this.browser === undefined) {
-            this.browser = (async () => {
-                const start = performance.now();
-                try {
-                    const { chromium } = await import('playwright');
-                    const args = this.options.launchArgs ?? [];
-                    const browser = await chromium.launch({ headless: true, ...(args.length > 0 && { args: [...args] }) });
-                    report(CATEGORY, 'Shared headless browser started', { ms: msSince(start) });
-                    return browser;
-                } catch (error) {
-                    this.browser = undefined;
-                    throw new BrowserUnavailableError(error instanceof Error ? (error.message.split('\n')[0] ?? 'launch failed') : 'launch failed');
-                }
-            })();
+        const cached = this.browser;
+        if (cached !== undefined) {
+            const browser = await cached;
+            if (browser.isConnected()) return browser;
+            this.forgetBrowser(cached);
+            if (this.browser !== undefined) return this.browser;
         }
-        return this.browser;
+        const launching: Promise<Browser> = (async () => {
+            const start = performance.now();
+            try {
+                const { chromium } = await import('playwright');
+                const args = this.options.launchArgs ?? [];
+                const browser = await chromium.launch({ headless: true, ...(args.length > 0 && { args: [...args] }) });
+                report(CATEGORY, 'Shared headless browser started', { ms: msSince(start) });
+                browser.on('disconnected', () => this.forgetBrowser(launching));
+                return browser;
+            } catch (error) {
+                this.browser = undefined;
+                throw new BrowserUnavailableError(error instanceof Error ? (error.message.split('\n')[0] ?? 'launch failed') : 'launch failed');
+            }
+        })();
+        this.browser = launching;
+        return launching;
+    }
+
+    /** Drops `browser` and every context it held when it is still the cached one, so the next page starts a new browser */
+    private forgetBrowser(browser: Promise<Browser> | undefined): void {
+        if (browser === undefined || this.browser !== browser) return;
+        report(CATEGORY, 'Shared headless browser disconnected', {});
+        this.browser = undefined;
+        for (const held of this.held.values()) {
+            if (held.timer !== undefined) clearTimeout(held.timer);
+        }
+        this.held.clear();
     }
 }

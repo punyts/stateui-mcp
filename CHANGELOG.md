@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The headless preview recovers from a closed or crashed Chromium.** Fix: `BrowserPreview` and `SharedChromium`
+  kept the promise of a browser that had died, so every later `ui_preview`, `ui_screenshot`, `ui_interact` and
+  `ui_tree rendered` failed with "Target page, context or browser has been closed" until the server restarted. The
+  browser's `disconnected` event now drops it with its pages (and, in `SharedChromium`, every context), and a browser
+  found disconnected before that event is dropped too, so the next call starts a new one. Covered by
+  `src/infrastructure/preview/BrowserPreview.test.ts`.
+
 - **The images org takes photos from public-domain collections.** A manifest image may name a source,
   `{ collection: met | artic | nasa, id }`, and a `size` (its longest side) in place of a recipe.
   `scripts/images/sources.mjs` asks the collection's open API about the object and refuses it unless the Met marks it

@@ -285,25 +285,45 @@ export class BrowserPreview implements PreviewBrowser {
         }
     }
 
+    /**
+     * The running browser, started on first use. A browser that closed or crashed is dropped with its pages on its
+     * `disconnected` event, and one found disconnected before that event arrives is dropped here, so the next call
+     * starts a new browser instead of failing on the dead one until the server restarts
+     */
     private async launch(): Promise<Browser> {
         if (this.closed) throw new BrowserUnavailableError('the server is shutting down');
-        if (this.browser === undefined) {
-            this.browser = (async () => {
-                const start = performance.now();
-                try {
-                    const { chromium } = await import('playwright');
-                    const args = this.options.launchArgs ?? [];
-                    const browser = await chromium.launch({ headless: true, ...(args.length > 0 && { args: [...args] }) });
-                    report(PREVIEW_CATEGORY, 'Headless browser started', { ms: msSince(start) });
-                    return browser;
-                } catch (error) {
-                    this.browser = undefined;
-                    report(PREVIEW_CATEGORY, 'Headless browser not started', { ms: msSince(start) });
-                    throw new BrowserUnavailableError(error instanceof Error ? (error.message.split('\n')[0] ?? 'launch failed') : 'launch failed');
-                }
-            })();
+        const cached = this.browser;
+        if (cached !== undefined) {
+            const browser = await cached;
+            if (browser.isConnected()) return browser;
+            if (this.browser === cached) this.forgetBrowser(cached);
+            if (this.browser !== undefined) return this.browser;
         }
-        return this.browser;
+        const launching: Promise<Browser> = (async () => {
+            const start = performance.now();
+            try {
+                const { chromium } = await import('playwright');
+                const args = this.options.launchArgs ?? [];
+                const browser = await chromium.launch({ headless: true, ...(args.length > 0 && { args: [...args] }) });
+                report(PREVIEW_CATEGORY, 'Headless browser started', { ms: msSince(start) });
+                browser.on('disconnected', () => this.forgetBrowser(launching));
+                return browser;
+            } catch (error) {
+                this.browser = undefined;
+                report(PREVIEW_CATEGORY, 'Headless browser not started', { ms: msSince(start) });
+                throw new BrowserUnavailableError(error instanceof Error ? (error.message.split('\n')[0] ?? 'launch failed') : 'launch failed');
+            }
+        })();
+        this.browser = launching;
+        return launching;
+    }
+
+    /** Drops `browser` and the pages it held when it is still the cached one, so the next page starts a new browser */
+    private forgetBrowser(browser: Promise<Browser>): void {
+        if (this.browser !== browser) return;
+        report(PREVIEW_CATEGORY, 'Headless browser disconnected', {});
+        this.browser = undefined;
+        this.pages.clear();
     }
 
     private viewUrl(appId: string, at?: PreviewScreen): string {
