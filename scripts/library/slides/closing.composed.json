@@ -37,6 +37,7 @@
     "exposes": {
         "children.title._text": "The title",
         "children.line._text": "The line under it",
-        "children.contact._text": "How to reach the speaker"
+        "children.contact._text": "How to reach the speaker",
+        "narration": "A clip spoken over the slide: an audio mediaPlayer whose file is linked to an uploaded mp3 or wav"
     }
 }

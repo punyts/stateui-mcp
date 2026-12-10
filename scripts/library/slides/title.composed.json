@@ -45,6 +45,7 @@
         "children.title._text": "The title",
         "children.subtitle._text": "The subtitle",
         "children.byline._text": "Who gives the talk",
-        "background": "The fill"
+        "background": "The fill",
+        "narration": "A clip spoken over the slide: an audio mediaPlayer whose file is linked to an uploaded mp3 or wav"
     }
 }

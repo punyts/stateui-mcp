@@ -80,6 +80,7 @@
         "children.title._text": "The title",
         "children.code.code": "The code",
         "children.code.language": "Its language",
-        "children.points.children": "The points beside it"
+        "children.points.children": "The points beside it",
+        "narration": "A clip spoken over the slide: an audio mediaPlayer whose file is linked to an uploaded mp3 or wav"
     }
 }

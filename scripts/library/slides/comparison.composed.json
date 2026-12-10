@@ -85,6 +85,7 @@
         "children.before._title": "The first box title",
         "children.before.children": "The first box",
         "children.after._title": "The second box title",
-        "children.after.children": "The second box"
+        "children.after.children": "The second box",
+        "narration": "A clip spoken over the slide: an audio mediaPlayer whose file is linked to an uploaded mp3 or wav"
     }
 }

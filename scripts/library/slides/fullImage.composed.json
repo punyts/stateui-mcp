@@ -40,6 +40,7 @@
         "backdrop._alt": "What the picture shows",
         "dim": "How much the picture is darkened",
         "children.title._text": "The title",
-        "children.caption._text": "The caption"
+        "children.caption._text": "The caption",
+        "narration": "A clip spoken over the slide: an audio mediaPlayer whose file is linked to an uploaded mp3 or wav"
     }
 }

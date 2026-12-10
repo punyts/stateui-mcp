@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CategoryIndexEntry } from '@punyts/statenet/stateui';
 import { EXPECTED_TOOLS } from '../../../test/expectedTools.js';
-import { buildServerInstructions, GUIDE_INTRO, graphicsSection, paintFieldSection, pointerLine, scene3dSection, searchWorkflowSection, START_HERE, GUIDE_TOPICS, guideTopic } from '@punyts/statenet/stateui';
+import { buildServerInstructions, GUIDE_INTRO, graphicsSection, paintFieldSection, pointerLine, scene3dSection, searchWorkflowSection, START_HERE, GUIDE_TOPICS, guideTopic, MAX_TOPIC_CHARS } from '@punyts/statenet/stateui';
 
 /** The tool names of each step, in the order the steps list them */
 const STEP_TOOLS = [
@@ -407,8 +407,8 @@ ${START_HERE}`;
         expect(texts).toContain('forms from zero, one, two, few, many, other, other required');
         expect(texts).toContain('The value named count chooses the form by Intl.PluralRules in the language of $.locale');
         expect(texts).toContain('de: one, other; es and fr: one, many, other');
-        expect(shortcuts.length).toBeLessThan(2000);
-        expect(texts.length).toBeLessThan(2000);
+        expect(shortcuts.length).toBeLessThan(MAX_TOPIC_CHARS);
+        expect(texts.length).toBeLessThan(MAX_TOPIC_CHARS);
     });
 
     it('should leave out the pointer block when every topic is always on', () => {

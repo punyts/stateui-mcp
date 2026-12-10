@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { START_HERE } from '@punyts/statenet/stateui';
+import { MAX_TOPIC_CHARS, START_HERE } from '@punyts/statenet/stateui';
 import { EXPECTED_TOOLS } from './expectedTools.js';
 import { call, inMemoryHarness, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
@@ -162,13 +162,13 @@ describe('the server instructions', () => {
         }
     });
 
-    it('should be at most half as long as before the short instructions (K1.2 of the guide-tool epic)', async () => {
+    it('should be no longer than before the short instructions (K1.2 of the guide-tool epic), the cap doubled from half (owner, 2026-12-10)', async () => {
         // Act
         const instructions = harness.client.getInstructions() ?? '';
 
-        // Assert: the served text with the library catalog and presets; it fails once the instructions grow past half
+        // Assert: the served text with the library catalog and presets; it fails once the instructions grow past that length
         expect(harness.services.presets.length).toBeGreaterThan(0);
-        expect(instructions.length).toBeLessThanOrEqual(Math.floor(INSTRUCTIONS_BEFORE_K1_2 / 2));
+        expect(instructions.length).toBeLessThanOrEqual(INSTRUCTIONS_BEFORE_K1_2);
     });
 
     it('should be what ui_guide answers for the topic start', async () => {
@@ -220,7 +220,7 @@ describe('ui_guide on the server', () => {
             expect(result.isError, name).toBe(false);
             // start is the fallback copy of the whole server instructions, not a topic of its own: its rules are
             // written once, in the topics start, sections and keys, each under the cap (guide.test.ts)
-            if (name !== 'start') expect((result.body['text'] as string).length, name).toBeLessThan(2000);
+            if (name !== 'start') expect((result.body['text'] as string).length, name).toBeLessThan(MAX_TOPIC_CHARS);
         }
     });
 

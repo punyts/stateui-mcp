@@ -133,6 +133,7 @@
     ],
     "exposes": {
         "children.title._text": "The title",
-        "children.one": "A point (universal.slides.point); two to six are the same"
+        "children.one": "A point (universal.slides.point); two to six are the same",
+        "narration": "A clip spoken over the slide: an audio mediaPlayer whose file is linked to an uploaded mp3 or wav"
     }
 }

@@ -38,6 +38,7 @@
     "exposes": {
         "children.number._text": "The part",
         "children.title._text": "The section title",
-        "children.line._text": "The line under it"
+        "children.line._text": "The line under it",
+        "narration": "A clip spoken over the slide: an audio mediaPlayer whose file is linked to an uploaded mp3 or wav"
     }
 }

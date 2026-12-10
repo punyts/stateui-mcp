@@ -35,6 +35,7 @@
     ],
     "exposes": {
         "children.quote._text": "The quote",
-        "children.who._text": "Who said it"
+        "children.who._text": "Who said it",
+        "narration": "A clip spoken over the slide: an audio mediaPlayer whose file is linked to an uploaded mp3 or wav"
     }
 }
