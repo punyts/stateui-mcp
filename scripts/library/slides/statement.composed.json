@@ -1,0 +1,41 @@
+{
+    "component": "slide",
+    "align": "center",
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "figure": {
+            "component": "text",
+            "textRole": "display",
+            "_text": "80%",
+            "element": "p",
+            "tone": "accent"
+        },
+        "label": {
+            "component": "text",
+            "textRole": "title",
+            "_text": "of the work is the same in every app",
+            "element": "p"
+        },
+        "source": {
+            "component": "text",
+            "textRole": "label",
+            "_text": "Source: where the figure comes from",
+            "muted": true
+        }
+    },
+    "summary": "A slide with one big number or statement, what it measures and where it comes from",
+    "category": "content",
+    "purposes": [
+        "big number slide with a key statistic",
+        "one figure that makes the point of a talk",
+        "headline figure with its source"
+    ],
+    "exposes": {
+        "children.figure._text": "The number",
+        "children.label._text": "What it measures",
+        "children.source._text": "Where it comes from"
+    }
+}

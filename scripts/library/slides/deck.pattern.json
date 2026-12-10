@@ -1,0 +1,65 @@
+{
+    "kind": "screen",
+    "summary": "A slide deck that fills the screen: a title slide, an agenda and a closing slide to add slides between",
+    "purposes": [
+        "presentation with slides",
+        "slide deck for a talk or a pitch",
+        "present an idea one slide at a time"
+    ],
+    "tree": {
+        "component": "slideDeck",
+        "children": {
+            "title": {
+                "component": "universal.slides.title",
+                "placement": {
+                    "_slide": "Title"
+                },
+                "children": {
+                    "title": {
+                        "_text": "The title of the talk"
+                    },
+                    "subtitle": {
+                        "_text": "A subtitle that says what the audience will take away"
+                    }
+                }
+            },
+            "agenda": {
+                "component": "universal.slides.agenda",
+                "placement": {
+                    "_slide": "Agenda",
+                    "_notes": "Say what each part gives the audience."
+                }
+            },
+            "closing": {
+                "component": "universal.slides.closing",
+                "placement": {
+                    "_slide": "Thanks"
+                }
+            }
+        }
+    },
+    "slots": {
+        "slides": {
+            "path": "children",
+            "description": "The slides, in order: universal.slides layouts or slide nodes; placement _slide names one and _notes holds its speaker notes"
+        }
+    },
+    "params": {
+        "title": {
+            "type": "string",
+            "default": "The title of the talk",
+            "paths": [
+                "children.title.children.title._text"
+            ],
+            "description": "The title on the first slide"
+        },
+        "subtitle": {
+            "type": "string",
+            "default": "A subtitle that says what the audience will take away",
+            "paths": [
+                "children.title.children.subtitle._text"
+            ],
+            "description": "The line under it"
+        }
+    }
+}

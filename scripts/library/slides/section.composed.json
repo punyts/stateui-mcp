@@ -1,0 +1,43 @@
+{
+    "component": "slide",
+    "background": "inverse",
+    "align": "center",
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "number": {
+            "component": "text",
+            "textRole": "label",
+            "_text": "Part 1",
+            "caps": true,
+            "muted": true
+        },
+        "title": {
+            "component": "text",
+            "textRole": "display",
+            "_text": "The section title",
+            "element": "h2"
+        },
+        "line": {
+            "component": "text",
+            "textRole": "heading",
+            "_text": "What this part of the talk is about",
+            "element": "p",
+            "muted": true
+        }
+    },
+    "summary": "A section divider slide: the part number and a big title on a dark fill",
+    "category": "content",
+    "purposes": [
+        "section divider slide between parts of a talk",
+        "chapter break in a presentation",
+        "big heading slide that starts a new part"
+    ],
+    "exposes": {
+        "children.number._text": "The part",
+        "children.title._text": "The section title",
+        "children.line._text": "The line under it"
+    }
+}

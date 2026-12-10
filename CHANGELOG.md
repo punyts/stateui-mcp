@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The library's slide decks.** `scripts/library/slides/` holds `universal.slides.bundle`: fourteen slide layouts
+  (title, section, titleAndPoints, twoColumns, comparison, imageLeft, imageRight, fullImage, statement, quote,
+  codeAndPoints, pointGrid, agenda, closing), the `point` they place, and the screen pattern `universal.slides.deck`.
+  The showcase gains `slide` and `slideDeck` examples. `npm run library:check`, `test/showcase.test.ts`.
 - **The headless preview recovers from a closed or crashed Chromium.** Fix: `BrowserPreview` and `SharedChromium`
   kept the promise of a browser that had died, so every later `ui_preview`, `ui_screenshot`, `ui_interact` and
   `ui_tree rendered` failed with "Target page, context or browser has been closed" until the server restarted. The

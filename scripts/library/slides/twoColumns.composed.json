@@ -1,0 +1,77 @@
+{
+    "component": "slide",
+    "layout": {
+        "type": "grid",
+        "cols": 2,
+        "gap": "lg"
+    },
+    "children": {
+        "title": {
+            "component": "text",
+            "textRole": "title",
+            "_text": "Two sides of the idea",
+            "element": "h2",
+            "placement": {
+                "span": 2
+            }
+        },
+        "left": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "md"
+            },
+            "children": {
+                "heading": {
+                    "component": "text",
+                    "textRole": "heading",
+                    "_text": "On the left",
+                    "element": "h3"
+                },
+                "text": {
+                    "component": "text",
+                    "textRole": "body",
+                    "_text": "A paragraph that explains the first side in two or three lines.",
+                    "element": "p",
+                    "muted": true
+                }
+            }
+        },
+        "right": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "md"
+            },
+            "children": {
+                "heading": {
+                    "component": "text",
+                    "textRole": "heading",
+                    "_text": "On the right",
+                    "element": "h3"
+                },
+                "text": {
+                    "component": "text",
+                    "textRole": "body",
+                    "_text": "A paragraph that explains the second side in two or three lines.",
+                    "element": "p",
+                    "muted": true
+                }
+            }
+        }
+    },
+    "summary": "A slide with a title over two columns of text",
+    "category": "content",
+    "purposes": [
+        "slide with two columns of text",
+        "two ideas side by side on a slide",
+        "split slide with text in two halves"
+    ],
+    "exposes": {
+        "children.title._text": "The title",
+        "children.left.children": "The left column",
+        "children.right.children": "The right column"
+    }
+}

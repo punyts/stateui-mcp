@@ -1,0 +1,138 @@
+{
+    "component": "slide",
+    "layout": {
+        "type": "grid",
+        "cols": 3,
+        "gap": "lg"
+    },
+    "children": {
+        "title": {
+            "component": "text",
+            "textRole": "title",
+            "_text": "Six things at a glance",
+            "element": "h2",
+            "placement": {
+                "span": 3
+            }
+        },
+        "one": {
+            "component": "universal.slides.point",
+            "children": {
+                "icon": {
+                    "name": "circle-check"
+                },
+                "body": {
+                    "children": {
+                        "title": {
+                            "_text": "First"
+                        },
+                        "text": {
+                            "_text": "One line on it."
+                        }
+                    }
+                }
+            }
+        },
+        "two": {
+            "component": "universal.slides.point",
+            "children": {
+                "icon": {
+                    "name": "circle-check"
+                },
+                "body": {
+                    "children": {
+                        "title": {
+                            "_text": "Second"
+                        },
+                        "text": {
+                            "_text": "One line on it."
+                        }
+                    }
+                }
+            }
+        },
+        "three": {
+            "component": "universal.slides.point",
+            "children": {
+                "icon": {
+                    "name": "circle-check"
+                },
+                "body": {
+                    "children": {
+                        "title": {
+                            "_text": "Third"
+                        },
+                        "text": {
+                            "_text": "One line on it."
+                        }
+                    }
+                }
+            }
+        },
+        "four": {
+            "component": "universal.slides.point",
+            "children": {
+                "icon": {
+                    "name": "circle-check"
+                },
+                "body": {
+                    "children": {
+                        "title": {
+                            "_text": "Fourth"
+                        },
+                        "text": {
+                            "_text": "One line on it."
+                        }
+                    }
+                }
+            }
+        },
+        "five": {
+            "component": "universal.slides.point",
+            "children": {
+                "icon": {
+                    "name": "circle-check"
+                },
+                "body": {
+                    "children": {
+                        "title": {
+                            "_text": "Fifth"
+                        },
+                        "text": {
+                            "_text": "One line on it."
+                        }
+                    }
+                }
+            }
+        },
+        "six": {
+            "component": "universal.slides.point",
+            "children": {
+                "icon": {
+                    "name": "circle-check"
+                },
+                "body": {
+                    "children": {
+                        "title": {
+                            "_text": "Sixth"
+                        },
+                        "text": {
+                            "_text": "One line on it."
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "summary": "A slide with a title over a grid of six points in three columns",
+    "category": "content",
+    "purposes": [
+        "grid of features on a slide",
+        "six short points in three columns",
+        "feature overview of a product on one slide"
+    ],
+    "exposes": {
+        "children.title._text": "The title",
+        "children.one": "A point (universal.slides.point); two to six are the same"
+    }
+}

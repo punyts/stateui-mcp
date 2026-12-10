@@ -1,0 +1,85 @@
+{
+    "component": "slide",
+    "layout": {
+        "type": "grid",
+        "cols": 2,
+        "gap": "lg"
+    },
+    "children": {
+        "title": {
+            "component": "text",
+            "textRole": "title",
+            "_text": "The code, explained",
+            "element": "h2",
+            "placement": {
+                "span": 2
+            }
+        },
+        "code": {
+            "component": "codeBlock",
+            "language": "json",
+            "copyable": false,
+            "code": "{\n    \"component\": \"button\",\n    \"_title\": \"Save\",\n    \"on\": { \"press\": [{ \"command\": \"submit\" }] }\n}",
+            "wrap": true
+        },
+        "points": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "lg"
+            },
+            "children": {
+                "first": {
+                    "component": "universal.slides.point",
+                    "children": {
+                        "icon": {
+                            "name": "circle-check"
+                        },
+                        "body": {
+                            "children": {
+                                "title": {
+                                    "_text": "What it says"
+                                },
+                                "text": {
+                                    "_text": "The first thing to notice in the code."
+                                }
+                            }
+                        }
+                    }
+                },
+                "second": {
+                    "component": "universal.slides.point",
+                    "children": {
+                        "icon": {
+                            "name": "circle-check"
+                        },
+                        "body": {
+                            "children": {
+                                "title": {
+                                    "_text": "What it leaves out"
+                                },
+                                "text": {
+                                    "_text": "The second thing to notice."
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "summary": "A slide with a title, code on the left and the points it makes on the right",
+    "category": "content",
+    "purposes": [
+        "slide with a code sample and notes",
+        "explain a snippet of code in a talk",
+        "walk through code during a talk"
+    ],
+    "exposes": {
+        "children.title._text": "The title",
+        "children.code.code": "The code",
+        "children.code.language": "Its language",
+        "children.points.children": "The points beside it"
+    }
+}

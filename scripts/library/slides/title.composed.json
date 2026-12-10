@@ -1,0 +1,50 @@
+{
+    "component": "slide",
+    "background": "accent",
+    "align": "center",
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "kicker": {
+            "component": "text",
+            "textRole": "label",
+            "_text": "Conference 2026",
+            "caps": true
+        },
+        "title": {
+            "component": "text",
+            "textRole": "display",
+            "_text": "The title of the talk",
+            "element": "h1"
+        },
+        "subtitle": {
+            "component": "text",
+            "textRole": "heading",
+            "_text": "A subtitle that says what the audience will take away",
+            "element": "p",
+            "muted": true
+        },
+        "byline": {
+            "component": "text",
+            "textRole": "label",
+            "_text": "Speaker name · Role",
+            "muted": true
+        }
+    },
+    "summary": "The first slide of a deck: a big title on the accent colour with a kicker, a subtitle and the speaker",
+    "category": "content",
+    "purposes": [
+        "title slide of a presentation",
+        "cover slide with the talk title and speaker",
+        "opening slide of a pitch deck"
+    ],
+    "exposes": {
+        "children.kicker._text": "The line above the title",
+        "children.title._text": "The title",
+        "children.subtitle._text": "The subtitle",
+        "children.byline._text": "Who gives the talk",
+        "background": "The fill"
+    }
+}

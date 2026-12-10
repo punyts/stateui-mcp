@@ -1,0 +1,82 @@
+{
+    "component": "slide",
+    "layout": {
+        "type": "column",
+        "gap": "lg"
+    },
+    "children": {
+        "title": {
+            "component": "text",
+            "textRole": "title",
+            "_text": "A slide with points",
+            "element": "h2"
+        },
+        "first": {
+            "component": "universal.slides.point",
+            "children": {
+                "icon": {
+                    "name": "circle-check"
+                },
+                "body": {
+                    "children": {
+                        "title": {
+                            "_text": "The first point"
+                        },
+                        "text": {
+                            "_text": "What it means for the audience."
+                        }
+                    }
+                }
+            }
+        },
+        "second": {
+            "component": "universal.slides.point",
+            "children": {
+                "icon": {
+                    "name": "circle-check"
+                },
+                "body": {
+                    "children": {
+                        "title": {
+                            "_text": "The second point"
+                        },
+                        "text": {
+                            "_text": "What it means for the audience."
+                        }
+                    }
+                }
+            }
+        },
+        "third": {
+            "component": "universal.slides.point",
+            "children": {
+                "icon": {
+                    "name": "circle-check"
+                },
+                "body": {
+                    "children": {
+                        "title": {
+                            "_text": "The third point"
+                        },
+                        "text": {
+                            "_text": "What it means for the audience."
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "summary": "A slide with a title over three points, each with an icon; give a point placement build to reveal it",
+    "category": "content",
+    "purposes": [
+        "slide with a title and bullet points",
+        "list the key points of a talk one by one",
+        "reveal points one at a time with builds"
+    ],
+    "exposes": {
+        "children.title._text": "The title",
+        "children.first": "The first point (universal.slides.point)",
+        "children.second": "The second point",
+        "children.third": "The third point"
+    }
+}

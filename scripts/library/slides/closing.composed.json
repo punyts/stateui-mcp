@@ -1,0 +1,42 @@
+{
+    "component": "slide",
+    "background": "accent",
+    "align": "center",
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "title": {
+            "component": "text",
+            "textRole": "display",
+            "_text": "Thank you",
+            "element": "h2"
+        },
+        "line": {
+            "component": "text",
+            "textRole": "heading",
+            "_text": "Questions are welcome",
+            "element": "p",
+            "muted": true
+        },
+        "contact": {
+            "component": "text",
+            "textRole": "label",
+            "_text": "name@example.com",
+            "muted": true
+        }
+    },
+    "summary": "The last slide: thanks, an invitation to ask and how to reach the speaker, on the accent colour",
+    "category": "content",
+    "purposes": [
+        "closing slide with thanks and contact",
+        "last slide of a presentation",
+        "thank you slide with questions"
+    ],
+    "exposes": {
+        "children.title._text": "The title",
+        "children.line._text": "The line under it",
+        "children.contact._text": "How to reach the speaker"
+    }
+}

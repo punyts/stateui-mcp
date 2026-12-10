@@ -121,6 +121,45 @@
         },
         "mediaPlayer": {
             "example": { "component": "mediaPlayer", "src": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", "_label": "A flower opening, a short clip" }
+        },
+        "slide": {
+            "example": {
+                "component": "slide", "background": "sunken", "numbered": true, "_footer": "Spring review", "layout": { "type": "column", "gap": "md" },
+                "children": {
+                    "title": { "component": "text", "textRole": "title", "_text": "Three things went well", "element": "h2" },
+                    "one": { "component": "text", "textRole": "heading", "_text": "Orders grew by a third" },
+                    "two": { "component": "text", "textRole": "heading", "_text": "Returns fell to 2%" },
+                    "three": { "component": "text", "textRole": "heading", "_text": "Every shop opened on time" }
+                }
+            }
+        },
+        "slideDeck": {
+            "example": {
+                "component": "slideDeck",
+                "_label": "Spring review",
+                "children": {
+                    "cover": {
+                        "component": "slide", "background": "accent", "align": "center", "layout": { "type": "column", "gap": "md" },
+                        "placement": { "_slide": "Cover", "_notes": "Thank the shop teams first." },
+                        "children": {
+                            "title": { "component": "text", "textRole": "display", "_text": "Spring review", "element": "h2" },
+                            "line": { "component": "text", "textRole": "heading", "_text": "What went well and what comes next", "muted": true }
+                        }
+                    },
+                    "wins": {
+                        "component": "slide", "layout": { "type": "column", "gap": "md" }, "placement": { "_slide": "Wins" },
+                        "children": {
+                            "title": { "component": "text", "textRole": "title", "_text": "What went well", "element": "h2" },
+                            "one": { "component": "text", "textRole": "heading", "_text": "Orders grew by a third", "placement": { "build": 1 } },
+                            "two": { "component": "text", "textRole": "heading", "_text": "Returns fell to 2%", "placement": { "build": 2 } }
+                        }
+                    },
+                    "next": {
+                        "component": "slide", "background": "inverse", "align": "center", "layout": { "type": "column", "gap": "md" }, "placement": { "_slide": "Next" },
+                        "children": { "title": { "component": "text", "textRole": "display", "_text": "Next: summer", "element": "h2" } }
+                    }
+                }
+            }
         }
     }
 }

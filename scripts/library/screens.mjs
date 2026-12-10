@@ -3,7 +3,8 @@
 // other. Each pattern is a `screens/<name>.pattern.json` file (summary, purposes, tree, slots and params, the pattern
 // format, checked by ui_pattern_write) and each composed component a `composed/<name>.composed.json` file (its tree
 // with summary, category, purposes and exposes beside it, checked by ui_composed_write). They ship as two packs,
-// `universal.screen.bundle` and `universal.composed.bundle`.
+// `universal.screen.bundle` and `universal.composed.bundle`. The slide layouts and the deck pattern
+// (docs/design/slide-decks.md) sit in `slides/` and ship as `universal.slides.bundle`.
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,13 +44,30 @@ const composed = {
     sources: [],
     terms: { licence: 'free' },
     // a component that places another of these is written after it
-    components: filesOf('composed', '.composed.json').sort((a, b) => placesComposed(a) - placesComposed(b)).map(({ name, json }) => {
-        const tree = Object.fromEntries(Object.entries(json).filter(([key]) => !COMPOSED_KEYS.includes(key)));
-        const { summary, category, purposes, exposes } = json;
-        const listed = Object.entries(exposes ?? {}).map(([path, description]) => ({ path, description }));
-        return { name: partName(S, 'composed', name), summary, category, purposes, ...(listed.length > 0 && { exposes: listed }), tree };
-    })
+    components: filesOf('composed', '.composed.json').sort((a, b) => placesComposed(a) - placesComposed(b)).map((file) => composedOf('composed', file))
 };
 
-/** The general screens and composed components, as two bundles */
-export const bundles = [screen, composed];
+/** A composed file's tree and search fields as ui_composed_write takes them, named in a subject */
+function composedOf(subject, { name, json }) {
+    const tree = Object.fromEntries(Object.entries(json).filter(([key]) => !COMPOSED_KEYS.includes(key)));
+    const { summary, category, purposes, exposes } = json;
+    const listed = Object.entries(exposes ?? {}).map(([path, description]) => ({ path, description }));
+    return { name: partName(S, subject, name), summary, category, purposes, ...(listed.length > 0 && { exposes: listed }), tree };
+}
+
+/** 1 when a slide layout places the library's slide point, so it is written after it */
+const placesPoint = ({ json }) => (JSON.stringify(json).includes('"universal.slides.') ? 1 : 0);
+
+const slides = {
+    scope: S, subject: 'slides', key: `${S}.slides`, fits: fitsAll, preview: partName(S, 'slides', 'preview'),
+    title: 'Slide decks',
+    summary: 'A slide deck to present from, with builds, an overview and a presenter view, and slide layouts: title, '
+        + 'section, points, two columns, comparison, pictures, a big number, a quote, code, agenda and closing',
+    sources: [],
+    terms: { licence: 'free' },
+    components: filesOf('slides', '.composed.json').sort((a, b) => placesPoint(a) - placesPoint(b)).map((file) => composedOf('slides', file)),
+    patterns: filesOf('slides', '.pattern.json').map(({ name, json }) => ({ name: partName(S, 'slides', name), ...json }))
+};
+
+/** The general screens, composed components and slide decks, as three bundles */
+export const bundles = [screen, composed, slides];
