@@ -4,3 +4,4 @@ dist
 .measurements
 /data-*
 /statenet-data
+scripts/images/.cache

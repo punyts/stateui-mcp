@@ -2,9 +2,15 @@ import { readSeed, SEED_OWNERS, seedDirOf } from '@punyts/statenet';
 import { IMAGES_OWNER_ID, seedReleaseProblem, starterId } from '@punyts/statenet/stateui';
 import { decodeImage } from '@punyts/stateui-app/core';
 import type { RasterImage } from '@punyts/stateui-app/core';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { IMAGE_RECORD, imagePartName, imageSeed, nodeCompressor, readManifest } from '../scripts/buildImageSeed.mjs';
+import { IMAGE_RECORD, imagePartName, imageSeed, isSourced, nodeCompressor, readManifest } from '../scripts/buildImageSeed.mjs';
+import type { ManifestImage } from '../scripts/buildImageSeed.mjs';
 import { GENERATOR_NAMES, generatePixels } from '../scripts/images/generate.mjs';
+import { fetchSource, lookUpSource, SourceRefused } from '../scripts/images/sources.mjs';
+import type { Fetcher } from '../scripts/images/sources.mjs';
 import { call, inMemoryHarness, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
 
@@ -46,24 +52,158 @@ describe('the images org seed', () => {
             const namespace = seed.find(({ path }) => path === `data/${imagePartName(image, manifest)}`);
             const record = recordOf(namespace!.state as Record<string, unknown>);
             const pixels = await decodeImage(record as unknown as RasterImage, nodeCompressor());
-            expect(Buffer.from(pixels).equals(Buffer.from(generatePixels(image.make, image.width, image.height))), image.name).toBe(true);
+            expect(Buffer.from(pixels).equals(Buffer.from(generatePixels(image.make!, image.width!, image.height!))), image.name).toBe(true);
             expect(record).toMatchObject({ title: image.title, alt: image.alt, licence: 'CC0-1.0', credit: image.credit, width: image.width, height: image.height });
         }
     });
 
-    it('should give every manifest image a known generator, a pack, a source and the CC0 licence', async () => {
+    it('should give every generated image a known generator, a pack, a source and the CC0 licence', async () => {
         // Act
         const manifest = await readManifest();
 
         // Assert
-        expect(Object.keys(manifest.packs).sort()).toEqual(['backgrounds', 'patterns', 'textures']);
-        for (const image of manifest.images) {
-            expect(GENERATOR_NAMES, image.name).toContain(image.make.generator);
+        expect(Object.keys(manifest.packs).sort()).toEqual(['backgrounds', 'patterns', 'photos', 'textures']);
+        for (const image of manifest.images.filter((each) => !isSourced(each))) {
+            expect(GENERATOR_NAMES, image.name).toContain(image.make!.generator);
             expect(image, image.name).toMatchObject({ licence: 'CC0-1.0', credit: 'Magnetic' });
             expect(image.source, image.name).not.toBe('');
             expect(image.tags.length, image.name).toBeGreaterThan(2);
             expect(image.purposes.length, image.name).toBeGreaterThan(1);
         }
+    });
+});
+
+describe('the photos taken from collections', () => {
+    let cacheDir: string;
+
+    beforeEach(async () => {
+        cacheDir = await mkdtemp(join(tmpdir(), 'punyts-images-'));
+    });
+
+    afterEach(async () => {
+        await rm(cacheDir, { recursive: true, force: true });
+    });
+
+    /** A fetch that answers each URL from a table, JSON or image bytes, and records what was asked */
+    function fakeFetch(answers: Record<string, unknown>): { fetcher: Fetcher; asked: string[] } {
+        const asked: string[] = [];
+        const fetcher: Fetcher = async (url) => {
+            asked.push(url);
+            const answer = Object.entries(answers).find(([prefix]) => url === prefix)?.[1];
+            if (answer === undefined) return new Response('not found', { status: 404 });
+            if (answer instanceof Uint8Array) return new Response(Buffer.from(answer), { headers: { 'content-type': 'image/jpeg' } });
+            return Response.json(answer);
+        };
+        return { fetcher, asked };
+    }
+
+    const MET_OBJECT = 'https://collectionapi.metmuseum.org/public/collection/v1/objects/1';
+    const MET_IMAGE = 'https://images.metmuseum.org/1.jpg';
+    const metImage = (licence: string): ManifestImage => ({
+        name: 'vase',
+        pack: 'photos',
+        title: 'Vase',
+        alt: 'A vase',
+        tags: [],
+        purposes: [],
+        size: 64,
+        lossy: true,
+        source: { collection: 'met', id: '1' },
+        licence,
+        credit: 'The Metropolitan Museum of Art'
+    });
+
+    it('should give every photo a collection source, a size and the licence of its collection', async () => {
+        // Act
+        const manifest = await readManifest();
+
+        // Assert
+        const photos = manifest.images.filter((image) => isSourced(image));
+        expect(photos.length).toBeGreaterThanOrEqual(12);
+        for (const image of photos) {
+            const collection = typeof image.source === 'object' ? image.source.collection : undefined;
+            expect(image.pack, image.name).toBe('photos');
+            expect(image.sample, image.name).toBeUndefined();
+            expect(image.size, image.name).toBeGreaterThan(0);
+            expect(image.licence, image.name).toBe(collection === 'nasa' ? 'public-domain' : 'CC0-1.0');
+            expect(image.tags.length, image.name).toBeGreaterThan(2);
+            expect(image.purposes.length, image.name).toBeGreaterThan(1);
+        }
+    });
+
+    it('should refuse an object the Met does not mark public domain', async () => {
+        // Arrange
+        const { fetcher, asked } = fakeFetch({ [MET_OBJECT]: { objectID: 1, isPublicDomain: false, primaryImage: MET_IMAGE } });
+
+        // Act
+        const fetched = fetchSource(metImage('CC0-1.0'), { fetcher, cacheDir });
+
+        // Assert
+        await expect(fetched).rejects.toThrow(SourceRefused);
+        await expect(fetched).rejects.toThrow(/does not mark the object public domain/);
+        expect(asked).toEqual([MET_OBJECT]);
+    });
+
+    it('should refuse a manifest whose licence disagrees with the collection', async () => {
+        // Arrange
+        const { fetcher, asked } = fakeFetch({ [MET_OBJECT]: { objectID: 1, isPublicDomain: true, primaryImage: MET_IMAGE } });
+
+        // Act
+        const fetched = fetchSource(metImage('CC-BY-4.0'), { fetcher, cacheDir });
+
+        // Assert
+        await expect(fetched).rejects.toThrow(/licence "CC-BY-4.0" is not the collection's "CC0-1.0"/);
+        expect(asked).toEqual([MET_OBJECT]);
+    });
+
+    it('should take a public-domain object with the source, licence and credit of the answer, and keep it in the cache', async () => {
+        // Arrange
+        const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+        const { fetcher, asked } = fakeFetch({
+            [MET_OBJECT]: { objectID: 1, isPublicDomain: true, primaryImage: MET_IMAGE, objectURL: 'https://www.metmuseum.org/art/collection/search/1', title: 'Vase' },
+            [MET_IMAGE]: bytes
+        });
+
+        // Act
+        const first = await fetchSource(metImage('CC0-1.0'), { fetcher, cacheDir });
+        const again = await fetchSource(metImage('CC0-1.0'), { fetcher, cacheDir });
+
+        // Assert
+        expect(first.found).toMatchObject({ source: 'https://www.metmuseum.org/art/collection/search/1', licence: 'CC0-1.0', credit: 'The Metropolitan Museum of Art' });
+        expect(Buffer.from(first.bytes).equals(Buffer.from(bytes))).toBe(true);
+        expect(again).toEqual(first);
+        expect(asked).toEqual([MET_OBJECT, MET_IMAGE]);
+    });
+
+    it('should refuse an artwork the Art Institute does not mark public domain', async () => {
+        // Arrange
+        const { fetcher } = fakeFetch({
+            'https://api.artic.edu/api/v1/artworks/2?fields=id,title,is_public_domain,image_id,artist_display': { data: { id: 2, is_public_domain: false, image_id: 'abc' } }
+        });
+
+        // Act
+        const found = lookUpSource({ collection: 'artic', id: '2' }, { fetcher });
+
+        // Assert
+        await expect(found).rejects.toThrow(/does not mark the artwork public domain/);
+    });
+
+    it('should refuse a NASA item credited to a third party, and take one credited to NASA as public domain', async () => {
+        // Arrange
+        const item = (id: string, credit: string) => ({ collection: { items: [{ data: [{ nasa_id: id, media_type: 'image', center: 'JPL', secondary_creator: credit, title: id }] }] } });
+        const { fetcher } = fakeFetch({
+            'https://images-api.nasa.gov/search?nasa_id=a': item('a', 'NASA/JPL-Caltech'),
+            'https://images-api.nasa.gov/search?nasa_id=b': item('b', 'NASA'),
+            'https://images-api.nasa.gov/asset/b': { collection: { items: [{ href: 'http://images-assets.nasa.gov/image/b/b~orig.jpg' }, { href: 'http://images-assets.nasa.gov/image/b/b~large.jpg' }] } }
+        });
+
+        // Act
+        const refused = lookUpSource({ collection: 'nasa', id: 'a' }, { fetcher });
+        const taken = await lookUpSource({ collection: 'nasa', id: 'b' }, { fetcher });
+
+        // Assert
+        await expect(refused).rejects.toThrow(/third party/);
+        expect(taken).toMatchObject({ image: 'https://images-assets.nasa.gov/image/b/b~large.jpg', source: 'https://images.nasa.gov/details/b', licence: 'public-domain', credit: 'NASA' });
     });
 });
 

@@ -1,17 +1,19 @@
 // Builds the images org's seed (docs/design/packs.md, "Images", owner 8, @punyts/statenet's seed/8) from
-// scripts/images/manifest.json. Each image is generated from its recipe (scripts/images/generate.mjs), encoded as a
+// scripts/images/manifest.json. Each image is generated from its recipe (scripts/images/generate.mjs) or taken from a
+// public-domain or CC0 collection whose open API confirms its licence (scripts/images/sources.mjs), encoded as a
 // raster image in state (`encodeImage`: lossless blocks through node's zlib, lossy `webp:` blocks through a headless
 // Chromium canvas) and written as one dataset of the `image` model, keyed `image`; each pack is a bundle of the model and
 // its images. Every part has its starter id, the showcase's fixed time and release 1.0.0.
 // `npm run images:build` writes the full seed to statenet's seed/built/8 (git-ignored, installed in place of the sample);
 // `--sample` writes the manifest's sample images to seed/8 (committed, lossless, for the seed test); `--check` builds the
-// sample and fails when the committed one differs. The manifest refuses `url` images: photo sourcing waits for the owner.
+// sample and fails when the committed one differs. The sample holds generated images only, so it needs no network.
 import { readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync, inflateSync } from 'node:zlib';
 import { BUILT_AT } from './buildShowcase.mjs';
 import { dominantColors, generatePixels } from './images/generate.mjs';
+import { COLLECTIONS, fetchSource } from './images/sources.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -52,14 +54,21 @@ export async function readManifest(file = MANIFEST_FILE) {
     const manifest = JSON.parse(await readFile(file, 'utf8'));
     const names = new Set();
     for (const image of manifest.images) {
-        if (image.url !== undefined) throw new Error(`${image.name}: images from a url are not built yet (photo sourcing waits for the owner)`);
         if (names.has(image.name)) throw new Error(`${image.name}: the name is used twice`);
         names.add(image.name);
         if (typeof manifest.packs[image.pack]?.subject !== 'string') throw new Error(`${image.name}: no pack "${image.pack}"`);
-        for (const key of ['title', 'alt', 'source', 'licence', 'credit']) if (typeof image[key] !== 'string' || image[key] === '') throw new Error(`${image.name}: needs ${key}`);
+        for (const key of ['title', 'alt', 'licence', 'credit']) if (typeof image[key] !== 'string' || image[key] === '') throw new Error(`${image.name}: needs ${key}`);
+        if (isSourced(image)) {
+            if (!COLLECTIONS.includes(image.source.collection) || typeof image.source.id !== 'string' || image.source.id === '') throw new Error(`${image.name}: the source needs a collection (${COLLECTIONS.join(', ')}) and an id`);
+            if (!Number.isInteger(image.size) || image.size < 1) throw new Error(`${image.name}: a photo needs size, its longest side in pixels`);
+            if (image.sample === true) throw new Error(`${image.name}: a photo cannot be a sample (the sample builds without network)`);
+        } else if (typeof image.source !== 'string' || image.source === '') throw new Error(`${image.name}: needs source`);
     }
     return manifest;
 }
+
+/** Whether a manifest image is taken from a collection (`source: { collection, id }`) rather than generated */
+export const isSourced = (image) => typeof image.source === 'object' && image.source !== null;
 
 /** The dataset name of an image, `universal.<subject>.<name>` (`universal.texture.oakWood`), a dotted address's scope, subject and name */
 export const imagePartName = (image, manifest) => `universal.${manifest.packs[image.pack].subject}.${image.name}`;
@@ -103,7 +112,29 @@ export async function chromiumCodec() {
             throw new Error('The build only encodes');
         }
     };
-    return { codec, close: () => browser.close() };
+    /** Decodes a downloaded JPEG or PNG and scales it so its longest side is at most `size` (never up) */
+    async function photo(bytes, size) {
+        const decoded = await page.evaluate(
+            async ({ data, size }) => {
+                const raw = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
+                const source = await createImageBitmap(new Blob([raw]));
+                const scale = Math.min(1, size / Math.max(source.width, source.height));
+                const width = Math.max(1, Math.round(source.width * scale));
+                const height = Math.max(1, Math.round(source.height * scale));
+                const bitmap = await createImageBitmap(source, { resizeWidth: width, resizeHeight: height, resizeQuality: 'high' });
+                const canvas = new OffscreenCanvas(width, height);
+                const context = canvas.getContext('2d');
+                context.drawImage(bitmap, 0, 0);
+                const out = new Uint8Array(context.getImageData(0, 0, width, height).data.buffer);
+                let text = '';
+                for (let at = 0; at < out.length; at += 0x8000) text += String.fromCharCode(...out.subarray(at, at + 0x8000));
+                return { width, height, pixels: btoa(text) };
+            },
+            { data: Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('base64'), size }
+        );
+        return { width: decoded.width, height: decoded.height, pixels: new Uint8ClampedArray(Buffer.from(decoded.pixels, 'base64')) };
+    }
+    return { codec, photo, close: () => browser.close() };
 }
 
 /** The namespace of a released part */
@@ -113,8 +144,30 @@ function released(stateui, core, kind, name, body) {
     return { path: `${stateui.PART_KEYS[kind]}/${name}`, state: stateui.partState(header, { ...body, [core.VERSION_KEY]: { version: FIRST_VERSION, hash } }) };
 }
 
-/** The record of an image: what it is about and where it is from, then its raster state */
-export async function imageRecord(image, compressor, core) {
+/**
+ * The record of an image: what it is about and where it is from, then its raster state. A generated image is made from
+ * its recipe; a photo is downloaded from its collection after its licence is checked, and its source, licence and
+ * credit are the collection's answer. `photo` decodes and scales a download (`chromiumCodec`)
+ */
+export async function imageRecord(image, compressor, core, { photo, fetchPhoto = fetchSource } = {}) {
+    if (isSourced(image)) {
+        if (photo === undefined) throw new Error(`${image.name}: a photo needs a decoder`);
+        const { found, bytes } = await fetchPhoto(image);
+        const { pixels, width, height } = await photo(bytes, image.size);
+        const raster = await core.encodeImage(pixels, width, height, compressor, { lossy: true });
+        return {
+            title: image.title,
+            alt: image.alt,
+            tags: image.tags,
+            purposes: image.purposes,
+            focal: image.focal ?? { x: 0.5, y: 0.5 },
+            colors: dominantColors(pixels),
+            source: found.source,
+            licence: found.licence,
+            credit: found.credit,
+            ...raster
+        };
+    }
     const pixels = generatePixels(image.make, image.width, image.height);
     const raster = await core.encodeImage(pixels, image.width, image.height, compressor, { lossy: image.lossy === true });
     return {
@@ -137,20 +190,26 @@ export async function imageSeed({ sample = false, manifest } = {}) {
     const stateui = await import('@punyts/statenet/stateui');
     const read = manifest ?? (await readManifest());
     const images = read.images.filter((image) => !sample || image.sample === true);
-    const needsChromium = images.some((image) => image.lossy === true);
+    const needsChromium = images.some((image) => image.lossy === true || isSourced(image));
     const chromium = needsChromium ? await chromiumCodec() : undefined;
     try {
         const compressor = nodeCompressor(chromium?.codec);
         const seed = [released(stateui, core, 'models', IMAGE_MODEL_NAME, IMAGE_MODEL)];
+        const records = new Map();
         for (const image of images) {
-            const record = await imageRecord(image, compressor, core);
+            const record = await imageRecord(image, compressor, core, { photo: chromium?.photo });
+            records.set(image.name, record);
             seed.push(released(stateui, core, 'data', imagePartName(image, read), { model: IMAGE_MODEL_NAME, records: { [IMAGE_RECORD]: record } }));
         }
         for (const [pack, about] of Object.entries(read.packs)) {
             const members = images.filter((image) => image.pack === pack).map((image) => imagePartName(image, read));
             if (members.length === 0) continue;
-            const credits = [...new Set(images.filter((image) => image.pack === pack).map((image) => image.credit))];
-            const body = { title: about.title, summary: about.summary, sources: credits.map((credit) => `${credit} (CC0-1.0)`), parts: { models: [IMAGE_MODEL_NAME], data: members }, terms: { licence: 'free', credit: `${credits.join(', ')}, CC0-1.0` } };
+            const own = images.filter((image) => image.pack === pack).map((image) => records.get(image.name));
+            const sources = [...new Set(own.map((record) => `${record.credit} (${record.licence})`))];
+            // Images we make carry our credit; CC0 and public-domain works from a collection ask for none
+            const credits = [...new Set(images.filter((image) => image.pack === pack && !isSourced(image)).map((image) => image.credit))];
+            const terms = { licence: 'free', ...(credits.length > 0 && { credit: `${credits.join(', ')}, CC0-1.0` }) };
+            const body = { title: about.title, summary: about.summary, sources, parts: { models: [IMAGE_MODEL_NAME], data: members }, terms };
             seed.push(released(stateui, core, 'bundles', packPartName(pack), body));
         }
         return seed;
@@ -173,6 +232,9 @@ async function main(args) {
     const started = Date.now();
     const seed = await imageSeed({ sample });
     const size = largest(seed, seedFileText);
+    for (const namespace of seed.filter(({ path }) => path.startsWith('data/universal.photo.'))) {
+        console.log(`${namespace.path}: ${Math.round(Buffer.byteLength(seedFileText(namespace.state)) / 1024)} KiB`);
+    }
     if (size > 1024 * 1024) throw new Error(`A part of the image seed is ${size} bytes, over a part's 1 MiB`);
     if (!check) {
         await writeSeed(dir, seed);

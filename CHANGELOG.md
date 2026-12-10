@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **The images org takes photos from public-domain collections.** A manifest image may name a source,
+  `{ collection: met | artic | nasa, id }`, and a `size` (its longest side) in place of a recipe.
+  `scripts/images/sources.mjs` asks the collection's open API about the object and refuses it unless the Met marks it
+  `isPublicDomain`, the Art Institute of Chicago `is_public_domain`, or NASA's Image and Video Library names a NASA
+  center and no third-party credit; the record's `source` (the object's page), `licence` (`CC0-1.0`, or
+  `public-domain` for NASA) and `credit` come from that answer, and the manifest's licence and credit must agree.
+  Answers and downloads are cached in `scripts/images/.cache` (git-ignored). The build decodes and scales a download
+  in its headless Chromium page and encodes it as lossy 256-pixel blocks. The new `photos` pack holds 19 photos and
+  artworks (8 from the Art Institute, 6 from the Met, 5 from NASA), each under 500 KiB; its terms carry no credit and
+  its `sources` name the three collections. Pack sources now read `<credit> (<licence>)` per image. The sample
+  (`images:sample`) stays generated, so the seed test needs no network. Tests: `test/images.test.ts` ("the photos
+  taken from collections").
 - **The shared server can serve other computers on the network.** `--mcp-host 0.0.0.0` (or `::`, env `STATEUI_MCP_HOST`) makes `daemon` listen on every address; requests from other computers must carry `Authorization: Bearer <token>` with the token in the data folder's `shared-token` (made at the first network start), and get 401 without it. Requests from this computer to a loopback name need no token, so bridges are unchanged. Covered by `test/sharedServer.test.ts` ("should answer another computer only with the token when it listens on every address").
 - **Media records replace stream records.** Breaking. The shared server's `/streams/<app>/<steps>` route
   (`streamRoute`) is `/paths/<app>/<steps>` (`mediaRoute`), which joins a media record's `init` and segments over
