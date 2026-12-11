@@ -242,14 +242,14 @@ describe('the 3D chunk on the runtime origin', () => {
         await bareData.cleanup();
     });
 
-    it('should keep the frame policy: no blob, scripts only from the runtime origin and no connections', () => {
+    it('should keep the frame policy: blob: only for media, scripts only from the runtime origin and no connections', () => {
         const csp = runtimeCsp('http://127.0.0.1:4100');
 
         expect(csp).toContain("script-src 'self' 'unsafe-eval'");
         expect(csp).toContain("connect-src 'none'");
         expect(csp).toContain('img-src data: https: http://127.0.0.1:4100');
-        expect(csp).toContain('media-src https: http://127.0.0.1:4100');
-        expect(csp).not.toContain('blob:');
+        expect(csp).toContain('media-src blob: https: http://127.0.0.1:4100');
+        expect(csp.split('; ').filter((directive) => directive.includes('blob:'))).toEqual(['media-src blob: https: http://127.0.0.1:4100']);
         expect(csp).not.toContain('worker-src');
     });
 
