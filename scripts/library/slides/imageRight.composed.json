@@ -53,6 +53,6 @@
         "children.side.children.title._text": "The title",
         "children.side.children.text._text": "The text",
         "children.side.children": "More beside the picture",
-        "narration": "A clip spoken over the slide: an audio mediaPlayer whose file is linked to an uploaded mp3 or wav"
+        "narration": "A clip spoken over the slide: an audio mediaPlayer whose file is linked to an uploaded mp3, m4a or webm"
     }
 }

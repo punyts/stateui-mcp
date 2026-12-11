@@ -76,6 +76,6 @@
     "exposes": {
         "children.title._text": "The title",
         "children.one": "A part (universal.slides.point); two and three are the same",
-        "narration": "A clip spoken over the slide: an audio mediaPlayer whose file is linked to an uploaded mp3 or wav"
+        "narration": "A clip spoken over the slide: an audio mediaPlayer whose file is linked to an uploaded mp3, m4a or webm"
     }
 }

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **The library has a narration model.** `universal.slides.narration` (`slide`, `clip` an object with default `{}`, `script`) ships in `universal.slides.bundle`, for the clips of a deck. Test: `npm run library:check`.
 - **The frame policy allows `blob:` media.** The test of the runtime frame policy now expects `blob:` in `media-src` only, which statenet's `runtimeCsp` allows for stored media. Test: `test/http.test.ts`.
 - **The slide layouts expose narration.** Every `universal.slides` layout whose root is a `slide` exposes `narration`, a clip spoken over the slide; they are released as 1.1.0 in statenet's `seed/4`. Test: `npm run library:check`.
 - **The guide caps are doubled.** The server instructions may be as long as before K1.2 (15,669 characters, was half that) and each topic 4,000 characters; the tests read `MAX_TOPIC_CHARS` instead of a literal (owner, 2026-12-10). Tests: `test/toolSet.test.ts`, `src/infrastructure/mcp/instructions.test.ts`.

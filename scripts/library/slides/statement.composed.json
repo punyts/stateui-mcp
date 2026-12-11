@@ -37,6 +37,6 @@
         "children.figure._text": "The number",
         "children.label._text": "What it measures",
         "children.source._text": "Where it comes from",
-        "narration": "A clip spoken over the slide: an audio mediaPlayer whose file is linked to an uploaded mp3 or wav"
+        "narration": "A clip spoken over the slide: an audio mediaPlayer whose file is linked to an uploaded mp3, m4a or webm"
     }
 }

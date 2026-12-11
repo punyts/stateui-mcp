@@ -8,7 +8,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fitsAll, partName } from './lib.mjs';
+import { F, fitsAll, partName } from './lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const S = 'universal';
@@ -61,10 +61,20 @@ const placesPoint = ({ json }) => (JSON.stringify(json).includes('"universal.sli
 const slides = {
     scope: S, subject: 'slides', key: `${S}.slides`, fits: fitsAll, preview: partName(S, 'slides', 'preview'),
     title: 'Slide decks',
-    summary: 'A slide deck to present from, with builds, an overview and a presenter view, and slide layouts: title, '
-        + 'section, points, two columns, comparison, pictures, a big number, a quote, code, agenda and closing',
+    summary: 'A slide deck to present from, with builds, an overview and a presenter view, slide layouts (title, '
+        + 'section, points, two columns, comparison, pictures, a big number, a quote, code, agenda and closing) and a '
+        + 'narration model for recorded clips',
     sources: [],
     terms: { licence: 'free' },
+    // a slide's narration node links its file to a record's clip: the presenter view uploads through that link
+    models: [{ name: partName(S, 'slides', 'narration'),
+        summary: 'The narration of one slide: its recorded clip and the words spoken in it',
+        purposes: ['keep the recorded clip of each slide of a deck', 'narrate a presentation slide by slide',
+            'upload a voice-over for a slide'],
+        fields: { slide: F.str('Slide', { required: true, description: 'The name of the slide it narrates' }),
+            clip: F.obj('Clip', { default: {},
+                description: 'The media record of an mp3, m4a or webm; empty until one is uploaded. Link the slide narration file here' }),
+            script: F.str('Script', { description: 'The words spoken in the clip' }) } }],
     components: filesOf('slides', '.composed.json').sort((a, b) => placesPoint(a) - placesPoint(b)).map((file) => composedOf('slides', file)),
     patterns: filesOf('slides', '.pattern.json').map(({ name, json }) => ({ name: partName(S, 'slides', name), ...json }))
 };
