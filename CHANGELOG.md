@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Shapes carry their anchors in the tree, and the lines notation is gone.** The shapes kit writes each shape's
+  anchors onto its `body` group, where connectors find them; the line ends are the connector's own marks, so
+  `lines.mjs` is removed (387 shapes in 18 notations). The showcase has a connector example: a flow arranged in layers
+  from its connectors, with ends a person can drag. Tests: `test/shapes.test.ts`, `test/libraryTake.test.ts`,
+  `test/composedTools.test.ts`, `src/infrastructure/StateUiComponentCatalog.test.ts`.
 - **The library's deck is composed.** `universal.slides.deck` gives the `slideDeck` a header (`deckClock`, the
   counter), a presenter column (the shown slide fitted to the room beside `deckNotes` and `deckLook`, then the
   labelled previous and next `slideView`s, flat and bordered) and a footer (previous, next, play, the view switch, full screen), each linked

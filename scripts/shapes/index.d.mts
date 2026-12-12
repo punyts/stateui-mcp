@@ -6,7 +6,6 @@ export interface ShapePart {
     readonly summary: string;
     readonly category: string;
     readonly purposes: readonly string[];
-    readonly anchors: Readonly<Record<string, readonly [number, number]>>;
 }
 
 /** A notation and its shapes */

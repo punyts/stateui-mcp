@@ -29,7 +29,7 @@ async function shapesSeedDir() {
 
 /** The body `ui_composed_write` stores for a shape */
 function bodyOf(part) {
-    return { tree: part.tree, exposes: part.exposes, summary: part.summary, category: part.category, purposes: part.purposes, anchors: part.anchors };
+    return { tree: part.tree, exposes: part.exposes, summary: part.summary, category: part.category, purposes: part.purposes };
 }
 
 /** Whether a part's content is the content its release names */
@@ -53,9 +53,9 @@ export function shapeBundles() {
     });
 }
 
-/** The size of a shape's outline, from its anchors: the widest pair across and down */
+/** The size of a shape's outline, from its anchors (on its body group): the widest pair across and down */
 function sizeOf(part) {
-    const points = Object.values(part.anchors);
+    const points = Object.values(part.tree.children.body.anchors);
     const span = (axis) => Math.max(24, 2 * Math.max(...points.map((point) => Math.abs(point[axis]))));
     return [span(0), span(1)];
 }

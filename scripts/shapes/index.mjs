@@ -8,7 +8,6 @@ import floorplan from './floorplan.mjs';
 import flowchart from './flowchart.mjs';
 import genogram from './genogram.mjs';
 import lean from './lean.mjs';
-import lines from './lines.mjs';
 import logic from './logic.mjs';
 import network from './network.mjs';
 import org from './org.mjs';
@@ -20,7 +19,7 @@ import thinking from './thinking.mjs';
 import uml from './uml.mjs';
 
 /** Every notation */
-export const NOTATIONS = [flowchart, bpmn, uml, c4, er, dataflow, statechart, network, floorplan, seating, electrical, logic, pid, lean, org, genogram, thinking, safety, lines];
+export const NOTATIONS = [flowchart, bpmn, uml, c4, er, dataflow, statechart, network, floorplan, seating, electrical, logic, pid, lean, org, genogram, thinking, safety];
 
 /** The most a search phrase may hold, as the composed write checks */
 const MAX_PURPOSE = 60;

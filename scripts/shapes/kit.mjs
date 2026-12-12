@@ -113,7 +113,7 @@ export const LABEL = Object.freeze({ inside: 'inside', below: 'below', above: 'a
 /**
  * A shape definition as a composed component part. `parts` is the outline's nodes by key; the first is the outline
  * unless one is named `outline`. `size` is [w, h] of the unscaled outline, which gives the default anchors (the sides'
- * midpoints) and where a label below goes
+ * midpoints, the `anchors` of the body group, where connectors attach) and where a label below goes
  */
 export function shapePart(notation, definition) {
     const { name, title, summary, purpose, size, parts, anchors, label = LABEL.inside, text, purposes = [], labelAt, labelRotate = 0, labelFill = ROLE.ink } = definition;
@@ -129,7 +129,7 @@ export function shapePart(notation, definition) {
         x: 0,
         y: 0,
         children: {
-            body: { component: 'drawGroup', scale: 1, children },
+            body: { component: 'drawGroup', scale: 1, anchors: anchors ?? sides(w, h), children },
             label: { component: 'drawText', _text: labelText, x: labelX, y: labelY, ...(labelRotate !== 0 && { rotate: labelRotate }), anchor: 'middle', baseline: 'middle', font: '{font.family.sans}', fontSize, fill: labelFill }
         }
     };
@@ -151,8 +151,7 @@ export function shapePart(notation, definition) {
         exposes,
         summary: `${notation.short} ${title.toLowerCase()}: ${summary}`.slice(0, 120),
         category: 'graphics',
-        purposes: phrases,
-        anchors: anchors ?? sides(w, h)
+        purposes: phrases
     };
 }
 

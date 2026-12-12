@@ -224,6 +224,32 @@
                 }
             }
         },
+        "connector": {
+            "wide": true,
+            "example": {
+                "component": "drawing",
+                "_title": "A flow arranged from its connectors",
+                "_description": "Four steps placed in layers by the arrows between them; drag an arrow's end onto another step to join it there",
+                "viewBox": { "x": -10, "y": -10, "width": 460, "height": 140 },
+                "snap": { "grid": 10, "shapes": true },
+                "children": {
+                    "flow": {
+                        "component": "drawGroup",
+                        "arrange": { "kind": "layered", "direction": "right", "gap": 24, "layerGap": 60 },
+                        "children": {
+                            "order": { "component": "drawGroup", "children": { "back": { "component": "rect", "x": -36, "y": -14, "width": 72, "height": 28, "radius": 6, "fill": "{color.accent.soft}", "stroke": "{color.accent.base}" }, "text": { "component": "drawText", "_text": "Order", "anchor": "middle", "baseline": "middle", "fontSize": 11, "fill": "{color.text.base}" } } },
+                            "pay": { "component": "drawGroup", "children": { "back": { "component": "rect", "x": -36, "y": -14, "width": 72, "height": 28, "radius": 6, "fill": "{color.accent.soft}", "stroke": "{color.accent.base}" }, "text": { "component": "drawText", "_text": "Pay", "anchor": "middle", "baseline": "middle", "fontSize": 11, "fill": "{color.text.base}" } } },
+                            "pack": { "component": "drawGroup", "children": { "back": { "component": "rect", "x": -36, "y": -14, "width": 72, "height": 28, "radius": 6, "fill": "{color.accent.soft}", "stroke": "{color.accent.base}" }, "text": { "component": "drawText", "_text": "Pack", "anchor": "middle", "baseline": "middle", "fontSize": 11, "fill": "{color.text.base}" } } },
+                            "ship": { "component": "drawGroup", "children": { "back": { "component": "rect", "x": -36, "y": -14, "width": 72, "height": 28, "radius": 6, "fill": "{color.accent.soft}", "stroke": "{color.accent.base}" }, "text": { "component": "drawText", "_text": "Ship", "anchor": "middle", "baseline": "middle", "fontSize": 11, "fill": "{color.text.base}" } } },
+                            "toPay": { "component": "connector", "from": "flow.order", "to": "flow.pay", "route": "orthogonal", "interactive": true, "draggable": "both", "_label": "Order to pay" },
+                            "toPack": { "component": "connector", "from": "flow.order", "to": "flow.pack", "route": "orthogonal", "interactive": true, "draggable": "both", "_label": "Order to pack" },
+                            "toShip": { "component": "connector", "from": "flow.pay", "to": "flow.ship", "route": "curved", "end": "arrowOpen", "_label": "paid" },
+                            "packed": { "component": "connector", "from": "flow.pack", "to": "flow.ship", "route": "orthogonal", "dash": [4, 3] }
+                        }
+                    }
+                }
+            }
+        },
         "treeDiagram": {
             "wide": true,
             "example": {

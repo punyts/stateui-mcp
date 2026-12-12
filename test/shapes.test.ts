@@ -62,14 +62,14 @@ describe('the shapes org seed', () => {
         const parts = shapeParts();
 
         // Assert
-        expect(NOTATIONS).toHaveLength(19);
+        expect(NOTATIONS).toHaveLength(18);
         for (const part of parts) {
-            const children = part.tree['children'] as Record<string, { component: string }>;
+            const children = part.tree['children'] as Record<string, { component: string; anchors?: Record<string, unknown> }>;
             expect([part.tree['component'], children['body']?.component, children['label']?.component], part.name).toEqual(['drawGroup', 'drawGroup', 'drawText']);
             expect(part.name, part.name).toMatch(/^universal\.[a-z0-9]+\.[a-zA-Z0-9]+$/);
             expect(colours(part.tree).filter((colour) => literal.test(colour)), part.name).toEqual([]);
             expect(part.category).toBe('graphics');
-            expect(Object.keys(part.anchors).length, part.name).toBeGreaterThan(0);
+            expect(Object.keys(children['body']?.anchors ?? {}).length, part.name).toBeGreaterThan(0);
         }
     });
 });
