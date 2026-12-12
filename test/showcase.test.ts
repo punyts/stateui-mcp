@@ -6,7 +6,9 @@ import type { Seed } from '@punyts/statenet';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildShowcase, BUILT_AT, CATEGORY_ORDER, EXCLUDED, FILES_DIR, landscapePng, SHOWCASE_APP as BUILT_APP, loadCatalog, showcaseInputs, showcaseMedia } from '../scripts/buildShowcase.mjs';
 import { isTide, tideSeed } from '../scripts/buildDemoSeed.mjs';
-import { DEMO_PROCEDURES, installStarters, partsSeed, PAYMENT_PROCEDURE, SHOWCASE_APP, starterId } from '@punyts/statenet/stateui';
+import { DEMO_PROCEDURES, installSeedOwners, installStarters, partsSeed, PAYMENT_PROCEDURE, SHAPE_SHOWCASE_PREFIX, SHAPES_INSTALLED, SHOWCASE_APP, starterId } from '@punyts/statenet/stateui';
+
+const SHAPE_APPS = ['software', 'engineering', 'places'].map((field) => SHAPE_SHOWCASE_PREFIX + field);
 import type { UseCaseReport } from '@punyts/statenet/stateui';
 import { call, createApp, httpHarness, inMemoryHarness, noBrowser, silentReport, tempData } from './helpers.js';
 import type { TempData } from './helpers.js';
@@ -197,7 +199,7 @@ describe('installing the starter seeds', () => {
         await data.cleanup();
     });
 
-    it('should install the showcase and the demo apps in an empty workspace, the showcase valid with no errors or warnings', async () => {
+    it('should install the showcase, the demo and the shapes showcase apps in an empty workspace, the showcases valid with no errors or warnings', async () => {
         // Act
         const installed = await install(data.dir);
         const harness = await inMemoryHarness(data.dir);
@@ -205,19 +207,22 @@ describe('installing the starter seeds', () => {
             const apps = await listedNames(harness.client, 'apps');
             const themes = await listedNames(harness.client, 'themes');
             const validated = await call(harness.client, 'ui_validate', { app: SHOWCASE_APP });
+            await installSeedOwners(harness.services, silentReport);
+            const shapes = await Promise.all(SHAPE_APPS.map((app) => call(harness.client, 'ui_validate', { app })));
 
             // Assert
             expect(installed).toBe(true);
-            expect(apps.sort()).toEqual([SHOWCASE_APP, ...DEMO_APPS].sort());
+            expect(apps.sort()).toEqual([SHOWCASE_APP, ...DEMO_APPS, ...SHAPE_APPS].sort());
             expect(themes.filter((name) => name.startsWith('showcase-'))).toHaveLength(8);
             expect(validated.isError, JSON.stringify(validated.body)).toBe(false);
             expect(validated.body['errors']).toEqual([]);
             expect(validated.body['warnings']).toEqual([]);
             expect(validated.body['valid']).toBe(true);
+            for (const shape of shapes) expect([shape.isError, shape.body['errors'], shape.body['warnings']], JSON.stringify(shape.body)).toEqual([false, [], []]);
         } finally {
             await harness.close();
         }
-    });
+    }, 120_000);
 
     it('should install every demo app valid, with no errors', async () => {
         // Arrange
@@ -258,10 +263,10 @@ describe('installing the starter seeds', () => {
         await install(data.dir, { info: (message: string) => lines.push(message) });
 
         // Assert
-        expect(lines).toEqual(['Installed seeds in the new workspace']);
+        expect(lines).toEqual(['Installed seeds in the new workspace', SHAPES_INSTALLED]);
     });
 
-    it('should leave a data directory that holds a part alone, and never install twice', async () => {
+    it('should add only the shapes showcase to a data directory that holds a part, and never install twice', async () => {
         // Arrange
         const harness = await inMemoryHarness(data.dir);
         await createApp(harness.client, 'mine');
@@ -274,9 +279,10 @@ describe('installing the starter seeds', () => {
         await again.close();
 
         // Assert
-        expect(installed).toBe(false);
+        expect(installed).toBe(true);
         expect(JSON.stringify(listed.body)).toContain('"mine"');
         expect(JSON.stringify(listed.body)).not.toContain(SHOWCASE_APP);
+        for (const app of SHAPE_APPS) expect(JSON.stringify(listed.body)).toContain(app);
     });
 
     it('should not install again once the starters are there', async () => {

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **A new owner starts with the shapes showcase too.** statenet's `installStarters` adds the three shapes showcase apps,
+  linked to the shapes org's shapes, and logs a second line when it does; an owner that holds parts gets them as well.
+  Test: `test/showcase.test.ts` (the three apps valid with no errors or warnings, beside a part).
 - **`shapes:build` makes the shapes showcase and writes stateui-2d's seed; `showcase:build` writes
   stateui-components'.** After the shapes and bundles are released, `buildShapeSeed.mjs` creates the three showcase
   apps of `scripts/shapes/showcase.mjs` through `ui_app_create`, `ui_screen_create` and `ui_nodes_write` (each
