@@ -1,0 +1,124 @@
+{
+    "component": "page",
+    "footer": {
+        "component": "text",
+        "textRole": "caption",
+        "align": "center",
+        "muted": true,
+        "_text": "{page}",
+        "values": {
+            "<-page": "#page.position",
+            "<-count": "#page.count"
+        }
+    },
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "letterhead": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "justify": "between",
+                "align": "start",
+                "gap": "md"
+            },
+            "children": {
+                "sender": {
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "column",
+                        "gap": "sm"
+                    },
+                    "children": {
+                        "name": {
+                            "component": "text",
+                            "textRole": "title",
+                            "_text": "Sender Name"
+                        },
+                        "address": {
+                            "component": "text",
+                            "textRole": "caption",
+                            "muted": true,
+                            "_text": "1 Street Name · Town · Postcode"
+                        }
+                    }
+                },
+                "date": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "11 December 2026"
+                }
+            }
+        },
+        "rule": {
+            "component": "divider"
+        },
+        "recipient": {
+            "component": "text",
+            "_text": "Recipient Name, Organisation, Street, Town"
+        },
+        "subject": {
+            "component": "text",
+            "textRole": "label",
+            "_text": "Subject: what the letter is about"
+        },
+        "greeting": {
+            "component": "text",
+            "element": "p",
+            "_text": "Dear Recipient,"
+        },
+        "body": {
+            "component": "text",
+            "element": "p",
+            "_text": "The body of the letter says why you write and what you ask for, in a paragraph or two."
+        },
+        "closing": {
+            "component": "text",
+            "element": "p",
+            "_text": "Yours sincerely,"
+        },
+        "signature": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "space": {
+                    "component": "text",
+                    "_text": " "
+                },
+                "name": {
+                    "component": "text",
+                    "textRole": "label",
+                    "_text": "Sender Name"
+                },
+                "role": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "muted": true,
+                    "_text": "Role"
+                }
+            }
+        }
+    },
+    "summary": "A one-page letter: the letterhead with the sender and the date, the recipient, a subject, the text and a signature",
+    "category": "content",
+    "purposes": [
+        "business letter on letterhead",
+        "formal letter with a signature",
+        "cover letter for an application"
+    ],
+    "exposes": {
+        "children.letterhead.children.sender.children.name._text": "The sender",
+        "children.letterhead.children.date._text": "The date",
+        "children.recipient._text": "Who it goes to",
+        "children.subject._text": "The subject line",
+        "children.body._text": "The text"
+    }
+}

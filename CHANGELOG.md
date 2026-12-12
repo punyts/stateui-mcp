@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **The library has documents.** The bundle `universal.docs` holds composed pages (`titlePage`, `contentsPage`,
+  `chapterPage`, `twoColumnPage`, `referencesPage`, `letterPage`) and the patterns `universal.docs.report` and
+  `universal.docs.letter`; the showcase has examples of `document`, `page`, `figure` and `heading`. Tests:
+  `src/infrastructure/mcp/instructions.test.ts`, the library check (`npm run library:check`).
 - **Shapes carry their anchors in the tree, and the lines notation is gone.** The shapes kit writes each shape's
   anchors onto its `body` group, where connectors find them; the line ends are the connector's own marks, so
   `lines.mjs` is removed (387 shapes in 18 notations). The showcase has a connector example: a flow arranged in layers

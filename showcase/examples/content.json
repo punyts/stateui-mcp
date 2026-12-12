@@ -553,6 +553,229 @@
             "example": {
                 "component": "deckLook"
             }
+        },
+        "document": {
+            "example": {
+                "component": "document",
+                "_title": "Field notes",
+                "_exportName": "Field notes",
+                "children": {
+                    "first": {
+                        "component": "page",
+                        "footer": {
+                            "component": "text",
+                            "textRole": "caption",
+                            "align": "end",
+                            "_text": "Page {page} of {count}",
+                            "values": {
+                                "<-page": "#page.position",
+                                "<-count": "#page.count"
+                            }
+                        },
+                        "layout": {
+                            "type": "flow"
+                        },
+                        "children": {
+                            "heading": {
+                                "component": "heading",
+                                "level": 1,
+                                "_text": "The site"
+                            },
+                            "picture": {
+                                "component": "figure",
+                                "wrap": "square",
+                                "side": "end",
+                                "width": "33%",
+                                "_caption": "The north meadow",
+                                "content": {
+                                    "component": "icon",
+                                    "name": "photo",
+                                    "size": "lg"
+                                }
+                            },
+                            "body": {
+                                "component": "text",
+                                "element": "p",
+                                "_text": "The meadow lies north of the river, on a terrace the spring floods do not reach. We walked it twice a week from April to June and noted what flowered, what fed on it and what the weather was."
+                            },
+                            "more": {
+                                "component": "text",
+                                "element": "p",
+                                "_text": "A figure set square floats to its side and the text after it runs around its box; below a width of 30rem every figure is inline again."
+                            }
+                        }
+                    },
+                    "second": {
+                        "component": "page",
+                        "header": {
+                            "component": "text",
+                            "textRole": "caption",
+                            "muted": true,
+                            "<-_text": "#page.section"
+                        },
+                        "footer": {
+                            "component": "text",
+                            "textRole": "caption",
+                            "align": "end",
+                            "_text": "Page {page} of {count}",
+                            "values": {
+                                "<-page": "#page.position",
+                                "<-count": "#page.count"
+                            }
+                        },
+                        "watermark": {
+                            "component": "text",
+                            "textRole": "display",
+                            "_text": "DRAFT"
+                        },
+                        "layout": {
+                            "type": "flow"
+                        },
+                        "children": {
+                            "heading": {
+                                "component": "heading",
+                                "level": 2,
+                                "_text": "Counts"
+                            },
+                            "counts": {
+                                "component": "figure",
+                                "label": "table",
+                                "_caption": "Visits by month",
+                                "content": {
+                                    "component": "table",
+                                    "columns": {
+                                        "month": {
+                                            "_title": "Month",
+                                            "field": "month"
+                                        },
+                                        "visits": {
+                                            "_title": "Visits",
+                                            "field": "visits",
+                                            "align": "end"
+                                        }
+                                    },
+                                    "items": {
+                                        "april": {
+                                            "month": "April",
+                                            "visits": 9
+                                        },
+                                        "may": {
+                                            "month": "May",
+                                            "visits": 8
+                                        },
+                                        "june": {
+                                            "month": "June",
+                                            "visits": 7
+                                        }
+                                    }
+                                }
+                            },
+                            "body": {
+                                "component": "text",
+                                "element": "p",
+                                "_text": "A table set in a figure is numbered apart from the figures, and its caption sits above it."
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "page": {
+            "example": {
+                "component": "page",
+                "header": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "muted": true,
+                    "_text": "Annual report"
+                },
+                "footer": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "align": "end",
+                    "_text": "Page 1"
+                },
+                "watermark": {
+                    "component": "text",
+                    "textRole": "display",
+                    "_text": "DRAFT"
+                },
+                "layout": {
+                    "type": "flow"
+                },
+                "children": {
+                    "heading": {
+                        "component": "heading",
+                        "level": 1,
+                        "numbered": false,
+                        "_text": "Letter from the chair"
+                    },
+                    "body": {
+                        "component": "text",
+                        "element": "p",
+                        "_text": "A page is a sheet with the proportions of letter paper, its margins as padding, and type that scales with its width."
+                    }
+                }
+            }
+        },
+        "figure": {
+            "children": {
+                "square": {
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "flow"
+                    },
+                    "children": {
+                        "picture": {
+                            "component": "figure",
+                            "wrap": "square",
+                            "side": "start",
+                            "width": "25%",
+                            "_caption": "Wrapped square",
+                            "content": {
+                                "component": "icon",
+                                "name": "photo",
+                                "size": "lg"
+                            }
+                        },
+                        "body": {
+                            "component": "text",
+                            "element": "p",
+                            "_text": "The text after a figure set square runs around its box, at the distance the figure gives. Set tight with the shape ellipse or circle, it follows the outline instead."
+                        }
+                    }
+                },
+                "inline": {
+                    "component": "figure",
+                    "width": "50%",
+                    "_caption": "Set inline, in the middle",
+                    "content": {
+                        "component": "icon",
+                        "name": "photo",
+                        "size": "lg"
+                    }
+                }
+            }
+        },
+        "heading": {
+            "children": {
+                "chapter": {
+                    "component": "heading",
+                    "level": 1,
+                    "_text": "Chapter"
+                },
+                "section": {
+                    "component": "heading",
+                    "level": 2,
+                    "_text": "Section"
+                },
+                "sub": {
+                    "component": "heading",
+                    "level": 3,
+                    "_text": "Subsection"
+                }
+            }
         }
     }
 }

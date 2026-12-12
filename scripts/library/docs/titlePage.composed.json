@@ -1,0 +1,58 @@
+{
+    "component": "page",
+    "layout": {
+        "type": "column",
+        "gap": "lg"
+    },
+    "children": {
+        "kicker": {
+            "component": "text",
+            "textRole": "label",
+            "caps": true,
+            "muted": true,
+            "_text": "Report"
+        },
+        "title": {
+            "component": "text",
+            "textRole": "display",
+            "element": "h1",
+            "_text": "The title of the report"
+        },
+        "subtitle": {
+            "component": "text",
+            "textRole": "title",
+            "element": "p",
+            "muted": true,
+            "_text": "A subtitle that says what the reader will learn"
+        },
+        "rule": {
+            "component": "divider"
+        },
+        "byline": {
+            "component": "text",
+            "textRole": "label",
+            "_text": "Author name · Organisation"
+        },
+        "date": {
+            "component": "text",
+            "textRole": "caption",
+            "muted": true,
+            "_text": "December 2026"
+        }
+    },
+    "summary": "The cover page of a report: a kicker, a big title, a subtitle, the author and the date, with no running header",
+    "category": "content",
+    "purposes": [
+        "cover page of a report",
+        "title page of a paper or thesis",
+        "first page of a document with the author and date"
+    ],
+    "exposes": {
+        "children.kicker._text": "The line above the title",
+        "children.title._text": "The title",
+        "children.subtitle._text": "The subtitle",
+        "children.byline._text": "Who wrote it",
+        "children.date._text": "The date",
+        "watermark": "A text such as DRAFT laid across the page"
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "component": "page",
+    "header": {
+        "component": "panel",
+        "padding": "none",
+        "layout": {
+            "type": "row",
+            "justify": "between",
+            "align": "center",
+            "gap": "md"
+        },
+        "children": {
+            "title": {
+                "component": "text",
+                "textRole": "caption",
+                "muted": true,
+                "_text": "Report title"
+            },
+            "section": {
+                "component": "text",
+                "textRole": "caption",
+                "muted": true,
+                "<-_text": "#page.section"
+            }
+        }
+    },
+    "footer": {
+        "component": "text",
+        "textRole": "caption",
+        "align": "center",
+        "muted": true,
+        "_text": "{page}",
+        "values": {
+            "<-page": "#page.position",
+            "<-count": "#page.count"
+        }
+    },
+    "layout": {
+        "type": "flow",
+        "columns": 2
+    },
+    "children": {
+        "heading": {
+            "component": "heading",
+            "level": 2,
+            "_text": "A section in two columns"
+        },
+        "first": {
+            "component": "text",
+            "element": "p",
+            "_text": "Text on this page runs in two columns, as in a newsletter or a journal article. A long paragraph flows from the first column into the second."
+        },
+        "second": {
+            "component": "text",
+            "element": "p",
+            "_text": "Figures in a column take the column's width; set one to clear both to start it below everything before it."
+        },
+        "third": {
+            "component": "text",
+            "element": "p",
+            "_text": "Below a width of 30rem the page reflows into one column like the others."
+        }
+    },
+    "summary": "A page whose text runs in two columns, as in a newsletter or a journal article, with the running header and footer",
+    "category": "content",
+    "purposes": [
+        "two-column page of a newsletter",
+        "journal article layout in columns",
+        "text in newspaper columns"
+    ],
+    "exposes": {
+        "layout.columns": "How many columns: 1, 2 or 3",
+        "header.children.title._text": "The document title in the running header",
+        "footer._text": "The footer line: {page} is the page number, {count} the page count"
+    }
+}

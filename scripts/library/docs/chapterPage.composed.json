@@ -1,0 +1,93 @@
+{
+    "component": "page",
+    "header": {
+        "component": "panel",
+        "padding": "none",
+        "layout": {
+            "type": "row",
+            "justify": "between",
+            "align": "center",
+            "gap": "md"
+        },
+        "children": {
+            "title": {
+                "component": "text",
+                "textRole": "caption",
+                "muted": true,
+                "_text": "Report title"
+            },
+            "section": {
+                "component": "text",
+                "textRole": "caption",
+                "muted": true,
+                "<-_text": "#page.section"
+            }
+        }
+    },
+    "footer": {
+        "component": "text",
+        "textRole": "caption",
+        "align": "center",
+        "muted": true,
+        "_text": "{page}",
+        "values": {
+            "<-page": "#page.position",
+            "<-count": "#page.count"
+        }
+    },
+    "layout": {
+        "type": "flow"
+    },
+    "children": {
+        "heading": {
+            "component": "heading",
+            "level": 1,
+            "_text": "A chapter"
+        },
+        "intro": {
+            "component": "text",
+            "element": "p",
+            "_text": "The first paragraph says what the chapter is about. A heading on the page names its section, which the running header shows."
+        },
+        "picture": {
+            "component": "figure",
+            "wrap": "square",
+            "side": "end",
+            "width": "33%",
+            "_caption": "What the picture shows",
+            "content": {
+                "component": "icon",
+                "name": "photo",
+                "size": "lg"
+            }
+        },
+        "body": {
+            "component": "text",
+            "element": "p",
+            "_text": "The text after a wrapped figure runs around it. Set the figure inline to give it a line of its own, or tight with a shape to follow its outline."
+        },
+        "section": {
+            "component": "heading",
+            "level": 2,
+            "_text": "A section"
+        },
+        "more": {
+            "component": "text",
+            "element": "p",
+            "_text": "A level-2 heading is numbered under the chapter, and the contents page lists both."
+        }
+    },
+    "summary": "A page of a chapter: running header and footer, a numbered heading, paragraphs and a figure the text wraps around",
+    "category": "content",
+    "purposes": [
+        "chapter page of a report",
+        "page of text with a wrapped picture",
+        "body page with a running header and page number"
+    ],
+    "exposes": {
+        "children.heading._text": "The chapter title",
+        "_section": "The section the running header shows, when not the first heading",
+        "header.children.title._text": "The document title in the running header",
+        "footer._text": "The footer line: {page} is the page number, {count} the page count"
+    }
+}

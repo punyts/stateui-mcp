@@ -1,0 +1,73 @@
+{
+    "component": "page",
+    "header": {
+        "component": "panel",
+        "padding": "none",
+        "layout": {
+            "type": "row",
+            "justify": "between",
+            "align": "center",
+            "gap": "md"
+        },
+        "children": {
+            "title": {
+                "component": "text",
+                "textRole": "caption",
+                "muted": true,
+                "_text": "Report title"
+            },
+            "section": {
+                "component": "text",
+                "textRole": "caption",
+                "muted": true,
+                "<-_text": "#page.section"
+            }
+        }
+    },
+    "footer": {
+        "component": "text",
+        "textRole": "caption",
+        "align": "center",
+        "muted": true,
+        "_text": "{page}",
+        "values": {
+            "<-page": "#page.position",
+            "<-count": "#page.count"
+        }
+    },
+    "layout": {
+        "type": "column",
+        "gap": "sm"
+    },
+    "children": {
+        "heading": {
+            "component": "heading",
+            "level": 1,
+            "numbered": false,
+            "_text": "References"
+        },
+        "first": {
+            "component": "text",
+            "element": "p",
+            "_text": "Author, A. (2024). The title of the work. Publisher.",
+            "textRole": "caption"
+        },
+        "second": {
+            "component": "text",
+            "element": "p",
+            "_text": "Author, B., & Author, C. (2025). The title of the article. Journal, 12(3), 45–67.",
+            "textRole": "caption"
+        }
+    },
+    "summary": "The references or bibliography page at the end of a report: a heading and one entry per work",
+    "category": "content",
+    "purposes": [
+        "references page of a paper",
+        "bibliography at the end of a report",
+        "list of sources cited"
+    ],
+    "exposes": {
+        "header.children.title._text": "The document title in the running header",
+        "footer._text": "The footer line: {page} is the page number, {count} the page count"
+    }
+}

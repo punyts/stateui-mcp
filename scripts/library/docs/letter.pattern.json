@@ -1,0 +1,27 @@
+{
+    "kind": "screen",
+    "summary": "A letter on one page of letter paper with a letterhead and a signature, to print or export to Word",
+    "purposes": [
+        "write a letter",
+        "business letter to print",
+        "formal letter exported to Word"
+    ],
+    "tree": {
+        "component": "document",
+        "@id": "doc",
+        "_title": "Letter",
+        "_exportName": "Letter",
+        "children": {
+            "letter": {
+                "component": "universal.docs.letterPage"
+            }
+        }
+    },
+    "slots": {
+        "pages": {
+            "path": "children",
+            "description": "The pages of the letter"
+        }
+    },
+    "params": {}
+}

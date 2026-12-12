@@ -4,7 +4,8 @@
 // format, checked by ui_pattern_write) and each composed component a `composed/<name>.composed.json` file (its tree
 // with summary, category, purposes and exposes beside it, checked by ui_composed_write). They ship as two packs,
 // `universal.screen.bundle` and `universal.composed.bundle`. The slide layouts and the deck pattern
-// (docs/design/slide-decks.md) sit in `slides/` and ship as `universal.slides.bundle`.
+// (docs/design/slide-decks.md) sit in `slides/` and ship as `universal.slides.bundle`; the document pages and the report
+// and letter patterns (docs/design/documents.md) sit in `docs/` and ship as `universal.docs.bundle`.
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -79,5 +80,16 @@ const slides = {
     patterns: filesOf('slides', '.pattern.json').map(({ name, json }) => ({ name: partName(S, 'slides', name), ...json }))
 };
 
-/** The general screens, composed components and slide decks, as three bundles */
-export const bundles = [screen, composed, slides];
+const docs = {
+    scope: S, subject: 'docs', key: `${S}.docs`, fits: fitsAll, preview: partName(S, 'docs', 'preview'),
+    title: 'Documents',
+    summary: 'Documents as pages of paper to print or export to Word: a report and a letter, and pages to build '
+        + 'others from (a cover, contents, chapters with wrapped figures, two columns, references and a letter)',
+    sources: [],
+    terms: { licence: 'free' },
+    components: filesOf('docs', '.composed.json').map((file) => composedOf('docs', file)),
+    patterns: filesOf('docs', '.pattern.json').map(({ name, json }) => ({ name: partName(S, 'docs', name), ...json }))
+};
+
+/** The general screens, composed components, slide decks and documents, as four bundles */
+export const bundles = [screen, composed, slides, docs];

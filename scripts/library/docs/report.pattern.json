@@ -1,0 +1,56 @@
+{
+    "kind": "screen",
+    "summary": "A report as pages of letter paper: a cover, contents, chapters with figures, references; printed or exported to Word",
+    "purposes": [
+        "report or paper as pages",
+        "document to print or export to Word",
+        "white paper with chapters and figures"
+    ],
+    "tree": {
+        "component": "document",
+        "@id": "doc",
+        "_title": "The title of the report",
+        "_exportName": "Report",
+        "children": {
+            "cover": {
+                "component": "universal.docs.titlePage",
+                "children": {
+                    "title": {
+                        "_text": "The title of the report"
+                    }
+                }
+            },
+            "contents": {
+                "component": "universal.docs.contentsPage",
+                "children": {
+                    "contents": {
+                        "<-items": "#doc.outline"
+                    }
+                }
+            },
+            "one": {
+                "component": "universal.docs.chapterPage"
+            },
+            "sources": {
+                "component": "universal.docs.referencesPage"
+            }
+        }
+    },
+    "slots": {
+        "pages": {
+            "path": "children",
+            "description": "The pages, in order: universal.docs pages or page nodes; the document numbers them, their headings and figures"
+        }
+    },
+    "params": {
+        "title": {
+            "type": "string",
+            "default": "The title of the report",
+            "paths": [
+                "_title",
+                "children.cover.children.title._text"
+            ],
+            "description": "The title on the cover and in the export"
+        }
+    }
+}
