@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The shapes showcase drawings fit their width.** Every sheet and controls drawing in `scripts/shapes/showcase.mjs`
+  uses `fit: "width"` instead of a fixed pixel height, so a sheet 1400 units tall is no longer 1400 px tall on a phone.
+  The seed is rebuilt in stateui-2d. Test: `test/shapes.test.ts`.
 - **A new owner starts with the shapes showcase too.** statenet's `installStarters` adds the three shapes showcase apps,
   linked to the shapes org's shapes, and logs a second line when it does; an owner that holds parts gets them as well.
   Test: `test/showcase.test.ts` (the three apps valid with no errors or warnings, beside a part).

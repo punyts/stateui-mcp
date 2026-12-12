@@ -58,7 +58,7 @@ export function sheetOf(notation) {
         children[`n${keyAt(index)}`] = { component: 'drawText', _text: wordsOf(part.name), x, y: top + CELL.height - 18, ...CAPTION };
     });
     const viewBox = { x: 0, y: 0, width: COLUMNS * CELL.width, height: rows * CELL.height };
-    return { component: 'drawing', _title: `${notation.title} shapes`, viewBox, theme: { drawing: { height: `${viewBox.height}px` } }, children };
+    return { component: 'drawing', _title: `${notation.title} shapes`, viewBox, fit: 'width', children };
 }
 
 /** The menu every screen of a showcase places: home, the drawing controls when it has them and a screen per notation */
@@ -145,7 +145,7 @@ function routesDrawing() {
     });
     children.block = { component: 'rect', x: 210, y: 140, width: 60, height: 60, radius: 4, fill: '{color.surface.sunken}', stroke: '{color.border.base}' };
     children.note = { component: 'drawText', _text: 'The orthogonal route goes round the grey block', x: 240, y: 340, ...CAPTION };
-    return { component: 'drawing', _title: 'Straight, orthogonal and curved routes', viewBox: { x: 0, y: 0, width: 480, height: 360 }, theme: { drawing: { height: '360px' } }, children };
+    return { component: 'drawing', _title: 'Straight, orthogonal and curved routes', viewBox: { x: 0, y: 0, width: 480, height: 360 }, fit: 'width', children };
 }
 
 /** The line ends: one connector per end, four to a row, named beside it */
@@ -159,7 +159,7 @@ function endsDrawing() {
         children[`t${keyAt(index)}`] = { component: 'drawText', _text: end, x: x + 80, y, ...CAPTION, anchor: 'start' };
     });
     const height = 30 + Math.ceil(LINE_ENDS.length / columns) * 50;
-    return { component: 'drawing', _title: 'Line ends', viewBox: { x: 0, y: 0, width: 800, height }, theme: { drawing: { height: `${height}px` } }, children };
+    return { component: 'drawing', _title: 'Line ends', viewBox: { x: 0, y: 0, width: 800, height }, fit: 'width', children };
 }
 
 /** One small flow arranged by its connectors: start, two branches and their ends */
@@ -179,7 +179,7 @@ function arrangedDrawing(kind) {
             d: { component: 'connector', from: 'flow.fix', to: 'flow.log', route: 'orthogonal' }
         }
     };
-    return { component: 'drawing', _title: `A flow arranged ${kind}`, viewBox: { x: -20, y: -20, width: 380, height: 280 }, theme: { drawing: { height: '280px' } }, children: { flow } };
+    return { component: 'drawing', _title: `A flow arranged ${kind}`, viewBox: { x: -20, y: -20, width: 380, height: 280 }, fit: 'width', children: { flow } };
 }
 
 /** Boxes that drag on a grid and line up with each other, joined by connectors whose ends drag to another box */
@@ -200,7 +200,7 @@ function snapDrawing() {
         component: 'drawing',
         _title: 'Snapping and connecting',
         viewBox: { x: 0, y: 0, width: 720, height: 300 },
-        theme: { drawing: { height: '300px' } },
+        fit: 'width',
         snap: { grid: 10, shapes: true },
         children: {
             a: box(40, 40, 'Box A'),
