@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **Licensed under Apache-2.0 instead of MIT.** Apache-2.0 is as permissive as MIT and adds a patent grant. Releases
+  before this one remain under MIT.
 - **The library has a narration model.** `universal.slides.narration` (`slide`, `clip` an object with default `{}`, `script`) ships in `universal.slides.bundle`, for the clips of a deck. Test: `npm run library:check`.
 - **The frame policy allows `blob:` media.** The test of the runtime frame policy now expects `blob:` in `media-src` only, which statenet's `runtimeCsp` allows for stored media. Test: `test/http.test.ts`.
 - **The slide layouts expose narration.** Every `universal.slides` layout whose root is a `slide` exposes `narration`, a clip spoken over the slide; they are released as 1.1.0 in statenet's `seed/4`. Test: `npm run library:check`.

@@ -364,4 +364,4 @@ Layout: `src/domain` (pure rules, and the view relay's envelopes), `src/applicat
 
 ## License
 
-MIT
+Apache-2.0. See `LICENSE`.
