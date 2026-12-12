@@ -5,6 +5,10 @@ import type { JsonObject } from '@punyts/stateui-app/core';
 import { describe, expect, it } from 'vitest';
 import { shapeBundles } from '../scripts/buildShapeSeed.mjs';
 import { NOTATIONS, shapeParts } from '../scripts/shapes/index.mjs';
+import { SHOWCASES } from '../scripts/shapes/showcase.mjs';
+
+/** The kind of a seed namespace's part */
+const kindOf = (state: JsonObject): string => (state['@part'] as { kind: string }).kind;
 
 /** A seed namespace's part body, without its header */
 function bodyOf(state: JsonObject): JsonObject {
@@ -21,7 +25,8 @@ describe('the shapes org seed', () => {
 
         // Act
         const seed = await readSeed(seedDirOf(SEED_OWNERS.shapes));
-        const stored = new Map(seed.map((namespace) => [namespace.path.split('/')[1], bodyOf(namespace.state)]));
+        const shapes = seed.filter((namespace) => kindOf(namespace.state) !== 'apps');
+        const stored = new Map(shapes.map((namespace) => [namespace.path.split('/')[1], bodyOf(namespace.state)]));
 
         // Assert
         expect([...stored.keys()].sort()).toEqual([...parts, ...bundles].map((part) => part.name).sort());
@@ -38,7 +43,7 @@ describe('the shapes org seed', () => {
 
         // Assert
         expect(seed.length).toBeGreaterThan(300);
-        for (const namespace of seed) {
+        for (const namespace of seed.filter((each) => kindOf(each.state) !== 'apps')) {
             const header = namespace.state['@part'] as { id: string; kind: string };
             const kind = namespace.path.startsWith('bundle/') ? 'bundles' : 'components';
             expect(header, namespace.path).toMatchObject({ kind, id: starterId(`${kind}/${namespace.path.split('/')[1]}`) });
@@ -71,5 +76,20 @@ describe('the shapes org seed', () => {
             expect(part.category).toBe('graphics');
             expect(Object.keys(children['body']?.anchors ?? {}).length, part.name).toBeGreaterThan(0);
         }
+    });
+});
+
+describe('the shapes showcase', () => {
+    it('should hold the showcase apps, every notation a screen of one of them and the drawing controls in the first', async () => {
+        // Act
+        const seed = await readSeed(seedDirOf(SEED_OWNERS.shapes));
+        const apps = new Map(seed.filter((namespace) => kindOf(namespace.state) === 'apps').map((namespace) => [namespace.path.split('/')[1], namespace.state]));
+
+        // Assert
+        expect([...apps.keys()].sort()).toEqual(SHOWCASES.map((showcase) => showcase.name).sort());
+        const screens = SHOWCASES.flatMap((showcase) => Object.keys((apps.get(showcase.name) as { screens: JsonObject }).screens));
+        for (const notation of NOTATIONS) expect(screens, notation.key).toContain(notation.key);
+        expect(Object.keys((apps.get(SHOWCASES[0]?.name ?? '') as { screens: JsonObject }).screens)).toContain('controls');
+        for (const [name, app] of apps) expect(app['@part'], name).toMatchObject({ kind: 'apps', id: starterId(`apps/${name}`) });
     });
 });

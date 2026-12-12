@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **`shapes:build` makes the shapes showcase and writes stateui-2d's seed; `showcase:build` writes
+  stateui-components'.** After the shapes and bundles are released, `buildShapeSeed.mjs` creates the three showcase
+  apps of `scripts/shapes/showcase.mjs` through `ui_app_create`, `ui_screen_create` and `ui_nodes_write` (each
+  screen made first, since every menu links to the others), validates them, and `--sheets` screenshots each of their
+  screens; the per-notation sheet apps are gone. Both builders find their folders through statenet's `seedDirOf`.
+  Test: `test/shapes.test.ts` ("should hold the showcase apps").
 - **The library has documents.** The bundle `universal.docs` holds composed pages (`titlePage`, `contentsPage`,
   `chapterPage`, `twoColumnPage`, `referencesPage`, `letterPage`) and the patterns `universal.docs.report` and
   `universal.docs.letter`; the showcase has examples of `document`, `page`, `figure` and `heading`. Tests:

@@ -1,5 +1,5 @@
 // Builds the component showcase as the showcase seed (docs/design/statenet-seed.md, owner 3): the parts of the app
-// `component-showcase`, made through the tools' own storage and written to @punyts/statenet's seed/3 (`partsSeed`,
+// `component-showcase`, made through the tools' own storage and written to @punyts/stateui-components' seed/ (`partsSeed`,
 // `writeSeed`). It reads the component catalog of @punyts/stateui-components and the hand-written examples under
 // showcase/examples. Ids and timestamps are fixed, so the same catalog and examples always give the same seed. Run it
 // with `npm run showcase:build` (after `npm run build`) when a component is added to the library or an example

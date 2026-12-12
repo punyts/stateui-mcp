@@ -1,11 +1,13 @@
-// Builds the shapes org's seed (docs/design/shapes-org.md, owner 6, @punyts/statenet's seed/6) from scripts/shapes.
-// Every shape is written through `ui_composed_write` into an owner that has the committed seed installed: a shape whose
-// content changed is written over it and released again (`ui_version` publish picks the patch, minor or major version),
-// a new shape gets its first release, and a shape the notations dropped is deleted. Each notation's shapes are then
-// drawn on a sheet app that `ui_validate` checks; the sheets are deleted before the owner is exported with `seedOf`, each
-// part with its starter id (each notation's pack, a bundle of its shapes, is written and released beside them) and the showcase's fixed time, so the same notations always give the same seed.
+// Builds the shapes org's seed (docs/design/shapes-org.md, owner 6, @punyts/stateui-2d's seed/, docs/design/library-seeds.md)
+// from scripts/shapes. Every shape is written through `ui_composed_write` into an owner that has the committed seed
+// installed: a shape whose content changed is written over it and released again (`ui_version` publish picks the patch,
+// minor or major version), a new shape gets its first release, and a shape the notations dropped is deleted. Each
+// notation's pack, a bundle of its shapes, is written and released beside them. The shapes showcase app (a screen per
+// notation and one of the drawing controls, scripts/shapes/showcase.mjs) is then made afresh with `ui_app_create` and
+// `ui_screen_create` and checked with `ui_validate`, and the owner is exported with `seedOf`, each part with its starter
+// id and the showcase's fixed time, so the same notations always give the same seed.
 // `npm run shapes:build` (after `npm run build`) writes it; `npm run shapes:check` builds it and fails when the committed
-// seed differs byte for byte; `--sheets <dir>` also saves a screenshot of each notation's sheet there, for review.
+// seed differs byte for byte; `--sheets <dir>` also saves a screenshot of each of the showcase's screens there, for review.
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -13,13 +15,10 @@ import { fileURLToPath } from 'node:url';
 import { BUILT_AT } from './buildShowcase.mjs';
 import { caller } from './library/author.mjs';
 import { NOTATIONS, shapeParts } from './shapes/index.mjs';
+import { CELL, COLUMNS, shapeShowcases } from './shapes/showcase.mjs';
 
 /** What a build reports: nothing, since its parts are the seed */
 const QUIET = { info: () => undefined, warn: () => undefined, error: () => undefined };
-
-/** A sheet's cell, and how many cells a row holds */
-const CELL = { width: 240, height: 200 };
-const COLUMNS = 6;
 
 /** The shapes org's seed folder */
 async function shapesSeedDir() {
@@ -53,34 +52,7 @@ export function shapeBundles() {
     });
 }
 
-/** The size of a shape's outline, from its anchors (on its body group): the widest pair across and down */
-function sizeOf(part) {
-    const points = Object.values(part.tree.children.body.anchors);
-    const span = (axis) => Math.max(24, 2 * Math.max(...points.map((point) => Math.abs(point[axis]))));
-    return [span(0), span(1)];
-}
-
-/** A drawing of every shape of a notation, each scaled to fit its cell */
-function sheetOf(notation) {
-    const rows = Math.ceil(notation.parts.length / COLUMNS);
-    const children = {};
-    notation.parts.forEach((part, index) => {
-        const [w, h] = sizeOf(part);
-        const scale = Math.min(1, (CELL.width - 40) / w, (CELL.height - 60) / h);
-        const node = { component: part.name, x: (index % COLUMNS) * CELL.width + CELL.width / 2, y: Math.floor(index / COLUMNS) * CELL.height + CELL.height / 2 - 10 };
-        if (scale < 1) {
-            const factor = Math.round(scale * 100) / 100;
-            const label = part.tree.children.label;
-            node.children = { body: { scale: factor } };
-            if (label.x !== 0 || label.y !== 0) node.children.label = { x: Math.round(label.x * factor), y: Math.round(label.y * factor) };
-        }
-        children[`shape${String.fromCharCode(97 + Math.floor(index / 26))}${String.fromCharCode(97 + (index % 26))}`] = node;
-    });
-    const viewBox = { x: 0, y: 0, width: COLUMNS * CELL.width, height: rows * CELL.height };
-    return { component: 'panel', children: { sheet: { component: 'drawing', viewBox, theme: { drawing: { height: `${viewBox.height}px` } }, children } } };
-}
-
-/** Starts the preview server the sheets' screenshots need, and the services behind it */
+/** Starts the preview server the screens' screenshots need, and the services behind it */
 async function previewServices(dataDir) {
     const { createServices, loadCatalogFile } = await import('../dist/index.js');
     const { loadHostScript, loadRuntimeBundle, startHttpServer } = await import('@punyts/statenet/stateui');
@@ -137,34 +109,15 @@ export async function shapeSeed({ sheets } = {}) {
                 if (outcome.kind !== 'created' && outcome.kind !== 'written') throw new Error(`${bundle.name} not written: ${outcome.kind}`);
                 changedBundles.push(bundle);
             }
+            // The showcase app and its themes are made afresh below; a shape or bundle the notations dropped is deleted
             const kept = new Set([...parts, ...bundles].map((part) => part.name));
             for (const namespace of committed) {
-                const [key, name] = namespace.path.split('/');
-                if (kept.has(name)) continue;
-                const kind = key === 'bundle' ? 'bundles' : 'components';
+                const name = namespace.path.split('/')[1];
+                const kind = namespace.state['@part'].kind;
+                if ((kind === 'components' || kind === 'bundles') && kept.has(name)) continue;
                 const part = await services.parts.findByName(kind, name);
                 const outcome = await services.parts.delete(kind, name, part.revision);
                 if (outcome.kind !== 'deleted') throw new Error(`${name} not deleted: ${outcome.kind}`);
-            }
-            if (sheets !== undefined) await mkdir(sheets, { recursive: true });
-            for (const notation of NOTATIONS) {
-                const app = `sheet-${notation.key}`;
-                await call('ui_app_create', { name: app, title: notation.title, home: sheetOf(notation) });
-                const validation = await call('ui_validate', { app });
-                if (validation.valid !== true) throw new Error(`The ${notation.key} sheet is not valid: ${JSON.stringify(validation.errors ?? validation).slice(0, 2000)}`);
-                if (sheets !== undefined) {
-                    for (const mode of ['light', 'dark']) {
-                        const shot = await screenshot.run({ app, width: COLUMNS * CELL.width, fullPage: true, ...(mode === 'dark' && { mode }) });
-                        if (shot.isError || shot.images === undefined) throw new Error(`The ${notation.key} sheet was not captured: ${JSON.stringify(shot.body).slice(0, 400)}`);
-                        await writeFile(join(sheets, `${notation.key}-${mode}.png`), Buffer.from(shot.images[0].data, 'base64'));
-                    }
-                }
-                for (const kind of ['apps', 'themes']) {
-                    for (const summary of await services.parts.list(kind)) {
-                        const part = await services.parts.findByName(kind, summary.name);
-                        await services.parts.delete(kind, summary.name, part.revision);
-                    }
-                }
             }
             for (const part of changed) {
                 const release = await call('ui_version', { kind: 'components', name: part.name, publish: true });
@@ -174,14 +127,37 @@ export async function shapeSeed({ sheets } = {}) {
                 const release = await call('ui_version', { kind: 'bundles', name: bundle.name, publish: true });
                 released.push({ name: bundle.name, version: release.version });
             }
+            for (const showcase of shapeShowcases(NOTATIONS)) {
+                // Every screen links to the others, so each is made with a placeholder first and its root written after
+                const placeholder = (title) => ({ component: 'panel', _title: title });
+                let { revision } = await call('ui_app_create', { name: showcase.name, title: showcase.title, home: placeholder(showcase.title) });
+                for (const screen of showcase.screens) {
+                    ({ revision } = await call('ui_screen_create', { app: showcase.name, name: screen.name, title: screen.title, root: placeholder(screen.title), expectedRevision: revision }));
+                }
+                for (const screen of [showcase.home, ...showcase.screens]) {
+                    ({ revision } = await call('ui_nodes_write', { app: showcase.name, screen: screen.name, expectedRevision: revision, operations: [{ op: 'set', path: 'root', value: screen.root }] }));
+                }
+                const validation = await call('ui_validate', { app: showcase.name });
+                if (validation.valid !== true) throw new Error(`${showcase.name} is not valid: ${JSON.stringify(validation.errors ?? validation).slice(0, 2000)}`);
+                if (sheets !== undefined) {
+                    await mkdir(sheets, { recursive: true });
+                    for (const screen of [showcase.home, ...showcase.screens]) {
+                        for (const mode of ['light', 'dark']) {
+                            const shot = await screenshot.run({ app: showcase.name, screen: screen.name, width: COLUMNS * CELL.width + 280, fullPage: true, ...(mode === 'dark' && { mode }) });
+                            if (shot.isError || shot.images === undefined) throw new Error(`The ${screen.name} screen was not captured: ${JSON.stringify(shot.body).slice(0, 400)}`);
+                            await writeFile(join(sheets, `${showcase.name}-${screen.name}-${mode}.png`), Buffer.from(shot.images[0].data, 'base64'));
+                        }
+                    }
+                }
+            }
         } finally {
             await services.browser.close();
             await close();
             await services.authorities.close();
         }
         const exported = await seedOf(fileSeedSource(join(root, 'shapes', 'state')), LOCAL_OWNER_ID);
-        const strays = exported.filter(({ path }) => !path.startsWith('component/') && !path.startsWith('bundle/')).map(({ path }) => path);
-        if (strays.length > 0) throw new Error(`The shape seed holds more than shapes: ${strays.join(', ')}`);
+        const strays = exported.filter(({ path }) => !['component/', 'bundle/', 'theme/'].some((key) => path.startsWith(key))).map(({ path }) => path);
+        if (strays.length > 0) throw new Error(`The shape seed holds more than shapes, their bundles and the showcase: ${strays.join(', ')}`);
         const seed = exported.map(({ path, state }) => {
             const part = state['@part'];
             const header = { ...part, id: starterId(`${part.kind}/${path.split('/')[1]}`), createdAt: BUILT_AT };
@@ -198,12 +174,13 @@ async function main(check, sheets) {
     const { readSeed, seedFileText, writeSeed } = await import('@punyts/statenet');
     const dir = await shapesSeedDir();
     const { seed, released } = await shapeSeed({ sheets });
-    const unreleased = seed.filter((namespace) => namespace.state['@version'] === undefined).map(({ path }) => path);
+    const releasable = new Set(['components', 'bundles']);
+    const unreleased = seed.filter((namespace) => releasable.has(namespace.state['@part'].kind) && namespace.state['@version'] === undefined).map(({ path }) => path);
     if (unreleased.length > 0) throw new Error(`Shapes left unreleased: ${unreleased.join(', ')}`);
     const texts = new Map(seed.map((namespace) => [namespace.path, seedFileText(namespace.state)]));
     if (!check) {
         await writeSeed(dir, seed);
-        console.log(`Wrote the shape seed: ${seed.length} shapes, ${released.length} released${sheets === undefined ? '' : `; sheets in ${sheets}`}`);
+        console.log(`Wrote the shape seed: ${seed.length} parts, ${released.length} released${sheets === undefined ? '' : `; sheets in ${sheets}`}`);
         return;
     }
     const differ = [];
@@ -213,7 +190,7 @@ async function main(check, sheets) {
     }
     const left = (await readSeed(dir)).filter(({ path }) => !texts.has(path)).map(({ path }) => path);
     if (differ.length === 0 && left.length === 0) {
-        console.log(`The shape seed is current: ${seed.length} shapes`);
+        console.log(`The shape seed is current: ${seed.length} parts`);
         return;
     }
     console.error(`The shape seed is not current (npm run shapes:build). Differs: ${[...differ, ...left].slice(0, 20).join(', ')}`);
