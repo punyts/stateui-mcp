@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **The library's deck is composed.** `universal.slides.deck` gives the `slideDeck` a header (`deckClock`, the
+  counter), a presenter column (the shown slide fitted to the room beside `deckNotes` and `deckLook`, then the
+  labelled previous and next `slideView`s, flat and bordered) and a footer (previous, next, play, the view switch, full screen), each linked
+  to the deck by node reference. The showcase shows the composed deck and a card for each part. Tests:
+  `test/library.test.ts` (the seed is the build of its sources), stateui-components `test/seeds.test.ts`.
 - **Licensed under Apache-2.0 instead of MIT.** Apache-2.0 is as permissive as MIT and adds a patent grant. Releases
   before this one remain under MIT.
 - **The library has a narration model.** `universal.slides.narration` (`slide`, `clip` an object with default `{}`, `script`) ships in `universal.slides.bundle`, for the clips of a deck. Test: `npm run library:check`.
