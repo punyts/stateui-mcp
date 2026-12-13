@@ -1,6 +1,6 @@
 // Game shapes: flat clip art of games and sport, dice, cards, generic chess pieces, balls and a winners' podium, each
 // drawn as a body with its parts in the tone layers a duotone or tritone theme colours apart.
-import { box, dot, group, mark, notation, oval, paint, path, poly, regular, symbol } from './kit.mjs';
+import { box, dot, group, mark, notation, oval, paint, path, poly, regular, symbol, text } from './kit.mjs';
 
 const BODY = { ...paint.surface(), strokeWidth: 1.5 };
 const ink = paint.line(1.5);
@@ -122,6 +122,6 @@ export default notation({
             outline: box(30, 52, BODY, { cy: 10 }),
             numbers: group(0, 0, { first: mark('1', 0, 0, { size: 16 }), second: mark('2', -30, 11, { size: 14 }), third: mark('3', 30, 21, { size: 14 }) }),
             star: poly(star(10, 0, -28), BODY)
-        }, { layers: { star: 3 } })
+        }, { layers: { star: 3 }, texts: { first: text('first place', [[-15, -16], [15, 36]], 'bottom'), second: text('second place', [[-45, 2], [-15, 36]], 'bottom'), third: text('third place', [[15, 12], [45, 36]], 'bottom') } })
     ]
 });

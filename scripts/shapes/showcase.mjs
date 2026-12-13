@@ -56,7 +56,24 @@ export function sizeOf(part) {
     return [span(0, Number(drawn[1])), span(1, Number(drawn[2]))];
 }
 
-/** What the details card says of a shape: its summary, colour slot, size and anchors */
+/** A shape's text slots: each one's key, what it names and where it sits by default */
+function textSlotsOf(part) {
+    const texts = part.tree.children.body.children.texts?.children ?? {};
+    return Object.entries(texts).map(([key, node]) => {
+        const about = part.exposes.find((entry) => entry.path === `children.body.children.texts.children.${key}._text`).description;
+        return { key, title: /^The text on (.+); empty/.exec(about)[1], place: node.place };
+    });
+}
+
+/** The details card's lines on a shape's text slots; none when it has none */
+function textLinesOf(part) {
+    const slots = textSlotsOf(part);
+    if (slots.length === 0) return [];
+    const named = slots.map((slot) => `\`${slot.key}\` on ${slot.title}`).join(', ');
+    return ['', `Text slots: ${named}. \`children.body.children.texts.children.<key>._text\` sets one's text and \`place\` where it sits: \`center\`, or beside its part at \`top\`, \`bottom\`, \`left\` or \`right\`.`];
+}
+
+/** What the details card says of a shape: its summary, colour slot, size and anchors, and its text slots */
 function aboutOf(part) {
     const [w, h] = sizeOf(part);
     const slot = /^\{diagram\.([a-z]+)\.text\}$/.exec(part.tree.children.label.fill)?.[1] ?? 'none';
@@ -64,18 +81,28 @@ function aboutOf(part) {
     return [
         `${part.summary.charAt(part.summary.indexOf(':') + 2).toUpperCase()}${part.summary.slice(part.summary.indexOf(':') + 3)}.`,
         '',
-        `Colour slot **${slot}**, drawn ${w} × ${h} units, anchors ${anchors.map((anchor) => `\`${anchor}\``).join(', ')}. A drawing places it by its name at an \`x\` and \`y\`; \`children.body.scale\` resizes it and \`children.label._text\` sets its text.`
+        `Colour slot **${slot}**, drawn ${w} × ${h} units, anchors ${anchors.map((anchor) => `\`${anchor}\``).join(', ')}. A drawing places it by its name at an \`x\` and \`y\`; \`children.body.scale\` resizes it and \`children.label._text\` sets its text.`,
+        ...textLinesOf(part)
     ].join('\n');
 }
 
-/** A shape as it sits in its tile: at the centre of the tile's drawing, with no label, since the tile's title names it */
-const tileShape = (part) => ({ component: part.name, x: 0, y: 0, children: { label: { _text: '' } } });
+/**
+ * A shape as it sits in its tile: at the centre of the tile's drawing, with no label, since the tile's title names it,
+ * and its text slots numbered in order, so the tile shows where they sit
+ */
+function tileShape(part) {
+    const slots = textSlotsOf(part);
+    const node = { component: part.name, x: 0, y: 0, children: { label: { _text: '' } } };
+    if (slots.length > 0) node.children.body = { children: { texts: { children: Object.fromEntries(slots.map((slot, index) => [slot.key, { _text: String(index + 1) }])) } } };
+    return node;
+}
 
-/** The drawing of a tile: the one shape, framed to its own size and at least the smallest frame */
+/** The drawing of a tile: the one shape, framed to its own size (with room for texts beside it) and at least the smallest frame */
 function tileDrawing(part) {
     const [w, h] = sizeOf(part);
-    const width = Math.max(FRAME.width, w + 16);
-    const height = Math.max(FRAME.height, h + 16);
+    const margin = textSlotsOf(part).some((slot) => slot.place !== 'center') ? 36 : 16;
+    const width = Math.max(FRAME.width, w + margin);
+    const height = Math.max(FRAME.height, h + margin);
     return {
         component: 'drawing',
         _title: part.title,

@@ -183,13 +183,48 @@ export function sides(w, h) {
 /** Where a shape's label goes: inside, centred (a box), or below the outline (a symbol) */
 export const LABEL = Object.freeze({ inside: 'inside', below: 'below', above: 'above', none: 'none' });
 
+/** The words a text slot's `place` takes: where it sits on its box */
+export const PLACES = ['center', 'top', 'bottom', 'left', 'right'];
+
+/**
+ * A named text slot of a shape: its title (what it names, such as "the top level"), the box it is placed on as two
+ * corners in the outline's units, and where it sits on the box by default
+ */
+export function text(title, box, place = 'center') {
+    return { title, box, place };
+}
+
+/** The text slots of a definition as drawText nodes in the slot's text colour, sized to their box, and their exposed paths */
+function textsOf(notation, definition, slot, keepTones, keys) {
+    const entries = Object.entries(definition.texts ?? {});
+    if (entries.length === 0) return { node: undefined, exposes: [] };
+    const id = `universal.${notation.key}.${definition.name}`;
+    if (keys.includes('texts')) throw new Error(`${id} has a part named texts, which its text slots take`);
+    const children = {};
+    const exposes = [];
+    for (const [key, { title, box, place }] of entries) {
+        if (!PLACES.includes(place)) throw new Error(`${id} places its text ${key} at ${place}, which is not one of ${PLACES.join(', ')}`);
+        const fine = Array.isArray(box) && box.length === 2 && box.every((corner) => Array.isArray(corner) && corner.length === 2 && corner.every(Number.isFinite));
+        if (!fine) throw new Error(`${id} gives its text ${key} a box that is not two [x, y] corners`);
+        const fontSize = Math.min(11, Math.max(8, Math.round(Math.abs(box[1][1] - box[0][1]) * 0.45)));
+        children[key] = { component: 'drawText', _text: '', box, place, font: '{font.family.sans}', fontSize, fill: slotColour(ROLE.ink, 'fill', slot, keepTones, true) };
+        const at = `children.body.children.texts.children.${key}`;
+        exposes.push(
+            { path: `${at}._text`, description: `The text on ${title}; empty shows none` },
+            { path: `${at}.place`, description: `Where the text on ${title} sits: center, or just outside its top, bottom, left or right` }
+        );
+    }
+    return { node: { component: 'drawGroup', children }, exposes };
+}
+
 /**
  * A shape definition as a composed component part. `parts` is the outline's nodes by key; the first is the outline
  * unless one is named `outline`. `size` is [w, h] of the unscaled outline, which gives the default anchors (the sides'
  * midpoints, the `anchors` of the body group, where connectors attach) and where a label below goes. The outline and the
  * label are painted from the shape's diagram slot (`slots.mjs`), so a theme's `diagram` scheme colours it. Each part is in
  * a tone layer (`layerOf`; `layers` gives a part its own): 1 the body, 2 and 3 the parts a duotone or tritone scheme
- * colours apart
+ * colours apart. `texts` (from `text`) are named text slots on its parts, placed on a box at its centre or beside an
+ * edge; they sit in the body, so they move and scale with it
  */
 export function shapePart(notation, definition) {
     const { name, title, summary, purpose, size, parts, anchors, label = LABEL.inside, text, purposes = [], labelAt, labelRotate = 0, labelFill = ROLE.ink } = definition;
@@ -204,6 +239,8 @@ export function shapePart(notation, definition) {
     const children = Object.fromEntries(keys.map((key) => [key === outlineKey ? 'outline' : key, onSlot(parts[key], slot, keepTones, layerOf(key, key === outlineKey, layers))]));
     // A solid outline with its label inside takes the slot's fill, so the label in the slot's text stays readable
     if (label === LABEL.inside && children.outline.fill === `{diagram.${slot}.stroke}`) children.outline = { ...children.outline, fill: `{diagram.${slot}.fill}` };
+    const texts = textsOf(notation, definition, slot, keepTones, keys);
+    if (texts.node !== undefined) children.texts = texts.node;
     const labelText = text ?? (label === LABEL.none ? '' : title);
     const [labelX, labelY] = labelAt ?? [0, label === LABEL.below ? round(h / 2 + 12) : label === LABEL.above ? round(-h / 2 - 12) : 0];
     const fontSize = label === LABEL.inside ? Math.min(13, Math.max(9, Math.round(h / 5))) : 11;
@@ -225,7 +262,8 @@ export function shapePart(notation, definition) {
         { path: 'children.label.x', description: 'Where the label sits across from the centre; times sx when the outline is stretched' },
         { path: 'children.label.y', description: 'Where the label sits down from the centre; times sy when the outline is stretched' },
         { path: 'children.body.children.outline.fill', description: 'The outline\'s fill: a theme colour such as {color.accent.soft}' },
-        { path: 'children.body.children.outline.stroke', description: 'The outline\'s line colour: a theme colour such as {color.accent.base}' }
+        { path: 'children.body.children.outline.stroke', description: 'The outline\'s line colour: a theme colour such as {color.accent.base}' },
+        ...texts.exposes
     ];
     const phrases = [purpose, ...purposes, ...notation.purposes].slice(0, 8);
     return {

@@ -99,6 +99,25 @@ describe('the tone layers of shapes', () => {
     });
 });
 
+describe('the text slots of shapes', () => {
+    it('should give a shape a placed drawText per text slot and expose its text and place', () => {
+        // Arrange
+        const parts = new Map(NOTATIONS.flatMap((notation) => notation.parts.map((part) => [part.name, part] as const)));
+
+        // Act
+        const pyramid = parts.get('universal.infographic.pyramid3')!;
+        const texts = (pyramid.tree as { children: { body: { children: { texts: { children: Record<string, JsonObject> } } } } }).children.body.children.texts.children;
+        const exposed = pyramid.exposes.map((entry) => entry.path).filter((path) => path.includes('.texts.'));
+        const withTexts = [...parts.values()].filter((part) => (part.tree as { children: { body: { children: JsonObject } } }).children.body.children.texts !== undefined);
+
+        // Assert
+        expect(Object.keys(texts)).toEqual(['levelA', 'levelB', 'levelC']);
+        expect(texts.levelA).toMatchObject({ component: 'drawText', _text: '', place: 'center', box: [[-50, -45], [50, -17]], fill: '{diagram.step.text}' });
+        expect(exposed).toEqual(['levelA', 'levelB', 'levelC'].flatMap((key) => [`children.body.children.texts.children.${key}._text`, `children.body.children.texts.children.${key}.place`]));
+        expect(withTexts.length).toBe(11);
+    });
+});
+
 describe('the shapes showcase', () => {
     it('should hold the showcase apps, every notation a screen of one of them and the drawing controls in the first', async () => {
         // Act

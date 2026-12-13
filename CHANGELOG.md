@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Named text slots on shapes.** A shape definition's `texts` (the kit's `text(title, box, place)`) become placed `drawText` nodes under `children.body.children.texts`, each exposing its `_text` and its `place` (`center`, `top`, `bottom`, `left`, `right`); eleven shapes have them, and the showcase numbers them in their tiles and lists them in the details card. `scripts/shapes/layers.d.mts` types the tone layers for the test. Test: `test/shapes.test.ts`.
 - **The spreadsheet editor has a context menu.** `universal.sheets.editor` puts the sheet in a `menu` with
   `anchor: pointer` (slot `menu`): cut, copy and paste, then submenus Insert, Delete, Sort and filter and Clear, and
   freeze, with the column items hidden on a row and the row items on a column.

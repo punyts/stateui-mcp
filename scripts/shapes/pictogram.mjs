@@ -1,7 +1,7 @@
 // Data pictograms: small flat pictures that stand for a figure on a dashboard, a slide or a report, such as rising bars,
 // a stack of coins, a map pin or a numbered step. Each is drawn in two or three parts so a duotone or tritone theme tells
 // them apart.
-import { box, dot, group, lines, notation, oval, paint, path, poly, segment, shape, symbol } from './kit.mjs';
+import { box, dot, group, lines, notation, oval, paint, path, poly, segment, shape, symbol, text } from './kit.mjs';
 
 const BODY = { ...paint.surface(), strokeWidth: 1.5 };
 const ink = paint.line(1.5);
@@ -37,7 +37,7 @@ export default notation({
             barB: box(18, 48, BODY, { cx: 0, cy: 11, radius: 2 }),
             barC: box(18, 66, BODY, { cx: 24, cy: 2, radius: 2 }),
             axis: segment([-42, 36], [42, 36], ink)
-        }, { layers: { barC: 3, axis: 1 } }),
+        }, { layers: { barC: 3, axis: 1 }, texts: { barA: text('the first bar', [[-33, 5], [-15, 35]], 'top'), barB: text('the second bar', [[-9, -13], [9, 35]], 'top'), barC: text('the third bar', [[15, -31], [33, 35]], 'top') } }),
         symbol('coinStack', 'Coin stack', 'Show money, savings or a cost as coins', [80, 76], {
             outline: coins(-18, 7, 30, 20, 6, 8),
             stackB: coins(20, 4, 32, 20, 6, 8)
@@ -84,6 +84,6 @@ export default notation({
         symbol('puzzlePieces', 'Puzzle pieces', 'Show parts that fit together or a solution', [100, 76], {
             outline: path('M -46 -22 L -2 -22 L -2 -8 A 9 9 0 1 1 -2 8 L -2 26 L -16 26 A 8 8 0 1 0 -32 26 L -46 26 Z', BODY),
             fit: path('M 2 -22 L 16 -22 A 8 8 0 1 1 32 -22 L 46 -22 L 46 26 L 2 26 L 2 8 A 9 9 0 1 0 2 -8 Z', BODY)
-        }, { anchors: { n: [24, -35], s: [-24, 26], w: [-46, 2], e: [46, 2] } })
+        }, { anchors: { n: [24, -35], s: [-24, 26], w: [-46, 2], e: [46, 2] }, texts: { pieceA: text('the left piece', [[-46, -22], [-2, 26]]), pieceB: text('the right piece', [[2, -22], [46, 26]]) } })
     ]
 });

@@ -1,7 +1,7 @@
 // Infographic figures: the stock pictures of a slide or a report that hold a few words each, such as a pyramid of levels,
 // a funnel of stages, a gauge or a medal. Each is drawn in two to four parts (levels, rings, a dial and its needle) so a
 // duotone or tritone theme tells the parts apart.
-import { box, dot, group, lines, notation, oval, paint, path, poly, shape, symbol } from './kit.mjs';
+import { box, dot, group, lines, notation, oval, paint, path, poly, shape, symbol, text } from './kit.mjs';
 
 const BODY = { ...paint.surface(), strokeWidth: 1.5 };
 const ink = paint.line(1.5);
@@ -53,6 +53,22 @@ function pyramid(count, w, h, gap) {
         return [`level${LETTERS[index]}`, poly(points, BODY)];
     }));
 }
+
+const ORDINAL = ['top', 'second', 'third', 'fourth', 'fifth'];
+
+/** The text slots of a pyramid's levels: each on a band the pyramid's width across its level's rows, so side texts line up */
+function levelTexts(count, w, h, gap) {
+    const top = -h / 2;
+    const step = (h - gap * (count - 1)) / count;
+    return Object.fromEntries(Array.from({ length: count }, (_, index) => {
+        const y0 = half(top + index * (step + gap));
+        const name = index === count - 1 ? 'the bottom level' : `the ${ORDINAL[index]} level`;
+        return [`level${LETTERS[index]}`, text(name, [[-w / 2, y0], [w / 2, half(y0 + step)]])];
+    }));
+}
+
+/** Text slots on bands the shape's width w across the rows given, keyed and titled in order */
+const bandTexts = (w, rows, place = 'center') => Object.fromEntries(rows.map(([key, title, y0, y1]) => [key, text(title, [[-w / 2, y0], [w / 2, y1]], place)]));
 
 /** Leaves in pairs along an arc of radius r about the origin, from the bottom up the left side (mirror flips it right), and a tip leaf */
 function branch(r, angles, mirror) {
@@ -116,40 +132,40 @@ export default notation({
     uses: ['draw an infographic figure for a slide or report', 'show levels, stages, scores or awards as a picture'],
     shapes: [
         shape('pyramid3', 'Pyramid', 'Show three levels of a hierarchy as a pyramid', [100, 90], pyramid(3, 100, 90, 3), {
-            labelAt: [0, 32], layers: pyramidLayers(3), purposes: ['draw a three level pyramid']
+            labelAt: [0, 32], layers: pyramidLayers(3), texts: levelTexts(3, 100, 90, 3), purposes: ['draw a three level pyramid']
         }),
         shape('pyramid4', 'Four levels', 'Show four levels of a hierarchy as a pyramid', [104, 96], pyramid(4, 104, 96, 3), {
-            labelAt: [0, 38], layers: pyramidLayers(4)
+            labelAt: [0, 38], layers: pyramidLayers(4), texts: levelTexts(4, 104, 96, 3)
         }),
         shape('pyramid5', 'Five levels', 'Show five levels of a hierarchy as a pyramid', [110, 100], pyramid(5, 110, 100, 2.5), {
-            labelAt: [0, 41.5], layers: pyramidLayers(5)
+            labelAt: [0, 41.5], layers: pyramidLayers(5), texts: levelTexts(5, 110, 100, 2.5)
         }),
         shape('funnel', 'Funnel', 'Show stages that narrow, such as a sales funnel', [100, 90], {
             stageA: stage(-45, -21),
             stageB: stage(-18, 6),
             stageC: path(`M ${-funnelWidth(9)} 9 L ${funnelWidth(9)} 9 L 14 27 L 9 30 L 9 45 L -9 45 L -9 30 L -14 27 Z`, BODY)
-        }, { labelAt: [0, -33], layers: { stageB: 2, stageC: 3 }, purposes: ['draw a conversion funnel'] }),
+        }, { labelAt: [0, -33], layers: { stageB: 2, stageC: 3 }, texts: bandTexts(100, [['stageA', 'the first stage', -45, -21], ['stageB', 'the second stage', -18, 6], ['stageC', 'the last stage', 9, 30]]), purposes: ['draw a conversion funnel'] }),
         symbol('bullseye', 'Bullseye', 'Show a target or goal as rings', [88, 88], {
             outline: dot(44, BODY),
             ringB: dot(31, BODY),
             ringC: dot(18, BODY),
             centre: dot(6, BODY)
-        }, { layers: { ringC: 3, centre: 1 } }),
+        }, { layers: { ringC: 3, centre: 1 }, texts: bandTexts(88, [['ringA', 'the outer ring', -44, -31], ['ringB', 'the second ring', -31, -18], ['ringC', 'the inner ring', -18, -6], ['centre', 'the centre', -6, 6]]) }),
         symbol('layerStack', 'Layer stack', 'Show stacked layers of a system or a model', [92, 92], {
             slabC: slab(20),
             slabB: slab(-2),
             outline: slab(-24)
-        }, { layers: { slabC: 3 }, anchors: { n: [0, -42], s: [0, 45], w: [-45, -2], e: [45, -2] } }),
+        }, { layers: { slabC: 3 }, texts: bandTexts(90, [['top', 'the top layer', -42, 1], ['middle', 'the middle layer', 1, 23], ['bottom', 'the bottom layer', 23, 45]]), anchors: { n: [0, -42], s: [0, 45], w: [-45, -2], e: [45, -2] } }),
         shape('onion', 'Onion', 'Show layers nested inside each other', [92, 92], {
             outline: dot(45, BODY),
             ringB: dot(32, BODY, { cy: 13 }),
             core: dot(18, BODY, { cy: 27 })
-        }, { labelAt: [0, -29], layers: { core: 3 } }),
+        }, { labelAt: [0, -29], layers: { core: 3 }, texts: bandTexts(90, [['outer', 'the outer layer', -45, -19], ['middle', 'the middle layer', -19, 9], ['core', 'the core', 9, 45]]) }),
         symbol('staircase', 'Staircase', 'Show steps rising toward a goal', [100, 80], {
             stepA: box(32, 26, BODY, { cx: -33, cy: 27 }),
             stepB: box(32, 52, BODY, { cx: 0, cy: 14 }),
             stepC: box(32, 78, BODY, { cx: 33, cy: 1 })
-        }, { layers: { stepC: 3 } }),
+        }, { layers: { stepC: 3 }, texts: { stepA: text('the first step', [[-49, 14], [-17, 40]], 'top'), stepB: text('the second step', [[-16, -12], [16, 40]], 'top'), stepC: text('the top step', [[17, -38], [49, 40]], 'top') } }),
         symbol('gauge', 'Gauge', 'Show a score or level on a dial', [100, 56], {
             outline: path('M -48 22 A 48 48 0 0 1 48 22 Z', BODY),
             band: path([sector(0, 22, 30, 40, 178, 122), sector(0, 22, 30, 40, 118, 62), sector(0, 22, 30, 40, 58, 2)].join(' '), BODY),
