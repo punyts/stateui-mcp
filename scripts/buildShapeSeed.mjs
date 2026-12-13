@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { BUILT_AT } from './buildShowcase.mjs';
 import { caller } from './library/author.mjs';
 import { NOTATIONS, shapeParts } from './shapes/index.mjs';
-import { CELL, COLUMNS, shapeShowcases } from './shapes/showcase.mjs';
+import { CELL, COLUMNS, schemeThemes, shapeShowcases } from './shapes/showcase.mjs';
 
 /** What a build reports: nothing, since its parts are the seed */
 const QUIET = { info: () => undefined, warn: () => undefined, error: () => undefined };
@@ -127,10 +127,15 @@ export async function shapeSeed({ sheets } = {}) {
                 const release = await call('ui_version', { kind: 'bundles', name: bundle.name, publish: true });
                 released.push({ name: bundle.name, version: release.version });
             }
+            // The showcase's themes: the default palette with each diagram scheme, which every showcase app lists
+            const themes = schemeThemes();
+            for (const theme of themes) {
+                await call('ui_theme_write', { theme: theme.name, operations: Object.entries(theme.diagram).map(([slot, value]) => ({ op: 'set', path: `diagram.${slot}`, value })) });
+            }
             for (const showcase of shapeShowcases(NOTATIONS)) {
                 // Every screen links to the others, so each is made with a placeholder first and its root written after
                 const placeholder = (title) => ({ component: 'panel', _title: title });
-                let { revision } = await call('ui_app_create', { name: showcase.name, title: showcase.title, home: placeholder(showcase.title) });
+                let { revision } = await call('ui_app_create', { name: showcase.name, title: showcase.title, home: placeholder(showcase.title), themes: themes.map((theme) => theme.name) });
                 for (const screen of showcase.screens) {
                     ({ revision } = await call('ui_screen_create', { app: showcase.name, name: screen.name, title: screen.title, root: placeholder(screen.title), expectedRevision: revision }));
                 }

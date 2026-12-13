@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+- **Shapes on diagram slots.** `scripts/shapes/slots.mjs` gives every shape a slot (a default per notation and the
+  shapes that differ) and lists the shapes that keep their tones; `kit.mjs` repaints each outline from its slot. The
+  shapes showcase lists the default palette with each diagram scheme and has a picker in every screen's header. Test:
+  `test/shapes.test.ts`, `test/showcase.test.ts`.
+- **The theme org's palettes set secondary, tertiary and categorical fills, and five diagram schemes.**
+  `themeParts.mjs` takes the ranked colours from the source theme or its data colours farthest in hue, and fails a
+  palette whose `text.base` on a `soft` is under 4.5:1; `facets.mjs` adds `universal.diagram.mono`, `outline`,
+  `duotone`, `tritone` and `spectrum`. Test: `test/themePresets.test.ts`.
+- **Secondary and tertiary skip near greys.** A palette's ranked colours come from its data colours that are not near
+  grey; nord, gruvbox, rose, green and ayu are at 1.2.0. Shapes with an inside label on a solid fill take the slot's
+  fill and text, so the label stays readable. Test: `test/shapes.test.ts`.
 - **The shapes showcase drawings fit their width.** Every sheet and controls drawing in `scripts/shapes/showcase.mjs`
   uses `fit: "width"` instead of a fixed pixel height, so a sheet 1400 units tall is no longer 1400 px tall on a phone.
   The seed is rebuilt in stateui-2d. Test: `test/shapes.test.ts`.

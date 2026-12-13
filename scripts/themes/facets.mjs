@@ -34,6 +34,26 @@ function motion(summary, duration, easing) {
     return { kind: 'motion', summary, tokens: { motion: { duration, ...(easing !== undefined && { easing }) } } };
 }
 
+const DIAGRAM_SLOTS = ['step', 'decision', 'event', 'data', 'actor', 'system', 'group', 'note', 'fixture', 'line'];
+
+/** A slot as the default tree draws it: the raised surface (the sunken one for a group), a strong border and ink */
+const plainSlot = (slot) => ({
+    fill: slot === 'group' ? '{color.surface.sunken}' : '{color.surface.raised}',
+    stroke: slot === 'line' ? '{color.text.base}' : '{color.border.strong}',
+    text: '{color.text.base}'
+});
+
+/** A slot in a colour family: its fill as the fill, its base as the stroke, the theme's ink as the text */
+const roleSlot = (role) => ({ fill: `{${role}.soft}`, stroke: `{${role}.base}`, text: '{color.text.base}' });
+
+/** A diagram scheme: the colour family each slot takes (`color.accent`, `color.data.categorical.3`); the rest stay plain */
+function diagram(summary, roles = {}, plain = plainSlot) {
+    const tokens = { diagram: Object.fromEntries(DIAGRAM_SLOTS.map((slot) => [slot, roles[slot] !== undefined ? roleSlot(roles[slot]) : plain(slot)])) };
+    return { kind: 'diagram', summary, tokens };
+}
+
+const ranked = (pairs) => Object.fromEntries(pairs.flatMap(([role, slots]) => slots.map((slot) => [slot, `color.${role}`])));
+
 /** A material facet: the material tokens it changes, each [colour, roughness, metalness]; a material left out keeps the default */
 function material(summary, sets) {
     const tokens = { material: Object.fromEntries(Object.entries(sets).map(([name, [color, roughness, metalness]]) => [name, { color, roughness, metalness }])) };
@@ -114,5 +134,22 @@ export const HANDMADE_FACETS = [
             concrete: ['{palette.neutral.600}', '0.95', '0'], foliage: ['{palette.green.900}', '0.85', '0'], ground: ['{palette.neutral.800}', '1', '0'],
             water: ['{palette.blue.800}', '0.05', '0'], glass: ['{palette.blue.200}', '0.02', '0']
         })
+    },
+    { name: 'universal.diagram.mono', ...diagram('Mono: every shape on the raised surface with a strong border; the default look') },
+    {
+        name: 'universal.diagram.outline',
+        ...diagram('Outline: shapes drawn as ink lines on the page, for print and sketches', {}, () => ({ fill: '{color.surface.base}', stroke: '{color.text.base}', text: '{color.text.base}' }))
+    },
+    {
+        name: 'universal.diagram.duotone',
+        ...diagram('Duotone: steps, systems and decisions in the accent, data, events and actors in the secondary colour', ranked([['accent', ['step', 'system', 'decision']], ['secondary', ['data', 'event', 'actor']]]))
+    },
+    {
+        name: 'universal.diagram.tritone',
+        ...diagram('Tritone: steps and systems in the accent, decisions and events in the secondary, data and actors in the tertiary colour', ranked([['accent', ['step', 'system']], ['secondary', ['decision', 'event']], ['tertiary', ['data', 'actor']]]))
+    },
+    {
+        name: 'universal.diagram.spectrum',
+        ...diagram('Spectrum: each kind of shape in its own category colour, for busy diagrams with many kinds', Object.fromEntries(['step', 'decision', 'event', 'data', 'actor', 'system', 'note', 'fixture'].map((slot, index) => [slot, `color.data.categorical.${index + 1}`])))
     }
 ];

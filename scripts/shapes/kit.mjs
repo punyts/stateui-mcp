@@ -3,6 +3,9 @@
 // a drawGroup with a `body` group (its outline, the part `children.body.scale` resizes) and a `label` text, which stays
 // unscaled. A shape's main element is `outline`: its fill and stroke are exposed.
 
+import { DIAGRAM_SLOTS } from '@punyts/stateui-app/core';
+import { MEANING, SHAPE_SLOTS } from './slots.mjs';
+
 /** Theme roles a shape paints with: never a literal colour */
 export const ROLE = Object.freeze({
     surface: '{color.surface.raised}',
@@ -14,7 +17,7 @@ export const ROLE = Object.freeze({
 });
 
 /** The tones a notation may mark meaning with */
-export const TONES = Object.freeze(['neutral', 'accent', 'danger', 'warning', 'success', 'info']);
+export const TONES = Object.freeze(['neutral', 'accent', 'secondary', 'tertiary', 'danger', 'warning', 'success', 'info']);
 
 /** The stroke width of an outline, in drawing units */
 export const STROKE = 1.5;
@@ -27,8 +30,64 @@ export const paint = Object.freeze({
     solid: () => ({ fill: ROLE.ink, stroke: 'transparent', strokeWidth: 0 }),
     none: () => ({ fill: 'transparent', stroke: 'transparent', strokeWidth: 0 }),
     tone: (tone) => ({ fill: `{color.${tone}.soft}`, stroke: `{color.${tone}.base}`, strokeWidth: STROKE }),
-    toneSolid: (tone) => ({ fill: `{color.${tone}.base}`, stroke: `{color.${tone}.base}`, strokeWidth: STROKE })
+    toneSolid: (tone) => ({ fill: `{color.${tone}.base}`, stroke: `{color.${tone}.base}`, strokeWidth: STROKE }),
+    slot: (slot) => ({ fill: `{diagram.${slot}.fill}`, stroke: `{diagram.${slot}.stroke}`, strokeWidth: STROKE })
 });
+
+const TONE_LEAF = new RegExp(`^\\{color\\.(${TONES.join('|')})\\.(base|soft|on)\\}$`);
+
+/**
+ * A colour of a shape's outline as its slot draws it: a surface fill becomes the slot's fill, ink and border lines and solid
+ * ink become its stroke (so secondary marks read as the shape's one colour), text becomes its text. A tone's soft becomes
+ * the fill, its base the stroke and its on (text on a solid tone) the text, unless the shape keeps its tones for their
+ * meaning
+ */
+function slotColour(value, leaf, slot, keepTones, isText) {
+    if (typeof value !== 'string') return value;
+    const to = (part) => `{diagram.${slot}.${part}}`;
+    const tone = TONE_LEAF.exec(value);
+    if (tone !== null) {
+        if (keepTones) return value;
+        if (tone[2] === 'soft') return to('fill');
+        if (tone[2] === 'on') return to('text');
+        return to('stroke');
+    }
+    switch (value) {
+        case ROLE.surface:
+        case ROLE.sunken:
+        case ROLE.inverse:
+            return to('fill');
+        case ROLE.ink:
+            return isText ? to('text') : to('stroke');
+        case ROLE.border:
+        case ROLE.muted:
+        case '{color.border.base}':
+            return leaf === 'fill' && isText ? to('text') : to('stroke');
+        default:
+            return value;
+    }
+}
+
+/** The outline's nodes painted from `slot`: each fill and stroke through `slotColour`, children included */
+function onSlot(node, slot, keepTones) {
+    if (Array.isArray(node) || typeof node !== 'object' || node === null) return node;
+    const isText = node.component === 'drawText';
+    const result = {};
+    for (const [key, value] of Object.entries(node)) {
+        if (key === 'fill' || key === 'stroke') result[key] = slotColour(value, key, slot, keepTones, isText);
+        else if (key === 'children') result[key] = Object.fromEntries(Object.entries(value).map(([name, child]) => [name, onSlot(child, slot, keepTones)]));
+        else result[key] = value;
+    }
+    return result;
+}
+
+/** The slot of a shape: its own, else its notation's table's, which the build refuses outside the closed list */
+function slotOf(notation, name, own) {
+    const table = SHAPE_SLOTS[notation.key];
+    const slot = own ?? table?.shapes[name] ?? table?.default;
+    if (!DIAGRAM_SLOTS.includes(slot)) throw new Error(`universal.${notation.key}.${name} names no diagram slot (${String(slot)})`);
+    return slot;
+}
 
 const round = (value) => Math.round(value * 100) / 100;
 const pt = ([x, y]) => [round(x), round(y)];
@@ -113,14 +172,20 @@ export const LABEL = Object.freeze({ inside: 'inside', below: 'below', above: 'a
 /**
  * A shape definition as a composed component part. `parts` is the outline's nodes by key; the first is the outline
  * unless one is named `outline`. `size` is [w, h] of the unscaled outline, which gives the default anchors (the sides'
- * midpoints, the `anchors` of the body group, where connectors attach) and where a label below goes
+ * midpoints, the `anchors` of the body group, where connectors attach) and where a label below goes. The outline and the
+ * label are painted from the shape's diagram slot (`slots.mjs`), so a theme's `diagram` scheme colours it
  */
 export function shapePart(notation, definition) {
     const { name, title, summary, purpose, size, parts, anchors, label = LABEL.inside, text, purposes = [], labelAt, labelRotate = 0, labelFill = ROLE.ink } = definition;
     const [w, h] = size;
+    const slot = slotOf(notation, name, definition.slot);
+    const meaning = MEANING[notation.key] ?? [];
+    const keepTones = meaning.includes('*') || meaning.includes(name);
     const keys = Object.keys(parts);
     const outlineKey = keys.includes('outline') ? 'outline' : keys[0];
-    const children = Object.fromEntries(keys.map((key) => [key === outlineKey ? 'outline' : key, parts[key]]));
+    const children = Object.fromEntries(keys.map((key) => [key === outlineKey ? 'outline' : key, onSlot(parts[key], slot, keepTones)]));
+    // A solid outline with its label inside takes the slot's fill, so the label in the slot's text stays readable
+    if (label === LABEL.inside && children.outline.fill === `{diagram.${slot}.stroke}`) children.outline = { ...children.outline, fill: `{diagram.${slot}.fill}` };
     const labelText = text ?? (label === LABEL.none ? '' : title);
     const [labelX, labelY] = labelAt ?? [0, label === LABEL.below ? round(h / 2 + 12) : label === LABEL.above ? round(-h / 2 - 12) : 0];
     const fontSize = label === LABEL.inside ? Math.min(13, Math.max(9, Math.round(h / 5))) : 11;
@@ -130,7 +195,7 @@ export function shapePart(notation, definition) {
         y: 0,
         children: {
             body: { component: 'drawGroup', scale: 1, anchors: anchors ?? sides(w, h), children },
-            label: { component: 'drawText', _text: labelText, x: labelX, y: labelY, ...(labelRotate !== 0 && { rotate: labelRotate }), anchor: 'middle', baseline: 'middle', font: '{font.family.sans}', fontSize, fill: labelFill }
+            label: { component: 'drawText', _text: labelText, x: labelX, y: labelY, ...(labelRotate !== 0 && { rotate: labelRotate }), anchor: 'middle', baseline: 'middle', font: '{font.family.sans}', fontSize, fill: slotColour(labelFill, 'fill', slot, keepTones, true) }
         }
     };
     const exposes = [

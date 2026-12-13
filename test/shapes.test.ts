@@ -25,7 +25,7 @@ describe('the shapes org seed', () => {
 
         // Act
         const seed = await readSeed(seedDirOf(SEED_OWNERS.shapes));
-        const shapes = seed.filter((namespace) => kindOf(namespace.state) !== 'apps');
+        const shapes = seed.filter((namespace) => !['apps', 'themes'].includes(kindOf(namespace.state)));
         const stored = new Map(shapes.map((namespace) => [namespace.path.split('/')[1], bodyOf(namespace.state)]));
 
         // Assert
@@ -43,7 +43,7 @@ describe('the shapes org seed', () => {
 
         // Assert
         expect(seed.length).toBeGreaterThan(300);
-        for (const namespace of seed.filter((each) => kindOf(each.state) !== 'apps')) {
+        for (const namespace of seed.filter((each) => !['apps', 'themes'].includes(kindOf(each.state)))) {
             const header = namespace.state['@part'] as { id: string; kind: string };
             const kind = namespace.path.startsWith('bundle/') ? 'bundles' : 'components';
             expect(header, namespace.path).toMatchObject({ kind, id: starterId(`${kind}/${namespace.path.split('/')[1]}`) });

@@ -8,6 +8,9 @@ const DATA = 3.1;
 
 const TONES = ['neutral', 'accent', 'danger', 'warning', 'success', 'info'];
 
+/** The ranked colours after the accent; a source that does not give one takes it from its data colours */
+const RANKED = ['secondary', 'tertiary'];
+
 function rgb(hex) {
     const value = hex.replace('#', '');
     return [0, 2, 4].map((i) => Number.parseInt(value.slice(i, i + 2), 16));
@@ -39,6 +42,57 @@ export function contrast(a, b) {
     return (high + 0.05) / (low + 0.05);
 }
 
+/** The hue of an opaque colour, in degrees */
+function hue(color) {
+    const [r, g, b] = rgb(color).map((c) => c / 255);
+    const max = Math.max(r, g, b);
+    const delta = max - Math.min(r, g, b);
+    if (delta === 0) return 0;
+    const sector = max === r ? ((g - b) / delta) % 6 : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4;
+    return (sector * 60 + 360) % 360;
+}
+
+/** How coloured a colour is, 0 for a grey to 1: the spread of its channels */
+const chroma = (color) => {
+    const channels = rgb(color);
+    return (Math.max(...channels) - Math.min(...channels)) / 255;
+};
+
+const hueGap = (a, b) => {
+    const gap = Math.abs(hue(a) - hue(b));
+    return Math.min(gap, 360 - gap);
+};
+
+/**
+ * The ranked colours of a mode: each one the source names, else the data colour farthest in hue from the accent and the
+ * ranked colours before it, among the data colours that are not near grey (all of them when every one is)
+ */
+function rankedOf(source) {
+    const taken = [typeof source.accent === 'string' ? source.accent : source.accent.base];
+    const ranked = {};
+    for (const name of RANKED) {
+        const given = source[name];
+        const chosen =
+            given ??
+            (source.data.some((color) => chroma(color) >= 0.15) ? source.data.filter((color) => chroma(color) >= 0.15) : source.data)
+                .filter((color) => !taken.includes(color))
+                .reduce((best, color) => (Math.min(...taken.map((t) => hueGap(color, t))) > Math.min(...taken.map((t) => hueGap(best, t))) ? color : best));
+        ranked[name] = chosen;
+        taken.push(typeof chosen === 'string' ? chosen : chosen.base);
+    }
+    return ranked;
+}
+
+/** Throws when a colour's text falls below 4.5:1 on it or the theme's text below 4.5:1 on its fill */
+function checkPairs(name, color) {
+    const families = [...TONES, ...RANKED].map((tone) => [tone, color[tone]]);
+    for (const [n, family] of Object.entries(color.data.categorical)) families.push([`data.categorical.${n}`, family]);
+    for (const [path, family] of families) {
+        if (contrast(family.base, family.on) < 4.5) throw new Error(`${name}: color.${path}.on is below 4.5:1 on its base`);
+        if (contrast(color.text.base, family.soft) < 4.5) throw new Error(`${name}: color.text.base is below 4.5:1 on color.${path}.soft`);
+    }
+}
+
 /** `color` moved away from `against` (toward black or white) in small steps until the pair reaches `ratio` */
 function ensure(color, against, ratio) {
     if (contrast(color, against) >= ratio) return color;
@@ -63,12 +117,14 @@ function tone(spec, surface, text, isDark) {
     const candidates = isDark ? [surface.base, '#000000', text.base, '#ffffff'] : ['#ffffff', surface.base, text.base, '#000000'];
     const on = given.on ?? candidates.find((candidate) => contrast(given.base, candidate) >= TEXT) ?? candidates.reduce((best, candidate) => (contrast(given.base, candidate) > contrast(given.base, best) ? candidate : best));
     const base = ensure(given.base, on, TEXT);
-    const soft = given.soft ?? mix(surface.base, base, isDark ? 0.24 : 0.14);
+    // The fill moves toward the page until the theme's text reads on it
+    let soft = given.soft ?? mix(surface.base, base, isDark ? 0.24 : 0.14);
+    for (let step = 1; step <= 20 && contrast(text.base, soft) < TEXT; step += 1) soft = mix(given.soft ?? soft, surface.base, step / 20);
     return { base, soft, on };
 }
 
 /** The `color` tree and the elevation of one mode of a theme source */
-function mode(source, isDark) {
+function mode(source, isDark, name) {
     const { surface, border } = source;
     const backgrounds = [surface.base, surface.raised, surface.sunken, surface.overlay];
     const textBase = ensureAll(source.text.base, backgrounds, TEXT);
@@ -80,7 +136,8 @@ function mode(source, isDark) {
     };
     const tones = Object.fromEntries(TONES.map((name) => [name, tone(source[name], surface, text, isDark)]));
     const data = (color) => ensure(color, surface.base, DATA);
-    const categorical = Object.fromEntries(source.data.map((color, index) => [String(index + 1), data(color)]));
+    const ranked = Object.fromEntries(Object.entries(rankedOf(source)).map(([name, spec]) => [name, tone(spec, surface, text, isDark)]));
+    const categorical = Object.fromEntries(source.data.map((color, index) => [String(index + 1), tone(data(color), surface, text, isDark)]));
     const accent = data(tones.accent.base === text.base ? tones.info.base : tones.accent.base);
     const sequential = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((step) => [String(step + 1), data(mix(accent, text.base, step * 0.14))]));
     const negative = data(tones.danger.base);
@@ -100,9 +157,11 @@ function mode(source, isDark) {
         border: { ...border },
         focus: '{color.accent.base}',
         ...tones,
+        ...ranked,
         backdrop: source.backdrop ?? (isDark ? 'rgba(0, 0, 0, 0.7)' : 'rgba(9, 9, 11, 0.5)'),
         data: { categorical, sequential, diverging }
     };
+    checkPairs(name, color);
     const tokens = { color };
     if (source.elevation !== undefined) {
         tokens.elevation = Object.fromEntries(Object.entries(source.elevation).map(([level, shadow]) => [level, { shadow }]));
@@ -116,8 +175,8 @@ export function themePartOf(theme) {
         summary: theme.summary,
         tokens: theme.tokens,
         overlays: {
-            light: { kind: 'mode', tokens: mode(theme.modes.light, false) },
-            dark: { kind: 'mode', tokens: mode(theme.modes.dark, true) }
+            light: { kind: 'mode', tokens: mode(theme.modes.light, false, `${theme.name ?? theme.summary} light`) },
+            dark: { kind: 'mode', tokens: mode(theme.modes.dark, true, `${theme.name ?? theme.summary} dark`) }
         }
     };
 }

@@ -336,8 +336,8 @@ describe('the shapes org', () => {
         const validation = await ok('ui_validate', { app: 'flow' });
 
         // Assert
-        expect(linked['parts']).toEqual([expect.objectContaining({ kind: 'components', name: 'universal.flowchart.decision', take: 'link', version: '1.0.0' })]);
-        expect(shape['link']).toEqual({ name: 'universal.flowchart.decision', range: '^1.0.0', version: '1.0.0' });
+        expect(linked['parts']).toEqual([expect.objectContaining({ kind: 'components', name: 'universal.flowchart.decision', take: 'link', version: '1.1.0' })]);
+        expect(shape['link']).toEqual({ name: 'universal.flowchart.decision', range: '^1.0.0', version: '1.1.0' });
         expect((shape['value'] as { tree: { children: { body: { anchors: Record<string, unknown> } } } }).tree.children.body.anchors).toEqual({ n: [0, -40], e: [60, 0], s: [0, 40], w: [-60, 0] });
         expect(validation['valid']).toBe(true);
     });

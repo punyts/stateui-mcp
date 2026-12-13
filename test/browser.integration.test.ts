@@ -1001,7 +1001,7 @@ describe.skipIf(!installed)('the chart on canvas through the agent tools: G2.3 o
                 swatch.width = 1;
                 swatch.height = 1;
                 const context = swatch.getContext('2d') as CanvasRenderingContext2D;
-                context.fillStyle = getComputedStyle(canvas).getPropertyValue('--ui-color-data-categorical-1').trim();
+                context.fillStyle = getComputedStyle(canvas).getPropertyValue('--ui-color-data-categorical-1-base').trim();
                 context.fillRect(0, 0, 1, 1);
                 const [r = 0, g = 0, b = 0] = Array.from(context.getImageData(0, 0, 1, 1).data);
                 return { fx: (box.left + box.width / 2 - outer.left) / outer.width, fy: (box.top + box.height / 2 - outer.top) / outer.height, token: [r, g, b] };

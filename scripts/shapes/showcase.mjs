@@ -5,6 +5,7 @@
 // by field. The apps place no composed part of their own, so the shapes org's components stay shapes: each screen places
 // the same menu inline. buildShapeSeed.mjs makes them through the tools after the shapes are released.
 import catalog from '@punyts/stateui-components/catalog.json' with { type: 'json' };
+import { HANDMADE_FACETS } from '../themes/facets.mjs';
 
 /** The marks a connector's ends can have, but none, from the connector's own vocabulary */
 const LINE_ENDS = catalog.components.find((entry) => entry.name === 'connector').shape.properties.end.values.filter((end) => end !== 'none');
@@ -15,6 +16,21 @@ export const SHOWCASES = [
     { name: 'shape-showcase-engineering', title: 'Engineering shapes', notations: ['network', 'electrical', 'logic', 'pid'], controls: false },
     { name: 'shape-showcase-places', title: 'Places, people and planning shapes', notations: ['floorplan', 'seating', 'org', 'genogram', 'lean', 'thinking', 'safety'], controls: false }
 ];
+
+/**
+ * The themes every showcase app lists (docs/design/shape-colour-slots.md): the default palette with each of the theme
+ * org's diagram schemes, mono first, so the picker in each screen's header draws every notation in each scheme
+ */
+export const SCHEMES = ['mono', 'outline', 'duotone', 'tritone', 'spectrum'];
+
+/** The showcase's themes, each { name, title, diagram }: the diagram tokens of the scheme over the default palette */
+export function schemeThemes() {
+    return SCHEMES.map((scheme) => {
+        const facet = HANDMADE_FACETS.find((candidate) => candidate.name === `universal.diagram.${scheme}`);
+        if (facet === undefined) throw new Error(`The theme org has no diagram scheme ${scheme}`);
+        return { name: `shape-showcase-${scheme}`, title: facet.summary.split(':')[0], diagram: facet.tokens.diagram };
+    });
+}
 
 /** A sheet's cell, and how many cells a row holds */
 export const CELL = { width: 240, height: 200 };
@@ -76,14 +92,29 @@ function menuOf(showcase, notations) {
     };
 }
 
-/** A screen root: the title bar on top, the menu down the side (a menu button on a phone) and the content in the middle */
+/** A screen root: the title bar on top with the scheme picker, the menu down the side (a menu button on a phone) and the content in the middle */
 function framed(title, menu, content) {
     return {
         component: 'panel',
         padding: 'none',
         layout: { type: 'region', collapseBelow: 'md' },
         children: {
-            header: { component: 'toolbar', placement: { region: 'n' }, children: { title: { component: 'text', textRole: 'title', _text: title } } },
+            header: {
+                component: 'toolbar',
+                align: 'between',
+                placement: { region: 'n' },
+                children: {
+                    title: { component: 'text', textRole: 'title', _text: title },
+                    scheme: {
+                        component: 'segmented',
+                        size: 'sm',
+                        _label: 'Shape colours',
+                        options: Object.fromEntries(schemeThemes().map((theme) => [theme.name, { _label: theme.title }])),
+                        value: '{{ $.theme.active.theme }}',
+                        on: { change: [{ command: 'set', target: '$.theme.active.theme', from: '.value' }] }
+                    }
+                }
+            },
             menu: { ...menu, placement: { region: 'w' } },
             content: { ...content, placement: { region: 'center' } }
         }
