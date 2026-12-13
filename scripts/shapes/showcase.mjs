@@ -1,9 +1,10 @@
-// The shapes showcase (docs/design/library-seeds.md): apps of the shapes org, each with a home screen and a screen per
-// notation drawing each of its shapes; the first also has a screen of the drawing's own controls (connectors,
-// arrangement, snapping). Every shape an app draws is a composed component the app document holds, and an app document
-// holds at most 2000 nodes, more than all the shapes' trees together, so the notations are shared out among three apps
-// by field. The apps place no composed part of their own, so the shapes org's components stay shapes: each screen places
-// the same menu inline. buildShapeSeed.mjs makes them through the tools after the shapes are released.
+// The shapes showcase (docs/design/library-seeds.md, docs/design/shape-showcase-tiles.md): apps of the shapes org, each
+// with a home screen and a screen per notation that shows each of its shapes as a tile, a card holding a drawing of the
+// one shape, which a press selects; the first also has a screen of the drawing's own controls (connectors, arrangement,
+// snapping). Every shape an app draws is a composed component the app document holds, and an app document holds at most
+// 2000 nodes, composed trees included, so the notations are shared out among four apps by field. The apps place no
+// composed part of their own, so the shapes org's components stay shapes: each screen places the same menu inline.
+// buildShapeSeed.mjs makes them through the tools after the shapes are released.
 import catalog from '@punyts/stateui-components/catalog.json' with { type: 'json' };
 import { HANDMADE_FACETS } from '../themes/facets.mjs';
 
@@ -13,7 +14,8 @@ const LINE_ENDS = catalog.components.find((entry) => entry.name === 'connector')
 /** The showcase apps: each a name, a title, the notations it draws and whether it has the drawing controls */
 export const SHOWCASES = [
     { name: 'shape-showcase-software', title: 'Software and process shapes', notations: ['flowchart', 'bpmn', 'uml', 'c4', 'er', 'dataflow', 'statechart'], controls: true },
-    { name: 'shape-showcase-engineering', title: 'Engineering shapes', notations: ['network', 'electrical', 'logic', 'pid'], controls: false },
+    { name: 'shape-showcase-engineering', title: 'Electrical and electronic shapes', notations: ['electrical', 'electronics', 'logic', 'network'], controls: false },
+    { name: 'shape-showcase-mechanical', title: 'Mechanical, plant and complex shapes', notations: ['mechanical', 'fluidpower', 'pid', 'geometry'], controls: false },
     { name: 'shape-showcase-places', title: 'Places, people and planning shapes', notations: ['floorplan', 'seating', 'org', 'genogram', 'lean', 'thinking', 'safety'], controls: false }
 ];
 
@@ -32,49 +34,122 @@ export function schemeThemes() {
     });
 }
 
-/** A sheet's cell, and how many cells a row holds */
-export const CELL = { width: 240, height: 200 };
-export const COLUMNS = 6;
-
 /** The text of a drawing's captions */
 const CAPTION = { font: '{font.family.sans}', fontSize: 12, fill: '{color.text.muted}', anchor: 'middle', baseline: 'middle' };
-
-/** The size of a shape's outline, from its anchors (on its body group): the widest pair across and down */
-export function sizeOf(part) {
-    const points = Object.values(part.tree.children.body.anchors);
-    const span = (axis) => Math.max(24, 2 * Math.max(...points.map((point) => Math.abs(point[axis]))));
-    return [span(0), span(1)];
-}
 
 /** A key of a drawing's children that is not integer-like: aa, ab, ... */
 const keyAt = (index) => `${String.fromCharCode(97 + Math.floor(index / 26))}${String.fromCharCode(97 + (index % 26))}`;
 
-/** The last segment of a shape's name, as words: `universal.flowchart.manualInput` gives "manual input" */
-function wordsOf(name) {
-    return name.split('.').pop().replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([a-z])([0-9])/g, '$1 $2').toLowerCase();
+/** The width the build's screenshots of a showcase screen are taken at */
+export const SHOT_WIDTH = 1280;
+
+/** The smallest a tile's drawing frames, in drawing units, so a small shape is not blown up */
+const FRAME = { width: 120, height: 80 };
+
+/** The size of a shape's outline: the size it was drawn at (its scale's description) and its anchors, whichever reach further */
+export function sizeOf(part) {
+    const drawn = /([0-9.]+) × ([0-9.]+)/.exec(part.exposes.find((entry) => entry.path === 'children.body.scale').description);
+    const points = Object.values(part.tree.children.body.anchors);
+    const span = (axis, own) => Math.max(own, 2 * Math.max(...points.map((point) => Math.abs(point[axis]))));
+    return [span(0, Number(drawn[1])), span(1, Number(drawn[2]))];
 }
 
-/** A drawing of every shape of a notation, each scaled to fit its cell and named below it */
-export function sheetOf(notation) {
-    const rows = Math.ceil(notation.parts.length / COLUMNS);
-    const children = {};
-    notation.parts.forEach((part, index) => {
-        const [w, h] = sizeOf(part);
-        const scale = Math.min(1, (CELL.width - 40) / w, (CELL.height - 70) / h);
-        const x = (index % COLUMNS) * CELL.width + CELL.width / 2;
-        const top = Math.floor(index / COLUMNS) * CELL.height;
-        const node = { component: part.name, x, y: top + CELL.height / 2 - 14 };
-        if (scale < 1) {
-            const factor = Math.round(scale * 100) / 100;
-            const label = part.tree.children.label;
-            node.children = { body: { scale: factor } };
-            if (label.x !== 0 || label.y !== 0) node.children.label = { x: Math.round(label.x * factor), y: Math.round(label.y * factor) };
-        }
-        children[`s${keyAt(index)}`] = node;
-        children[`n${keyAt(index)}`] = { component: 'drawText', _text: wordsOf(part.name), x, y: top + CELL.height - 18, ...CAPTION };
+/** What the details card says of a shape: its summary, colour slot, size and anchors */
+function aboutOf(part) {
+    const [w, h] = sizeOf(part);
+    const slot = /^\{diagram\.([a-z]+)\.text\}$/.exec(part.tree.children.label.fill)?.[1] ?? 'none';
+    const anchors = Object.keys(part.tree.children.body.anchors);
+    return [
+        `${part.summary.charAt(part.summary.indexOf(':') + 2).toUpperCase()}${part.summary.slice(part.summary.indexOf(':') + 3)}.`,
+        '',
+        `Colour slot **${slot}**, drawn ${w} × ${h} units, anchors ${anchors.map((anchor) => `\`${anchor}\``).join(', ')}. A drawing places it by its name at an \`x\` and \`y\`; \`children.body.scale\` resizes it and \`children.label._text\` sets its text.`
+    ].join('\n');
+}
+
+/** A shape as it sits in its tile: at the centre of the tile's drawing, with no label, since the tile's title names it */
+const tileShape = (part) => ({ component: part.name, x: 0, y: 0, children: { label: { _text: '' } } });
+
+/** The drawing of a tile: the one shape, framed to its own size and at least the smallest frame */
+function tileDrawing(part) {
+    const [w, h] = sizeOf(part);
+    const width = Math.max(FRAME.width, w + 16);
+    const height = Math.max(FRAME.height, h + 16);
+    return {
+        component: 'drawing',
+        _title: part.title,
+        viewBox: { x: -width / 2, y: -height / 2, width, height },
+        theme: { drawing: { height: '6rem', background: 'transparent' } },
+        children: { shape: tileShape(part) }
+    };
+}
+
+/** The node words a tile's key must not be, since a node's own keys share its children's object */
+const NODE_WORDS = new Set(['component', 'children', 'layout', 'placement', 'theme', 'on']);
+
+/** A tile's key: its shape's last name, with `Shape` after a node word */
+const tileKey = (part) => {
+    const key = part.name.split('.').pop();
+    return NODE_WORDS.has(key) ? `${key}Shape` : key;
+};
+
+/**
+ * The rule that selects the tile of the shape a notation screen's details card names (its subtitle, the component name,
+ * since two shapes may share a title), and no other; it runs in the browser, where the press writes the screen
+ */
+export function selectionOf(notation) {
+    const content = `$.screens.${notation.key}.children.content.children`;
+    return {
+        runs: 'browser',
+        when: { path: `${content}.details._subtitle` },
+        do: notation.parts.map((part) => ({
+            command: 'set',
+            target: `${content}.tiles.children.${tileKey(part)}.selected`,
+            value: `{{ ${content}.details._subtitle == '${part.name}' }}`
+        }))
+    };
+}
+
+/**
+ * A notation screen's content: the details card, which says what the picked shape is, then a tile per shape that wrap
+ * to the width. A press on a tile sets the details card's title, subtitle and text, and the screen's rule (`selectionOf`)
+ * selects the tile whose shape it names
+ */
+export function tilesOf(notation) {
+    const details = `$.screens.${notation.key}.children.content.children.details`;
+    const tiles = {};
+    notation.parts.forEach((part) => {
+        const title = part.title;
+        tiles[tileKey(part)] = {
+            component: 'card',
+            interactive: true,
+            padding: 'sm',
+            _title: title,
+            selected: false,
+            placement: { basis: '9rem', grow: 1, maxWidth: '14rem' },
+            on: {
+                press: [
+                    { command: 'set', target: `${details}._title`, value: title },
+                    { command: 'set', target: `${details}._subtitle`, value: part.name },
+                    { command: 'set', target: `${details}.children.about._text`, value: aboutOf(part) }
+                ]
+            },
+            children: { picture: tileDrawing(part) }
+        };
     });
-    const viewBox = { x: 0, y: 0, width: COLUMNS * CELL.width, height: rows * CELL.height };
-    return { component: 'drawing', _title: `${notation.title} shapes`, viewBox, fit: 'width', children };
+    return {
+        component: 'panel',
+        _title: notation.title,
+        _description: `${notation.parts.length} shapes: ${notation.purposes.join(', ')}. Press a shape to see what it is.`,
+        layout: { type: 'column', gap: 'md' },
+        children: {
+            details: {
+                component: 'card',
+                _title: 'Pick a shape',
+                children: { about: { component: 'markdown', _text: 'Press a shape below to see its component name, colour slot, size and anchors.' } }
+            },
+            tiles: { component: 'panel', padding: 'none', layout: { type: 'row', gap: 'sm', wrap: true }, children: tiles }
+        }
+    };
 }
 
 /** The menu every screen of a showcase places: home, the drawing controls when it has them and a screen per notation */
@@ -284,17 +359,13 @@ function showcaseApp(showcase, notations, total) {
     const menu = menuOf(showcase, notations);
     const screen = (name, title, content) => ({ name, title, root: framed(showcase.title, menu, content) });
     const notationScreens = notations.map((notation) =>
-        screen(notation.key, notation.title, {
-            component: 'panel',
-            _title: notation.title,
-            _description: `${notation.parts.length} shapes: ${notation.purposes.join(', ')}.`,
-            children: { sheet: sheetOf(notation) }
-        })
+        screen(notation.key, notation.title, tilesOf(notation))
     );
     return {
         name: showcase.name,
         title: showcase.title,
         home: screen('home', 'Home', homeScreen(showcase, notations, total)),
-        screens: [...(showcase.controls ? [screen('controls', 'Drawing controls', controlsScreen())] : []), ...notationScreens]
+        screens: [...(showcase.controls ? [screen('controls', 'Drawing controls', controlsScreen())] : []), ...notationScreens],
+        logic: Object.fromEntries(notations.map((notation) => [`rules.select-${notation.key}`, selectionOf(notation)]))
     };
 }

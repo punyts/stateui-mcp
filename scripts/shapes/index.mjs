@@ -3,12 +3,16 @@ import bpmn from './bpmn.mjs';
 import c4 from './c4.mjs';
 import dataflow from './dataflow.mjs';
 import electrical from './electrical.mjs';
+import electronics from './electronics.mjs';
 import er from './er.mjs';
 import floorplan from './floorplan.mjs';
+import fluidpower from './fluidpower.mjs';
 import flowchart from './flowchart.mjs';
+import geometry from './geometry.mjs';
 import genogram from './genogram.mjs';
 import lean from './lean.mjs';
 import logic from './logic.mjs';
+import mechanical from './mechanical.mjs';
 import network from './network.mjs';
 import org from './org.mjs';
 import pid from './pid.mjs';
@@ -19,7 +23,7 @@ import thinking from './thinking.mjs';
 import uml from './uml.mjs';
 
 /** Every notation */
-export const NOTATIONS = [flowchart, bpmn, uml, c4, er, dataflow, statechart, network, floorplan, seating, electrical, logic, pid, lean, org, genogram, thinking, safety];
+export const NOTATIONS = [flowchart, bpmn, uml, c4, er, dataflow, statechart, network, floorplan, seating, electrical, electronics, logic, pid, mechanical, fluidpower, lean, org, genogram, thinking, safety, geometry];
 
 /** The most a search phrase may hold, as the composed write checks */
 const MAX_PURPOSE = 60;

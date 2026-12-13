@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { BUILT_AT } from './buildShowcase.mjs';
 import { caller } from './library/author.mjs';
 import { NOTATIONS, shapeParts } from './shapes/index.mjs';
-import { CELL, COLUMNS, schemeThemes, shapeShowcases } from './shapes/showcase.mjs';
+import { SHOT_WIDTH, schemeThemes, shapeShowcases } from './shapes/showcase.mjs';
 
 /** What a build reports: nothing, since its parts are the seed */
 const QUIET = { info: () => undefined, warn: () => undefined, error: () => undefined };
@@ -142,13 +142,14 @@ export async function shapeSeed({ sheets } = {}) {
                 for (const screen of [showcase.home, ...showcase.screens]) {
                     ({ revision } = await call('ui_nodes_write', { app: showcase.name, screen: screen.name, expectedRevision: revision, operations: [{ op: 'set', path: 'root', value: screen.root }] }));
                 }
+                ({ revision } = await call('ui_logic_write', { app: showcase.name, expectedRevision: revision, operations: Object.entries(showcase.logic).map(([unit, value]) => ({ op: 'set', unit, value })) }));
                 const validation = await call('ui_validate', { app: showcase.name });
                 if (validation.valid !== true) throw new Error(`${showcase.name} is not valid: ${JSON.stringify(validation.errors ?? validation).slice(0, 2000)}`);
                 if (sheets !== undefined) {
                     await mkdir(sheets, { recursive: true });
                     for (const screen of [showcase.home, ...showcase.screens]) {
                         for (const mode of ['light', 'dark']) {
-                            const shot = await screenshot.run({ app: showcase.name, screen: screen.name, width: COLUMNS * CELL.width + 280, fullPage: true, ...(mode === 'dark' && { mode }) });
+                            const shot = await screenshot.run({ app: showcase.name, screen: screen.name, width: SHOT_WIDTH, fullPage: true, ...(mode === 'dark' && { mode }) });
                             if (shot.isError || shot.images === undefined) throw new Error(`The ${screen.name} screen was not captured: ${JSON.stringify(shot.body).slice(0, 400)}`);
                             await writeFile(join(sheets, `${showcase.name}-${screen.name}-${mode}.png`), Buffer.from(shot.images[0].data, 'base64'));
                         }

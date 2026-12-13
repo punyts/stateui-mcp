@@ -3,6 +3,8 @@ export interface ShapePart {
     readonly name: string;
     readonly tree: Record<string, unknown>;
     readonly exposes: readonly { readonly path: string; readonly description: string }[];
+    /** The shape's title, as words: "Manual input" */
+    readonly title: string;
     readonly summary: string;
     readonly category: string;
     readonly purposes: readonly string[];

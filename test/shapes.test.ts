@@ -31,7 +31,7 @@ describe('the shapes org seed', () => {
         // Assert
         expect([...stored.keys()].sort()).toEqual([...parts, ...bundles].map((part) => part.name).sort());
         for (const part of parts) {
-            const { name, ...body } = part;
+            const { name, title: _title, ...body } = part;
             expect(stored.get(name), name).toEqual(body);
         }
         for (const bundle of bundles) expect(stored.get(bundle.name), bundle.name).toEqual(bundle.body);
@@ -67,7 +67,7 @@ describe('the shapes org seed', () => {
         const parts = shapeParts();
 
         // Assert
-        expect(NOTATIONS).toHaveLength(18);
+        expect(NOTATIONS).toHaveLength(22);
         for (const part of parts) {
             const children = part.tree['children'] as Record<string, { component: string; anchors?: Record<string, unknown> }>;
             expect([part.tree['component'], children['body']?.component, children['label']?.component], part.name).toEqual(['drawGroup', 'drawGroup', 'drawText']);

@@ -62,6 +62,10 @@ export const SHAPE_SLOTS = {
     floorplan: { default: 'fixture', shapes: { ...lines(['wall', 'partition']), room: 'group', northArrow: 'note', scaleBar: 'note' } },
     seating: { default: 'fixture', shapes: { stage: 'group', danceFloor: 'group', aisle: 'line', entrance: 'event', exit: 'event' } },
     electrical: { default: 'fixture', shapes: lines(['wire', 'crossing', 'busbar']) },
+    electronics: { default: 'fixture', shapes: { integratedCircuit: 'system', voltageRegulator: 'system', pinHeader: 'data', testPoint: 'event' } },
+    mechanical: { default: 'fixture', shapes: { ...each('note', ['weldSymbol', 'surfaceFinish', 'datumFeature', 'centreMark']), fixedSupport: 'group' } },
+    fluidpower: { default: 'fixture', shapes: { ...lines(['workingLine', 'pilotLine', 'drainLine', 'lineJunction']), ...each('decision', ['valve22', 'valve32', 'valve42', 'valve43']), reservoir: 'data', accumulator: 'data' } },
+    geometry: { default: 'step', shapes: { ...each('note', ['callout', 'roundCallout', 'thoughtBubble']), ...each('event', ['star5', 'star6', 'burst']), banner: 'actor', plaque: 'actor', ...each('decision', ['arrowRight', 'arrowBoth', 'arrowUp', 'chevron']) } },
     logic: { default: 'decision', shapes: { input: 'event', output: 'event', clock: 'event', flipFlop: 'system', wire: 'line' } },
     pid: {
         default: 'fixture',

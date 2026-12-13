@@ -8,7 +8,7 @@ import { buildShowcase, BUILT_AT, CATEGORY_ORDER, EXCLUDED, FILES_DIR, landscape
 import { isTide, tideSeed } from '../scripts/buildDemoSeed.mjs';
 import { DEMO_PROCEDURES, installSeedOwners, installStarters, partsSeed, PAYMENT_PROCEDURE, SHAPE_SHOWCASE_PREFIX, SHAPES_INSTALLED, SHOWCASE_APP, starterId } from '@punyts/statenet/stateui';
 
-const SHAPE_APPS = ['software', 'engineering', 'places'].map((field) => SHAPE_SHOWCASE_PREFIX + field);
+const SHAPE_APPS = ['software', 'engineering', 'mechanical', 'places'].map((field) => SHAPE_SHOWCASE_PREFIX + field);
 import type { UseCaseReport } from '@punyts/statenet/stateui';
 import { call, createApp, httpHarness, inMemoryHarness, noBrowser, silentReport, tempData } from './helpers.js';
 import type { TempData } from './helpers.js';

@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **The shapes showcase shows each shape as a tile you can select.** A notation screen is a details card and a wrapping
+  row of interactive cards, each holding a drawing of one shape framed to its own size; a press fills the details card
+  with the shape's component name, slot, size and anchors, and a browser rule per screen selects the pressed tile. The
+  notations are shared among four apps; `shape-showcase-mechanical` is new. Test: `test/showcase.test.ts`.
+- **Four shape sets that are not diagrams.** `scripts/shapes/` adds `mechanical` (31 machine elements), `fluidpower`
+  (26 ISO 1219 symbols), `electronics` (19 components electrical lacks) and `geometry` (26 complex shapes: stars,
+  polygons, block arrows, callouts, banners, picture shapes), each on its diagram slots. Test: `test/shapes.test.ts`.
 - **Shapes on diagram slots.** `scripts/shapes/slots.mjs` gives every shape a slot (a default per notation and the
   shapes that differ) and lists the shapes that keep their tones; `kit.mjs` repaints each outline from its slot. The
   shapes showcase lists the default palette with each diagram scheme and has a picker in every screen's header. Test:

@@ -21,11 +21,13 @@ export interface ShowcaseApp {
     readonly title: string;
     readonly home: ShowcaseScreen;
     readonly screens: readonly ShowcaseScreen[];
+    /** The rules that select the picked shape's tile, one per notation screen */
+    readonly logic: Readonly<Record<string, Record<string, unknown>>>;
 }
 
 export const SHOWCASES: readonly Showcase[];
-export const CELL: { readonly width: number; readonly height: number };
-export const COLUMNS: number;
+export const SHOT_WIDTH: number;
 export function sizeOf(part: Notation['parts'][number]): [number, number];
-export function sheetOf(notation: Notation): Record<string, unknown>;
+export function tilesOf(notation: Notation): Record<string, unknown>;
+export function selectionOf(notation: Notation): Record<string, unknown>;
 export function shapeShowcases(notations: readonly Notation[]): ShowcaseApp[];

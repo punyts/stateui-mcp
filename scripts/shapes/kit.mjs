@@ -212,6 +212,7 @@ export function shapePart(notation, definition) {
     const phrases = [purpose, ...purposes, ...notation.purposes].slice(0, 8);
     return {
         name: `universal.${notation.key}.${name}`,
+        title,
         tree,
         exposes,
         summary: `${notation.short} ${title.toLowerCase()}: ${summary}`.slice(0, 120),
