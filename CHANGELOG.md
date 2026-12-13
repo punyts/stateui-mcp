@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **The column items of the spreadsheet editor's context menu show their keys.** Column left shows Ctrl+Alt+= and
+  Delete columns Ctrl+Alt+-. Test: `test/libraryTake.test.ts` (the library seed builds it).
 - **The spreadsheet editor's context menu shows its keys.** Row above shows Ctrl++, Delete rows Ctrl+-, Filter by
   this value Ctrl+Shift+L and Clear formatting Ctrl+\, beside the cut, copy, paste and clear contents keys. Test:
   `test/libraryTake.test.ts` (the library seed builds it).

@@ -657,7 +657,8 @@
                                         "target": "#sheet"
                                     }
                                 },
-                                "<-hidden": "#sheet.wholeRows"
+                                "<-hidden": "#sheet.wholeRows",
+                                "shortcut": "Ctrl+Alt+="
                             },
                             "columnRight": {
                                 "component": "menuItem",
@@ -707,7 +708,8 @@
                                         "target": "#sheet"
                                     }
                                 },
-                                "<-hidden": "#sheet.wholeRows"
+                                "<-hidden": "#sheet.wholeRows",
+                                "shortcut": "Ctrl+Alt+-"
                             }
                         }
                     },
