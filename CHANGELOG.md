@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **The spreadsheet editor shows the border, colour and size keys.** Every border item, the row height and column width
+  presets, and new Next colour and Next fill items carry their Ctrl+Alt+Shift keys. Test: `test/libraryTake.test.ts`.
 - **Every key of the spreadsheet editor shows where its action is.** The decimals, import and export buttons' tips, the
   Format submenu's alignments and number formats, and new Larger, Smaller, More decimals and Fewer decimals items.
   Test: `test/libraryTake.test.ts`.

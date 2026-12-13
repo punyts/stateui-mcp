@@ -301,7 +301,8 @@
                                         "target": "#sheet",
                                         "value": "all"
                                     }
-                                }
+                                },
+                                "shortcut": "Ctrl+Alt+Shift+A"
                             },
                             "outline": {
                                 "component": "menuItem",
@@ -326,7 +327,8 @@
                                         "target": "#sheet",
                                         "value": "inside"
                                     }
-                                }
+                                },
+                                "shortcut": "Ctrl+Alt+Shift+I"
                             },
                             "lineSides": {
                                 "component": "divider"
@@ -341,7 +343,8 @@
                                         "target": "#sheet",
                                         "value": "top"
                                     }
-                                }
+                                },
+                                "shortcut": "Ctrl+Alt+Shift+↑"
                             },
                             "bottom": {
                                 "component": "menuItem",
@@ -353,7 +356,8 @@
                                         "target": "#sheet",
                                         "value": "bottom"
                                     }
-                                }
+                                },
+                                "shortcut": "Ctrl+Alt+Shift+↓"
                             },
                             "left": {
                                 "component": "menuItem",
@@ -365,7 +369,8 @@
                                         "target": "#sheet",
                                         "value": "left"
                                     }
-                                }
+                                },
+                                "shortcut": "Ctrl+Alt+Shift+←"
                             },
                             "right": {
                                 "component": "menuItem",
@@ -377,7 +382,8 @@
                                         "target": "#sheet",
                                         "value": "right"
                                     }
-                                }
+                                },
+                                "shortcut": "Ctrl+Alt+Shift+→"
                             },
                             "lineThick": {
                                 "component": "divider"
@@ -392,7 +398,8 @@
                                         "target": "#sheet",
                                         "value": "thickOutline"
                                     }
-                                }
+                                },
+                                "shortcut": "Ctrl+Alt+Shift+7"
                             },
                             "thickBottom": {
                                 "component": "menuItem",
@@ -404,7 +411,8 @@
                                         "target": "#sheet",
                                         "value": "thickBottom"
                                     }
-                                }
+                                },
+                                "shortcut": "Ctrl+Alt+Shift+U"
                             },
                             "lineNone": {
                                 "component": "divider"
@@ -1222,6 +1230,24 @@
                                     "icon": "palette"
                                 },
                                 "children": {
+                                    "next": {
+                                        "component": "menuItem",
+                                        "_label": "Next colour",
+                                        "icon": "palette",
+                                        "on": {
+                                            "press": {
+                                                "command": "format",
+                                                "target": "#sheet",
+                                                "value": {
+                                                    "color": "next"
+                                                }
+                                            }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+C"
+                                    },
+                                    "lineNext": {
+                                        "component": "divider"
+                                    },
                                     "default": {
                                         "component": "menuItem",
                                         "_label": "Text",
@@ -1429,6 +1455,24 @@
                                     "icon": "bucket-droplet"
                                 },
                                 "children": {
+                                    "next": {
+                                        "component": "menuItem",
+                                        "_label": "Next fill",
+                                        "icon": "bucket-droplet",
+                                        "on": {
+                                            "press": {
+                                                "command": "format",
+                                                "target": "#sheet",
+                                                "value": {
+                                                    "fill": "next"
+                                                }
+                                            }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+F"
+                                    },
+                                    "lineNext": {
+                                        "component": "divider"
+                                    },
                                     "none": {
                                         "component": "menuItem",
                                         "_label": "No fill",
@@ -1646,7 +1690,8 @@
                                                 "target": "#sheet",
                                                 "value": "all"
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+A"
                                     },
                                     "outline": {
                                         "component": "menuItem",
@@ -1671,7 +1716,8 @@
                                                 "target": "#sheet",
                                                 "value": "inside"
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+I"
                                     },
                                     "lineSides": {
                                         "component": "divider"
@@ -1686,7 +1732,8 @@
                                                 "target": "#sheet",
                                                 "value": "top"
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+↑"
                                     },
                                     "bottom": {
                                         "component": "menuItem",
@@ -1698,7 +1745,8 @@
                                                 "target": "#sheet",
                                                 "value": "bottom"
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+↓"
                                     },
                                     "left": {
                                         "component": "menuItem",
@@ -1710,7 +1758,8 @@
                                                 "target": "#sheet",
                                                 "value": "left"
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+←"
                                     },
                                     "right": {
                                         "component": "menuItem",
@@ -1722,7 +1771,8 @@
                                                 "target": "#sheet",
                                                 "value": "right"
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+→"
                                     },
                                     "lineThick": {
                                         "component": "divider"
@@ -1737,7 +1787,8 @@
                                                 "target": "#sheet",
                                                 "value": "thickOutline"
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+7"
                                     },
                                     "thickBottom": {
                                         "component": "menuItem",
@@ -1749,7 +1800,8 @@
                                                 "target": "#sheet",
                                                 "value": "thickBottom"
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+U"
                                     },
                                     "lineNone": {
                                         "component": "divider"
@@ -1792,7 +1844,8 @@
                                                 "target": "#sheet",
                                                 "value": 24
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+1"
                                     },
                                     "medium": {
                                         "component": "menuItem",
@@ -1803,7 +1856,8 @@
                                                 "target": "#sheet",
                                                 "value": 36
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+2"
                                     },
                                     "large": {
                                         "component": "menuItem",
@@ -1814,7 +1868,8 @@
                                                 "target": "#sheet",
                                                 "value": 56
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+3"
                                     },
                                     "lineReset": {
                                         "component": "divider"
@@ -1828,7 +1883,8 @@
                                                 "target": "#sheet",
                                                 "value": "reset"
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+9"
                                     }
                                 }
                             },
@@ -1852,7 +1908,8 @@
                                                 "target": "#sheet",
                                                 "value": 64
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+4"
                                     },
                                     "medium": {
                                         "component": "menuItem",
@@ -1863,7 +1920,8 @@
                                                 "target": "#sheet",
                                                 "value": 120
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+5"
                                     },
                                     "wide": {
                                         "component": "menuItem",
@@ -1874,7 +1932,8 @@
                                                 "target": "#sheet",
                                                 "value": 200
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+6"
                                     },
                                     "lineReset": {
                                         "component": "divider"
@@ -1888,7 +1947,8 @@
                                                 "target": "#sheet",
                                                 "value": "reset"
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+0"
                                     }
                                 }
                             }
