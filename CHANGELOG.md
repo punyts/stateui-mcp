@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The spreadsheet editor's toolbar sets vertical alignment and text size.** A segmented control linked to
+  `#sheet.style.valign` sits after the alignment, and a select linked to `#sheet.style.size` before the text colour.
+  Test: `test/libraryTake.test.ts`.
 - **The spreadsheet editor has a Borders menu and a Format submenu.** The toolbar's border select is a menu of the
   sheet's border commands; the context menu's Format submenu holds text styles, alignment, text size, number format,
   colours, fill, borders, row height and column width. Test: `test/libraryTake.test.ts`.
