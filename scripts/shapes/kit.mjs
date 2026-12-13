@@ -4,6 +4,7 @@
 // unscaled. A shape's main element is `outline`: its fill and stroke are exposed.
 
 import { DIAGRAM_SLOTS } from '@punyts/stateui-app/core';
+import { SHAPE_LAYERS } from './layers.mjs';
 import { MEANING, SHAPE_SLOTS } from './slots.mjs';
 
 /** Theme roles a shape paints with: never a literal colour */
@@ -42,9 +43,9 @@ const TONE_LEAF = new RegExp(`^\\{color\\.(${TONES.join('|')})\\.(base|soft|on)\
  * the fill, its base the stroke and its on (text on a solid tone) the text, unless the shape keeps its tones for their
  * meaning
  */
-function slotColour(value, leaf, slot, keepTones, isText) {
+function slotColour(value, leaf, slot, keepTones, isText, layer = 1) {
     if (typeof value !== 'string') return value;
-    const to = (part) => `{diagram.${slot}.${part}}`;
+    const to = (part) => `{diagram.${slot}.${part === 'text' || layer === 1 ? part : `${part}${layer}`}}`;
     const tone = TONE_LEAF.exec(value);
     if (tone !== null) {
         if (keepTones) return value;
@@ -68,14 +69,27 @@ function slotColour(value, leaf, slot, keepTones, isText) {
     }
 }
 
-/** The outline's nodes painted from `slot`: each fill and stroke through `slotColour`, children included */
-function onSlot(node, slot, keepTones) {
+/**
+ * The parts that are the shape's body whatever their key: its connections (leads, pins, ports, lines) and the pieces of
+ * its outline (a fold, a back face, a rim), so a duotone scheme colours apart only the parts that are parts
+ */
+const BODY_PARTS = new Set(['leads', 'lead', 'terminals', 'pins', 'port', 'ports', 'line', 'lines', 'fold', 'back', 'half', 'rim', 'rims', 'wire', 'wires']);
+
+/** The tone layer of a part: its shape's `layers` entry (its own, else `layers.mjs`), else 1 for the outline and the body parts and 2 for the rest */
+function layerOf(key, isOutline, layers) {
+    const layer = layers?.[key] ?? (isOutline || BODY_PARTS.has(key) ? 1 : 2);
+    if (![1, 2, 3].includes(layer)) throw new Error(`The part ${key} has no tone layer 1, 2 or 3 (${String(layer)})`);
+    return layer;
+}
+
+/** The outline's nodes painted from `slot` in a tone layer: each fill and stroke through `slotColour`, children included */
+function onSlot(node, slot, keepTones, layer = 1) {
     if (Array.isArray(node) || typeof node !== 'object' || node === null) return node;
     const isText = node.component === 'drawText';
     const result = {};
     for (const [key, value] of Object.entries(node)) {
-        if (key === 'fill' || key === 'stroke') result[key] = slotColour(value, key, slot, keepTones, isText);
-        else if (key === 'children') result[key] = Object.fromEntries(Object.entries(value).map(([name, child]) => [name, onSlot(child, slot, keepTones)]));
+        if (key === 'fill' || key === 'stroke') result[key] = slotColour(value, key, slot, keepTones, isText, layer);
+        else if (key === 'children') result[key] = Object.fromEntries(Object.entries(value).map(([name, child]) => [name, onSlot(child, slot, keepTones, layer)]));
         else result[key] = value;
     }
     return result;
@@ -173,17 +187,21 @@ export const LABEL = Object.freeze({ inside: 'inside', below: 'below', above: 'a
  * A shape definition as a composed component part. `parts` is the outline's nodes by key; the first is the outline
  * unless one is named `outline`. `size` is [w, h] of the unscaled outline, which gives the default anchors (the sides'
  * midpoints, the `anchors` of the body group, where connectors attach) and where a label below goes. The outline and the
- * label are painted from the shape's diagram slot (`slots.mjs`), so a theme's `diagram` scheme colours it
+ * label are painted from the shape's diagram slot (`slots.mjs`), so a theme's `diagram` scheme colours it. Each part is in
+ * a tone layer (`layerOf`; `layers` gives a part its own): 1 the body, 2 and 3 the parts a duotone or tritone scheme
+ * colours apart
  */
 export function shapePart(notation, definition) {
     const { name, title, summary, purpose, size, parts, anchors, label = LABEL.inside, text, purposes = [], labelAt, labelRotate = 0, labelFill = ROLE.ink } = definition;
+    const layers = definition.layers ?? SHAPE_LAYERS[notation.key]?.[name];
     const [w, h] = size;
     const slot = slotOf(notation, name, definition.slot);
     const meaning = MEANING[notation.key] ?? [];
     const keepTones = meaning.includes('*') || meaning.includes(name);
     const keys = Object.keys(parts);
     const outlineKey = keys.includes('outline') ? 'outline' : keys[0];
-    const children = Object.fromEntries(keys.map((key) => [key === outlineKey ? 'outline' : key, onSlot(parts[key], slot, keepTones)]));
+    for (const key of Object.keys(layers ?? {})) if (!keys.includes(key)) throw new Error(`universal.${notation.key}.${name} gives a tone layer to ${key}, which is not one of its parts`);
+    const children = Object.fromEntries(keys.map((key) => [key === outlineKey ? 'outline' : key, onSlot(parts[key], slot, keepTones, layerOf(key, key === outlineKey, layers))]));
     // A solid outline with its label inside takes the slot's fill, so the label in the slot's text stays readable
     if (label === LABEL.inside && children.outline.fill === `{diagram.${slot}.stroke}`) children.outline = { ...children.outline, fill: `{diagram.${slot}.fill}` };
     const labelText = text ?? (label === LABEL.none ? '' : title);

@@ -5,6 +5,7 @@ import type { JsonObject } from '@punyts/stateui-app/core';
 import { describe, expect, it } from 'vitest';
 import { shapeBundles } from '../scripts/buildShapeSeed.mjs';
 import { NOTATIONS, shapeParts } from '../scripts/shapes/index.mjs';
+import { SHAPE_LAYERS } from '../scripts/shapes/layers.mjs';
 import { SHOWCASES } from '../scripts/shapes/showcase.mjs';
 
 /** The kind of a seed namespace's part */
@@ -76,6 +77,25 @@ describe('the shapes org seed', () => {
             expect(part.category).toBe('graphics');
             expect(Object.keys(children['body']?.anchors ?? {}).length, part.name).toBeGreaterThan(0);
         }
+    });
+});
+
+describe('the tone layers of shapes', () => {
+    it('should name only shapes there are and paint their parts from the tone leaves of their slot', () => {
+        // Arrange
+        const parts = new Map(NOTATIONS.flatMap((notation) => notation.parts.map((part) => [part.name, part] as const)));
+        const colours = (node: unknown): string[] =>
+            typeof node !== 'object' || node === null ? [] : Object.entries(node).flatMap(([key, value]) => (key === 'fill' || key === 'stroke') && typeof value === 'string' ? [value] : colours(value));
+
+        // Act
+        const missing = Object.entries(SHAPE_LAYERS).flatMap(([notation, shapes]) => Object.keys(shapes).map((name) => `universal.${notation}.${name}`)).filter((name) => !parts.has(name));
+        const cube = (parts.get('universal.geometry.cube')?.tree as { children: { body: { children: Record<string, unknown> } } }).children.body.children;
+
+        // Assert
+        expect(missing).toEqual([]);
+        expect(colours(cube.outline)).toContain('{diagram.step.fill}');
+        expect(colours(cube.top)).toContain('{diagram.step.fill2}');
+        expect(colours(cube.side)).toContain('{diagram.step.fill3}');
     });
 });
 

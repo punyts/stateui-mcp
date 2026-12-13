@@ -53,8 +53,14 @@ export default notation({
         polygon('chevron', 'Chevron', 'Draw a chevron for a step in a sequence', [104, 52], [[-52, -26], [32, -26], [52, 0], [32, 26], [-52, 26], [-32, 0]]),
         outlined('callout', 'Callout', 'Draw a speech callout pointing at something', [104, 72], 'M -52 -36 L 52 -36 L 52 16 L -8 16 L -28 36 L -24 16 L -52 16 Z', { labelAt: [0, -10] }),
         outlined('roundCallout', 'Round callout', 'Draw a rounded speech bubble', [104, 76], 'M -10 24 C -44 24 -52 8 -52 -6 C -52 -24 -30 -38 0 -38 C 30 -38 52 -24 52 -6 C 52 12 30 24 4 24 L -22 38 Z', { labelAt: [0, -7] }),
-        outlined('thoughtBubble', 'Thought bubble', 'Draw a thought bubble', [104, 84], 'M -34 10 C -54 10 -54 -16 -36 -18 C -36 -38 -8 -42 2 -28 C 14 -42 42 -36 40 -18 C 56 -14 52 12 34 12 C 28 24 -2 26 -10 14 C -18 22 -34 20 -34 10 Z M -36 26 A 5 5 0 1 0 -26 26 A 5 5 0 1 0 -36 26 Z M -46 38 A 3 3 0 1 0 -40 38 A 3 3 0 1 0 -46 38 Z', { labelAt: [0, -6] }),
-        outlined('banner', 'Banner', 'Draw a ribbon banner for a title', [128, 52], 'M -44 -16 L 44 -16 L 44 16 L -44 16 Z M -44 -6 L -64 -6 L -54 8 L -64 22 L -36 22 L -36 16 M 44 -6 L 64 -6 L 54 8 L 64 22 L 36 22 L 36 16', { labelAt: [0, 0] }),
+        shape('thoughtBubble', 'Thought bubble', 'Draw a thought bubble', [104, 84], {
+            outline: { ...path('M -34 10 C -54 10 -54 -16 -36 -18 C -36 -38 -8 -42 2 -28 C 14 -42 42 -36 40 -18 C 56 -14 52 12 34 12 C 28 24 -2 26 -10 14 C -18 22 -34 20 -34 10 Z'), ...BODY },
+            dots: { ...path('M -36 26 A 5 5 0 1 0 -26 26 A 5 5 0 1 0 -36 26 Z M -46 38 A 3 3 0 1 0 -40 38 A 3 3 0 1 0 -46 38 Z'), ...BODY }
+        }, { labelAt: [0, -6] }),
+        shape('banner', 'Banner', 'Draw a ribbon banner for a title', [128, 52], {
+            ends: { ...path('M -44 -6 L -64 -6 L -54 8 L -64 22 L -36 22 L -36 16 L -44 16 Z M 44 -6 L 64 -6 L 54 8 L 64 22 L 36 22 L 36 16 L 44 16 Z'), ...BODY },
+            outline: { ...path('M -44 -16 L 44 -16 L 44 16 L -44 16 Z'), ...BODY }
+        }, { labelAt: [0, 0] }),
         outlined('gear', 'Gear', 'Draw a gear for settings or machinery', [88, 88], `${gear(10, 34, 44)} M 0 -14 A 14 14 0 1 0 0 14 A 14 14 0 1 0 0 -14 Z`, { label: 'below', labelAt: [0, 56] }),
         outlined('cloud', 'Cloud', 'Draw a cloud', [112, 72], 'M -32 30 C -54 30 -58 4 -40 -2 C -44 -24 -16 -34 -4 -18 C 4 -38 40 -36 40 -10 C 58 -10 60 30 36 30 Z'),
         outlined('heart', 'Heart', 'Draw a heart', [88, 80], 'M 0 36 C -30 14 -44 2 -44 -16 C -44 -32 -30 -40 -18 -40 C -8 -40 -2 -34 0 -28 C 2 -34 8 -40 18 -40 C 30 -40 44 -32 44 -16 C 44 2 30 14 0 36 Z', { labelAt: [0, -8] }),
@@ -63,7 +69,11 @@ export default notation({
         polygon('lightning', 'Lightning bolt', 'Draw a lightning bolt for power or speed', [64, 96], [[8, -48], [-26, 6], [-2, 6], [-10, 48], [26, -10], [2, -10], [14, -48]], { label: 'below', labelAt: [0, 60] }),
         outlined('ring', 'Ring', 'Draw a ring with a hole', [84, 84], 'M 0 -42 A 42 42 0 1 1 0 42 A 42 42 0 1 1 0 -42 Z M 0 -24 A 24 24 0 1 0 0 24 A 24 24 0 1 0 0 -24 Z', { label: 'below', labelAt: [0, 54] }),
         outlined('plaque', 'Plaque', 'Draw a plaque with cut corners for a title', [112, 56], 'M -44 -28 L 44 -28 A 12 12 0 0 0 56 -16 L 56 16 A 12 12 0 0 0 44 28 L -44 28 A 12 12 0 0 0 -56 16 L -56 -16 A 12 12 0 0 0 -44 -28 Z'),
-        outlined('cube', 'Cube', 'Draw a cube in three quarter view', [84, 88], 'M -30 -26 L 6 -26 L 34 -42 L -2 -42 Z M -30 -26 L 6 -26 L 6 34 L -30 34 Z M 6 -26 L 34 -42 L 34 18 L 6 34 Z', { labelAt: [-12, 4] }),
+        shape('cube', 'Cube', 'Draw a cube in three quarter view', [84, 88], {
+            outline: { ...path('M -30 -26 L 6 -26 L 6 34 L -30 34 Z'), ...BODY },
+            top: { ...path('M -30 -26 L 6 -26 L 34 -42 L -2 -42 Z'), ...BODY },
+            side: { ...path('M 6 -26 L 34 -42 L 34 18 L 6 34 Z'), ...BODY }
+        }, { labelAt: [-12, 4], layers: { side: 3 } }),
         outlined('teardrop', 'Teardrop', 'Draw a teardrop or map pin', [64, 92], 'M 0 46 C -12 26 -32 6 -32 -14 C -32 -32 -18 -46 0 -46 C 18 -46 32 -32 32 -14 C 32 6 12 26 0 46 Z', { labelAt: [0, -12] })
     ]
 });
