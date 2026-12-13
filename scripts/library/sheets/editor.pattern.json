@@ -95,7 +95,8 @@
                         "_text": "Strikethrough",
                         "icon": "strikethrough",
                         "iconPosition": "only",
-                        "<-pressed": "#sheet.style.strike"
+                        "<-pressed": "#sheet.style.strike",
+                        "shortcut": "Ctrl+5"
                     },
                     "lineA": {
                         "component": "divider",
