@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **The spreadsheet editor has a context menu.** `universal.sheets.editor` puts the sheet in a `menu` with
+  `anchor: pointer` (slot `menu`): cut, copy and paste, then submenus Insert, Delete, Sort and filter and Clear, and
+  freeze, with the column items hidden on a row and the row items on a column.
+  The slot `cells` moves to `children.grid.trigger.cells`. Test: `test/libraryTake.test.ts` (the library seed builds
+  it).
 - **169 clip art, infographic and subject shapes in thirteen notations.** `objects`, `nature`, `transport`, `buildings`, `food`, `games`, `infographic`, `pictogram`, `decorative`, `science`, `medical`, `devices` and `energy`, each picture two to four parts in tone layers so duotone and tritone colour it; two showcase apps, `shape-showcase-clipart` and `shape-showcase-infographics`. `scripts/shapes/render.mjs` renders a notation to a PNG contact sheet. Test: `test/shapes.test.ts`, `test/showcase.test.ts`.
 - **The spreadsheet editor sorts, filters, freezes, imports and exports.** `universal.sheets.editor` adds toolbar
   buttons for sort ascending and descending, filter by the active cell, clear filter, freeze, import CSV, export CSV
