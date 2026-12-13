@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The spreadsheet editor sorts, filters, freezes, imports and exports.** `universal.sheets.editor` adds toolbar
+  buttons for sort ascending and descending, filter by the active cell, clear filter, freeze, import CSV, export CSV
+  and export workbook. Test: `test/libraryTake.test.ts` (the library seed builds it).
 - **The sheets editor pattern has undo and redo buttons.** `universal.sheets.editor` starts its toolbar with buttons that send `undoEdit` and `redoEdit` to `#sheet`. Test: the library seed check (`npm run library:check`).
 - **Shapes paint their parts in tone layers, and duotone and tritone colour each shape.** `kit.mjs` `layerOf` puts the outline and body parts (leads, pins, ports, a fold, a rim) in layer 1 and other parts in 2; `scripts/shapes/layers.mjs` sets the rest by shape (a gear pair's pitch circle, a valve's actuator, UML compartments as body). Layers 2 and 3 paint from the slot's `fill2`/`stroke2` and `fill3`/`stroke3`. The cube, banner and thought bubble are split into parts. `universal.diagram.duotone` puts every shape's body in the accent and its parts in the secondary, `tritone` its details in the tertiary; mono, outline and spectrum stay one tone. Test: `test/shapes.test.ts` (the tone layers).
 - **A spreadsheet pattern and example.** The library's `sheets` bundle (`universal.sheets.bundle`) holds `universal.sheets.editor`: a toolbar of `toggleButton`, `segmented`, `select` and `button` nodes and a formula bar linked to `#sheet`, over a `sheet` (slots `toolbar` and `cells`). The showcase's data group has a budget `sheet` example. Test: `scripts/library` build, `test/showcase.test.ts`; `src/infrastructure/mcp/instructions.test.ts` lists the new topic.
