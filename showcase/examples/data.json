@@ -209,7 +209,7 @@
                     "D4": { "input": "=B4 * C4", "style": { "format": "currency" } },
                     "A5": { "input": "Total", "style": { "bold": true } },
                     "B5": { "input": "=SUM(B2:B4)", "style": { "bold": true } },
-                    "D5": { "input": "=SUM(D2:D4)", "style": { "format": "currency", "bold": true, "border": "top" } },
+                    "D5": { "input": "=SUM(D2:D4)", "style": { "format": "currency", "bold": true, "borderTop": "thick" } },
                     "A6": { "input": "Share of pens", "style": { "color": "muted" } },
                     "D6": { "input": "=D3 / D5", "style": { "format": "percent", "decimals": 1, "color": "accent" } }
                 }

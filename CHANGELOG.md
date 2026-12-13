@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The spreadsheet editor has a Borders menu and a Format submenu.** The toolbar's border select is a menu of the
+  sheet's border commands; the context menu's Format submenu holds text styles, alignment, text size, number format,
+  colours, fill, borders, row height and column width. Test: `test/libraryTake.test.ts`.
 - **The wrap text button's tip shows Ctrl+Alt+W.** Test: `test/libraryTake.test.ts` (the library seed builds it).
 - **The strikethrough button's tip shows Ctrl+5.** Test: `test/libraryTake.test.ts` (the library seed builds it).
 - **183 more shapes, ten new notations and text slots where people write.** `layouts` (Venn sets, cycles, hub and spokes, timeline, step arrows, matrices, SWOT, scale, road, mind map, every segment a text slot), `people`, `business`, `office`, `education`, `maps`, `animals`, `construction`, `sports` and `music`; more shapes in infographic, pictogram, medical, devices, transport, food, nature, buildings, geometry and safety; text slots on the gauge, battery, progress ring, card fan, conversation, callouts, banner and plaque (76 shapes have them). Two more showcase apps, `shape-showcase-work` and `shape-showcase-world`. `render.mjs` draws text slots. Test: `test/shapes.test.ts`, `test/showcase.test.ts`.
