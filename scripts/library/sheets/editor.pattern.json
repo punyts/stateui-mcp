@@ -129,7 +129,8 @@
                         "_text": "Wrap text",
                         "icon": "text-wrap",
                         "iconPosition": "only",
-                        "<-pressed": "#sheet.style.wrap"
+                        "<-pressed": "#sheet.style.wrap",
+                        "shortcut": "Ctrl+Alt+W"
                     },
                     "lineB": {
                         "component": "divider",
