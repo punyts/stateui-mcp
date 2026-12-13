@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Fix: a shape's turned groups turn about their own point.** The kit's `group` gives a rotated group `origin: [0, 0]`; a drawing turns a group about the centre of its bounds otherwise, which pulled apart the 21 turned groups of the clip art (the thermometer's mercury, the capsule's halves, the pencil, the telescope, the card fan, the gauge needle, the turbine blades). Test: `test/shapes.test.ts`.
 - **The column items of the spreadsheet editor's context menu show their keys.** Column left shows Ctrl+Alt+= and
   Delete columns Ctrl+Alt+-. Test: `test/libraryTake.test.ts` (the library seed builds it).
 - **The spreadsheet editor's context menu shows its keys.** Row above shows Ctrl++, Delete rows Ctrl+-, Filter by

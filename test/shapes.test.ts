@@ -118,6 +118,25 @@ describe('the text slots of shapes', () => {
     });
 });
 
+describe('the turned groups of shapes', () => {
+    it('should turn every rotated group about its own point, not the centre of its bounds', () => {
+        // Arrange
+        const groups = (node: JsonObject, at: string): [string, JsonObject][] =>
+            Object.entries((node.children ?? {}) as Record<string, JsonObject>).flatMap(([key, child]) => [
+                ...(child.component === 'drawGroup' && child.rotate !== undefined ? [[`${at}.${key}`, child] as [string, JsonObject]] : []),
+                ...groups(child, `${at}.${key}`)
+            ]);
+
+        // Act
+        const turned = NOTATIONS.flatMap((notation) => notation.parts.flatMap((part) => groups(part.tree as JsonObject, part.name)));
+        const loose = turned.filter(([, group]) => JSON.stringify(group.origin) !== '[0,0]').map(([at]) => at);
+
+        // Assert
+        expect(turned.length).toBeGreaterThan(20);
+        expect(loose).toEqual([]);
+    });
+});
+
 describe('the shapes showcase', () => {
     it('should hold the showcase apps, every notation a screen of one of them and the drawing controls in the first', async () => {
         // Act

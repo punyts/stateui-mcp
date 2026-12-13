@@ -298,5 +298,7 @@ export function symbol(name, title, purpose, size, parts, more = {}) {
 
 /** A group of nodes moved by `[x, y]` and turned by `rotate` degrees */
 export function group(x, y, children, rotate = 0) {
-    return { component: 'drawGroup', x: round(x), y: round(y), ...(rotate !== 0 && { rotate }), children };
+    // A drawing turns a group about the centre of its own bounds unless it names an origin; a shape's groups turn about
+    // their own point, as they are drawn
+    return { component: 'drawGroup', x: round(x), y: round(y), ...(rotate !== 0 && { rotate, origin: [0, 0] }), children };
 }
