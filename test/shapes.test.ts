@@ -68,7 +68,7 @@ describe('the shapes org seed', () => {
         const parts = shapeParts();
 
         // Assert
-        expect(NOTATIONS).toHaveLength(22);
+        expect(NOTATIONS).toHaveLength(35);
         for (const part of parts) {
             const children = part.tree['children'] as Record<string, { component: string; anchors?: Record<string, unknown> }>;
             expect([part.tree['component'], children['body']?.component, children['label']?.component], part.name).toEqual(['drawGroup', 'drawGroup', 'drawText']);

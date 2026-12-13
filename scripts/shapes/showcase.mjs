@@ -2,7 +2,7 @@
 // with a home screen and a screen per notation that shows each of its shapes as a tile, a card holding a drawing of the
 // one shape, which a press selects; the first also has a screen of the drawing's own controls (connectors, arrangement,
 // snapping). Every shape an app draws is a composed component the app document holds, and an app document holds at most
-// 2000 nodes, composed trees included, so the notations are shared out among four apps by field. The apps place no
+// 2000 nodes, composed trees included, so the notations are shared out among six apps by field. The apps place no
 // composed part of their own, so the shapes org's components stay shapes: each screen places the same menu inline.
 // buildShapeSeed.mjs makes them through the tools after the shapes are released.
 import catalog from '@punyts/stateui-components/catalog.json' with { type: 'json' };
@@ -16,7 +16,9 @@ export const SHOWCASES = [
     { name: 'shape-showcase-software', title: 'Software and process shapes', notations: ['flowchart', 'bpmn', 'uml', 'c4', 'er', 'dataflow', 'statechart'], controls: true },
     { name: 'shape-showcase-engineering', title: 'Electrical and electronic shapes', notations: ['electrical', 'electronics', 'logic', 'network'], controls: false },
     { name: 'shape-showcase-mechanical', title: 'Mechanical, plant and complex shapes', notations: ['mechanical', 'fluidpower', 'pid', 'geometry'], controls: false },
-    { name: 'shape-showcase-places', title: 'Places, people and planning shapes', notations: ['floorplan', 'seating', 'org', 'genogram', 'lean', 'thinking', 'safety'], controls: false }
+    { name: 'shape-showcase-places', title: 'Places, people and planning shapes', notations: ['floorplan', 'seating', 'org', 'genogram', 'lean', 'thinking', 'safety'], controls: false },
+    { name: 'shape-showcase-clipart', title: 'Clip art', notations: ['objects', 'nature', 'transport', 'buildings', 'food', 'games'], controls: false },
+    { name: 'shape-showcase-infographics', title: 'Infographics and subjects', notations: ['infographic', 'pictogram', 'decorative', 'science', 'medical', 'devices', 'energy'], controls: false }
 ];
 
 /**

@@ -1,0 +1,60 @@
+// Renders one notation's shapes to a PNG contact sheet in the tritone colours, to look at while drawing.
+// node stateui-mcp/scripts/shapes/render.mjs <notation-file.mjs> <out.png> [mono]
+import { writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { chromium } from 'playwright';
+
+const [file, out, scheme = 'tritone'] = process.argv.slice(2);
+const notation = (await import(pathToFileURL(resolve(file)).href)).default;
+
+const TRITONE = { fill: '#dbeafe', stroke: '#2563eb', text: '#111827', fill2: '#ede9fe', stroke2: '#7c3aed', fill3: '#ccfbf1', stroke3: '#0d9488' };
+const MONO = { fill: '#ffffff', stroke: '#6b7280', text: '#111827', fill2: '#ffffff', stroke2: '#6b7280', fill3: '#ffffff', stroke3: '#6b7280' };
+const ROLES = { 'color.surface.raised': '#ffffff', 'color.surface.sunken': '#f3f4f6', 'color.surface.base': '#ffffff', 'color.border.strong': '#6b7280', 'color.text.base': '#111827', 'color.text.muted': '#6b7280', 'color.text.inverse': '#ffffff' };
+const TONE = { neutral: ['#f3f4f6', '#6b7280'], accent: ['#dbeafe', '#2563eb'], secondary: ['#ede9fe', '#7c3aed'], tertiary: ['#ccfbf1', '#0d9488'], danger: ['#fee2e2', '#dc2626'], warning: ['#fef3c7', '#d97706'], success: ['#dcfce7', '#16a34a'], info: ['#e0f2fe', '#0284c7'] };
+
+function colour(value) {
+    if (typeof value !== 'string' || !value.startsWith('{')) return value ?? 'none';
+    const ref = value.slice(1, -1);
+    const diagram = /^diagram\.[a-z]+\.([a-z0-9]+)$/.exec(ref);
+    if (diagram) return (scheme === 'mono' ? MONO : TRITONE)[diagram[1]];
+    const tone = /^color\.([a-z]+)\.(soft|base|on)$/.exec(ref);
+    if (tone && TONE[tone[1]]) return tone[2] === 'soft' ? TONE[tone[1]][0] : tone[2] === 'base' ? TONE[tone[1]][1] : '#ffffff';
+    return ROLES[ref] ?? '#ff00ff';
+}
+const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const look = (node) => `fill="${colour(node.fill) === 'transparent' ? 'none' : colour(node.fill)}" stroke="${colour(node.stroke) === 'transparent' ? 'none' : colour(node.stroke)}" stroke-width="${node.strokeWidth ?? 0}"${node.dash ? ` stroke-dasharray="${node.dash.join(' ')}"` : ''} stroke-linecap="${node.cap ?? 'butt'}" stroke-linejoin="${node.join ?? 'miter'}"`;
+const pts = (points) => points.map((p) => p.join(',')).join(' ');
+
+function svgOf(node) {
+    const kids = () => Object.values(node.children ?? {}).map(svgOf).join('');
+    switch (node.component) {
+        case 'drawGroup': return `<g transform="translate(${node.x ?? 0} ${node.y ?? 0}) rotate(${node.rotate ?? 0}) scale(${node.scale ?? 1})">${kids()}</g>`;
+        case 'rect': return `<rect x="${node.x}" y="${node.y}" width="${node.width}" height="${node.height}" rx="${node.radius ?? 0}" ${look(node)}/>`;
+        case 'circle': return `<circle cx="${node.cx}" cy="${node.cy}" r="${node.r}" ${look(node)}/>`;
+        case 'ellipse': return `<ellipse cx="${node.cx}" cy="${node.cy}" rx="${node.rx}" ry="${node.ry}" ${look(node)}/>`;
+        case 'polygon': return `<polygon points="${pts(node.points)}" ${look(node)}/>`;
+        case 'polyline': return `<polyline points="${pts(node.points)}" ${look(node)}/>`;
+        case 'line': return `<line x1="${node.points[0][0]}" y1="${node.points[0][1]}" x2="${node.points[1][0]}" y2="${node.points[1][1]}" ${look(node)}/>`;
+        case 'path': return `<path d="${node.d}" fill-rule="evenodd" ${look(node)}/>`;
+        case 'drawText': return `<text x="${node.x}" y="${node.y}" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="${node.fontSize ?? 12}" font-weight="${node.weight ?? 400}" fill="${colour(node.fill)}">${esc(node._text ?? '')}</text>`;
+        default: return `<text fill="red">${esc(node.component)}</text>`;
+    }
+}
+
+const CELL = 200;
+const cols = 5;
+const cells = notation.parts.map((part, index) => {
+    const x = (index % cols) * CELL + CELL / 2;
+    const y = Math.floor(index / cols) * CELL + CELL / 2 - 10;
+    return `<g transform="translate(${x} ${y})">${svgOf(part.tree)}</g><text x="${x}" y="${y + CELL / 2 - 4}" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#9ca3af">${esc(part.name.split('.').pop())}</text>` +
+        `<rect x="${x - CELL / 2}" y="${y - CELL / 2 + 10}" width="${CELL}" height="${CELL}" fill="none" stroke="#e5e7eb"/>`;
+});
+const height = Math.ceil(notation.parts.length / cols) * CELL;
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${cols * CELL}" height="${height}" viewBox="0 0 ${cols * CELL} ${height}"><rect width="100%" height="100%" fill="#fff"/>${cells.join('')}</svg>`;
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: cols * CELL, height } });
+await page.setContent(`<body style="margin:0">${svg}</body>`);
+writeFileSync(out, await page.screenshot({ fullPage: true }));
+await browser.close();
+console.log(`${notation.parts.length} shapes -> ${out}`);

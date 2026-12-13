@@ -1,29 +1,42 @@
 // The shapes org's notations, in the order the catalog lists them (docs/design/shapes-org.md).
 import bpmn from './bpmn.mjs';
+import buildings from './buildings.mjs';
 import c4 from './c4.mjs';
 import dataflow from './dataflow.mjs';
+import decorative from './decorative.mjs';
+import devices from './devices.mjs';
 import electrical from './electrical.mjs';
 import electronics from './electronics.mjs';
+import energy from './energy.mjs';
 import er from './er.mjs';
 import floorplan from './floorplan.mjs';
-import fluidpower from './fluidpower.mjs';
 import flowchart from './flowchart.mjs';
-import geometry from './geometry.mjs';
+import fluidpower from './fluidpower.mjs';
+import food from './food.mjs';
+import games from './games.mjs';
 import genogram from './genogram.mjs';
+import geometry from './geometry.mjs';
+import infographic from './infographic.mjs';
 import lean from './lean.mjs';
 import logic from './logic.mjs';
 import mechanical from './mechanical.mjs';
+import medical from './medical.mjs';
+import nature from './nature.mjs';
 import network from './network.mjs';
+import objects from './objects.mjs';
 import org from './org.mjs';
+import pictogram from './pictogram.mjs';
 import pid from './pid.mjs';
 import safety from './safety.mjs';
+import science from './science.mjs';
 import seating from './seating.mjs';
 import statechart from './statechart.mjs';
 import thinking from './thinking.mjs';
+import transport from './transport.mjs';
 import uml from './uml.mjs';
 
 /** Every notation */
-export const NOTATIONS = [flowchart, bpmn, uml, c4, er, dataflow, statechart, network, floorplan, seating, electrical, electronics, logic, pid, mechanical, fluidpower, lean, org, genogram, thinking, safety, geometry];
+export const NOTATIONS = [flowchart, bpmn, uml, c4, er, dataflow, statechart, network, floorplan, seating, electrical, electronics, logic, pid, mechanical, fluidpower, lean, org, genogram, thinking, safety, geometry, objects, nature, transport, buildings, food, games, infographic, pictogram, decorative, science, medical, devices, energy];
 
 /** The most a search phrase may hold, as the composed write checks */
 const MAX_PURPOSE = 60;

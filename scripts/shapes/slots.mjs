@@ -98,7 +98,20 @@ export const SHAPE_SLOTS = {
             ...each('group', ['swotStrengths', 'swotWeaknesses', 'swotOpportunities', 'swotThreats', 'swimlane', 'column', 'quadrant', 'frame'])
         }
     },
-    safety: { default: 'note', shapes: { youAreHere: 'event', escapeRoute: 'line' } }
+    safety: { default: 'note', shapes: { youAreHere: 'event', escapeRoute: 'line' } },
+    objects: { default: 'system', shapes: {} },
+    nature: { default: 'event', shapes: {} },
+    transport: { default: 'system', shapes: {} },
+    buildings: { default: 'fixture', shapes: {} },
+    food: { default: 'fixture', shapes: {} },
+    games: { default: 'fixture', shapes: {} },
+    infographic: { default: 'step', shapes: {} },
+    pictogram: { default: 'data', shapes: {} },
+    decorative: { default: 'note', shapes: {} },
+    science: { default: 'system', shapes: {} },
+    medical: { default: 'system', shapes: {} },
+    devices: { default: 'system', shapes: {} },
+    energy: { default: 'system', shapes: {} }
 };
 
 /** The shapes whose tones keep their meaning, by notation; `*` is every shape of the notation */
