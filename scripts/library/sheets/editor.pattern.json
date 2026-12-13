@@ -631,7 +631,8 @@
                                         "target": "#sheet"
                                     }
                                 },
-                                "<-hidden": "#sheet.wholeColumns"
+                                "<-hidden": "#sheet.wholeColumns",
+                                "shortcut": "Ctrl++"
                             },
                             "rowBelow": {
                                 "component": "menuItem",
@@ -693,7 +694,8 @@
                                         "target": "#sheet"
                                     }
                                 },
-                                "<-hidden": "#sheet.wholeColumns"
+                                "<-hidden": "#sheet.wholeColumns",
+                                "shortcut": "Ctrl+-"
                             },
                             "deleteColumns": {
                                 "component": "menuItem",
@@ -761,7 +763,8 @@
                                         "target": "#sheet"
                                     }
                                 },
-                                "<-hidden": "#sheet.wholeColumns"
+                                "<-hidden": "#sheet.wholeColumns",
+                                "shortcut": "Ctrl+Shift+L"
                             },
                             "clearFilter": {
                                 "component": "menuItem",
@@ -821,7 +824,8 @@
                                         "command": "clearFormat",
                                         "target": "#sheet"
                                     }
-                                }
+                                },
+                                "shortcut": "Ctrl+\\"
                             }
                         }
                     }

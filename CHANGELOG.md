@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The spreadsheet editor's context menu shows its keys.** Row above shows Ctrl++, Delete rows Ctrl+-, Filter by
+  this value Ctrl+Shift+L and Clear formatting Ctrl+\, beside the cut, copy, paste and clear contents keys. Test:
+  `test/libraryTake.test.ts` (the library seed builds it).
 - **The spreadsheet editor's context menu separates its groups.** Dividers set off cut, copy and paste, insert and
   delete, sort and freeze, and clear, and the sort from the filter items in Sort and filter. Test:
   `test/libraryTake.test.ts` (the library seed builds it).
