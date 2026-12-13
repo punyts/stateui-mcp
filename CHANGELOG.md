@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **Every key of the spreadsheet editor shows where its action is.** The decimals, import and export buttons' tips, the
+  Format submenu's alignments and number formats, and new Larger, Smaller, More decimals and Fewer decimals items.
+  Test: `test/libraryTake.test.ts`.
 - **The spreadsheet editor's toolbar sets vertical alignment and text size.** A segmented control linked to
   `#sheet.style.valign` sits after the alignment, and a select linked to `#sheet.style.size` before the text colour.
   Test: `test/libraryTake.test.ts`.
