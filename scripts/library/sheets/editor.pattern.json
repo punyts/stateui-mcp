@@ -36,7 +36,8 @@
                                 "command": "undoEdit",
                                 "target": "#sheet"
                             }
-                        }
+                        },
+                        "shortcut": "Ctrl+Z"
                     },
                     "redo": {
                         "component": "button",
@@ -50,7 +51,8 @@
                                 "command": "redoEdit",
                                 "target": "#sheet"
                             }
-                        }
+                        },
+                        "shortcut": "Ctrl+Y"
                     },
                     "lineU": {
                         "component": "divider",
@@ -63,7 +65,8 @@
                         "_text": "Bold",
                         "icon": "bold",
                         "iconPosition": "only",
-                        "<-pressed": "#sheet.style.bold"
+                        "<-pressed": "#sheet.style.bold",
+                        "shortcut": "Ctrl+B"
                     },
                     "italic": {
                         "component": "toggleButton",
@@ -72,7 +75,8 @@
                         "_text": "Italic",
                         "icon": "italic",
                         "iconPosition": "only",
-                        "<-pressed": "#sheet.style.italic"
+                        "<-pressed": "#sheet.style.italic",
+                        "shortcut": "Ctrl+I"
                     },
                     "underline": {
                         "component": "toggleButton",
@@ -81,7 +85,8 @@
                         "_text": "Underline",
                         "icon": "underline",
                         "iconPosition": "only",
-                        "<-pressed": "#sheet.style.underline"
+                        "<-pressed": "#sheet.style.underline",
+                        "shortcut": "Ctrl+U"
                     },
                     "strike": {
                         "component": "toggleButton",
@@ -331,7 +336,8 @@
                                 "command": "clearFormat",
                                 "target": "#sheet"
                             }
-                        }
+                        },
+                        "shortcut": "Ctrl+\\"
                     },
                     "lineD": {
                         "component": "divider",
@@ -349,7 +355,8 @@
                                 "command": "insertRows",
                                 "target": "#sheet"
                             }
-                        }
+                        },
+                        "shortcut": "Ctrl+="
                     },
                     "deleteRows": {
                         "component": "button",
@@ -363,7 +370,8 @@
                                 "command": "deleteRows",
                                 "target": "#sheet"
                             }
-                        }
+                        },
+                        "shortcut": "Ctrl+-"
                     },
                     "insertColumns": {
                         "component": "button",
@@ -377,7 +385,8 @@
                                 "command": "insertColumns",
                                 "target": "#sheet"
                             }
-                        }
+                        },
+                        "shortcut": "Ctrl+Alt+="
                     },
                     "deleteColumns": {
                         "component": "button",
@@ -391,7 +400,8 @@
                                 "command": "deleteColumns",
                                 "target": "#sheet"
                             }
-                        }
+                        },
+                        "shortcut": "Ctrl+Alt+-"
                     },
                     "lineE": {
                         "component": "divider",
@@ -410,7 +420,8 @@
                                 "target": "#sheet",
                                 "value": "ascending"
                             }
-                        }
+                        },
+                        "shortcut": "Ctrl+Alt+↑"
                     },
                     "sortDown": {
                         "component": "button",
@@ -425,7 +436,8 @@
                                 "target": "#sheet",
                                 "value": "descending"
                             }
-                        }
+                        },
+                        "shortcut": "Ctrl+Alt+↓"
                     },
                     "filter": {
                         "component": "button",
@@ -439,7 +451,8 @@
                                 "command": "filter",
                                 "target": "#sheet"
                             }
-                        }
+                        },
+                        "shortcut": "Ctrl+Shift+L"
                     },
                     "clearFilter": {
                         "component": "button",
@@ -453,7 +466,8 @@
                                 "command": "clearFilter",
                                 "target": "#sheet"
                             }
-                        }
+                        },
+                        "shortcut": "Ctrl+Alt+L"
                     },
                     "freeze": {
                         "component": "button",
@@ -467,7 +481,8 @@
                                 "command": "freeze",
                                 "target": "#sheet"
                             }
-                        }
+                        },
+                        "shortcut": "Ctrl+Alt+F"
                     },
                     "lineF": {
                         "component": "divider",

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The spreadsheet editor's toolbar tips show the keys.** Undo, redo, bold, italic, underline, clear formatting,
+  insert and delete rows and columns, the sorts, filter, clear filter and freeze carry `shortcut`. Test:
+  `test/libraryTake.test.ts` (the library seed builds it).
 - **Clear filter shows its key.** Ctrl+Alt+L in the spreadsheet editor's context menu. Test:
   `test/libraryTake.test.ts` (the library seed builds it).
 - **The sort and freeze items of the spreadsheet editor's context menu show their keys.** Ctrl+Alt+↑, Ctrl+Alt+↓
