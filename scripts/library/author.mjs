@@ -29,7 +29,7 @@ const preview = scopeKit('universal').bundle('preview', {
 });
 
 /** Every bundle of the library, in the order they are written */
-export const BUNDLES = Object.freeze([preview, ...universal, ...screens, ...common,
+export const BUNDLES = Object.freeze([preview, ...screens, ...universal, ...common,
     ...labelCodes([...business, ...science, ...personal, ...industry, ...scienceVerticals],
         [...universal, ...common, ...business, ...science, ...personal, ...industry, ...scienceVerticals])]);
 

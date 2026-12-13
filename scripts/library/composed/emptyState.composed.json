@@ -1,0 +1,22 @@
+{
+    "component": "panel",
+    "summary": "What a list, table or page shows when it has no content: an icon, a title, a text and actions",
+    "category": "feedback",
+    "package": "core",
+    "purposes": ["say that a list or cart is empty", "offer a way back when there is nothing to show", "invite the user to add a first item", "explain why a search found no results"],
+    "padding": "lg",
+    "layout": { "type": "column", "align": "center", "gap": "md" },
+    "children": {
+        "icon": { "component": "icon", "name": "inbox", "size": "lg", "decorative": true },
+        "title": { "component": "text", "element": "p", "textRole": "heading", "align": "center", "_text": "Nothing here yet" },
+        "text": { "component": "text", "element": "p", "muted": true, "align": "center", "_text": "Add the first one to see it here.", "placement": { "maxWidth": "36rem" } },
+        "actions": { "component": "toolbar", "align": "center", "overflow": "wrap", "children": {} }
+    },
+    "exposes": {
+        "children.icon.name": "The icon shown above the title",
+        "children.icon.hidden": "Leaves the icon out",
+        "children.title._text": "The title: what is missing",
+        "children.text._text": "The text under the title: why, or what to do",
+        "children.actions.children": "The buttons under the text, such as one that adds the first item"
+    }
+}

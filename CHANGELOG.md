@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **The library's empty state and the deck's style panel are compositions.** `universal.composed.emptyState` (a panel of
+  an icon, a title, a text and a toolbar slot) replaces the `emptyState` component, and the collection empty-state pattern
+  places it (slot `children.empty.children.actions.children`). The deck pattern's `look` is a panel of three `segmented`
+  controls linked to the deck's `themeName`, `mode` and `accent`, with a `themes` slot; `deckLook` is gone. The
+  showcase drops the drawer, toast, emptyState and deckLook examples, and the measurement needs ask for modal and
+  toastRegion. Test: `npm run library:build`'s checks, the showcase seed test.
 - **The shapes showcase shows each shape as a tile you can select.** A notation screen is a details card and a wrapping
   row of interactive cards, each holding a drawing of one shape framed to its own size; a press fills the details card
   with the shape's component name, slot, size and anchors, and a browser rule per screen selects the pressed tile. The

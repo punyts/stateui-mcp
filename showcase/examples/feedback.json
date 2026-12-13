@@ -55,28 +55,6 @@
                 "block": { "component": "skeleton", "shape": "rect", "width": "30%" }
             }
         },
-        "emptyState": {
-            "example": {
-                "component": "emptyState",
-                "icon": "folder",
-                "_title": "No projects yet",
-                "_text": "Projects you create or join show here.",
-                "actions": { "component": "button", "icon": "plus", "_title": "New project" }
-            }
-        },
-        "toast": {
-            "children": {
-                "saved": { "component": "toast", "tone": "success", "dismissible": false, "_title": "Saved", "_text": "Your changes are safe." },
-                "offline": {
-                    "component": "toast",
-                    "tone": "warning",
-                    "dismissible": false,
-                    "_title": "You are offline",
-                    "_text": "Changes will sync when you are back.",
-                    "action": { "component": "button", "size": "sm", "variant": "link", "_title": "Retry" }
-                }
-            }
-        },
         "toastRegion": {
             "children": {
                 "text": { "component": "text", "element": "p", "_text": "The shell of this showcase has a toast region at the bottom corner. Each button shows one of its named messages." },

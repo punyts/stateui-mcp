@@ -217,8 +217,7 @@ export const THEMES = [
             segmented: { radius: '{radius.full}' },
             control: { radius: '4px' },
             menu: { radius: '4px' },
-            modal: { radius: '28px' },
-            drawer: { radius: '16px' }
+            modal: { radius: '28px' }
         },
         modes: {
             light: {
@@ -324,8 +323,7 @@ export const THEMES = [
             },
             control: { radius: '10px' },
             segmented: { radius: '9px' },
-            modal: { radius: '14px' },
-            drawer: { radius: '12px' }
+            modal: { radius: '14px' }
         },
         modes: {
             light: {

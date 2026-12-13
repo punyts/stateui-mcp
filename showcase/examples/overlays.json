@@ -28,28 +28,6 @@
                 }
             }
         },
-        "drawer": {
-            "children": {
-                "open": { "component": "button", "variant": "outline", "icon": "filter", "_title": "Filters", "on": { "press": { "command": "open", "target": "$card.children.drawer" } } },
-                "drawer": {
-                    "component": "drawer",
-                    "side": "end",
-                    "_title": "Filters",
-                    "body": {
-                        "component": "form",
-                        "children": {
-                            "team": { "component": "selectField", "_label": "Team", "value": "all", "options": { "all": { "_label": "All teams" }, "platform": { "_label": "Platform" }, "insights": { "_label": "Insights" }, "flight": { "_label": "Flight" } } },
-                            "active": { "component": "switchField", "_label": "Only active people", "checked": true }
-                        }
-                    },
-                    "footer": {
-                        "component": "toolbar",
-                        "align": "end",
-                        "children": { "apply": { "component": "button", "_title": "Apply", "on": { "press": { "command": "close", "target": "$card.children.drawer" } } } }
-                    }
-                }
-            }
-        },
         "popover": {
             "example": {
                 "component": "popover",

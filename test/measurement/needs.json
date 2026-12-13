@@ -6,10 +6,9 @@
     { "need": "type a word to find a plant or a transaction by name", "expected": "searchBox" },
     { "need": "show the number of items in the cart next to the cart link", "expected": "badge" },
     { "need": "let the shopper raise or lower how many of a plant they want", "expected": "numberField" },
-    { "need": "say that the cart is empty and offer a way back to the shop", "expected": "emptyState" },
     { "need": "collect the delivery name, address and email and check them before going on", "expected": "form" },
     { "need": "show the order lines and the total as read-only labels and values before the order is placed", "expected": "descriptionList" },
-    { "need": "slide the cart in from the side of the screen without leaving the page", "expected": "drawer" },
+    { "need": "slide the cart in from the side of the screen without leaving the page", "expected": "modal" },
     { "need": "show the current balance as a big money figure with a label and its change", "expected": "stat" },
     { "need": "draw how spending splits across categories", "expected": "chart" },
     { "need": "list the recent transactions in rows and columns that can be sorted", "expected": "table" },
@@ -19,6 +18,6 @@
     { "need": "let the guest choose how many people are staying", "expected": "numberField" },
     { "need": "show the guest which step of the booking they are on: dates, room, details, confirm", "expected": "stepper" },
     { "need": "move between the guest booking screen and the owner's screen", "expected": "nav" },
-    { "need": "tell the guest briefly that the booking went through, then go away by itself", "expected": "toast" },
+    { "need": "tell the guest briefly that the booking went through, then go away by itself", "expected": "toastRegion" },
     { "need": "show the rooms that are booked on each day of the month", "expected": "calendar" }
 ]
