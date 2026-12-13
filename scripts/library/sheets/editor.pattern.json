@@ -739,7 +739,8 @@
                                         "value": "ascending"
                                     }
                                 },
-                                "<-hidden": "#sheet.wholeRows"
+                                "<-hidden": "#sheet.wholeRows",
+                                "shortcut": "Ctrl+Alt+↑"
                             },
                             "sortDown": {
                                 "component": "menuItem",
@@ -752,7 +753,8 @@
                                         "value": "descending"
                                     }
                                 },
-                                "<-hidden": "#sheet.wholeRows"
+                                "<-hidden": "#sheet.wholeRows",
+                                "shortcut": "Ctrl+Alt+↓"
                             },
                             "lineFilter": {
                                 "component": "divider"
@@ -792,7 +794,8 @@
                                 "command": "freeze",
                                 "target": "#sheet"
                             }
-                        }
+                        },
+                        "shortcut": "Ctrl+Alt+F"
                     },
                     "lineClear": {
                         "component": "divider"
