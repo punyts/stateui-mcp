@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **Clear filter shows its key.** Ctrl+Alt+L in the spreadsheet editor's context menu. Test:
+  `test/libraryTake.test.ts` (the library seed builds it).
 - **The sort and freeze items of the spreadsheet editor's context menu show their keys.** Ctrl+Alt+↑, Ctrl+Alt+↓
   and Ctrl+Alt+F. Test: `test/libraryTake.test.ts` (the library seed builds it).
 - **Row below and Column right show their keys.** Row above shows Ctrl+=, Row below Ctrl+Shift+=, Column right
