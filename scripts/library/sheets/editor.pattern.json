@@ -632,7 +632,7 @@
                                     }
                                 },
                                 "<-hidden": "#sheet.wholeColumns",
-                                "shortcut": "Ctrl++"
+                                "shortcut": "Ctrl+="
                             },
                             "rowBelow": {
                                 "component": "menuItem",
@@ -645,7 +645,8 @@
                                         "value": "after"
                                     }
                                 },
-                                "<-hidden": "#sheet.wholeColumns"
+                                "<-hidden": "#sheet.wholeColumns",
+                                "shortcut": "Ctrl+Shift+="
                             },
                             "columnLeft": {
                                 "component": "menuItem",
@@ -671,7 +672,8 @@
                                         "value": "after"
                                     }
                                 },
-                                "<-hidden": "#sheet.wholeRows"
+                                "<-hidden": "#sheet.wholeRows",
+                                "shortcut": "Ctrl+Alt+Shift+="
                             }
                         }
                     },
