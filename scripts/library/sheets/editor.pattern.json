@@ -608,6 +608,9 @@
                         },
                         "shortcut": "Ctrl+V"
                     },
+                    "lineEdit": {
+                        "component": "divider"
+                    },
                     "insert": {
                         "component": "menu",
                         "anchor": "end",
@@ -706,6 +709,9 @@
                             }
                         }
                     },
+                    "lineTable": {
+                        "component": "divider"
+                    },
                     "sortFilter": {
                         "component": "menu",
                         "anchor": "end",
@@ -742,6 +748,9 @@
                                 },
                                 "<-hidden": "#sheet.wholeRows"
                             },
+                            "lineFilter": {
+                                "component": "divider"
+                            },
                             "filter": {
                                 "component": "menuItem",
                                 "_label": "Filter by this value",
@@ -777,6 +786,9 @@
                                 "target": "#sheet"
                             }
                         }
+                    },
+                    "lineClear": {
+                        "component": "divider"
                     },
                     "clearing": {
                         "component": "menu",

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The spreadsheet editor's context menu separates its groups.** Dividers set off cut, copy and paste, insert and
+  delete, sort and freeze, and clear, and the sort from the filter items in Sort and filter. Test:
+  `test/libraryTake.test.ts` (the library seed builds it).
 - **Named text slots on shapes.** A shape definition's `texts` (the kit's `text(title, box, place)`) become placed `drawText` nodes under `children.body.children.texts`, each exposing its `_text` and its `place` (`center`, `top`, `bottom`, `left`, `right`); eleven shapes have them, and the showcase numbers them in their tiles and lists them in the details card. `scripts/shapes/layers.d.mts` types the tone layers for the test. Test: `test/shapes.test.ts`.
 - **The spreadsheet editor has a context menu.** `universal.sheets.editor` puts the sheet in a `menu` with
   `anchor: pointer` (slot `menu`): cut, copy and paste, then submenus Insert, Delete, Sort and filter and Clear, and
