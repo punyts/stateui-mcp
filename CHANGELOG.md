@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **183 more shapes, ten new notations and text slots where people write.** `layouts` (Venn sets, cycles, hub and spokes, timeline, step arrows, matrices, SWOT, scale, road, mind map, every segment a text slot), `people`, `business`, `office`, `education`, `maps`, `animals`, `construction`, `sports` and `music`; more shapes in infographic, pictogram, medical, devices, transport, food, nature, buildings, geometry and safety; text slots on the gauge, battery, progress ring, card fan, conversation, callouts, banner and plaque (76 shapes have them). Two more showcase apps, `shape-showcase-work` and `shape-showcase-world`. `render.mjs` draws text slots. Test: `test/shapes.test.ts`, `test/showcase.test.ts`.
 - **The spreadsheet editor's toolbar tips show the keys.** Undo, redo, bold, italic, underline, clear formatting,
   insert and delete rows and columns, the sorts, filter, clear filter and freeze carry `shortcut`. Test:
   `test/libraryTake.test.ts` (the library seed builds it).

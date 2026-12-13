@@ -1,6 +1,6 @@
 // Device shapes: everyday electronics as flat clip art, each seen from the front, its body in the first tone layer, its
 // screen or working parts in the second and its small details in the third.
-import { box, dot, group, notation, paint, path, symbol } from './kit.mjs';
+import { box, dot, group, notation, oval, paint, path, symbol, text } from './kit.mjs';
 
 const BODY = { ...paint.surface(), strokeWidth: 1.5 };
 const ink = paint.line(1.5);
@@ -84,6 +84,48 @@ export default notation({
             }),
             outline: box(26, 22, BODY, { radius: 7 }),
             lens: dot(4, BODY)
-        }, { layers: { arms: 1, rotors: 3, hubs: 2, lens: 2 } })
+        }, { layers: { arms: 1, rotors: 3, hubs: 2, lens: 2 } }),
+        symbol('desktopTower', 'Desktop tower', 'Show a desktop computer tower', [56, 92], {
+            outline: box(52, 90, BODY, { radius: 4 }),
+            bays: path('M -18 -36 L 18 -36 L 18 -28 L -18 -28 Z M -18 -24 L 18 -24 L 18 -16 L -18 -16 Z', BODY),
+            button: dot(4.5, BODY, { cy: -2 }),
+            vents: path('M -14 18 L 14 18 M -14 24 L 14 24 M -14 30 L 14 30 M -14 36 L 14 36', ink)
+        }, { layers: { bays: 2, button: 3, vents: 3 } }),
+        symbol('keyboard', 'Keyboard', 'Show a computer keyboard for typing', [104, 44], {
+            outline: box(102, 42, BODY, { radius: 4 }),
+            keys: group(0, 0, Object.fromEntries([-12, -3, 6].flatMap((y, row) => Array.from({ length: 10 - row }, (_, i) => [`r${row}k${String.fromCharCode(97 + i)}`, box(7, 7, BODY, { cx: -40.5 + row * 4.5 + i * 9, cy: y, radius: 1 })])))),
+            spacebar: box(46, 5, BODY, { cy: 14, radius: 1 })
+        }, { layers: { keys: 2, spacebar: 3 } }),
+        symbol('computerMouse', 'Computer mouse', 'Show a computer mouse for pointing and clicking', [48, 84], {
+            cable: path('M 0 -26 C 0 -34 4 -36 8 -38 C 12 -40 12 -42 10 -42', paint.line(2)),
+            outline: path('M 0 -26 C 18 -26 22 -10 22 8 C 22 28 14 38 0 38 C -14 38 -22 28 -22 8 C -22 -10 -18 -26 0 -26 Z', BODY),
+            buttons: path('M -21.5 -2 C -8 1 8 1 21.5 -2 M 0 -26 L 0 0', ink),
+            wheel: box(5, 11, BODY, { cy: -13, radius: 2.5 })
+        }, { layers: { cable: 1, buttons: 2, wheel: 3 } }),
+        symbol('rackServer', 'Rack server', 'Show a rack-mounted server unit', [104, 48], {
+            outline: box(88, 44, BODY, { radius: 3 }),
+            ears: path('M -44 -20 L -51 -20 L -51 20 L -44 20 Z M 44 -20 L 51 -20 L 51 20 L 44 20 Z', BODY),
+            bays: group(0, 0, Object.fromEntries([[-30, -9], [-10, -9], [-30, 9], [-10, 9]].map(([cx, cy], i) => [`bay${String.fromCharCode(65 + i)}`, box(17, 13, BODY, { cx, cy, radius: 1.5 })]))),
+            vents: path('M 6 -12 L 6 12 M 12 -12 L 12 12 M 18 -12 L 18 12 M 24 -12 L 24 12', ink),
+            lights: group(0, 0, { a: dot(2, solid, { cx: 35, cy: -10 }), b: dot(2, solid, { cx: 35, cy: -3 }), screws: path('M -47.5 -14 L -47.5 -12 M -47.5 12 L -47.5 14 M 47.5 -14 L 47.5 -12 M 47.5 12 L 47.5 14', paint.line(2.5)) })
+        }, { layers: { ears: 1, bays: 2, vents: 3, lights: 3 } }),
+        symbol('vrHeadset', 'VR headset', 'Show a virtual reality headset', [100, 52], {
+            strap: path('M -40 -2 L -48 -2 L -48 6 L -40 6 M 40 -2 L 48 -2 L 48 6 L 40 6 M -22 -16 Q 0 -30 22 -16', paint.line(3)),
+            outline: path('M -36 -16 Q -40 -16 -40 -12 L -40 16 Q -40 22 -34 22 L -13 22 Q -9 22 -7 17 Q 0 8 7 17 Q 9 22 13 22 L 34 22 Q 40 22 40 16 L 40 -12 Q 40 -16 36 -16 Z', BODY),
+            visor: path('M -32 -10 L 32 -10 Q 34 -10 34 -8 L 34 10 Q 34 12 32 12 L 12 12 Q 7 4 0 4 Q -7 4 -12 12 L -32 12 Q -34 12 -34 10 L -34 -8 Q -34 -10 -32 -10 Z', BODY),
+            sensors: group(0, 0, { left: dot(2.2, solid, { cx: -24, cy: -2 }), right: dot(2.2, solid, { cx: 24, cy: -2 }) })
+        }, { layers: { strap: 1, visor: 2, sensors: 3 } }),
+        symbol('smartSpeaker', 'Smart speaker', 'Show a voice-controlled smart speaker', [52, 84], {
+            outline: path('M -24 -32 A 24 7 0 0 1 24 -32 L 24 34 A 24 7 0 0 1 -24 34 Z', BODY),
+            top: oval(48, 14, BODY, { cy: -32 }),
+            ring: oval(34, 8, paint.line(2.5), { cy: -32 }),
+            fabric: group(0, 0, Object.fromEntries([-16, -8, 0, 8, 16, 24].flatMap((y, row) => [-15, -9, -3, 3, 9, 15].map((x, col) => [`d${String.fromCharCode(97 + row)}${String.fromCharCode(97 + col)}`, dot(1.4, solid, { cx: x + (row % 2) * 3 - 1.5, cy: y })]))))
+        }, { layers: { top: 2, ring: 3, fabric: 3 } }),
+        symbol('television', 'Television', 'Show a television set or a screen', [104, 80], {
+            stand: path('M -30 22 L -38 38 M 30 22 L 38 38', paint.line(3)),
+            outline: box(102, 66, BODY, { cy: -6, radius: 3 }),
+            screen: box(92, 54, BODY, { cy: -8, radius: 1 }),
+            light: dot(1.6, solid, { cx: 44, cy: 23 })
+        }, { layers: { stand: 1, screen: 2, light: 3 }, texts: { screen: text('the screen', [[-40, -30], [40, 14]]) } })
     ]
 });

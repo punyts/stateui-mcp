@@ -21,6 +21,32 @@ function coins(cx, count, bottom, rx = 16, ry = 5, thick = 7) {
     });
 }
 
+const r2 = (value) => Math.round(value * 100) / 100;
+const at = (r, a, dx = 0, dy = 0) => `${r2(dx + r * Math.cos(a * Math.PI / 180))} ${r2(dy + r * Math.sin(a * Math.PI / 180))}`;
+
+/** A pie slice of radius r from angle a0 clockwise to a1 (degrees from the right), pushed `out` along its middle */
+function slice(r, a0, a1, out = 0) {
+    const m = ((a0 + a1) / 2) * Math.PI / 180;
+    const [dx, dy] = [out * Math.cos(m), out * Math.sin(m)];
+    return `M ${r2(dx)} ${r2(dy)} L ${at(r, a0, dx, dy)} A ${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${at(r, a1, dx, dy)} Z`;
+}
+
+/** A ring band between radii r and R from angle a0 clockwise to a1 */
+function band(R, r, a0, a1) {
+    const large = a1 - a0 > 180 ? 1 : 0;
+    return `M ${at(R, a0)} A ${R} ${R} 0 ${large} 1 ${at(R, a1)} L ${at(r, a1)} A ${r} ${r} 0 ${large} 0 ${at(r, a0)} Z`;
+}
+
+/** The box of a text slot w × h around the point at radius r and angle a */
+function boxAt(r, a, w, h) {
+    const [x, y] = at(r, a).split(' ').map(Number);
+    return [[r2(x - w / 2), r2(y - h / 2)], [r2(x + w / 2), r2(y + h / 2)]];
+}
+
+/** A little standing person at x: a head and rounded shoulders, its feet at y = 14 */
+const person = (x) => `M ${x + 3} -10 A 3 3 0 1 0 ${x - 3} -10 A 3 3 0 1 0 ${x + 3} -10 Z M ${x - 3.5} 14 L ${x - 3.5} -1.5 Q ${x - 3.5} -4.5 ${x - 0.5} -4.5 L ${x + 0.5} -4.5 Q ${x + 3.5} -4.5 ${x + 3.5} -1.5 L ${x + 3.5} 14 Z`;
+const people = (from, to) => Array.from({ length: to - from }, (_, index) => person(r2(-47.7 + (from + index) * 10.6))).join(' ');
+
 /** A playing card 38 × 54 standing on [0, 28], turned by `rotate` about that point */
 const card = (rotate, children = {}) => group(0, 28, { face: box(38, 54, BODY, { cy: -30, radius: 4 }), ...children }, rotate);
 
@@ -66,7 +92,7 @@ export default notation({
             reply: path('M 2 -38 L 46 -38 Q 50 -38 50 -34 L 50 -6 Q 50 -2 46 -2 L 42 -2 L 44 10 L 30 -2 L 2 -2 Q -2 -2 -2 -6 L -2 -34 Q -2 -38 2 -38 Z', BODY),
             outline: path('M -46 -16 L 14 -16 Q 18 -16 18 -12 L 18 20 Q 18 24 14 24 L -24 24 L -38 38 L -36 24 L -46 24 Q -50 24 -50 20 L -50 -12 Q -50 -16 -46 -16 Z', BODY),
             dots: path('M -26 4 m -3 0 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 M -16 4 m -3 0 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 M -6 4 m -3 0 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0', paint.solid())
-        }, { layers: { reply: 2, dots: 3 } }),
+        }, { layers: { reply: 2, dots: 3 }, texts: { reply: text('the reply', [[4, -34], [46, -21]]), message: text('the message', [[-46, -13], [14, -3]]) } }),
         shape('stepMarker', 'Step marker', 'Number a step of a process or a list', [64, 88], {
             outline: path('M -11 13.5 A 28 28 0 1 1 11 13.5 L 0 42 Z', BODY),
             ring: dot(21, BODY, { cy: -12 })
@@ -80,10 +106,29 @@ export default notation({
             cardC: card(-22),
             cardB: card(0),
             outline: card(22, { pip: poly([[0, -40], [7, -30], [0, -20], [-7, -30]], paint.solid()) })
-        }, { layers: { cardC: 3 } }),
+        }, { layers: { cardC: 3 }, texts: { cardC: text('the back card', [[-32, -6], [-22, 4]]), cardB: text('the middle card', [[-16, -26], [-2, -18]]), cardA: text('the front card', [[9, -22], [27, -12]]) } }),
         symbol('puzzlePieces', 'Puzzle pieces', 'Show parts that fit together or a solution', [100, 76], {
             outline: path('M -46 -22 L -2 -22 L -2 -8 A 9 9 0 1 1 -2 8 L -2 26 L -16 26 A 8 8 0 1 0 -32 26 L -46 26 Z', BODY),
             fit: path('M 2 -22 L 16 -22 A 8 8 0 1 1 32 -22 L 46 -22 L 46 26 L 2 26 L 2 8 A 9 9 0 1 0 2 -8 Z', BODY)
-        }, { anchors: { n: [24, -35], s: [-24, 26], w: [-46, 2], e: [46, 2] }, texts: { pieceA: text('the left piece', [[-46, -22], [-2, 26]]), pieceB: text('the right piece', [[2, -22], [46, 26]]) } })
+        }, { anchors: { n: [24, -35], s: [-24, 26], w: [-46, 2], e: [46, 2] }, texts: { pieceA: text('the left piece', [[-46, -22], [-2, 26]]), pieceB: text('the right piece', [[2, -22], [46, 26]]) } }),
+        symbol('pieSlices', 'Pie chart', 'Show the shares of a whole as a pie in three', [84, 84], {
+            outline: path(slice(36, -90, 60), BODY),
+            sliceB: path(slice(36, 60, 190, 3), BODY),
+            sliceC: path(slice(36, 190, 270, 5), BODY)
+        }, { layers: { sliceC: 3 }, texts: { sliceA: text('the largest share', boxAt(19, -15, 24, 12)), sliceB: text('the second share', boxAt(21, 125, 24, 12)), sliceC: text('the smallest share', boxAt(24, 230, 18, 10)) } }),
+        symbol('lineChartBadge', 'Line chart badge', 'Show a trend or a metric as a line chart badge', [80, 72], {
+            outline: box(76, 68, BODY, { radius: 8 }),
+            axis: path('M -28 -10 L -28 26 L 30 26', ink),
+            trend: lines([[-22, 18], [-10, 6], [2, 12], [14, -2], [26, -8]], { ...ink, strokeWidth: 2.5 }),
+            points: path([[-22, 18], [-10, 6], [2, 12], [14, -2], [26, -8]].map(([x, y]) => `M ${x - 2.5} ${y} a 2.5 2.5 0 1 0 5 0 a 2.5 2.5 0 1 0 -5 0`).join(' '), paint.solid())
+        }, { layers: { axis: 1, trend: 2, points: 3 }, texts: { title: text('the metric', [[-32, -30], [32, -16]]) } }),
+        symbol('personRow', 'People count', 'Count people as a row of ten figures', [104, 32], {
+            outline: path(people(0, 7), BODY),
+            rest: path(people(7, 10), BODY)
+        }, { layers: { rest: 3 }, texts: { count: text('the count', [[-52, -16], [52, 14]], 'top') }, labelAt: [0, 28] }),
+        symbol('percentageRing', 'Percentage ring', 'Show a percentage as a ring filled part way', [84, 84], {
+            outline: path(`${band(38, 29, -90, 90)} ${band(38, 29, 90, 270)}`, BODY),
+            progress: path(band(41, 26, -90, 144), BODY)
+        }, { texts: { percent: text('the percentage', [[-20, -9], [20, 9]]) } })
     ]
 });

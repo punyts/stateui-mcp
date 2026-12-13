@@ -111,7 +111,17 @@ export const SHAPE_SLOTS = {
     science: { default: 'system', shapes: {} },
     medical: { default: 'system', shapes: {} },
     devices: { default: 'system', shapes: {} },
-    energy: { default: 'system', shapes: {} }
+    energy: { default: 'system', shapes: {} },
+    layouts: { default: 'step', shapes: {} },
+    people: { default: 'actor', shapes: {} },
+    business: { default: 'system', shapes: {} },
+    maps: { default: 'event', shapes: {} },
+    animals: { default: 'event', shapes: {} },
+    education: { default: 'system', shapes: {} },
+    construction: { default: 'system', shapes: {} },
+    office: { default: 'system', shapes: {} },
+    sports: { default: 'fixture', shapes: {} },
+    music: { default: 'system', shapes: {} }
 };
 
 /** The shapes whose tones keep their meaning, by notation; `*` is every shape of the notation */

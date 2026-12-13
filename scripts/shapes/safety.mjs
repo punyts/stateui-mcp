@@ -46,6 +46,62 @@ export default notation({
         symbol('fireAlarm', 'Fire alarm', 'Mark a fire alarm call point', [S, S], { outline: box(S, S, FIRE, { radius: 3 }), button: dot(8, ON('danger')), ring: dot(13, ON_LINE('danger', 2)) }),
         symbol('fireHose', 'Fire hose', 'Mark a fire hose reel', [S, S], { outline: box(S, S, FIRE, { radius: 3 }), reel: dot(11, ON_LINE('danger', 3)), hub: dot(3, ON('danger')) }),
         symbol('youAreHere', 'You are here', 'Mark where the reader stands on a plan', [30, 40], { outline: path('M 0 20 C -16 0 -15 -20 0 -20 C 15 -20 16 0 0 20 Z', paint.toneSolid('accent')), hole: dot(5, ON('accent'), { cy: -6 }) }, { anchors: { tip: [0, 20] } }),
-        symbol('escapeRoute', 'Escape route', 'Draw the escape route on an evacuation plan', [120, 10], { outline: path('M -60 0 L 50 0 M 42 -6 L 52 0 L 42 6', { ...paint.line(3), stroke: '{color.success.base}', dash: [10, 5] }) }, { label: 'none', anchors: { w: [-60, 0], e: [52, 0] } })
+        symbol('escapeRoute', 'Escape route', 'Draw the escape route on an evacuation plan', [120, 10], { outline: path('M -60 0 L 50 0 M 42 -6 L 52 0 L 42 6', { ...paint.line(3), stroke: '{color.success.base}', dash: [10, 5] }) }, { label: 'none', anchors: { w: [-60, 0], e: [52, 0] } }),
+        symbol('wetFloor', 'Wet floor', 'Warn of a wet floor where people may slip', [S, S], {
+            outline: warningFrame(),
+            person: group(0, 0, { head: dot(2.6, paint.solid(), { cx: 5, cy: -6 }), body: path('M 3 -2 L -3 7 L 5 11 L 10 9 M -3 7 L -9 13 M 1 1 L -7 -1 M 1 1 L 8 4', paint.line(2.2)) }),
+            floor: path('M -14 16.5 L 14 16.5 M -12 13 L -10 11 M 12 13 L 13 11', paint.line(1.6))
+        }),
+        symbol('hotSurface', 'Hot surface', 'Warn of a hot surface that may burn', [S, S], {
+            outline: warningFrame(),
+            heat: path('M -6 8 C -10 4 -2 0 -6 -6 M 0 8 C -4 4 4 0 0 -6 M 6 8 C 2 4 10 0 6 -6', paint.line(2)),
+            plate: box(26, 3.5, paint.solid(), { cy: 13.5, radius: 1 })
+        }),
+        symbol('magneticField', 'Magnetic field', 'Warn of a strong magnetic field', [S, S], {
+            outline: warningFrame(),
+            magnet: path('M -6 -4 L -6 5 A 6 6 0 0 0 6 5 L 6 -4', { ...paint.line(4.5), cap: 'butt' }),
+            poles: path('M -8.25 -4 L -3.75 -4 L -3.75 -1 L -8.25 -1 Z M 3.75 -4 L 8.25 -4 L 8.25 -1 L 3.75 -1 Z', paint.solid())
+        }),
+        symbol('wearGloves', 'Wear gloves', 'Mark an area where gloves are required', [S, S], {
+            outline: dot(22, MANDATORY),
+            glove: group(0, 0, {
+                fingers: path('M -9 0 L -9 -10 A 2 2 0 0 1 -5 -10 L -5 0 M -4.5 0 L -4.5 -13 A 2 2 0 0 1 -0.5 -13 L -0.5 0 M 0 0 L 0 -12 A 2 2 0 0 1 4 -12 L 4 0 M 4.5 0 L 4.5 -9 A 2 2 0 0 1 8.5 -9 L 8.5 0', ON('info')),
+                palm: path('M -9 -2 L 8.5 -2 L 8.5 6 C 8.5 10 6 12 2 12 L -4 12 C -8 12 -9 9 -11 6 L -16 -1 A 2 2 0 0 1 -12.5 -3 L -9 1 Z', ON('info')),
+                cuff: box(14, 4, ON('info'), { cx: -1, cy: 15, radius: 1 })
+            })
+        }),
+        symbol('wearEyeProtection', 'Wear eye protection', 'Mark an area where safety glasses are required', [S, S], {
+            outline: dot(22, MANDATORY),
+            goggles: group(0, 0, {
+                strap: path('M -19 -1 L 19 -1', ON_LINE('info', 2)),
+                frame: path('M -16 -6 L 16 -6 Q 18 -6 18 -3 L 18 3 Q 18 7 13 7 L 6 7 Q 3 7 1.5 3 Q 0 1 -1.5 3 Q -3 7 -6 7 L -13 7 Q -18 7 -18 3 L -18 -3 Q -18 -6 -16 -6 Z', ON('info')),
+                lenses: path('M -14 -3 L -3 -3 L -3 3 L -14 3 Z M 3 -3 L 14 -3 L 14 3 L 3 3 Z', MANDATORY)
+            })
+        }),
+        symbol('wearHearingProtection', 'Wear ear protection', 'Mark an area where ear defenders are required', [S, S], {
+            outline: dot(22, MANDATORY),
+            band: path('M -12 2 C -12 -18 12 -18 12 2', ON_LINE('info', 3)),
+            cups: group(0, 0, { left: box(8, 14, ON('info'), { cx: -12, cy: 5, radius: 3 }), right: box(8, 14, ON('info'), { cx: 12, cy: 5, radius: 3 }) })
+        }),
+        symbol('noOpenFlame', 'No open flame', 'Mark an area where open flames are not allowed', [S, S], {
+            outline: prohibitionFrame().outline,
+            flame: path('M 0 -14 C 6 -6 10 -2 9 5 C 8 11 4 14 0 14 C -4 14 -8 11 -9 5 C -10 -1 -5 -4 -3 -10 C -2 -5 0 -4 1 -6 C 2 -9 1 -11 0 -14 Z', paint.solid()),
+            bar: prohibitionFrame().bar
+        }),
+        symbol('noMobilePhones', 'No mobile phones', 'Mark an area where phones must not be used', [S, S], {
+            outline: prohibitionFrame().outline,
+            phone: group(0, 0, { body: box(15, 26, paint.solid(), { radius: 3 }), screen: box(11, 17, { fill: '{color.surface.raised}', stroke: 'transparent', strokeWidth: 0 }, { cy: -1, radius: 1 }) }),
+            bar: prohibitionFrame().bar
+        }),
+        symbol('eyeWashStation', 'Eye wash station', 'Mark where an eye wash station is', [S, S], {
+            outline: box(S, S, SAFE, { radius: 3 }),
+            eye: group(0, 0, { lid: path('M -14 8 Q 0 -4 14 8 Q 0 20 -14 8 Z', ON('success')), pupil: dot(3.5, SAFE, { cy: 8 }) }),
+            water: path('M -8 -11 C -5 -7 -5 -4 -8 -4 C -11 -4 -11 -7 -8 -11 Z M 0 -16 C 3 -12 3 -9 0 -9 C -3 -9 -3 -12 0 -16 Z M 8 -11 C 11 -7 11 -4 8 -4 C 5 -4 5 -7 8 -11 Z', ON('success'))
+        }),
+        symbol('emergencyPhone', 'Emergency phone', 'Mark where an emergency telephone is', [S, S], {
+            outline: box(S, S, SAFE, { radius: 3 }),
+            handset: path('M -15 -9 C -16 -14 -12 -16 -9 -14 L -6 -8 C -5 -6 -6 -5 -8 -4 C -7 0 -4 5 1 7 C 2 5 3 4 5 5 L 11 8 C 13 11 11 15 6 14 C -4 13 -14 3 -15 -9 Z', ON('success')),
+            cross: path('M 9 -14 L 9 -4 M 4 -9 L 14 -9', ON_LINE('success', 3))
+        })
     ]
 });

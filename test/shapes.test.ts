@@ -68,7 +68,7 @@ describe('the shapes org seed', () => {
         const parts = shapeParts();
 
         // Assert
-        expect(NOTATIONS).toHaveLength(35);
+        expect(NOTATIONS).toHaveLength(45);
         for (const part of parts) {
             const children = part.tree['children'] as Record<string, { component: string; anchors?: Record<string, unknown> }>;
             expect([part.tree['component'], children['body']?.component, children['label']?.component], part.name).toEqual(['drawGroup', 'drawGroup', 'drawText']);
@@ -114,7 +114,7 @@ describe('the text slots of shapes', () => {
         expect(Object.keys(texts)).toEqual(['levelA', 'levelB', 'levelC']);
         expect(texts.levelA).toMatchObject({ component: 'drawText', _text: '', place: 'center', box: [[-50, -45], [50, -17]], fill: '{diagram.step.text}' });
         expect(exposed).toEqual(['levelA', 'levelB', 'levelC'].flatMap((key) => [`children.body.children.texts.children.${key}._text`, `children.body.children.texts.children.${key}.place`]));
-        expect(withTexts.length).toBe(11);
+        expect(withTexts.length).toBe(76);
     });
 });
 

@@ -18,7 +18,9 @@ export const SHOWCASES = [
     { name: 'shape-showcase-mechanical', title: 'Mechanical, plant and complex shapes', notations: ['mechanical', 'fluidpower', 'pid', 'geometry'], controls: false },
     { name: 'shape-showcase-places', title: 'Places, people and planning shapes', notations: ['floorplan', 'seating', 'org', 'genogram', 'lean', 'thinking', 'safety'], controls: false },
     { name: 'shape-showcase-clipart', title: 'Clip art', notations: ['objects', 'nature', 'transport', 'buildings', 'food', 'games'], controls: false },
-    { name: 'shape-showcase-infographics', title: 'Infographics and subjects', notations: ['infographic', 'pictogram', 'decorative', 'science', 'medical', 'devices', 'energy'], controls: false }
+    { name: 'shape-showcase-infographics', title: 'Infographics and subjects', notations: ['infographic', 'pictogram', 'decorative', 'science', 'medical', 'devices', 'energy'], controls: false },
+    { name: 'shape-showcase-work', title: 'Layouts, people and work', notations: ['layouts', 'people', 'business', 'office', 'education'], controls: false },
+    { name: 'shape-showcase-world', title: 'Maps, animals, tools and pastimes', notations: ['maps', 'animals', 'construction', 'sports', 'music'], controls: false }
 ];
 
 /**

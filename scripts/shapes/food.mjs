@@ -79,6 +79,53 @@ export default notation({
             outline: path('M -40 -4 L 40 -4 C 40 18 22 28 0 28 C -22 28 -40 18 -40 -4 Z', BODY),
             soup: oval(80, 10, BODY, { cy: -4 }),
             steam: path('M -14 -12 C -20 -18 -8 -24 -14 -32 M 0 -12 C -6 -18 6 -24 0 -32 M 14 -12 C 8 -18 20 -24 14 -32', paint.line(1.5))
-        }, { layers: { base: 1, steam: 3 } })
+        }, { layers: { base: 1, steam: 3 } }),
+        symbol('coffeeBeans', 'Coffee beans', 'Draw coffee beans for a cafe or a roastery', [84, 72], {
+            outline: group(-16, 6, { bean: oval(26, 36, BODY) }, -30),
+            beans: group(0, 0, { second: group(16, -12, { bean: oval(24, 32, BODY) }, 30), third: group(20, 18, { bean: oval(22, 30, BODY) }, 75) }),
+            creases: group(0, 0, {
+                first: group(-16, 6, { crease: path('M 0 -15 C -7 -6 7 6 0 15', paint.line(2)) }, -30),
+                second: group(16, -12, { crease: path('M 0 -13 C -6 -5 6 5 0 13', paint.line(2)) }, 30),
+                third: group(20, 18, { crease: path('M 0 -12 C -6 -4 6 4 0 12', paint.line(2)) }, 75)
+            })
+        }, { layers: { beans: 1, creases: 3 } }),
+        symbol('saladBowl', 'Salad bowl', 'Draw a bowl of salad for a healthy meal', [88, 66], {
+            greens: path('M -36 0 C -42 -12 -32 -20 -24 -14 C -24 -28 -8 -30 -4 -20 C 0 -32 20 -30 18 -16 C 28 -22 40 -14 36 0 Z', BODY),
+            tomatoes: group(0, 0, { left: dot(5.5, BODY, { cx: -14, cy: -10 }), right: dot(5, BODY, { cx: 11, cy: -12 }), leaf: path('M -2 -4 C 2 -14 10 -18 18 -18', paint.line(2)) }),
+            outline: path('M -42 -3 L 42 -3 C 42 17 24 27 0 27 C -24 27 -42 17 -42 -3 Z', BODY),
+            base: box(28, 6, BODY, { cy: 30, radius: 1.5 })
+        }, { layers: { greens: 2, tomatoes: 3, base: 1 } }),
+        symbol('taco', 'Taco', 'Draw a taco for street food or a fiesta', [96, 76], {
+            lettuce: group(0, 2, { leaves: path('M -38 -12 Q -36 -24 -28 -19 Q -24 -31 -15 -23 Q -9 -35 -1 -25 Q 5 -37 13 -25 Q 19 -35 25 -23 Q 33 -31 35 -19 Q 41 -24 40 -12 Z', BODY) }, -15),
+            fillings: group(0, 2, { first: dot(5, BODY, { cx: -18, cy: -19 }), second: dot(5, BODY, { cx: 4, cy: -22 }), third: dot(4.5, BODY, { cx: 24, cy: -18 }) }, -15),
+            outline: group(0, 2, { shell: path('M -40 -14 L 40 -14 A 40 40 0 0 1 -40 -14 Z', BODY) }, -15),
+            fold: group(0, 2, { edge: path('M -31 -14 A 31 31 0 0 0 31 -14', { ...paint.line(1.5), fill: 'transparent' }) }, -15),
+            spots: group(0, 2, { dots: path('M -26 4 L -24 4 M -12 14 L -10 14 M 6 16 L 8 16 M 20 8 L 22 8 M -4 4 L -2 4 M 12 -2 L 14 -2', paint.line(2.5)) }, -15)
+        }, { layers: { lettuce: 2, fillings: 3, fold: 1, spots: 3 } }),
+        symbol('sushi', 'Sushi', 'Draw sushi for a Japanese meal', [96, 48], {
+            outline: box(42, 18, BODY, { cx: -23, cy: 8, radius: 9 }),
+            fish: path('M -46 2 C -46 -10 -34 -14 -22 -14 C -6 -14 2 -10 2 0 C -10 -4 -36 -4 -46 2 Z', BODY),
+            roll: group(26, 0, { nori: dot(22, BODY), rice: dot(16, BODY) }),
+            details: group(0, 0, { stripes: path('M -34 -9 L -30 -3 M -24 -11 L -20 -4 M -14 -11 L -10 -4', paint.line(1.5)), filling: dot(6, BODY, { cx: 26 }) })
+        }, { layers: { fish: 2, roll: 2, details: 3 } }),
+        symbol('cakeSlice', 'Cake slice', 'Draw a slice of cake for a birthday or dessert', [84, 72], {
+            outline: box(72, 34, BODY, { cy: 14 }),
+            top: poly([[-36, -3], [20, -24], [36, -3]], BODY),
+            frosting: path('M -36 -3 L 36 -3 L 36 4 Q 32 9 28 4 Q 23 11 18 4 Q 12 9 6 4 Q 0 11 -6 4 Q -12 9 -18 4 Q -24 11 -30 4 Q -33 8 -36 4 Z', BODY),
+            filling: box(72, 6, BODY, { cy: 18 }),
+            cherry: group(0, 0, { fruit: dot(6, BODY, { cx: 18, cy: -28 }), stem: path('M 18 -34 C 18 -38 20 -40 24 -40', paint.line(2)) })
+        }, { layers: { frosting: 2, filling: 3, cherry: 3 } }),
+        symbol('teapot', 'Teapot', 'Draw a teapot for tea time or a cafe', [100, 64], {
+            spout: path('M -26 6 C -36 4 -40 -8 -46 -16 L -41 -19 C -36 -10 -32 -6 -24 -6 Z', BODY),
+            handle: path('M 26 -8 C 46 -12 46 18 24 16', paint.line(4)),
+            outline: path('M -30 6 C -30 -14 -16 -18 0 -18 C 16 -18 30 -14 30 6 C 30 22 18 28 0 28 C -18 28 -30 22 -30 6 Z', BODY),
+            lid: group(0, 0, { cap: path('M -16 -17 C -16 -25 16 -25 16 -17 Z', BODY), knob: dot(4, BODY, { cy: -27 }) }),
+            band: path('M -29 8 C -10 13 10 13 29 8', paint.line(2.5))
+        }, { layers: { spout: 1, handle: 1, lid: 2, band: 3 } }),
+        symbol('chefHat', 'Chef hat', 'Draw a chef hat for cooking or a kitchen', [76, 72], {
+            outline: group(0, 6, { puff: path('M -20 8 C -36 6 -40 -16 -26 -22 C -26 -40 -6 -42 0 -32 C 6 -42 26 -40 26 -22 C 40 -16 36 6 20 8 Z', BODY) }),
+            pleats: group(0, 6, { lines: path('M -11 -12 L -9 8 M 0 -18 L 0 8 M 11 -12 L 9 8', paint.line(1.5)) }),
+            band: group(0, 6, { band: box(42, 22, BODY, { cy: 19, radius: 2 }) })
+        }, { layers: { pleats: 3, band: 2 } })
     ]
 });

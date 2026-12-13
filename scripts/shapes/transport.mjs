@@ -1,6 +1,6 @@
 // Transport shapes: vehicles as flat clip art seen from the side, each a body, its windows and its wheels, so a duotone
 // or tritone theme colours them apart.
-import { box, dot, group, notation, paint, path, poly, symbol } from './kit.mjs';
+import { box, dot, group, notation, paint, path, poly, symbol, text } from './kit.mjs';
 
 const BODY = { ...paint.surface(), strokeWidth: 1.5 };
 
@@ -103,6 +103,55 @@ export default notation({
             outline: path('M -40 12 L -40 -6 L -37 -34 L -6 -34 L -2 -6 L 36 -6 Q 40 -6 40 -2 L 40 12 Z', BODY),
             window: path('M -32 -29 L -11 -29 L -8 -10 L -34 -10 Z', BODY),
             wheels: wheels([[-22, 14, 20], [28, 24, 11]], 11)
-        }, { layers: { exhaust: 1, wheels: 3 } })
+        }, { layers: { exhaust: 1, wheels: 3 } }),
+        symbol('motorbike', 'Motorbike', 'Draw a motorbike for riding or a road trip', [104, 64], {
+            frame: path('M 20 -14 L 34 16 M -4 6 L -32 16 M 20 -14 L 16 -28 M 10 -29 L 23 -27', paint.line(3)),
+            outline: path('M -46 -10 L -40 -14 L -8 -14 L -4 -22 L 14 -22 Q 21 -22 22 -14 L 19 -6 L -40 -6 Q -46 -6 -46 -10 Z', BODY),
+            seat: path('M -40 -14 L -8 -14 L -10 -19 L -36 -19 Q -40 -19 -40 -14 Z', BODY),
+            engine: group(0, 0, { block: box(22, 15, BODY, { cx: 2, cy: 3, radius: 3 }), lamp: dot(4, BODY, { cx: 24, cy: -18 }) }),
+            wheels: wheels([[-32, 16], [34, 16]], 13)
+        }, { layers: { frame: 1, seat: 2, engine: 3, wheels: 3 } }),
+        symbol('taxi', 'Taxi', 'Draw a taxi for a cab ride or a pickup', [100, 66], {
+            outline: group(0, 6, { body: path('M -46 14 L -46 0 Q -46 -7 -39 -8 L -26 -10 L -15 -23 Q -12 -26 -7 -26 L 15 -26 Q 20 -26 23 -22 L 33 -10 L 41 -8 Q 47 -7 47 0 L 47 14 Z', BODY) }),
+            windows: group(0, 6, { glass: path('M -21 -10 L -12 -21 L -2 -21 L -2 -10 Z M 3 -10 L 3 -21 L 15 -21 L 24 -10 Z', BODY) }),
+            sign: group(0, 6, { sign: box(38, 14, BODY, { cx: 1, cy: -33, radius: 2 }) }),
+            checks: group(0, 6, Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`c${String.fromCharCode(97 + i)}`, box(4, 4, paint.solid(), { cx: -36 + i * 8, cy: -2 })]))),
+            wheels: group(0, 6, { set: wheels([[-26, 14], [27, 14]], 10) })
+        }, { layers: { sign: 2, checks: 3, wheels: 3 }, texts: { sign: text('the roof sign', [[-16, -33], [18, -21]]) } }),
+        symbol('fireEngine', 'Fire engine', 'Draw a fire engine for firefighting', [110, 60], {
+            outline: path('M -52 14 L -52 -14 L 22 -14 L 22 -22 L 40 -22 Q 44 -22 46 -18 L 54 -4 L 54 14 Z', BODY),
+            ladder: path('M -48 -22 L 16 -22 M -48 -17 L 16 -17 M -44 -22 L -44 -17 M -36 -22 L -36 -17 M -28 -22 L -28 -17 M -20 -22 L -20 -17 M -12 -22 L -12 -17 M -4 -22 L -4 -17 M 4 -22 L 4 -17 M 12 -22 L 12 -17 M -40 -17 L -40 -14 M 8 -17 L 8 -14', paint.line(1.5)),
+            window: path('M 28 -18 L 39 -18 Q 41 -18 42 -16 L 48 -5 L 28 -5 Z', BODY),
+            doors: path('M -46 -8 L -30 -8 L -30 6 L -46 6 Z M -24 -8 L -8 -8 L -8 6 L -24 6 Z M -2 -8 L 14 -8 L 14 6 L -2 6 Z M 31 -26 L 37 -26 L 37 -22 L 31 -22 Z', BODY),
+            wheels: wheels([[-36, 16], [-14, 16], [36, 16]], 9)
+        }, { layers: { ladder: 1, window: 2, doors: 3, wheels: 3 } }),
+        symbol('patrolCar', 'Patrol car', 'Draw a patrol car for police or security', [100, 62], {
+            outline: group(0, 4, { body: path('M -46 14 L -46 0 Q -46 -7 -39 -8 L -26 -10 L -15 -23 Q -12 -26 -7 -26 L 15 -26 Q 20 -26 23 -22 L 33 -10 L 41 -8 Q 47 -7 47 0 L 47 14 Z', BODY) }),
+            windows: group(0, 4, { glass: path('M -21 -10 L -12 -21 L -2 -21 L -2 -10 Z M 3 -10 L 3 -21 L 15 -21 L 24 -10 Z', BODY) }),
+            lights: group(0, 4, { left: box(10, 6, BODY, { cx: -4, cy: -29, radius: 2 }), right: box(10, 6, BODY, { cx: 6, cy: -29, radius: 2 }) }),
+            stripe: group(0, 4, { band: box(93, 6, BODY, { cx: 0.5, cy: 0 }) }),
+            wheels: group(0, 4, { set: wheels([[-26, 14], [27, 14]], 10) })
+        }, { layers: { lights: 3, stripe: 2, wheels: 3 } }),
+        symbol('forklift', 'Forklift', 'Draw a forklift for a warehouse or a loading dock', [100, 78], {
+            guard: path('M -30 -8 L -26 -36 L 0 -36 L 4 -8', paint.line(3)),
+            outline: path('M -46 18 L -46 -2 Q -46 -8 -40 -8 L 10 -8 L 10 18 Z', BODY),
+            mast: path('M 14 -38 L 20 -38 L 20 20 L 14 20 Z', BODY),
+            forks: path('M 20 -6 L 25 -6 L 25 16 L 48 16 L 48 20 L 20 20 Z', BODY),
+            wheels: wheels([[-32, 22, 9], [0, 22, 10]], 10)
+        }, { layers: { guard: 1, mast: 2, forks: 3, wheels: 3 }, anchors: { n: [-1, -38], e: [48, 18], s: [-1, 32], w: [-46, 5] } }),
+        symbol('cargoContainer', 'Cargo container', 'Draw a shipping container for freight', [104, 56], {
+            outline: box(102, 54, BODY, { radius: 1.5 }),
+            ribs: path(Array.from({ length: 11 }, (_, i) => `M ${-44 + i * 6} -23 L ${-44 + i * 6} 23`).join(' ') + ' M 26 -23 L 26 23 M 38 -23 L 38 23', paint.line(1)),
+            rods: path('M 30 -20 L 30 20 M 34 -20 L 34 20 M 42 -20 L 42 20 M 46 -20 L 46 20 M 28 2 L 32 2 M 40 2 L 44 2', paint.line(2)),
+            plate: box(58, 28, BODY, { cx: -14, radius: 1 }),
+            corners: group(0, 0, { a: box(6, 5, paint.solid(), { cx: -47, cy: -22.5 }), b: box(6, 5, paint.solid(), { cx: 47, cy: -22.5 }), c: box(6, 5, paint.solid(), { cx: -47, cy: 22.5 }), d: box(6, 5, paint.solid(), { cx: 47, cy: 22.5 }) })
+        }, { layers: { ribs: 2, rods: 2, plate: 2, corners: 3 }, texts: { side: text('the container side', [[-40, -12], [12, 12]]) } }),
+        symbol('subwayCar', 'Subway car', 'Draw a subway car for a metro or city rail', [110, 56], {
+            outline: path('M -48 16 L -48 -18 Q -48 -24 -42 -24 L 42 -24 Q 50 -24 52 -16 L 54 4 L 54 16 Z', BODY),
+            windows: path('M -42 -18 L -30 -18 L -30 -6 L -42 -6 Z M -14 -18 L -2 -18 L -2 -6 L -14 -6 Z M 14 -18 L 26 -18 L 26 -6 L 14 -6 Z M 42 -18 L 49 -18 L 51 -4 L 42 -4 Z', BODY),
+            doors: path('M -28 -20 L -16 -20 L -16 14 L -28 14 Z M -22 -20 L -22 14 M 0 -20 L 12 -20 L 12 14 L 0 14 Z M 6 -20 L 6 14 M 28 -20 L 40 -20 L 40 14 L 28 14 Z M 34 -20 L 34 14', BODY),
+            wheels: wheels([[-40, 19, 5], [-28, 19, 5], [30, 19, 5], [42, 19, 5]], 5),
+            rail: path('M -54 25 L 56 25', paint.line(2))
+        }, { layers: { doors: 2, wheels: 3, rail: 3 } })
     ]
 });

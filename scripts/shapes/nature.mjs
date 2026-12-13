@@ -168,6 +168,59 @@ export default notation({
             outline: group(-10, 2, { crescent: path('M 10 -26.2 A 28 28 0 1 0 10 26.2 A 30 30 0 0 1 10 -26.2 Z', BODY) }),
             stars: path(`${sparkle(22, -18, 10)} ${sparkle(28, 14, 7)}`, BODY),
             twinkles: group(0, 0, { ta: dot(2, paint.solid(), { cx: 8, cy: -28 }), tb: dot(2, paint.solid(), { cx: 34, cy: -2 }), tc: dot(2, paint.solid(), { cx: 10, cy: 26 }) })
-        }, { layers: { twinkles: 3 } })
+        }, { layers: { twinkles: 3 } }),
+        symbol('cactus', 'Cactus', 'Draw a cactus for a desert or dry land', [64, 88], {
+            arms: path('M -8 6 L -18 6 A 6 6 0 0 1 -24 0 L -24 -16 A 5 5 0 0 1 -14 -16 L -14 -4 L -8 -4 Z M 8 -2 L 18 -2 A 6 6 0 0 0 24 -8 L 24 -22 A 5 5 0 0 0 14 -22 L 14 -12 L 8 -12 Z', BODY),
+            outline: path('M -9 26 L -9 -32 A 9 9 0 0 1 9 -32 L 9 26 Z', BODY),
+            spines: path('M -3 -30 L -3 -26 M 3 -20 L 3 -16 M -3 -8 L -3 -4 M 3 4 L 3 8 M -3 14 L -3 18 M -19 -12 L -19 -8 M 19 -18 L 19 -14', ink),
+            pot: group(0, 0, { rim: box(36, 6, BODY, { cy: 27, radius: 1 }), base: poly([[-15, 30], [15, 30], [11, 44], [-11, 44]], BODY) })
+        }, { layers: { arms: 1, spines: 3 } }),
+        symbol('mushroom', 'Mushroom', 'Draw a mushroom for a forest or autumn', [76, 72], {
+            stem: path('M -10 2 C -12 16 -14 28 -12 34 L 12 34 C 14 28 12 16 10 2 Z', BODY),
+            outline: path('M -35 2 C -37 -22 -18 -34 0 -34 C 18 -34 37 -22 35 2 C 20 7 -20 7 -35 2 Z', BODY),
+            spots: group(0, 0, {
+                sa: dot(5, BODY, { cx: -17, cy: -14 }),
+                sb: dot(4, BODY, { cx: 6, cy: -25 }),
+                sc: dot(4.5, BODY, { cx: 19, cy: -9 }),
+                sd: dot(3, BODY, { cx: -2, cy: -10 })
+            })
+        }, { layers: { spots: 3 } }),
+        symbol('sunflower', 'Sunflower', 'Draw a sunflower for summer or a farm', [64, 96], {
+            stem: group(0, 0, {
+                stalk: path('M 0 0 C 0 16 -2 30 0 48', paint.line(3)),
+                leaves: path('M 0 30 C 4 18 18 14 24 16 C 20 26 10 30 0 30 Z M 0 22 C -4 12 -18 8 -24 10 C -20 20 -10 24 0 22 Z', BODY)
+            }),
+            outline: group(0, -20, Object.fromEntries(regular(12, 1).map(([x, y], index) => [
+                `p${'abcdefghijkl'[index]}`,
+                group(round(x * 18), round(y * 18), { petal: { component: 'ellipse', cx: 0, cy: 0, rx: 4.5, ry: 9, ...BODY } }, index * 30)
+            ]))),
+            centre: dot(12, BODY, { cy: -20 }),
+            seeds: path('M -6 -26 L 6 -14 M -6 -14 L 6 -26 M 0 -28 L 0 -12 M -8 -20 L 8 -20', paint.line(1))
+        }, { layers: { centre: 3, seeds: 2 } }),
+        symbol('volcano', 'Volcano', 'Draw a volcano for an eruption or a hazard', [100, 84], {
+            smoke: path('M -6 -22 C -18 -22 -20 -34 -10 -36 C -10 -46 6 -48 8 -38 C 18 -42 26 -32 18 -26 C 16 -20 4 -20 -6 -22 Z', BODY),
+            outline: poly([[-48, 40], [-12, -14], [12, -14], [48, 40]], BODY),
+            lava: path('M -12 -14 L 12 -14 L 14 -11 C 14 -4 18 2 16 8 C 14 12 10 10 10 4 C 10 0 7 -4 4 -4 C 2 4 2 10 0 14 C -2 18 -6 16 -5 10 C -4 4 -5 -2 -8 -4 C -10 2 -14 4 -16 0 C -17 -4 -14 -8 -12 -14 Z', BODY)
+        }, { layers: { smoke: 2, lava: 3 } }),
+        symbol('desertDunes', 'Desert dunes', 'Draw sand dunes for a desert or heat', [100, 64], {
+            sun: dot(9, BODY, { cx: 26, cy: -20 }),
+            outline: path('M -50 30 C -34 -10 -12 -14 8 2 C 22 -8 38 -6 50 4 L 50 30 Z', BODY),
+            front: path('M -50 30 C -40 10 -20 6 0 18 C 18 8 36 12 50 22 L 50 30 Z', BODY),
+            ripples: path('M -34 2 C -28 -4 -20 -6 -14 -4 M 22 4 C 28 0 34 0 40 4', ink)
+        }, { layers: { sun: 3, front: 2, ripples: 3 } }),
+        symbol('campfire', 'Campfire', 'Draw a campfire for camping or warmth', [80, 84], {
+            outline: path('M 0 -40 C 8 -28 24 -20 22 -2 C 22 12 12 20 0 20 C -12 20 -22 12 -22 -2 C -22 -12 -14 -18 -10 -26 C -8 -18 -4 -14 0 -12 C 2 -22 -2 -32 0 -40 Z', BODY),
+            core: path('M 0 -8 C 6 -2 12 2 10 10 C 9 16 4 20 0 20 C -4 20 -9 16 -10 10 C -10 4 -6 2 -4 -4 C -2 0 0 0 0 -8 Z', BODY),
+            logs: group(0, 28, { a: group(0, 0, { log: box(68, 10, BODY, { radius: 5 }) }, 14), b: group(0, 0, { log: box(68, 10, BODY, { radius: 5 }) }, -14) })
+        }, { layers: { core: 3, logs: 2 } }),
+        symbol('lightningBolt', 'Lightning', 'Draw lightning striking the ground', [72, 100], {
+            outline: poly([[6, -46], [-14, -6], [-2, -6], [-12, 34], [16, -14], [3, -14], [16, -46]], BODY),
+            flash: path('M -24 30 L -18 34 M -22 42 L -16 40 M -2 30 L -6 34 M 0 42 L -6 40', paint.line(2)),
+            ground: path('M -34 46 L 26 46', paint.line(2.5))
+        }, { layers: { flash: 3, ground: 2 } }),
+        symbol('fogBank', 'Fog', 'Draw fog or mist for poor visibility', [96, 80], {
+            outline: path(cloud(0, -12), BODY),
+            fog: path('M -40 12 L 30 12 M -30 24 L 42 24 M -38 36 L 22 36', paint.line(4))
+        })
     ]
 });

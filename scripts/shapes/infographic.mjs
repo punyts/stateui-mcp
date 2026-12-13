@@ -123,6 +123,22 @@ function slab(cy) {
     });
 }
 
+/** The donut's four segments as degrees of its ring, clockwise from the top, and their parts and side text slots */
+const DONUT = [144, 90, 72, 54];
+const DONUT_STARTS = DONUT.map((_, index) => 135 - DONUT.slice(0, index).reduce((sum, value) => sum + value, 0));
+const DONUT_PARTS = Object.fromEntries(DONUT.map((span, index) => [`segment${LETTERS[index]}`, path(sector(0, 0, 20, 38, DONUT_STARTS[index] - 1, DONUT_STARTS[index] - span + 1), BODY)]));
+const DONUT_TEXTS = Object.fromEntries(DONUT.map((span, index) => {
+    const mid = DONUT_STARTS[index] - span / 2;
+    const [x, y] = at(0, 0, 40, mid);
+    return [`segment${LETTERS[index]}`, text(`the ${['first', 'second', 'third', 'fourth'][index]} share`, [[x - 3, y - 6], [x + 3, y + 6]], Math.cos(mid * RAD) >= 0 ? 'right' : 'left')];
+}));
+
+/** The radial bars: each arc's middle radius and its sweep in degrees, outer first, on tracks of three quarters */
+const RADIAL = [[38, 245], [27, 175], [16, 110]];
+
+/** The step progress bar's five dots, across */
+const STEPS = [-52, -26, 0, 26, 52];
+
 export default notation({
     key: 'infographic',
     short: 'Infographic',
@@ -170,7 +186,11 @@ export default notation({
             outline: path('M -48 22 A 48 48 0 0 1 48 22 Z', BODY),
             band: path([sector(0, 22, 30, 40, 178, 122), sector(0, 22, 30, 40, 118, 62), sector(0, 22, 30, 40, 58, 2)].join(' '), BODY),
             needle: group(0, 22, { hand: poly([[-3.5, 0], [0, -36], [3.5, 0]], paint.solid()), hub: dot(5, BODY) }, 40)
-        }, { layers: { needle: 3 }, labelAt: [0, 40] }),
+        }, {
+            layers: { needle: 3 },
+            labelAt: [0, 48],
+            texts: { min: text('the lowest value', [[-48, 25], [-22, 35]]), value: text('the value', [[-16, 28], [16, 40]]), max: text('the highest value', [[22, 25], [48, 35]]) }
+        }),
         symbol('batteryLevel', 'Battery level', 'Show how full something is as a battery', [100, 52], {
             outline: box(88, 48, BODY, { cx: -5, radius: 6 }),
             terminals: box(8, 18, BODY, { cx: 43, radius: 2 }),
@@ -179,7 +199,7 @@ export default notation({
                 cellB: box(22, 34, BODY, { cx: -9, radius: 2 }),
                 cellC: box(22, 34, BODY, { cx: 16, radius: 2 })
             })
-        }),
+        }, { texts: { level: text('the level', [[-40, -10], [30, 10]]) } }),
         symbol('thermometer', 'Thermometer', 'Show a temperature or a rising level', [44, 98], {
             outline: path('M -8 22.5 L -8 -41 A 8 8 0 0 1 8 -41 L 8 22.5 A 14 14 0 1 1 -8 22.5 Z', BODY),
             mercury: path('M -3 -22 L 3 -22 L 3 25.5 A 9 9 0 1 1 -3 25.5 Z', BODY),
@@ -189,7 +209,31 @@ export default notation({
             outline: path('M 0 -38 A 38 38 0 1 1 0 38 A 38 38 0 1 1 0 -38 Z M 0 -27 A 27 27 0 1 0 0 27 A 27 27 0 1 0 0 -27 Z', BODY),
             progress: path(sector(0, 0, 27, 38, 90, -180), BODY),
             knob: dot(7.5, BODY, { cx: -32.5 })
-        }, { layers: { knob: 3 } }),
+        }, { layers: { knob: 3 }, texts: { value: text('the value', [[-20, -11], [20, 11]]) } }),
+        symbol('donutSegments', 'Donut chart', 'Show four shares of a whole as a donut', [76, 76], DONUT_PARTS, {
+            layers: { segmentB: 2, segmentC: 3, segmentD: 2 }, texts: DONUT_TEXTS, purposes: ['draw a donut chart of four parts']
+        }),
+        symbol('radialBars', 'Radial bars', 'Compare three values as arcs round a centre', [84, 84], {
+            outline: path(RADIAL.map(([r]) => sector(0, 0, r - 1.5, r + 1.5, 90, -180)).join(' '), BODY),
+            ...Object.fromEntries(RADIAL.map(([r, sweep], index) => [`bar${LETTERS[index]}`, path(sector(0, 0, r - 4, r + 4, 90, 90 - sweep), BODY)]))
+        }, {
+            layers: { barB: 3, barC: 2 },
+            texts: Object.fromEntries(RADIAL.map(([r], index) => [`bar${LETTERS[index]}`, text(`the ${['outer', 'middle', 'inner'][index]} bar`, [[-3, -r - 4], [-1, -r + 4]], 'left')]))
+        }),
+        symbol('stepProgress', 'Step progress', 'Show which of five steps a process has reached', [124, 14], {
+            outline: box(116, 6, BODY, { radius: 3 }),
+            progress: box(58, 6, BODY, { cx: -29, radius: 3 }),
+            dots: group(0, 0, Object.fromEntries(STEPS.map((x, index) => [`dot${LETTERS[index]}`, dot(x <= 0 ? 7 : 5, BODY, { cx: x })])))
+        }, {
+            labelAt: [0, -20],
+            layers: { progress: 2, dots: 3 },
+            texts: Object.fromEntries(STEPS.map((x, index) => [`step${LETTERS[index]}`, text(`the ${['first', 'second', 'third', 'fourth', 'fifth'][index]} step`, [[x - 11, 10], [x + 11, 22]])]))
+        }),
+        symbol('numberedPin', 'Numbered pin', 'Mark a numbered place on a map with a pin', [46, 78], {
+            shadow: oval(26, 7, BODY, { cy: 35 }),
+            outline: path('M 0 35 L -19.94 -7.7 A 22 22 0 1 1 19.94 -7.7 Z', BODY),
+            disc: dot(14, BODY, { cy: -17 })
+        }, { layers: { shadow: 3, disc: 2 }, texts: { number: text('the number', [[-12, -29], [12, -5]]) } }),
         symbol('medal', 'Medal', 'Show an award or a first place', [64, 96], {
             ribbon: group(0, 0, {
                 right: poly([[10, -48], [24, -48], [8, -6], [-6, -6]], BODY),

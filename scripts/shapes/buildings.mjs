@@ -1,6 +1,6 @@
 // Buildings and places: flat clip art seen from the front, each its walls, its roof or trim and its doors and windows, so
 // a duotone or tritone theme colours them apart.
-import { box, dot, group, notation, paint, path, poly, symbol } from './kit.mjs';
+import { box, dot, group, mark, notation, paint, path, poly, symbol } from './kit.mjs';
 
 const BODY = { ...paint.surface(), strokeWidth: 1.5 };
 
@@ -122,6 +122,52 @@ export default notation({
             door: poly([[0, -15], [-13, 33], [13, 33]], BODY),
             flap: poly([[0, -15], [13, 33], [24, 33]], BODY),
             pole: path('M 0 -27 L 0 -34 M -48 33 L 48 33', paint.line(1.5))
-        }, { layers: { flap: 3, pole: 1 } })
+        }, { layers: { flap: 3, pole: 1 } }),
+        symbol('barn', 'Barn', 'Draw a barn for a farm or the countryside', [88, 88], {
+            outline: path('M -36 42 L -36 -4 L -25 -25 L 0 -37 L 25 -25 L 36 -4 L 36 42 Z', BODY),
+            roof: path('M -42 -2 L -28 -29 L 0 -43 L 28 -29 L 42 -2 L 36 -2 L 24 -24 L 0 -36 L -24 -24 L -36 -2 Z', BODY),
+            door: group(0, 0, { frame: box(30, 34, BODY, { cy: 25 }), braces: path('M -15 8 L 15 42 M 15 8 L -15 42', paint.line(1.5)) }),
+            loft: path(rects([[0, -16]], 14, 12) + ' M 0 -22 L 0 -10', BODY)
+        }, { layers: { roof: 2, door: 2, loft: 3 } }),
+        symbol('skylineRow', 'Skyline', 'Draw a city skyline for urban life', [110, 88], {
+            back: path(rects([[-32, 6]], 14, 68) + ' ' + rects([[14, 2]], 14, 80) + ' ' + rects([[44, 12]], 12, 60), BODY),
+            outline: poly([[-54, 42], [-54, 8], [-42, 8], [-42, -8], [-24, -8], [-24, 16], [-10, 16], [-10, -22], [6, -22], [6, 4], [22, 4], [22, -10], [36, -10], [36, 14], [54, 14], [54, 42]], BODY),
+            windows: path(rects(grid([-37, -29], [0, 10, 20, 30]), 4, 5) + ' ' + rects(grid([-5, 1], [-14, -4, 6, 16, 26]), 4, 5) + ' ' + rects(grid([25, 33], [-2, 8, 18, 28]), 4, 5), BODY),
+            antenna: path('M 14 -38 L 14 -46', paint.line(2))
+        }, { layers: { back: 2, windows: 3, antenna: 2 } }),
+        symbol('stadium', 'Stadium', 'Draw a stadium for sport or a big event', [104, 64], {
+            outline: { component: 'ellipse', cx: 0, cy: 0, rx: 50, ry: 30, ...BODY },
+            tiers: { component: 'ellipse', cx: 0, cy: 0, rx: 41, ry: 23, ...paint.line(1) },
+            field: box(58, 28, BODY, { radius: 12 }),
+            markings: path('M 0 -14 L 0 14 M 6 0 A 6 6 0 1 0 -6 0 A 6 6 0 1 0 6 0', paint.line(1.2))
+        }, { layers: { tiers: 1, field: 2, markings: 3 } }),
+        symbol('museum', 'Museum', 'Draw a museum for culture, art or history', [96, 88], {
+            dome: path('M -18 -24 A 18 18 0 0 1 18 -24 Z M 0 -42 L 0 -48', BODY),
+            outline: path('M -40 -24 L 40 -24 L 40 -16 L -40 -16 Z M -38 24 L 38 24 L 38 30 L -38 30 Z M -44 30 L 44 30 L 44 36 L -44 36 Z M -48 36 L 48 36 L 48 42 L -48 42 Z', BODY),
+            columns: path(rects([[-31, 4], [-17, 4], [17, 4], [31, 4]], 7, 40), BODY),
+            door: path('M -8 24 L -8 -2 A 8 8 0 0 1 8 -2 L 8 24 Z', BODY)
+        }, { layers: { dome: 2, door: 3 } }),
+        symbol('hotel', 'Hotel', 'Draw a hotel for travel or a stay', [72, 100], {
+            outline: box(52, 80, BODY, { cy: 8 }),
+            windows: path(rects(grid([-14, 0, 14], [-22, -8, 6, 20]), 8, 8), BODY),
+            canopy: path('M -18 34 L 18 34 L 22 40 L -22 40 Z M -8 40 L -8 48 L 8 48 L 8 40', BODY),
+            sign: group(0, -40, { board: box(24, 16, BODY, { radius: 3 }), letter: mark('H', 0, 0.5, { size: 12, weight: 700 }) })
+        }, { layers: { canopy: 2, sign: 3 } }),
+        symbol('fuelStation', 'Fuel station', 'Draw a fuel station for driving or a stop', [100, 80], {
+            canopy: box(96, 10, BODY, { cy: -33, radius: 2 }),
+            pillars: path(rects([[-40, 3], [40, 3]], 6, 62), BODY),
+            outline: path('M -14 34 L -14 -14 Q -14 -18 -10 -18 L 10 -18 Q 14 -18 14 -14 L 14 34 Z M -18 34 L 18 34 L 18 38 L -18 38 Z', BODY),
+            display: box(18, 10, BODY, { cy: -8, radius: 1.5 }),
+            hose: path('M 14 4 L 20 4 Q 24 4 24 8 L 24 24 Q 24 28 28 28 L 28 18 L 32 14', paint.line(2))
+        }, { layers: { canopy: 2, pillars: 2, display: 3, hose: 3 } }),
+        symbol('windmill', 'Windmill', 'Draw an old windmill with sails for the country', [80, 96], {
+            outline: path('M -10 -16 L 10 -16 L 18 46 L -18 46 Z M -12 -16 L 0 -28 L 12 -16 Z', BODY),
+            sails: group(0, -20, Object.fromEntries([45, 135, 225, 315].map((turn, index) => [`s${'abcd'[index]}`, group(0, 0, {
+                sail: box(10, 30, BODY, { cx: 3, cy: -22 }),
+                arm: path('M 0 -4 L 0 -38 M -2 -14 L 8 -14 M -2 -22 L 8 -22 M -2 -30 L 8 -30', paint.line(1.2))
+            }, turn)]))),
+            hub: dot(3.5, BODY, { cy: -20 }),
+            door: path('M -6 46 L -6 36 A 6 6 0 0 1 6 36 L 6 46 Z', BODY)
+        }, { layers: { sails: 2, hub: 3, door: 3 } })
     ]
 });
