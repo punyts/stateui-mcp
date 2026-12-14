@@ -1,5 +1,6 @@
 // Renders one notation's shapes to a PNG contact sheet in the tritone colours, to look at while drawing.
-// node stateui-mcp/scripts/shapes/render.mjs <notation-file.mjs> <out.png> [mono|own]
+// node stateui-mcp/scripts/shapes/render.mjs <notation-file.mjs> <out.png> [mono|own] [names] [scale]
+// names (comma-separated) draws only those shapes; scale enlarges each cell, to look at one shape's detail.
 // own draws each shape in its own colours (own/<notation>.mjs) with their patterns, as a drawing under colors: own does.
 // A text slot shows its box dashed in orange and its key as the text, so its place can be checked.
 import { writeFileSync } from 'node:fs';
@@ -8,8 +9,11 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { patternTile } from '@punyts/stateui-2d/drawing/effects.js';
 
-const [file, out, scheme = 'tritone'] = process.argv.slice(2);
-const notation = (await import(pathToFileURL(resolve(file)).href)).default;
+const [file, out, scheme = 'tritone', names = '', zoom = '1'] = process.argv.slice(2);
+const loaded = (await import(pathToFileURL(resolve(file)).href)).default;
+const only = names === '' ? undefined : new Set(names.split(','));
+const notation = { ...loaded, parts: loaded.parts.filter((part) => only === undefined || only.has(part.name.split('.').pop())) };
+const SCALE = Number(zoom);
 
 const TRITONE = { fill: '#dbeafe', stroke: '#2563eb', text: '#111827', fill2: '#ede9fe', stroke2: '#7c3aed', fill3: '#ccfbf1', stroke3: '#0d9488' };
 const MONO = { fill: '#ffffff', stroke: '#6b7280', text: '#111827', fill2: '#ffffff', stroke2: '#6b7280', fill3: '#ffffff', stroke3: '#6b7280' };
@@ -74,12 +78,12 @@ function svgOf1(node, key = '') {
     }
 }
 
-const CELL = 200;
+const CELL = 200 * SCALE;
 const cols = 5;
 const cells = notation.parts.map((part, index) => {
     const x = (index % cols) * CELL + CELL / 2;
     const y = Math.floor(index / cols) * CELL + CELL / 2 - 10;
-    return `<g transform="translate(${x} ${y})">${svgOf(part.tree)}</g><text x="${x}" y="${y + CELL / 2 - 4}" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#9ca3af">${esc(part.name.split('.').pop())}</text>` +
+    return `<g transform="translate(${x} ${y}) scale(${SCALE})">${svgOf(part.tree)}</g><text x="${x}" y="${y + CELL / 2 - 4}" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#9ca3af">${esc(part.name.split('.').pop())}</text>` +
         `<rect x="${x - CELL / 2}" y="${y - CELL / 2 + 10}" width="${CELL}" height="${CELL}" fill="none" stroke="#e5e7eb"/>`;
 });
 const height = Math.ceil(notation.parts.length / cols) * CELL;

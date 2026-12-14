@@ -45,7 +45,11 @@ export default notation({
         }, { layers: { earTips: 3 } }),
         symbol('heartOrgan', 'Heart', 'Show the human heart for cardiology', [72, 88], {
             outline: path('M 2 -16 C -14 -24 -32 -12 -30 6 C -28 24 -14 36 -4 42 C 12 34 30 20 30 2 C 30 -16 16 -22 2 -16 Z', BODY),
-            aorta: path('M -8 -14 L -8 -28 C -8 -46 24 -46 24 -28 L 24 -18 L 14 -18 L 14 -28 C 14 -35 2 -35 2 -28 L 2 -14 Z', BODY),
+            // The aortic arch with its three branches, curving over to the right and down behind the heart
+            aorta: group(0, 0, {
+                branches: path('M 0 -36 L 0 -44 A 2.2 2.2 0 0 1 4.4 -44 L 4.4 -37 Z M 8 -38 L 8 -47 A 2.2 2.2 0 0 1 12.4 -47 L 12.4 -38 Z M 16 -37 L 16 -44 A 2.2 2.2 0 0 1 20.4 -44 L 20.4 -35 Z', BODY),
+                arch: path('M -8 -14 L -8 -28 C -8 -44 26 -44 26 -28 L 26 -20 L 17 -20 L 17 -28 C 17 -35 1 -35 1 -28 L 1 -14 Z', BODY)
+            }),
             vessels: group(0, 0, {
                 pulmonary: path('M -14 -17 L -24 -30 L -17 -35 L -8 -20 Z', BODY),
                 coronary: path('M -6 -10 C 0 4 -10 20 -4 34 M -4 10 C 6 12 14 8 20 14', ink)

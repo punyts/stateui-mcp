@@ -89,6 +89,7 @@ export default {
     handWave: {
         outline: skinB,
         cuff: { fill: '#2563eb', stroke: '#1e3a8a' },
+        creases: { stroke: '#9c6338' },
         motion: { stroke: '#64748b' }
     },
     handPoint: {
@@ -106,6 +107,7 @@ export default {
         'sleeves.right': { fill: '#475569', stroke: '#1e293b' },
         under: skinD,
         outline: skinB,
+        grip: skinD,
         fingers: { stroke: '#9c6338' }
     },
     personSpeaking: {

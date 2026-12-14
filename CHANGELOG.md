@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **The hands, the bevel gear and the heart are redrawn.** The waving hand, pointing hand, thumbs up and handshake were boxes laid over each other, with seams where they crossed; each is now one outline (the waving hand's splayed fingers and thumb, the pointing hand's index and curled fingers, the thumbs up's fist), and the handshake is a hand closing over the other's back with its thumb across. The bevel gear's two cones overlapped; they now narrow to one apex and mesh along their shared slant. The heart's aorta read as a horseshoe magnet; it is an arch with its three branches. Covered by `test/shapes.test.ts`.
+- **The shapes contact sheet draws chosen shapes enlarged.** `scripts/shapes/render.mjs` takes the shape names (comma-separated) and a scale after the scheme, to look at one shape's detail.
 - **The shapes board's scheme select shows the active scheme.** It links its value to `$.theme.active.theme` instead of holding a `{{ }}` text, which a node value never evaluates; a pick switches the scheme on both screens. Fix: the select was blank until a pick. Covered by `test/shapes.test.ts`.
 - **The statenet bridge tells the pages whether it saves their changes.** `AppBridge` sends
   `{ type: 'saving', on, clientId }`: on after it reconciles the statenet with the instance attached, off when the

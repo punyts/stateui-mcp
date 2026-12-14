@@ -56,9 +56,10 @@ export default notation({
             outline: path('M -48 14 L -48 0 ' + Array.from({ length: 8 }, (_, i) => `L ${-46 + i * 12} 0 L ${-43 + i * 12} -12 L ${-37 + i * 12} -12 L ${-34 + i * 12} 0`).join(' ') + ' L 48 0 L 48 14 Z', BODY)
         }),
         symbol('bevelGear', 'Bevel gear', 'Show a bevel gear that turns the drive a right angle', [80, 68], {
-            outline: poly([[-24, -10], [0, -24], [0, 24], [-24, 10]], BODY),
-            other: poly([[-10, 2], [10, 2], [24, 26], [-24, 26]], BODY),
-            shafts: path('M -28 0 L -40 0 M 0 26 L 0 34', ink)
+            // Two cones on shafts at a right angle, narrowing to one apex; they mesh along their shared slant
+            outline: poly([[-12, -28], [0, -16], [0, 4], [-12, 16]], BODY),
+            other: poly([[0, 4], [20, 4], [32, 16], [-12, 16]], BODY),
+            shafts: path('M -12 -6 L -32 -6 M 10 16 L 10 30', ink)
         }),
         symbol('wormGear', 'Worm gear', 'Show a worm driving a gear at a right angle', [80, 64], {
             outline: dot(20, BODY, { cy: -10 }),

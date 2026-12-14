@@ -117,46 +117,39 @@ export default notation({
             child: group(0, 0, { limbs: child.limbs, torso: child.torso, head: child.head })
         }, { layers: { heads: 2, child: 3 } }),
         symbol('handWave', 'Waving hand', 'Draw an open waving hand for a greeting', [72, 76], {
-            outline: group(0, 0, {
-                thumb: group(-13, 14, { finger: box(9, 26, BODY, { cy: -11, radius: 4.5 }) }, -45),
-                index: box(8, 30, BODY, { cx: -10, cy: -18, radius: 4 }),
-                middle: box(8, 34, BODY, { cx: -1, cy: -21, radius: 4 }),
-                ring: box(8, 31, BODY, { cx: 8, cy: -18, radius: 4 }),
-                little: box(7, 25, BODY, { cx: 16, cy: -12, radius: 3.5 }),
-                palm: box(34, 30, BODY, { cx: 3, cy: 14, radius: 10 })
-            }),
-            cuff: box(22, 8, BODY, { cx: 3, cy: 33, radius: 2 }),
-            motion: path('M -30 -26 Q -36 -18 -30 -10 M 30 -30 Q 36 -22 30 -14', ink)
-        }, { layers: { cuff: 2, motion: 3 } }),
+            // One outline: the palm, four splayed fingers and the thumb out to the left
+            outline: path('M -9 31 C -11 26 -12 22 -14 18 C -18 13 -23 7 -26 1 A 4.5 4.5 0 0 1 -18.6 -4.2 C -16.4 -1.5 -14.8 0.5 -13.5 1.5 L -14.5 -24 A 4.3 4.3 0 0 1 -5.9 -24.4 L -5 -9 L -4.3 -9 L -4.3 -30 A 4.3 4.3 0 0 1 4.3 -30 L 4.3 -9 L 5 -9 L 6 -26.4 A 4.3 4.3 0 0 1 14.6 -26 L 13.6 -7 L 14.4 -6.5 L 16.6 -18.6 A 3.8 3.8 0 0 1 24 -17.2 L 21.5 2 C 20.5 12 19 20 17 31 Z', BODY),
+            cuff: box(28, 8, BODY, { cx: 4, cy: 34, radius: 2 }),
+            creases: path('M -12 12 Q -6 16 0 14 M 2 4 Q 9 6 14 3', { ...ink, strokeWidth: 1.2 }),
+            motion: path('M -31 -26 Q -37 -18 -31 -10 M 31 -32 Q 37 -24 31 -16', ink)
+        }, { layers: { cuff: 2, creases: 3, motion: 3 } }),
         symbol('handPoint', 'Pointing hand', 'Draw a hand pointing the way or at a detail', [84, 44], {
-            cuff: box(12, 30, BODY, { cx: -34, cy: 4, radius: 2 }),
+            cuff: box(10, 30, BODY, { cx: -36, cy: 3, radius: 2 }),
+            // The back of the hand with the index finger out to the right and three fingers curled under it
             outline: group(0, 0, {
-                index: box(42, 9, BODY, { cx: 18, cy: -7, radius: 4.5 }),
-                fist: box(30, 28, BODY, { cx: -14, cy: 4, radius: 9 }),
-                thumb: box(18, 8, BODY, { cx: -10, cy: -12, radius: 4 })
+                hand: path('M -31 -9 C -25 -13 -17 -13 -9 -11.5 L 35 -11.5 A 4.5 4.5 0 0 1 35 -2.5 L 3 -2.5 A 3.6 3.6 0 0 1 3 4.7 A 3.6 3.6 0 0 1 3 11.9 A 3.6 3.6 0 0 1 1 19 C -9 21 -21 21 -31 16 Z', BODY),
+                thumb: path('M -22 -6 C -15 -9 -7 -8 -1 -5.5 A 3 3 0 0 1 -2 0.5 C -9 0.5 -16 0 -22 -1 Z', BODY)
             }),
-            folds: path('M -6 2 L 4 2 M -6 9 L 3 9 M -6 16 L 1 16', ink)
+            folds: path('M -6 4.7 L 3 4.7 M -6 11.9 L 3 11.9', ink)
         }, { layers: { cuff: 2, folds: 3 } }),
         symbol('thumbsUp', 'Thumbs up', 'Draw a thumbs up for approval or a good job', [64, 72], {
-            cuff: box(11, 34, BODY, { cx: -26, cy: 16, radius: 2 }),
-            outline: group(0, 0, {
-                thumb: box(11, 32, BODY, { cx: -8, cy: -16, radius: 5.5 }),
-                fist: box(36, 34, BODY, { cx: -2, cy: 16, radius: 9 })
-            }),
-            folds: path('M 4 6 L 15 6 M 4 15 L 15 15 M 4 24 L 14 24', ink)
+            cuff: box(10, 34, BODY, { cx: -27, cy: 17, radius: 2 }),
+            // The fist with its thumb up: the thumb rises from the top left, the four curled fingers bulge to the right
+            outline: path('M -22 35 L -22 -2 L -19 -4 L -19 -29 A 5.5 5.5 0 0 1 -8 -29 L -8 -6 C -8 -4 -6 -3 -4 -3 L 11 -3 A 4.5 4.5 0 0 1 11 6 A 4.5 4.5 0 0 1 11 15 A 4.5 4.5 0 0 1 11 24 A 4.5 4.5 0 0 1 9 33 C 9 34 8 35 6 35 Z', BODY),
+            folds: path('M -2 6 L 11 6 M -2 15 L 11 15 M -2 24 L 11 24 M -19 -4 Q -13 -1 -8 -4', ink)
         }, { layers: { cuff: 2, folds: 3 } }),
         symbol('handshake', 'Handshake', 'Draw a handshake for a deal or a partnership', [84, 40], {
             sleeves: group(0, 0, {
-                left: box(12, 26, BODY, { cx: -36, cy: 4, radius: 2 }),
-                right: box(12, 26, BODY, { cx: 36, cy: 4, radius: 2 })
+                left: box(10, 24, BODY, { cx: -37, cy: 5.5, radius: 2 }),
+                right: box(10, 26, BODY, { cx: 37, cy: 1, radius: 2 })
             }),
-            under: group(0, 0, {
-                palm: box(38, 20, BODY, { cx: 11, cy: -1, radius: 9 }),
-                thumb: box(20, 8, BODY, { cx: -2, cy: -10, radius: 4 })
-            }),
-            outline: box(44, 22, BODY, { cx: -8, cy: 8, radius: 10 }),
-            fingers: path('M 2 -1 Q 9 -1 9 5 M 4 6 Q 11 6 11 12 M 2 13 Q 8 13 8 18', ink)
-        }, { layers: { sleeves: 2, under: 2, fingers: 3 } }),
+            // The right hand reaches in from the right, under; the left hand closes over it, its curled fingers to the right,
+            // and the right thumb lies across its back
+            under: box(41, 24, BODY, { cx: 12.5, cy: 0, radius: 7 }),
+            outline: path('M -32 -5 C -20 -7 -8 -8 2 -8 L 10 -8 A 3.125 3.125 0 0 1 10 -1.75 A 3.125 3.125 0 0 1 10 4.5 A 3.125 3.125 0 0 1 10 10.75 A 3.125 3.125 0 0 1 8.5 17 C -6 18 -20 18 -32 16 Z', BODY),
+            grip: path('M 15 -12 C 8 -13 0 -12.5 -6 -10.5 A 2.6 2.6 0 0 0 -5 -5.3 C 1 -6 8 -6.2 15 -6.2 Z', BODY),
+            fingers: path('M 2 -1.75 L 10 -1.75 M 2 4.5 L 10 4.5 M 2 10.75 L 10 10.75', ink)
+        }, { layers: { sleeves: 2, under: 2, grip: 2, fingers: 3 } }),
         symbol('personSpeaking', 'Person speaking', 'Draw a person speaking with a speech bubble', [96, 72], {
             outline: speaker.shoulders,
             head: speaker.head,
