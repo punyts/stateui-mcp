@@ -32,6 +32,12 @@ export const SCHEMES = ['mono', 'outline', 'duotone', 'tritone', 'spectrum', 'vi
 /** The header's effect picker, whose value every tile's shape of the screen links as its effect; a pick sets it on every screen */
 const EFFECT_PICKER = 'effects';
 
+/** The header's colours picker in a showcase with clip art: own colours or the theme's, which every clip art tile's shape links; a pick sets it on every screen */
+const COLOURS_PICKER = 'colours';
+
+/** True for a shape with colours of its own (clip art), which takes `colors` */
+const hasOwn = (part) => part.exposes.some((entry) => entry.path === 'colors');
+
 /** The showcase's themes, each { name, title, diagram }: the diagram tokens of the scheme over the default palette */
 export function schemeThemes() {
     return SCHEMES.map((scheme) => {
@@ -98,7 +104,7 @@ function aboutOf(part) {
 function tileShape(part) {
     const slots = textSlotsOf(part);
     // The effect the header's picker chose (`EFFECT_PICKER`), on every tile's shape
-    const node = { component: part.name, x: 0, y: 0, '<-effect': `#${EFFECT_PICKER}.value`, children: { label: { _text: '' } } };
+    const node = { component: part.name, x: 0, y: 0, '<-effect': `#${EFFECT_PICKER}.value`, ...(hasOwn(part) && { '<-colors': `#${COLOURS_PICKER}.value` }), children: { label: { _text: '' } } };
     if (slots.length > 0) node.children.body = { children: { texts: { children: Object.fromEntries(slots.map((slot, index) => [slot.key, { _text: String(index + 1) }])) } } };
     return node;
 }
@@ -197,7 +203,7 @@ function menuOf(showcase, notations) {
 }
 
 /** A screen root: the title bar on top with the scheme picker, the menu down the side (a menu button on a phone) and the content in the middle */
-function framed(title, menu, content, screens) {
+function framed(title, menu, content, screens, own) {
     return {
         component: 'panel',
         padding: 'none',
@@ -226,7 +232,18 @@ function framed(title, menu, content, screens) {
                         value: 'none',
                         // A pick sets the picker of every screen, so the effect stays as the menu moves between them
                         on: { change: screens.map((name) => ({ command: 'set', target: `$.screens.${name}.children.header.children.effect.value`, from: '.value' })) }
-                    }
+                    },
+                    ...(own && {
+                        colours: {
+                            component: 'segmented',
+                            '@id': COLOURS_PICKER,
+                            size: 'sm',
+                            _label: 'Clip art colours',
+                            options: { own: { _label: 'Own colours' }, theme: { _label: 'Theme' } },
+                            value: 'own',
+                            on: { change: screens.map((name) => ({ command: 'set', target: `$.screens.${name}.children.header.children.colours.value`, from: '.value' })) }
+                        }
+                    })
                 }
             },
             menu: { ...menu, placement: { region: 'w' } },
@@ -397,7 +414,8 @@ export function shapeShowcases(notations) {
 function showcaseApp(showcase, notations, total) {
     const menu = menuOf(showcase, notations);
     const names = ['home', ...(showcase.controls ? ['controls'] : []), ...notations.map((notation) => notation.key)];
-    const screen = (name, title, content) => ({ name, title, root: framed(showcase.title, menu, content, names) });
+    const own = notations.some((notation) => notation.parts.some(hasOwn));
+    const screen = (name, title, content) => ({ name, title, root: framed(showcase.title, menu, content, names, own) });
     const notationScreens = notations.map((notation) =>
         screen(notation.key, notation.title, tilesOf(notation))
     );

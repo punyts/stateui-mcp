@@ -6,6 +6,7 @@
 import { DIAGRAM_SLOTS } from '@punyts/stateui-app/core';
 import { SHAPE_LAYERS } from './layers.mjs';
 import { MEANING, SHAPE_SLOTS } from './slots.mjs';
+import { OWN_COLOURS } from './own/index.mjs';
 
 /** Theme roles a shape paints with: never a literal colour */
 export const ROLE = Object.freeze({
@@ -98,10 +99,87 @@ function onSlot(node, slot, keepTones, layer = 1) {
 /** True for a fill that paints nothing */
 const clear = (fill) => fill === undefined || fill === 'transparent' || fill === 'none';
 
+/** The patterns a fill may carry over it (`pattern`), the closed list of the drawing model */
+/** The most exposes a part tool takes */
+const MAX_EXPOSES = 100;
+
+const PATTERNS = new Set(['dots', 'stripes', 'checks', 'grid']);
+
+/** A literal colour an own colour may be: hex, rgb() or hsl() */
+const LITERAL = /^(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)|hsla?\([^)]*\))$/;
+
+/** The painted nodes at and under a node: the node itself, or every node inside a group */
+const leavesOf = (node) => (node.component === 'drawGroup' ? Object.values(node.children ?? {}).flatMap(leavesOf) : [node]);
+
+/**
+ * The node at a part path of the shape's own colours (`base.cap`: the part's key, then its children's keys), the first
+ * key the part's as the definition names it, which the kit stores as `outline` when it is the outline
+ */
+function nodeAt(children, path, outlineKey, id) {
+    const [first, ...rest] = path.split('.');
+    let node = children[first === outlineKey ? 'outline' : first];
+    for (const key of rest) node = node?.component === 'drawGroup' ? node.children?.[key] : undefined;
+    if (node === undefined) throw new Error(`${id} gives own colours to ${path}, which is not one of its parts`);
+    return node;
+}
+
+/**
+ * Writes a shape's own colours (`own/<notation>.mjs`) into its nodes: `ownFill`, `ownStroke` and `ownPatternColor`,
+ * which a drawing under `colors: own` draws instead of the theme's (a path to a group colours every node in it), and a fill's `pattern` with `patternColor` in the
+ * node's theme line colour, so the pattern also shows under the theme
+ */
+function withOwnColours(children, own, outlineKey, id) {
+    // A path to a group colours every node inside it; a later, deeper path overrides it for its own node
+    // An own fill or stroke replaces only one the node paints, so a line stays a line; a pattern needs a painted fill
+    for (const [path, colours] of Object.entries(own)) for (const node of leavesOf(nodeAt(children, path, outlineKey, id))) {
+        const paints = (key) => typeof node[key] === 'string' && !clear(node[key]);
+        for (const [key, value] of Object.entries(colours)) {
+            if (key === 'fill' || key === 'stroke' || key === 'pattern' || key === 'patternColor') if (!paints(key === 'stroke' ? 'stroke' : 'fill')) continue;
+            if (key === 'pattern') {
+                if (!PATTERNS.has(value)) throw new Error(`${id} gives ${path} the pattern ${value}, which is not one of ${[...PATTERNS].join(', ')}`);
+                node.pattern = value;
+                node.patternColor = typeof node.stroke === 'string' && node.stroke.startsWith('{') ? node.stroke : node.fill;
+                continue;
+            }
+            if (!['fill', 'stroke', 'patternColor'].includes(key)) throw new Error(`${id} gives ${path} an own ${key}; only fill, stroke, patternColor and pattern`);
+            if (typeof value !== 'string' || !(LITERAL.test(value) || value === 'transparent')) throw new Error(`${id} gives ${path} the own ${key} ${String(value)}, which is not a literal colour`);
+            node[`own${key[0].toUpperCase()}${key.slice(1)}`] = value;
+        }
+        if (node.ownPatternColor !== undefined && node.pattern === undefined) throw new Error(`${id} gives ${path} a pattern colour and no pattern`);
+    }
+}
+
+/** The painted nodes of a shape that have no own colour for a fill or stroke they paint: `<path> fill` */
+export function ownGaps(tree) {
+    const gaps = [];
+    const walk = (node, at) => {
+        if (node.component === 'drawGroup') return Object.entries(node.children ?? {}).forEach(([key, child]) => walk(child, at === '' ? key : `${at}.${key}`));
+        for (const key of ['fill', 'stroke']) {
+            const value = node[key];
+            const own = node[`own${key[0].toUpperCase()}${key.slice(1)}`];
+            if (typeof value === 'string' && !clear(value) && own === undefined) gaps.push(`${at} ${key}`);
+        }
+    };
+    const body = tree.children.body;
+    Object.entries(body.children).filter(([key]) => key !== 'texts').forEach(([key, child]) => walk(child, key));
+    return gaps;
+}
+
 /** The colour paths a part exposes: every fill and stroke of its nodes that paints something, nested groups included */
 function colourPaths(node, at) {
     if (node.component === 'drawGroup') return Object.entries(node.children ?? {}).flatMap(([key, child]) => colourPaths(child, `${at}.children.${key}`));
     return ['fill', 'stroke'].filter((key) => typeof node[key] === 'string' && !clear(node[key])).map((key) => ({ key, path: `${at}.${key}` }));
+}
+
+/** The exposed own fills, strokes and pattern colours of a shape's parts: the colours it draws under `colors: own` */
+function ownExposes(children) {
+    const walk = (node, at) => node.component === 'drawGroup'
+        ? Object.entries(node.children ?? {}).flatMap(([key, child]) => walk(child, `${at}.children.${key}`))
+        : ['ownFill', 'ownStroke', 'ownPatternColor'].filter((key) => node[key] !== undefined).map((key) => ({ key, path: `${at}.${key}` }));
+    const words = { ownFill: 'own fill', ownStroke: 'own line colour', ownPatternColor: 'own pattern colour' };
+    return Object.entries(children).filter(([key]) => key !== 'texts').flatMap(([key, node]) =>
+        walk(node, `children.body.children.${key}`).map(({ key: leaf, path }) => ({ path, description: `The ${words[leaf]} of ${key === 'outline' ? 'the outline' : `the ${key} part`}, drawn under colors: own: a literal colour` }))
+    );
 }
 
 /** The exposed fills and strokes of a shape's parts, the outline's own left to its two fixed entries */
@@ -260,6 +338,10 @@ export function shapePart(notation, definition) {
     const children = Object.fromEntries(keys.map((key) => [key === outlineKey ? 'outline' : key, onSlot(parts[key], slot, keepTones, layerOf(key, key === outlineKey, layers))]));
     // A solid outline with its label inside takes the slot's fill, so the label in the slot's text stays readable
     if (label === LABEL.inside && children.outline.fill === `{diagram.${slot}.stroke}`) children.outline = { ...children.outline, fill: `{diagram.${slot}.fill}` };
+    const own = OWN_COLOURS[notation.key];
+    if (own !== undefined) {
+        if (own[name] !== undefined) withOwnColours(children, own[name], outlineKey, `universal.${notation.key}.${name}`);
+    }
     const colours = partExposes(children);
     const texts = textsOf(notation, definition, slot, keepTones, keys);
     if (texts.node !== undefined) children.texts = texts.node;
@@ -272,6 +354,7 @@ export function shapePart(notation, definition) {
         y: 0,
         children: {
             // The renderer lays the theme's depth over every filled area; its default gloss and shade draw the shape flat
+            // Clip art's own colours draw unless the drawing, or the shape's `colors`, says theme
             body: { component: 'drawGroup', scale: 1, shading: 'depth', anchors: anchors ?? sides(w, h), children },
             label: { component: 'drawText', _text: labelText, x: labelX, y: labelY, ...(labelRotate !== 0 && { rotate: labelRotate }), anchor: 'middle', baseline: 'middle', font: '{font.family.sans}', fontSize, fill: slotColour(labelFill, 'fill', slot, keepTones, true) }
         }
@@ -287,11 +370,21 @@ export function shapePart(notation, definition) {
         { path: 'children.body.children.outline.fill', description: 'The outline\'s fill: a theme colour such as {color.accent.soft}' },
         { path: 'children.body.children.outline.stroke', description: 'The outline\'s line colour: a theme colour such as {color.accent.base}' },
         ...colours,
+        ...(own === undefined ? [] : [
+            { path: 'colors', description: 'theme draws the picture in the theme\'s diagram colours; own in its own colours; unset follows the drawing, whose default is own' },
+            ...ownExposes(children)
+        ]),
         { path: 'children.body.shading', description: 'depth (the default) lays the theme\'s diagram depth light and shadow over the shape; none draws it flat whatever the theme' },
         { path: 'children.body.effect', description: 'An effect round the whole shape: none, shadow, lift or glow' },
         { path: 'children.body.effectColor', description: 'The colour of the effect; unset takes the theme\'s diagram.depth.shadow or diagram.depth.glow' },
         ...texts.exposes
     ];
+    // A part tool takes at most 100 exposes: past that, a group's own colours are exposed only for its direct parts
+    if (exposes.length > MAX_EXPOSES) {
+        const nested = (entry) => /\.children\.[^.]+\.children\./.test(entry.path) && /\.own[A-Z]\w*$/.test(entry.path);
+        exposes.splice(0, exposes.length, ...exposes.filter((entry) => !nested(entry)));
+        if (exposes.length > MAX_EXPOSES) throw new Error(`universal.${notation.key}.${name} exposes ${exposes.length} paths, more than ${MAX_EXPOSES}`);
+    }
     const phrases = [purpose, ...purposes, ...notation.purposes].slice(0, 8);
     return {
         name: `universal.${notation.key}.${name}`,

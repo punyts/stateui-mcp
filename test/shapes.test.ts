@@ -5,6 +5,8 @@ import type { JsonObject } from '@punyts/stateui-app/core';
 import { describe, expect, it } from 'vitest';
 import { shapeBundles } from '../scripts/buildShapeSeed.mjs';
 import { NOTATIONS, shapeParts } from '../scripts/shapes/index.mjs';
+import { ownGaps } from '../scripts/shapes/kit.mjs';
+import { OWN_COLOURS } from '../scripts/shapes/own/index.mjs';
 import { SHAPE_LAYERS } from '../scripts/shapes/layers.mjs';
 import { SHOWCASES } from '../scripts/shapes/showcase.mjs';
 
@@ -153,6 +155,28 @@ describe('the colours, depth and effects of shapes', () => {
         expect(paths).toContain('children.body.children.shine.children.stroke.stroke');
         expect(paths).toEqual(expect.arrayContaining(['children.body.shading', 'children.body.effect', 'children.body.effectColor']));
         for (const part of shapeParts()) expect(part.exposes.map((entry) => entry.path), part.name).toContain('children.body.effect');
+    });
+});
+
+describe('the own colours of clip art', () => {
+    it('should give every painted node of every clip art shape an own colour, and expose colors and the own colours', () => {
+        // Arrange
+        const clipArt = NOTATIONS.filter((notation) => Object.hasOwn(OWN_COLOURS, notation.key));
+
+        // Act
+        const gaps = clipArt.flatMap((notation) => notation.parts.flatMap((part) => ownGaps(part.tree as JsonObject).map((gap) => `${part.name} ${gap}`)));
+        const gift = shapeParts().find((part) => part.name === 'universal.objects.giftBox');
+        const outline = ((gift?.tree['children'] as Record<string, JsonObject>)['body']?.['children'] as Record<string, JsonObject>)['outline'] as JsonObject;
+        const box = (outline.children as Record<string, JsonObject>)['box'];
+
+        // Assert
+        expect(clipArt.length).toBe(19);
+        expect(gaps).toEqual([]);
+        expect(box).toMatchObject({ ownFill: '#2563eb', pattern: 'dots', ownPatternColor: '#ffffff' });
+        expect(gift?.exposes.map((entry) => entry.path)).toEqual(expect.arrayContaining(['colors', 'children.body.children.outline.children.box.ownFill', 'children.body.children.bow.ownFill']));
+        for (const notation of NOTATIONS.filter((notation) => !Object.hasOwn(OWN_COLOURS, notation.key))) {
+            for (const part of notation.parts) expect(part.exposes.map((entry) => entry.path), part.name).not.toContain('colors');
+        }
     });
 });
 

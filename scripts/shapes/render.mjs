@@ -1,10 +1,12 @@
 // Renders one notation's shapes to a PNG contact sheet in the tritone colours, to look at while drawing.
-// node stateui-mcp/scripts/shapes/render.mjs <notation-file.mjs> <out.png> [mono]
+// node stateui-mcp/scripts/shapes/render.mjs <notation-file.mjs> <out.png> [mono|own]
+// own draws each shape in its own colours (own/<notation>.mjs) with their patterns, as a drawing under colors: own does.
 // A text slot shows its box dashed in orange and its key as the text, so its place can be checked.
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { patternTile } from '@punyts/stateui-2d/drawing/effects.js';
 
 const [file, out, scheme = 'tritone'] = process.argv.slice(2);
 const notation = (await import(pathToFileURL(resolve(file)).href)).default;
@@ -24,7 +26,19 @@ function colour(value) {
     return ROLES[ref] ?? '#ff00ff';
 }
 const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const look = (node) => `fill="${colour(node.fill) === 'transparent' ? 'none' : colour(node.fill)}" stroke="${colour(node.stroke) === 'transparent' ? 'none' : colour(node.stroke)}" stroke-width="${node.strokeWidth ?? 0}"${node.dash ? ` stroke-dasharray="${node.dash.join(' ')}"` : ''} stroke-linecap="${node.cap ?? 'butt'}" stroke-linejoin="${node.join ?? 'miter'}"`;
+const OWN = scheme === 'own';
+const fillOf = (node) => (OWN && node.ownFill !== undefined ? node.ownFill : node.fill);
+const strokeOf = (node) => (OWN && node.ownStroke !== undefined ? node.ownStroke : node.stroke);
+const patterns = new Map();
+/** The id of the pattern def for a node's pattern, in its own or theme pattern colour */
+function patternId(node) {
+    const color = colour(OWN && node.ownPatternColor !== undefined ? node.ownPatternColor : node.patternColor ?? node.stroke);
+    const key = `${node.pattern}|${color}`;
+    if (!patterns.has(key)) patterns.set(key, { id: `p${patterns.size}`, def: (id) => `<pattern id="${id}" patternUnits="userSpaceOnUse" width="6" height="6"><path d="${patternTile(node.pattern, 6)}" fill="${color}"/></pattern>` });
+    return patterns.get(key).id;
+}
+const look = (node) => look2({ ...node, fill: fillOf(node), stroke: strokeOf(node) });
+const look2 = (node) => `fill="${colour(node.fill) === 'transparent' ? 'none' : colour(node.fill)}" stroke="${colour(node.stroke) === 'transparent' ? 'none' : colour(node.stroke)}" stroke-width="${node.strokeWidth ?? 0}"${node.dash ? ` stroke-dasharray="${node.dash.join(' ')}"` : ''} stroke-linecap="${node.cap ?? 'butt'}" stroke-linejoin="${node.join ?? 'miter'}"`;
 const pts = (points) => points.map((p) => p.join(',')).join(' ');
 
 /** Where a text slot's text goes on its box, as the drawing places it (stateui-2d geometry `placeOnBox`) */
@@ -37,6 +51,13 @@ function placed(node) {
 }
 
 function svgOf(node, key = '') {
+    const drawn = svgOf1(node, key);
+    if (node.pattern === undefined || node.pattern === 'none' || node.component === 'drawGroup' || node.component === 'drawText') return drawn;
+    const over = svgOf1({ ...node, fill: undefined, stroke: undefined, ownFill: undefined, ownStroke: undefined }, key).replace(/fill="[^"]*" stroke="[^"]*"/, `fill="url(#${patternId(node)})" stroke="none"`);
+    return drawn + over;
+}
+
+function svgOf1(node, key = '') {
     const kids = () => Object.entries(node.children ?? {}).map(([k, c]) => svgOf(c, k)).join('');
     switch (node.component) {
         case 'drawGroup': return `<g transform="translate(${node.x ?? 0} ${node.y ?? 0}) rotate(${node.rotate ?? 0}) scale(${node.scale ?? 1})">${kids()}</g>`;
@@ -62,7 +83,8 @@ const cells = notation.parts.map((part, index) => {
         `<rect x="${x - CELL / 2}" y="${y - CELL / 2 + 10}" width="${CELL}" height="${CELL}" fill="none" stroke="#e5e7eb"/>`;
 });
 const height = Math.ceil(notation.parts.length / cols) * CELL;
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${cols * CELL}" height="${height}" viewBox="0 0 ${cols * CELL} ${height}"><rect width="100%" height="100%" fill="#fff"/>${cells.join('')}</svg>`;
+const defs = [...patterns.values()].map((pattern) => pattern.def(pattern.id)).join('');
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${cols * CELL}" height="${height}" viewBox="0 0 ${cols * CELL} ${height}"><defs>${defs}</defs><rect width="100%" height="100%" fill="#fff"/>${cells.join('')}</svg>`;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: cols * CELL, height } });
 await page.setContent(`<body style="margin:0">${svg}</body>`);
