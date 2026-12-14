@@ -1,0 +1,70 @@
+{
+    "component": "toolbar",
+    "summary": "The bar above a list report: a search box, filter fields, the active filters as chips and a clear-all button",
+    "category": "forms",
+    "package": "standard",
+    "purposes": [
+        "put a search and filters above a list report",
+        "narrow a report by status and period",
+        "clear every filter of a list at once",
+        "show which filters a list report is using"
+    ],
+    "overflow": "wrap",
+    "children": {
+        "search": {
+            "component": "searchBox",
+            "width": "28ch"
+        },
+        "status": {
+            "component": "selectField",
+            "_label": "Status",
+            "titlePosition": "inner",
+            "width": "20ch",
+            "options": {
+                "open": { "_label": "Open" },
+                "pending": { "_label": "Pending" },
+                "closed": { "_label": "Closed" }
+            }
+        },
+        "period": {
+            "component": "dateRangeField",
+            "_label": "Period",
+            "titlePosition": "inner",
+            "width": "auto"
+        },
+        "active": {
+            "component": "chipList",
+            "_label": "Active filters",
+            "size": "sm",
+            "items": {}
+        },
+        "clear": {
+            "component": "button",
+            "variant": "ghost",
+            "tone": "neutral",
+            "icon": "x",
+            "_title": "Clear all",
+            "on": {
+                "press": [
+                    { "command": "clear", "target": "#filterBar.children.search" },
+                    { "command": "clear", "target": "#filterBar.children.status" },
+                    { "command": "clear", "target": "#filterBar.children.period" },
+                    { "command": "set", "target": "#filterBar.children.active.items", "value": {} }
+                ]
+            }
+        }
+    },
+    "exposes": {
+        "children.search.value": "The search words: link it with <-value to a string in $.data that the list filters on",
+        "children.search._placeholder": "The hint in the empty search box",
+        "children": "The controls of the bar in order (search, status, period, active, clear): replace a filter field or add one (a selectField, dateRangeField, segmented or multiSelectField) and add a clear line for it to children.clear.on.press",
+        "children.status.options": "The choices of the status filter: a map of { _label } keyed by value, or a list of data records with optionValue and optionLabel",
+        "children.status.value": "The chosen status: link it with <-value to where the list reads its status filter",
+        "children.status._label": "The name of the status filter, shown inside its box",
+        "children.period.value": "The chosen period as { start, end } ISO dates: link it with <-value to where the list reads its date filter",
+        "children.period._label": "The name of the date filter, shown inside its box",
+        "children.active.items": "The active filters as chips: link it with <-items to a map of { text, icon } keyed by filter name in $.data, usually kept by logic from the filter values",
+        "children.active.on.remove": "What removing a chip does: the chip raises remove with its key; give the chip list an @id so the host is told and clears that filter, or let logic clear it",
+        "children.clear.on.press": "What clear all does: a list that replaces the default whole, which clears the search, the status, the period and the chips; keep those lines and add a line per added filter"
+    }
+}

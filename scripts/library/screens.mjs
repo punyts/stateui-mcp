@@ -42,7 +42,10 @@ const composed = {
     scope: S, subject: 'composed', key: `${S}.composed`, fits: fitsAll, preview: partName(S, 'composed', 'preview'),
     title: 'Composed components',
     summary: 'Ready sections made of components: a record table with its actions, a list beside its detail, a form '
-        + 'in a dialog, a confirm dialog, a wizard, a settings panel, a dashboard grid, a chat view and an empty state',
+        + 'in a dialog, a confirm dialog, a wizard, a settings panel, a dashboard grid, a chat view, an empty state, and the '
+        + 'blocks of business screens: a filter bar, an object header, a KPI tile, an activity timeline, an approval panel, '
+        + 'a line-item editor, a POS keypad, a slot picker, a barcode field, a pivot table, a reconciliation matcher, a '
+        + 'gantt chart and an import mapper',
     sources: [],
     terms: { licence: 'free' },
     // a component that places another of these is written after it

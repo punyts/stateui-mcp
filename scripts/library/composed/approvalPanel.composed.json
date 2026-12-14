@@ -1,0 +1,117 @@
+{
+    "component": "panel",
+    "summary": "The side panel of a worklist item: the request, its amount, a comment, approve and reject, and the history",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "approve or reject a request from a worklist",
+        "review an expense or purchase request before deciding",
+        "send back a request with a reason",
+        "see who has approved a request so far"
+    ],
+    "_title": "Request",
+    "bordered": true,
+    "layout": { "type": "column", "gap": "md" },
+    "children": {
+        "amount": { "component": "stat", "_label": "Amount", "format": "currency", "currency": "EUR", "size": "lg", "value": 0 },
+        "facts": {
+            "component": "descriptionList",
+            "items": {
+                "requester": { "_term": "Requested by", "field": "requester" },
+                "submitted": { "_term": "Submitted", "field": "submitted", "format": "date" },
+                "reason": { "_term": "Reason", "field": "reason" }
+            }
+        },
+        "decision": {
+            "component": "descriptionList",
+            "hidden": true,
+            "record": { "id": "", "note": "" },
+            "items": {}
+        },
+        "comment": {
+            "component": "textareaField",
+            "_label": "Comment",
+            "_placeholder": "Add a comment for the requester",
+            "rows": 3,
+            "maxLength": 500,
+            "<-value": "#approvalPanel.children.decision.record.note"
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "children": {
+                "reject": {
+                    "component": "button",
+                    "variant": "outline",
+                    "tone": "danger",
+                    "icon": "x",
+                    "_title": "Reject",
+                    "on": { "press": [{ "command": "open", "target": "#approvalPanel.children.rejectDialog" }] }
+                },
+                "approve": {
+                    "component": "button",
+                    "tone": "success",
+                    "icon": "check",
+                    "_title": "Approve",
+                    "on": { "press": [{ "command": "request.approve", "from": "#approvalPanel.children.decision.record.id" }] }
+                }
+            }
+        },
+        "historyTitle": { "component": "text", "element": "h3", "textRole": "heading", "_text": "History" },
+        "history": { "component": "timeline", "_label": "Approval history", "_empty": "No decisions yet", "entries": {} },
+        "rejectDialog": {
+            "component": "modal",
+            "width": "sm",
+            "_title": "Reject request",
+            "body": {
+                "component": "form",
+                "children": {
+                    "note": {
+                        "component": "textareaField",
+                        "_label": "Why is it rejected?",
+                        "required": true,
+                        "rows": 3,
+                        "maxLength": 500,
+                        "<-value": "#approvalPanel.children.decision.record.note"
+                    }
+                },
+                "on": {
+                    "submitted": [
+                        { "command": "request.reject", "from": "#approvalPanel.children.decision.record" },
+                        { "command": "close", "target": "#approvalPanel.children.rejectDialog" }
+                    ]
+                }
+            },
+            "footer": {
+                "component": "toolbar",
+                "align": "end",
+                "children": {
+                    "cancel": {
+                        "component": "button",
+                        "variant": "ghost",
+                        "_title": "Cancel",
+                        "on": { "press": [{ "command": "close", "target": "#approvalPanel.children.rejectDialog" }] }
+                    },
+                    "reject": {
+                        "component": "button",
+                        "tone": "danger",
+                        "_title": "Reject",
+                        "on": { "press": [{ "command": "submit", "target": "#approvalPanel.children.rejectDialog.body" }] }
+                    }
+                }
+            }
+        }
+    },
+    "exposes": {
+        "_title": "The panel title, such as the kind of request",
+        "children.decision.record": "What approve and reject act on: { id, note }. Set id to the request's id, or link it with <-record to an object holding id (a pending request at $.runtime.requests.<id> holds one); both comment fields write note into it, and request.reject sends { id, note }",
+        "children.facts.record": "The request shown: link it with <-record to the request's record in $.data",
+        "children.facts.items": "The facts listed, keyed by name, each { _term, field, format }: replace the map to show other fields of the record",
+        "children.amount.value": "The amount or key figure: link it with <-value to a number in the request's record",
+        "children.amount._label": "The label of the key figure",
+        "children.amount.currency": "The ISO 4217 code of the amount (format currency); set format to number for a figure that is not money",
+        "children.history.entries": "The approval history in the order shown: link it with <-entries to a list or keyed map of { title, time, text, icon, tone } in $.data",
+        "children.actions.children.approve.on.press": "What approving does: by default request.approve with the id in children.decision.record; replace the list to approve another way, such as a set of the record's status",
+        "children.rejectDialog.body.on.submitted": "What rejecting does once the reason is written (the reason is required): by default request.reject with { id, note } from children.decision.record, then closing the dialog; keep the close command when replacing it"
+    }
+}

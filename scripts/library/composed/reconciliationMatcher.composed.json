@@ -1,0 +1,102 @@
+{
+    "component": "panel",
+    "summary": "Matches items of two sides, such as bank lines against ledger entries, showing the difference of the selection",
+    "category": "data",
+    "package": "extended",
+    "purposes": ["reconcile bank lines against ledger entries", "match items of two lists by amount", "see the difference of the selected amounts"],
+    "layout": { "type": "column", "gap": "md" },
+    "children": {
+        "summary": {
+            "component": "toolbar",
+            "overflow": "wrap",
+            "children": {
+                "left": { "component": "stat", "_label": "Bank selected", "format": "number", "fractionDigits": 2, "value": 0 },
+                "right": { "component": "stat", "_label": "Ledger selected", "format": "number", "fractionDigits": 2, "value": 0 },
+                "difference": { "component": "stat", "_label": "Difference", "format": "number", "fractionDigits": 2, "value": 0 },
+                "match": {
+                    "component": "button",
+                    "_title": "Match",
+                    "icon": "link",
+                    "on": {
+                        "press": [
+                            { "command": "clearSelection", "target": "#reconciliationMatcher.children.sides.start.children.table" },
+                            { "command": "clearSelection", "target": "#reconciliationMatcher.children.sides.end.children.table" }
+                        ]
+                    }
+                }
+            }
+        },
+        "sides": {
+            "component": "splitPane",
+            "split": 50,
+            "start": {
+                "component": "panel",
+                "_title": "Bank lines",
+                "children": {
+                    "table": {
+                        "component": "table",
+                        "selectable": "multi",
+                        "stackBelow": "sm",
+                        "columns": {
+                            "date": { "_title": "Date", "field": "date", "format": "date", "sortable": true },
+                            "description": { "_title": "Description", "field": "description" },
+                            "amount": { "_title": "Amount", "field": "amount", "align": "end", "format": "number", "fractionDigits": 2, "sortable": true }
+                        }
+                    }
+                }
+            },
+            "end": {
+                "component": "panel",
+                "_title": "Ledger entries",
+                "children": {
+                    "table": {
+                        "component": "table",
+                        "selectable": "multi",
+                        "stackBelow": "sm",
+                        "columns": {
+                            "date": { "_title": "Date", "field": "date", "format": "date", "sortable": true },
+                            "description": { "_title": "Description", "field": "description" },
+                            "amount": { "_title": "Amount", "field": "amount", "align": "end", "format": "number", "fractionDigits": 2, "sortable": true }
+                        }
+                    }
+                }
+            }
+        },
+        "matched": {
+            "component": "panel",
+            "_title": "Matched",
+            "children": {
+                "list": {
+                    "component": "list",
+                    "divided": true,
+                    "overflow": "visible",
+                    "_empty": "Nothing matched yet",
+                    "row": {
+                        "component": "panel",
+                        "padding": "none",
+                        "layout": { "type": "row", "gap": "md" },
+                        "children": {
+                            "left": { "component": "text", "<-_text": "$row.left", "placement": { "grow": 1 } },
+                            "right": { "component": "text", "<-_text": "$row.right", "placement": { "grow": 1 } },
+                            "amount": { "component": "text", "muted": true, "<-_text": "$row.amount" }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.sides.start.children.table.items": "The items of the first side, such as bank lines: link it with <-items to an array in $.data of records { id, date, description, amount }",
+        "children.sides.end.children.table.items": "The items of the second side, such as ledger entries: link it with <-items to an array in $.data of records { id, date, description, amount }",
+        "children.sides.start.children.table.selected": "The keys of the selected items of the first side: link it with <-selected to a list in $.data that logic reads to total them",
+        "children.sides.end.children.table.selected": "The keys of the selected items of the second side: link it with <-selected to a list in $.data that logic reads to total them",
+        "children.summary.children.left.value": "The total of the selected first-side amounts: link it with <-value to a number logic writes when the selection changes (sumWhere over the selected keys)",
+        "children.summary.children.right.value": "The total of the selected second-side amounts: link it with <-value to a number logic writes",
+        "children.summary.children.difference.value": "The first total less the second: link it with <-value to a number logic writes; zero means the selection balances",
+        "children.summary.children.match.on.press": "What match does: a list that replaces the default whole, so keep the two clearSelection commands last and put before them the commands that record the pair, or give the button an @id so logic records it from $.raised",
+        "children.summary.children.match.disabled": "Link it with <-disabled to a boolean logic writes, such as true while the difference is not zero",
+        "children.matched.children.list.items": "The matched pairs: link it with <-items to an array in $.data of records { id, left, right, amount }, left and right the texts of the matched items",
+        "children.sides.start._title": "The title of the first side",
+        "children.sides.end._title": "The title of the second side"
+    }
+}

@@ -1,0 +1,77 @@
+{
+    "component": "panel",
+    "summary": "Imports a spreadsheet or CSV file: map each of its columns to a field, preview the first rows and import them",
+    "category": "forms",
+    "package": "extended",
+    "purposes": ["import records from a CSV file", "map the columns of a file to fields", "preview rows before an import"],
+    "layout": { "type": "column", "gap": "md" },
+    "children": {
+        "file": {
+            "component": "fileField",
+            "_label": "File",
+            "_help": "A CSV file with a header row",
+            "accept": ["text/csv"],
+            "maxFiles": 1
+        },
+        "mapping": {
+            "component": "panel",
+            "_title": "Columns",
+            "children": {
+                "table": {
+                    "component": "table",
+                    "stackBelow": "sm",
+                    "columns": {
+                        "column": { "_title": "Column in the file", "field": "column" },
+                        "sample": { "_title": "First value", "field": "sample", "hideBelow": "md" },
+                        "field": {
+                            "_title": "Field",
+                            "width": "16rem",
+                            "cell": {
+                                "component": "selectField",
+                                "_label": "Field",
+                                "titlePosition": "hidden",
+                                "<-value": "$row.field",
+                                "options": { "skip": { "_label": "Do not import" }, "name": { "_label": "Name" }, "email": { "_label": "Email" } }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "preview": {
+            "component": "panel",
+            "_title": "Preview",
+            "children": {
+                "table": {
+                    "component": "table",
+                    "stackBelow": "sm",
+                    "columns": {
+                        "name": { "_title": "Name", "field": "name" },
+                        "email": { "_title": "Email", "field": "email" }
+                    }
+                }
+            }
+        },
+        "footer": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "rows": { "component": "stat", "_label": "Rows", "format": "number", "value": 0 },
+                "errors": { "component": "stat", "_label": "Rows with errors", "format": "number", "tone": "danger", "value": 0 },
+                "import": { "component": "button", "_title": "Import", "icon": "upload" }
+            }
+        }
+    },
+    "exposes": {
+        "children.file.value": "The uploaded file: link it with <-value to a path in $.data; a CSV is imported as { content: { columns, records } } for logic to read",
+        "children.mapping.children.table.items": "One record per column of the file: link it with <-items to an array in $.data of { id, column, sample, field } that logic fills from the file's columns; each row's select writes field",
+        "children.mapping.children.table.columns.field.cell.options": "The fields of the target model a column can go to: a map of field name to { _label }, keeping skip for a column left out",
+        "children.preview.children.table.items": "The first rows as they will be imported: link it with <-items to an array in $.data that logic fills from the file's records through the mapping",
+        "children.preview.children.table.columns": "The preview columns, one per field of the target model, keyed by field name",
+        "children.footer.children.rows.value": "The number of rows in the file: link it with <-value to a number logic writes",
+        "children.footer.children.errors.value": "The number of rows that fail the target model's rules: link it with <-value to a number logic writes",
+        "children.footer.children.import.on.press": "What import does: commands that save the mapped rows, or give the button an @id so logic imports them from $.raised",
+        "children.footer.children.import.disabled": "Link it with <-disabled to a boolean logic writes, such as true while no file is loaded"
+    }
+}
