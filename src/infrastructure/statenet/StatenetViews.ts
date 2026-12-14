@@ -136,6 +136,10 @@ export class StatenetViews {
  *   statenet's state is made equal to the authority's.
  * - A change a page made reaches the bridge from the statenet and goes to the authority as a client change. When the
  *   authority adjusts or refuses it, the statenet gets the authority's value back and the pages a `rejected` message.
+ * - Saving: a page's change reaches the authority only while the bridge is online with the authority attached; one
+ *   made while not is undone by the next reconcile. The pages hear `{ type: 'saving', on, clientId }`: on once the
+ *   statenet is reconciled, off when the authority's session closes, and the current value in answer to a hello; the
+ *   statenet's `statenet.left` for `clientId` (this bridge's link) tells them it is off when this process goes.
  * - The view relay: a page's `hello` attaches it to the hub (the attach message goes back to it), its reports, app
  *   events and file requests are answered, and `statenet.left` or `bye` detaches it.
  */
@@ -219,6 +223,7 @@ class AppBridge {
                 this.session = undefined;
                 this.authority = undefined;
                 this.pending.clear();
+                if (this.link.isOnline) this.broadcast(this.saving());
                 setTimeout(() => void this.attach(), REATTACH_MS);
             }
         });
@@ -232,6 +237,12 @@ class AppBridge {
         if (this.authority === undefined || !this.link.isOnline) return;
         const { server: _server, ...truth } = this.authority.state() as SyncState;
         this.link.write(diffState(this.link.state, truth));
+        this.broadcast(this.saving());
+    }
+
+    /** Whether a page's change now reaches the authority, for the pages */
+    private saving(): { type: 'saving'; on: boolean; clientId: string } {
+        return { type: 'saving', on: this.session !== undefined && this.link.isOnline, clientId: this.link.clientId };
     }
 
     private fromAuthority(message: SyncMessage): void {
@@ -302,6 +313,7 @@ class AppBridge {
         if (message['type'] !== 'hello') hub.touch(this.appId, viewId);
         switch (message['type']) {
             case 'hello': {
+                this.send(viewId, this.saving());
                 const first = await liveViews.attachMessage(this.appId);
                 if (first === undefined || this.stopped) return;
                 // A view says hello again when the server or the statenet came back: it keeps what it reported

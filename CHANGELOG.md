@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **The statenet bridge tells the pages whether it saves their changes.** `AppBridge` sends
+  `{ type: 'saving', on, clientId }`: on after it reconciles the statenet with the instance attached, off when the
+  instance's session closes, and the current value in answer to a page's hello; `StatenetLink` exposes its `clientId`
+  for `statenet.left`. A page's change made while the instance was not attached was dropped without a word. Checked in
+  the live preview (stopping and starting the daemon); the page side is tested in statenet's
+  `statenetChannel.test.ts`.
 - **The shapes showcase is one board.** `scripts/shapes/showcase.mjs` builds `shape-showcase-board`: a `viewport` over one `drawing` of all 841 shapes, a frame per notation in a column per field (`FIELDS`), a floating header with the scheme select, the effect and clip art colours pickers and zoom and fit buttons, and a details card that a press on a shape fills; the drawing controls are its second screen. The tiles, the per-notation screens and their selection rules are gone. Breaking. Covered by `test/shapes.test.ts` and `test/showcase.test.ts`.
 - **The spreadsheet editor's toolbar folds on narrow screens.** It is a `toolbar` with `overflow: collapse`: one line
   at any width, with what does not fit in its more menu. Test: `test/libraryTake.test.ts`.

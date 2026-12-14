@@ -61,7 +61,8 @@ export class StatenetLink {
         readonly url: string,
         readonly namespace: string,
         private readonly events: StatenetLinkEvents,
-        clientId: string = `stateui-mcp-${randomUUID()}`
+        /** This client's id in the namespace: the statenet names it in `statenet.left` when the client goes */
+        readonly clientId: string = `stateui-mcp-${randomUUID()}`
     ) {
         const bridge: StoreBridge = {
             load: (state) => {
