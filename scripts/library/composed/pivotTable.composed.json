@@ -143,7 +143,7 @@
         },
         "table": {
             "component": "table",
-            "stackBelow": "sm",
+            "stackBelow": "none",
             "<-groupBy": "#pivotTable.children.controls.children.group.value",
             "columns": {
                 "group": {

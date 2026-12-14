@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Clip art in its own colours.** The 19 clip art notations keep colours of their own in `scripts/shapes/own/` (the gift box blue with white dots and a red bow), which the kit writes onto each shape's nodes with their patterns and exposes with `colors`; a drawing or shape set to `colors: theme` draws them in the theme's diagram colours. `own/check.mjs` lists any painted node without one and renders the set's sheet (`render.mjs … own`); a shape past 100 exposes keeps only its direct parts' own colours. The clip art showcases add an Own colours / Theme picker that carries across screens. Covered by `test/shapes.test.ts`.
 - **The spreadsheet editor's Text size items show their keys.** Small, Medium and Large carry Ctrl+Alt+Shift+S, N and G.
   Test: `test/libraryTake.test.ts`.
 - **The spreadsheet editor's alignment segments show their keys.** Each align and vertical align option's tip names its
@@ -10,7 +11,9 @@
   reject asking for a reason), `lineItemEditor`, `posKeypad`, `slotPicker`, `barcodeField` (keyboard-wedge scanners),
   `pivotTable`, `reconciliationMatcher`, `ganttChart` (a drawing of bars) and `importMapper`, each a tree of existing
   components whose exposes say what to link and which values the app's logic computes. Each holds sample records
-  and values, so it shows filled where it is placed. Test: `test/library.test.ts`,
+  and values, so it shows filled where it is placed. At phone width the pivot table stays a table, and the Gantt
+  chart's bars keep a 44rem width and scroll sideways. Breaking: the Gantt drawing moved to
+  children.panes.end.children.chart. Test: `test/library.test.ts`,
   `test/libraryTake.test.ts` (the library seed builds them through `ui_composed_write`).
 - **Shapes expose every part's colours, shading and effect; a vivid scheme.** The kit exposes the fill and stroke of every painted node of each part, `children.body.shading` (depth by default) and `children.body.effect` and `effectColor`. The theme org adds `universal.diagram.vivid` (accent bodies, solid secondary and tertiary parts, light and shade on). Each shape showcase's header has the vivid scheme and an effect picker (Flat, Shadow, Lift, Glow), which takes the place of the menu's footer to stay under the node limit. Tests: `test/shapes.test.ts`, `test/showcase.test.ts`, `test/libraryTake.test.ts`.
 - **The spreadsheet editor shows the border, colour and size keys.** Every border item, the row height and column width
