@@ -1,0 +1,151 @@
+{
+    "component": "panel",
+    "summary": "A check-in by phone: a selfie and the location sent at the time asked, matched to the person, with the check-ins so far",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "check in a client by phone with a photo and location",
+        "verify a scheduled check-in was on time",
+        "list missed check-ins for follow-up"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Check-in due 9:00"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Darnell Hughes · bond 24-3381 · weekly"
+                }
+            }
+        },
+        "photo": {
+            "component": "panel",
+            "padding": "md",
+            "layout": {
+                "type": "column",
+                "gap": "sm",
+                "align": "center"
+            },
+            "children": {
+                "pic": {
+                    "component": "avatar",
+                    "_name": "Darnell Hughes",
+                    "size": "lg"
+                },
+                "cap": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Selfie taken 8:57"
+                }
+            }
+        },
+        "where": {
+            "component": "descriptionList",
+            "record": {
+                "loc": "1410 W 9th St, within the county",
+                "match": "Matches the booking photo",
+                "court": "6 Jan 2027, 9:00, Dept 12"
+            },
+            "items": {
+                "loc": {
+                    "_term": "Location",
+                    "field": "loc"
+                },
+                "match": {
+                    "_term": "Face match",
+                    "field": "match"
+                },
+                "court": {
+                    "_term": "Next court date",
+                    "field": "court"
+                }
+            },
+            "stackBelow": "none"
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "send": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Send check-in",
+                    "icon": "send"
+                }
+            }
+        },
+        "history": {
+            "component": "card",
+            "_title": "Check-ins",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "list": {
+                    "component": "table",
+                    "key": "id",
+                    "stackBelow": "none",
+                    "columns": {
+                        "when": {
+                            "_title": "Due",
+                            "field": "when"
+                        },
+                        "state": {
+                            "_title": "Status",
+                            "field": "status",
+                            "cell": {
+                                "component": "badge",
+                                "<-_text": "$row.status",
+                                "<-tone": "$row.tone"
+                            }
+                        }
+                    },
+                    "items": [
+                        {
+                            "id": "h1",
+                            "when": "7 Dec, 9:00",
+                            "status": "On time",
+                            "tone": "success"
+                        },
+                        {
+                            "id": "h2",
+                            "when": "30 Nov, 9:00",
+                            "status": "Late, 9:41",
+                            "tone": "warning"
+                        },
+                        {
+                            "id": "h3",
+                            "when": "23 Nov, 9:00",
+                            "status": "On time",
+                            "tone": "success"
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The check-in due",
+        "children.photo.children.pic": "The photo taken",
+        "children.where.record": "The location, the face match and the next court date",
+        "children.actions.children.send.on.press": "Send the check-in",
+        "children.history.children.list.items": "Earlier check-ins: records { id, when, status, tone }"
+    }
+}

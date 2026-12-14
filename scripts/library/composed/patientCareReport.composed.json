@@ -1,0 +1,248 @@
+{
+    "component": "panel",
+    "summary": "An EMS patient care report: the call times, the patient, assessment and vitals over time, treatments and the hand-off",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "write an ambulance patient care report",
+        "record vital signs and treatments on an EMS run",
+        "record the hand-off of a patient at the hospital"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Run 26-11842 · Medic 4"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Chest pain · priority 1 · Lakeview Regional ED"
+                }
+            }
+        },
+        "times": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "none",
+            "columns": {
+                "ev": {
+                    "_title": "Event",
+                    "field": "ev"
+                },
+                "time": {
+                    "_title": "Time",
+                    "field": "time"
+                }
+            },
+            "items": [
+                {
+                    "id": "e1",
+                    "ev": "Dispatched",
+                    "time": "14:02"
+                },
+                {
+                    "id": "e2",
+                    "ev": "At patient",
+                    "time": "14:11"
+                },
+                {
+                    "id": "e3",
+                    "ev": "Left scene",
+                    "time": "14:27"
+                },
+                {
+                    "id": "e4",
+                    "ev": "At hospital",
+                    "time": "14:41"
+                }
+            ]
+        },
+        "patient": {
+            "component": "descriptionList",
+            "record": {
+                "who": "Male, 64",
+                "complaint": "Crushing chest pain 30 min, radiating to the left arm",
+                "history": "Hypertension, type 2 diabetes; aspirin allergy: none"
+            },
+            "items": {
+                "who": {
+                    "_term": "Patient",
+                    "field": "who"
+                },
+                "complaint": {
+                    "_term": "Chief complaint",
+                    "field": "complaint"
+                },
+                "history": {
+                    "_term": "History",
+                    "field": "history"
+                }
+            }
+        },
+        "vitals": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "time": {
+                    "_title": "Time",
+                    "field": "time"
+                },
+                "bp": {
+                    "_title": "BP",
+                    "field": "bp"
+                },
+                "hr": {
+                    "_title": "HR",
+                    "field": "hr",
+                    "format": "number",
+                    "align": "end"
+                },
+                "rr": {
+                    "_title": "RR",
+                    "field": "rr",
+                    "format": "number",
+                    "align": "end"
+                },
+                "spo2": {
+                    "_title": "SpO₂",
+                    "field": "spo2"
+                },
+                "pain": {
+                    "_title": "Pain",
+                    "field": "pain",
+                    "format": "number",
+                    "align": "end"
+                }
+            },
+            "items": [
+                {
+                    "id": "v1",
+                    "time": "14:13",
+                    "bp": "162/94",
+                    "hr": 104,
+                    "rr": 20,
+                    "spo2": "93 %",
+                    "pain": 8
+                },
+                {
+                    "id": "v2",
+                    "time": "14:22",
+                    "bp": "150/88",
+                    "hr": 96,
+                    "rr": 18,
+                    "spo2": "97 %",
+                    "pain": 6
+                },
+                {
+                    "id": "v3",
+                    "time": "14:36",
+                    "bp": "146/86",
+                    "hr": 92,
+                    "rr": 18,
+                    "spo2": "98 %",
+                    "pain": 4
+                }
+            ]
+        },
+        "treat": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "none",
+            "columns": {
+                "time": {
+                    "_title": "Time",
+                    "field": "time"
+                },
+                "what": {
+                    "_title": "Treatment",
+                    "field": "what",
+                    "width": "3fr"
+                }
+            },
+            "items": [
+                {
+                    "id": "t1",
+                    "time": "14:14",
+                    "what": "12-lead ECG: ST elevation II, III, aVF; STEMI alert sent"
+                },
+                {
+                    "id": "t2",
+                    "time": "14:15",
+                    "what": "Aspirin 324 mg chewed"
+                },
+                {
+                    "id": "t3",
+                    "time": "14:18",
+                    "what": "IV 18 g left AC; oxygen 2 L by cannula"
+                },
+                {
+                    "id": "t4",
+                    "time": "14:24",
+                    "what": "Nitroglycerin 0.4 mg SL"
+                }
+            ]
+        },
+        "handoff": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 2,
+                "gap": "md"
+            },
+            "children": {
+                "to": {
+                    "component": "textField",
+                    "_label": "Handed to",
+                    "value": "Dr Amara Osei, ED"
+                },
+                "sign": {
+                    "component": "textField",
+                    "_label": "Crew",
+                    "value": "P. Larsen, paramedic · J. Wu, EMT"
+                }
+            }
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "save": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Save draft"
+                },
+                "close": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Complete the report",
+                    "icon": "check"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The run and unit",
+        "children.times.items": "The call times: records { id, ev, time }",
+        "children.patient.record": "The patient, complaint and history",
+        "children.vitals.items": "Vital signs over time: records { id, time, bp, hr, rr, spo2, pain }",
+        "children.treat.items": "Treatments: records { id, time, what }",
+        "children.handoff.children": "Who took the patient and the crew",
+        "children.actions.children.close.on.press": "Complete the report"
+    }
+}

@@ -1,0 +1,153 @@
+{
+    "component": "panel",
+    "summary": "Registering tires at mounting: each tire's DOT number captured by position, the customer, and sending the registration",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "capture tire DOT numbers at mounting",
+        "register new tires with the maker for recalls",
+        "record which tire went on which wheel position"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "RO 22817 · Marisol Vega"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "2021 compact SUV · 4 tires, 225/65R17"
+                }
+            }
+        },
+        "scan": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end"
+            },
+            "children": {
+                "field": {
+                    "component": "textField",
+                    "_label": "Tire DOT number",
+                    "value": "",
+                    "_placeholder": "Scan or type the DOT code",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "10rem"
+                    }
+                },
+                "go": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Scan",
+                    "icon": "scan"
+                }
+            }
+        },
+        "tires": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "none",
+            "columns": {
+                "pos": {
+                    "_title": "Position",
+                    "field": "pos"
+                },
+                "dot": {
+                    "_title": "DOT number",
+                    "field": "dot",
+                    "width": "2fr"
+                },
+                "week": {
+                    "_title": "Made",
+                    "field": "week"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "t1",
+                    "pos": "Left front",
+                    "dot": "DOT 4B7K XR2P 3826",
+                    "week": "Week 38, 2026",
+                    "status": "Captured",
+                    "tone": "success"
+                },
+                {
+                    "id": "t2",
+                    "pos": "Right front",
+                    "dot": "DOT 4B7K XR2P 3826",
+                    "week": "Week 38, 2026",
+                    "status": "Captured",
+                    "tone": "success"
+                },
+                {
+                    "id": "t3",
+                    "pos": "Left rear",
+                    "dot": "DOT 4B7K XR2P 3926",
+                    "week": "Week 39, 2026",
+                    "status": "Captured",
+                    "tone": "success"
+                },
+                {
+                    "id": "t4",
+                    "pos": "Right rear",
+                    "dot": "",
+                    "week": "",
+                    "status": "To scan",
+                    "tone": "neutral"
+                }
+            ]
+        },
+        "consent": {
+            "component": "checkField",
+            "_label": "Customer gets recall notices at the address on file",
+            "checked": true
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "send": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Send registration",
+                    "icon": "send",
+                    "disabled": true
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The repair order and customer",
+        "children.scan.children.field.value": "The DOT number scanned",
+        "children.tires.items": "The tires: records { id, pos, dot, week, status, tone }",
+        "children.actions.children.send.disabled": "True until every tire is captured",
+        "children.actions.children.send.on.press": "Send the registration to the tire maker"
+    }
+}

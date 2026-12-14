@@ -19,6 +19,17 @@
   `<-sheets` to a record. The showcase example is a workbook of two sheets. Covered by the library and showcase seed
   tests.
 - **The hands are traced from Twemoji.** The waving hand, pointing hand, thumbs up and handshake are Twemoji's emoji (CC-BY 4.0), their path data fitted to each shape's units by `scripts/shapes/trace.mjs` (`fit`) and drawn in the kit's colours with outlines; `scripts/shapes/people.mjs` credits the source. Covered by `test/shapes.test.ts`.
+- **Sixty-four composed parts for a hundred more businesses.** `universal.composed.bundle` adds forms and records
+  (`leakSurvey`, `tireRegistration`, `tradeInCheck`, `notaryJournal`, `conditionReport`, `patientCareReport`,
+  `intraopRecord`, `clerkingSheet`, `incidentLocation`, `phoneCheckIn`), documents (`givingStatement`, `advanceSheet`,
+  `termReportCard`, `generalPriceList`, `cueSheet`, `metroExport`, `statusPage`), lists and boards (`shelterBeds`,
+  `leagueStandings`, `leagueScores`, `flightWatch`, `skuForecast`, `camReconciliation`, `allocationRules`, `termBase`,
+  `redirectMap`, `selections`, `plateMembers`, `noticeDeadlines`, `flatplan`, `rehearsalConflicts`, `photoMatch`,
+  `reportTemplates`, `passScan`, `leadScan`, `carpoolLine`, `plateCheck`, `colorMatch`, `templateCard`,
+  `questionLogic`, `formBuilder`, `videoVisit`, `realtimeFeed`, `proofPins`), maps (`sensitiveSites`, `gearMap`,
+  `noGoZones`, `walkTrack`, `turfMap`) and drawings (`roofPlan`, `moistureMap`, `poolPlan`, `mazePlan`, `wellLog`,
+  `cabinetPlan`, `sitePlan`, `tentLayout`, `injectionMap`, `audiogram`, `floorSketch`, `stagePlot`, `plotMap`,
+  `roastCurve`, `seatPicker`). Test: `test/library.test.ts`, `test/libraryTake.test.ts`.
 - **Twelve composed parts for a machine shop, an airport services desk, home health, a mine and a courier.**
   `universal.composed.bundle` adds `machineJobs`, `jobTraveler`, `conformanceCertificate`, `oeeBoard`, `costRollup`,
   `trainingMatrix` and `mrpSuggestions` for the shop, `flightArrivals` and `fuelOrders` for the airport desk,
