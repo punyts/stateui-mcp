@@ -74,18 +74,19 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Fastest lap",
-                    "value": "1:38.412",
-                    "_unit": "Car 12"
+                    "_unit": "Car 12",
+                    "value": 98,
+                    "format": "duration"
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Cars",
-                    "value": "18"
+                    "value": 18
                 },
                 "t3": {
                     "component": "stat",
                     "_label": "Laps run",
-                    "value": "146"
+                    "value": 146
                 }
             }
         },

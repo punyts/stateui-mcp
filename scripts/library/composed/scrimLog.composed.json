@@ -60,19 +60,33 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Scrims, 30 days",
-                    "value": "42"
+                    "value": 42
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Win rate",
-                    "value": "57",
-                    "_unit": "%"
+                    "_unit": "%",
+                    "value": 57
                 },
                 "t3": {
-                    "component": "stat",
-                    "_label": "Best map",
-                    "value": "Harbor",
-                    "_unit": "71% won"
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "column",
+                        "gap": "sm"
+                    },
+                    "children": {
+                        "label": {
+                            "component": "text",
+                            "textRole": "caption",
+                            "_text": "Best map"
+                        },
+                        "value": {
+                            "component": "text",
+                            "textRole": "title",
+                            "_text": "Harbor"
+                        }
+                    }
                 }
             }
         },

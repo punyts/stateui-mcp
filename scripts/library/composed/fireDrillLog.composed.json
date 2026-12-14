@@ -31,19 +31,19 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Drills this year",
-                    "value": "11"
+                    "value": 11
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Average evacuation",
-                    "value": "2:40",
-                    "_unit": "min"
+                    "value": 160,
+                    "format": "duration"
                 },
                 "t3": {
                     "component": "stat",
                     "_label": "Slowest",
-                    "value": "4:15",
-                    "_unit": "min"
+                    "value": 255,
+                    "format": "duration"
                 }
             }
         },

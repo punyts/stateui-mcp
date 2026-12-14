@@ -175,17 +175,26 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Batch cost",
-                    "value": "$409"
+                    "value": 409,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Per ton",
-                    "value": "$409"
+                    "value": 409,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 },
                 "t3": {
                     "component": "stat",
                     "_label": "Price per ton",
-                    "value": "$486"
+                    "value": 486,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 }
             }
         },

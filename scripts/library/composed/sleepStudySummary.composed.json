@@ -57,12 +57,14 @@
                 "low": {
                     "component": "stat",
                     "_label": "Lowest SpO₂",
-                    "value": "81%"
+                    "value": 0.81,
+                    "format": "percent"
                 },
                 "eff": {
                     "component": "stat",
                     "_label": "Sleep efficiency",
-                    "value": "78%"
+                    "value": 0.78,
+                    "format": "percent"
                 }
             }
         },

@@ -45,12 +45,12 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Hours authorized",
-                    "value": "4,180"
+                    "value": 4180
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Hours used",
-                    "value": "2,960"
+                    "value": 2960
                 },
                 "t3": {
                     "component": "stat",

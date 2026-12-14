@@ -71,17 +71,32 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Average weekday boardings",
-                    "value": "1,284"
+                    "value": 1284
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Stops",
-                    "value": "38"
+                    "value": 38
                 },
                 "t3": {
-                    "component": "stat",
-                    "_label": "Busiest",
-                    "value": "Transit Center"
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "column",
+                        "gap": "sm"
+                    },
+                    "children": {
+                        "label": {
+                            "component": "text",
+                            "textRole": "caption",
+                            "_text": "Busiest"
+                        },
+                        "value": {
+                            "component": "text",
+                            "textRole": "title",
+                            "_text": "Transit Center"
+                        }
+                    }
                 }
             }
         },

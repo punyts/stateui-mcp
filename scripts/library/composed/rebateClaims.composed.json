@@ -57,17 +57,23 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Due",
-                    "value": "$3,450"
+                    "value": 3450,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Paid this quarter",
-                    "value": "$8,900"
+                    "value": 8900,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 },
                 "t3": {
                     "component": "stat",
                     "_label": "Late",
-                    "value": "2"
+                    "value": 2
                 }
             }
         },

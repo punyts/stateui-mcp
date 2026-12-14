@@ -171,19 +171,22 @@
                 "gal": {
                     "component": "stat",
                     "_label": "Paint",
-                    "value": "15",
-                    "_unit": "gal"
+                    "_unit": "gal",
+                    "value": 15
                 },
                 "hours": {
                     "component": "stat",
                     "_label": "Labour",
-                    "value": "48",
-                    "_unit": "h"
+                    "_unit": "h",
+                    "value": 48
                 },
                 "total": {
                     "component": "stat",
                     "_label": "Estimate",
-                    "value": "$3,846"
+                    "value": 3846,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 }
             }
         },

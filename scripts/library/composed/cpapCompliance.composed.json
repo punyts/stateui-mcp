@@ -45,18 +45,22 @@
                 "nights": {
                     "component": "stat",
                     "_label": "Nights over 4 h",
-                    "value": "74%",
-                    "_unit": "22 of 30"
+                    "_unit": "22 of 30",
+                    "value": 0.74,
+                    "format": "percent"
                 },
                 "avg": {
                     "component": "stat",
                     "_label": "Average a night",
-                    "value": "5.6 h"
+                    "value": 5.6,
+                    "fractionDigits": 1,
+                    "_unit": "h"
                 },
                 "leak": {
                     "component": "stat",
                     "_label": "Leak, 95th percentile",
-                    "value": "18 L/min"
+                    "value": 18,
+                    "_unit": "L/min"
                 },
                 "ahi": {
                     "component": "stat",

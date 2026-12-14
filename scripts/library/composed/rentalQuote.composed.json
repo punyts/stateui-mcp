@@ -148,17 +148,26 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Subtotal",
-                    "value": "$8,940"
+                    "value": 8940,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Discount",
-                    "value": "−$894"
+                    "value": -894,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 },
                 "t3": {
                     "component": "stat",
                     "_label": "Total",
-                    "value": "$8,046"
+                    "value": 8046,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 }
             }
         },

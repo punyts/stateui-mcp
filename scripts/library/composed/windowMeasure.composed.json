@@ -1,0 +1,166 @@
+{
+    "component": "panel",
+    "summary": "Window measurements for blinds: each window's width and height to the eighth inch, the mount, product and control side",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "measure windows for blinds and shutters",
+        "choose inside or outside mount per window",
+        "build a blinds order from measurements"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Kowalski home · measure"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Measured 14 Dec · widths in three places, the smallest kept"
+                }
+            }
+        },
+        "windows": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "room": {
+                    "_title": "Room",
+                    "field": "room"
+                },
+                "w": {
+                    "_title": "Width",
+                    "field": "w"
+                },
+                "h": {
+                    "_title": "Height",
+                    "field": "h"
+                },
+                "mount": {
+                    "_title": "Mount",
+                    "field": "mount"
+                },
+                "product": {
+                    "_title": "Product",
+                    "field": "product",
+                    "width": "2fr"
+                },
+                "control": {
+                    "_title": "Control",
+                    "field": "control"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "room": "Living, left",
+                    "w": "35 1/4″",
+                    "h": "59 1/2″",
+                    "mount": "Inside",
+                    "product": "Cellular shade, light filtering",
+                    "control": "Cordless"
+                },
+                {
+                    "id": "r2",
+                    "room": "Living, right",
+                    "w": "35 1/8″",
+                    "h": "59 1/2″",
+                    "mount": "Inside",
+                    "product": "Cellular shade, light filtering",
+                    "control": "Cordless"
+                },
+                {
+                    "id": "r3",
+                    "room": "Bedroom",
+                    "w": "47 3/4″",
+                    "h": "53″",
+                    "mount": "Outside",
+                    "product": "Blackout roller",
+                    "control": "Motor, right"
+                },
+                {
+                    "id": "r4",
+                    "room": "Kitchen",
+                    "w": "29 5/8″",
+                    "h": "36 1/4″",
+                    "mount": "Inside",
+                    "product": "Faux wood blind 2″",
+                    "control": "Wand, left"
+                }
+            ]
+        },
+        "add": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "room": {
+                    "component": "textField",
+                    "_label": "Room",
+                    "value": "Office"
+                },
+                "w": {
+                    "component": "textField",
+                    "_label": "Width",
+                    "value": "",
+                    "_placeholder": "00 0/8″"
+                },
+                "h": {
+                    "component": "textField",
+                    "_label": "Height",
+                    "value": "",
+                    "_placeholder": "00 0/8″"
+                }
+            }
+        },
+        "depth": {
+            "component": "alert",
+            "tone": "warning",
+            "_title": "Kitchen window depth 1 3/4″",
+            "_text": "Inside mount for a 2″ blind needs 2 1/4″; it will stand proud of the frame."
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "add": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Add a window",
+                    "icon": "plus"
+                },
+                "quote": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Make the quote"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.windows.items": "Windows: records { id, room, w, h, mount, product, control }",
+        "children.add.children": "A new window",
+        "children.depth": "Mount warnings",
+        "children.actions.children.quote.on.press": "Make the quote"
+    }
+}

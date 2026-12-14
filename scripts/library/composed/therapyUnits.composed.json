@@ -111,9 +111,24 @@
                     "value": 3
                 },
                 "rule": {
-                    "component": "stat",
-                    "_label": "Range for 3 units",
-                    "value": "38–52 min"
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "column",
+                        "gap": "sm"
+                    },
+                    "children": {
+                        "label": {
+                            "component": "text",
+                            "textRole": "caption",
+                            "_text": "Range for 3 units"
+                        },
+                        "value": {
+                            "component": "text",
+                            "textRole": "title",
+                            "_text": "38–52 min"
+                        }
+                    }
                 }
             }
         },

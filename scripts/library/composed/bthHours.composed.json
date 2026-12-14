@@ -1,0 +1,129 @@
+{
+    "component": "panel",
+    "summary": "Behind-the-wheel hours by truck driving student: range and road hours logged against the hours the program needs",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "log behind-the-wheel hours for driving students",
+        "see which students still need road hours",
+        "schedule students short of driving hours"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Behind-the-wheel hours"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Class 26-04 · 40 hours needed: 16 range, 24 road"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "student": {
+                    "_title": "Student",
+                    "field": "student"
+                },
+                "range": {
+                    "_title": "Range",
+                    "field": "range",
+                    "format": "number",
+                    "align": "end"
+                },
+                "road": {
+                    "_title": "Road",
+                    "field": "road",
+                    "format": "number",
+                    "align": "end"
+                },
+                "total": {
+                    "_title": "Total",
+                    "field": "total",
+                    "format": "number",
+                    "align": "end"
+                },
+                "test": {
+                    "_title": "Skills test",
+                    "field": "test"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "student": "J. Okafor",
+                    "range": 16,
+                    "road": 24,
+                    "total": 40,
+                    "test": "16 Dec",
+                    "status": "Complete",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "student": "M. Fitzgerald",
+                    "range": 16,
+                    "road": 15,
+                    "total": 31,
+                    "test": "22 Dec",
+                    "status": "Needs road hours",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r3",
+                    "student": "A. Sato",
+                    "range": 11,
+                    "road": 8,
+                    "total": 19,
+                    "test": "Not booked",
+                    "status": "Behind",
+                    "tone": "danger"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Log hours",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.list.items": "Students and their hours: records { id, student, range, road, total, test, status, tone }",
+        "children.actions.children.a1.on.press": "Log hours"
+    }
+}

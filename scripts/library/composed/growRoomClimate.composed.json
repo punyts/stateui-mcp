@@ -45,26 +45,27 @@
                 "t": {
                     "component": "stat",
                     "_label": "Temperature",
-                    "value": "17.8",
-                    "_unit": "°C"
+                    "_unit": "°C",
+                    "value": 17.8,
+                    "fractionDigits": 1
                 },
                 "rh": {
                     "component": "stat",
                     "_label": "Humidity",
-                    "value": "91",
-                    "_unit": "%"
+                    "_unit": "%",
+                    "value": 91
                 },
                 "co2": {
                     "component": "stat",
                     "_label": "CO2",
-                    "value": "1,240",
-                    "_unit": "ppm"
+                    "_unit": "ppm",
+                    "value": 1240
                 },
                 "fae": {
                     "component": "stat",
                     "_label": "Air exchanges",
-                    "value": "6",
-                    "_unit": "/h"
+                    "_unit": "/h",
+                    "value": 6
                 }
             }
         },

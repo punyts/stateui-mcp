@@ -141,18 +141,24 @@
                 "tons": {
                     "component": "stat",
                     "_label": "Mix",
-                    "value": "248",
-                    "_unit": "tons"
+                    "_unit": "tons",
+                    "value": 248
                 },
                 "striping": {
                     "component": "stat",
                     "_label": "Striping",
-                    "value": "$1,450"
+                    "value": 1450,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 },
                 "total": {
                     "component": "stat",
                     "_label": "Total",
-                    "value": "$25,400"
+                    "value": 25400,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 }
             }
         },

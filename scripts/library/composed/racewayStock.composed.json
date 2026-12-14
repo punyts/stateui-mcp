@@ -45,19 +45,19 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Fish on hand",
-                    "value": "412,000"
+                    "value": 412000
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Feed today",
-                    "value": "186",
-                    "_unit": "kg"
+                    "_unit": "kg",
+                    "value": 186
                 },
                 "t3": {
                     "component": "stat",
                     "_label": "Due to stock",
-                    "value": "2",
-                    "_unit": "raceways"
+                    "_unit": "raceways",
+                    "value": 2
                 }
             }
         },

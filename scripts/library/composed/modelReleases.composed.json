@@ -1,0 +1,138 @@
+{
+    "component": "panel",
+    "summary": "Model and property releases by stock asset: who appears, whether a signed release is on file, and what may be licensed",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "check model releases for stock photos",
+        "see which stock images are editorial only",
+        "attach a signed release to a stock asset"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "filters": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "kind": {
+                    "component": "selectField",
+                    "_label": "Asset",
+                    "options": {
+                        "all": {
+                            "_label": "All"
+                        },
+                        "photo": {
+                            "_label": "Photos"
+                        },
+                        "video": {
+                            "_label": "Footage"
+                        }
+                    },
+                    "value": "all",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "asset": {
+                    "_title": "Asset",
+                    "field": "asset"
+                },
+                "title": {
+                    "_title": "Title",
+                    "field": "title",
+                    "width": "2fr"
+                },
+                "who": {
+                    "_title": "Who appears",
+                    "field": "who"
+                },
+                "release": {
+                    "_title": "Release",
+                    "field": "release"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "asset": "P-88214",
+                    "title": "Family picnic at the lake",
+                    "who": "4 people",
+                    "release": "All on file",
+                    "status": "Commercial",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "asset": "P-88220",
+                    "title": "Street market at dusk",
+                    "who": "Crowd, faces visible",
+                    "release": "None",
+                    "status": "Editorial only",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r3",
+                    "asset": "V-1031",
+                    "title": "Barista pouring latte",
+                    "who": "1 person, café interior",
+                    "release": "Model yes, property no",
+                    "status": "Needs property release",
+                    "tone": "danger"
+                },
+                {
+                    "id": "r4",
+                    "asset": "P-88231",
+                    "title": "Hands on a laptop",
+                    "who": "No faces",
+                    "release": "Not needed",
+                    "status": "Commercial",
+                    "tone": "success"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Attach a release",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.filters.children": "The filters",
+        "children.list.items": "The assets: records { id, asset, title, who, release, status, tone }",
+        "children.actions.children.a1.on.press": "Attach a release"
+    }
+}

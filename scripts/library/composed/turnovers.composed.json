@@ -1,0 +1,124 @@
+{
+    "component": "panel",
+    "summary": "Turnovers between vacation rental stays: checkout and check-in times, cleaner, linens, inspection and supplies low",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "schedule cleaners between rental stays",
+        "track same-day turnovers",
+        "inspect a rental before the next guest"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Turnovers · Sat 19 Dec"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "7 homes · 3 same-day"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "home": {
+                    "_title": "Home",
+                    "field": "home",
+                    "width": "2fr"
+                },
+                "out": {
+                    "_title": "Out",
+                    "field": "out"
+                },
+                "in": {
+                    "_title": "In",
+                    "field": "in"
+                },
+                "cleaner": {
+                    "_title": "Cleaner",
+                    "field": "cleaner"
+                },
+                "low": {
+                    "_title": "Low on",
+                    "field": "low"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "home": "Dune House",
+                    "out": "10:00",
+                    "in": "16:00",
+                    "cleaner": "Bright Tide team",
+                    "low": "Coffee pods",
+                    "status": "Cleaning",
+                    "tone": "info"
+                },
+                {
+                    "id": "r2",
+                    "home": "Pelican Cottage",
+                    "out": "11:00",
+                    "in": "15:00",
+                    "cleaner": "R. Medina",
+                    "low": "",
+                    "status": "Ready to inspect",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r3",
+                    "home": "Seagrass Loft",
+                    "out": "10:00",
+                    "in": "—",
+                    "cleaner": "Bright Tide team",
+                    "low": "Towels",
+                    "status": "Done",
+                    "tone": "success"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Assign a cleaner",
+                    "icon": "user"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.list.items": "Turnovers: records { id, home, out, in, cleaner, low, status, tone }",
+        "children.actions.children.a1.on.press": "Assign a cleaner"
+    }
+}

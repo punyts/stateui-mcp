@@ -45,17 +45,26 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Financed",
-                    "value": "$2.84 m"
+                    "value": 2840000,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Curtailments this month",
-                    "value": "$96,400"
+                    "value": 96400,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 },
                 "t3": {
                     "component": "stat",
                     "_label": "Interest this month",
-                    "value": "$14,200"
+                    "value": 14200,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 }
             }
         },

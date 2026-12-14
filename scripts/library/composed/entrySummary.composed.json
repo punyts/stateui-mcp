@@ -112,22 +112,34 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Duty",
-                    "value": "$4,950.80"
+                    "value": 4950.8,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 2
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Processing fee",
-                    "value": "$197.68"
+                    "value": 197.68,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 2
                 },
                 "t3": {
                     "component": "stat",
                     "_label": "Harbor fee",
-                    "value": "$72.21"
+                    "value": 72.21,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 2
                 },
                 "t4": {
                     "component": "stat",
                     "_label": "Due",
-                    "value": "$5,220.69"
+                    "value": 5220.69,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 2
                 }
             }
         },

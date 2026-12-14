@@ -137,22 +137,34 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Mileage",
-                    "value": "$1,491"
+                    "value": 1491,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Daily minimums",
-                    "value": "$2,400"
+                    "value": 2400,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 },
                 "t3": {
                     "component": "stat",
                     "_label": "Driver lodging",
-                    "value": "$280"
+                    "value": 280,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 },
                 "t4": {
                     "component": "stat",
                     "_label": "Total",
-                    "value": "$4,171"
+                    "value": 4171,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 }
             }
         },

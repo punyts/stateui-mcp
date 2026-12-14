@@ -50,13 +50,16 @@
                 "placed": {
                     "component": "stat",
                     "_label": "In a job in the field",
-                    "value": "24",
-                    "_unit": "77%"
+                    "_unit": "77%",
+                    "value": 24
                 },
                 "salary": {
                     "component": "stat",
                     "_label": "Median salary",
-                    "value": "$68,500"
+                    "value": 68500,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 },
                 "search": {
                     "component": "stat",

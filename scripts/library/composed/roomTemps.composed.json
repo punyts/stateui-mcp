@@ -60,7 +60,8 @@
                         "s": {
                             "component": "stat",
                             "_label": "Set −10",
-                            "value": "−11 °F"
+                            "value": -11,
+                            "_unit": "°F"
                         },
                         "b": {
                             "component": "badge",
@@ -80,7 +81,8 @@
                         "s": {
                             "component": "stat",
                             "_label": "Set −10",
-                            "value": "−10 °F"
+                            "value": -10,
+                            "_unit": "°F"
                         },
                         "b": {
                             "component": "badge",
@@ -100,7 +102,8 @@
                         "s": {
                             "component": "stat",
                             "_label": "Set −10",
-                            "value": "−8 °F"
+                            "value": -8,
+                            "_unit": "°F"
                         },
                         "b": {
                             "component": "badge",
@@ -120,7 +123,8 @@
                         "s": {
                             "component": "stat",
                             "_label": "Set −30",
-                            "value": "−28 °F"
+                            "value": -28,
+                            "_unit": "°F"
                         },
                         "b": {
                             "component": "badge",
@@ -140,7 +144,8 @@
                         "s": {
                             "component": "stat",
                             "_label": "Set 34",
-                            "value": "34 °F"
+                            "value": 34,
+                            "_unit": "°F"
                         },
                         "b": {
                             "component": "badge",
@@ -160,7 +165,8 @@
                         "s": {
                             "component": "stat",
                             "_label": "Set 35",
-                            "value": "37 °F"
+                            "value": 37,
+                            "_unit": "°F"
                         },
                         "b": {
                             "component": "badge",
@@ -180,7 +186,8 @@
                         "s": {
                             "component": "stat",
                             "_label": "Set 40",
-                            "value": "41 °F"
+                            "value": 41,
+                            "_unit": "°F"
                         },
                         "b": {
                             "component": "badge",
@@ -200,7 +207,8 @@
                         "s": {
                             "component": "stat",
                             "_label": "Set 34",
-                            "value": "33 °F"
+                            "value": 33,
+                            "_unit": "°F"
                         },
                         "b": {
                             "component": "badge",

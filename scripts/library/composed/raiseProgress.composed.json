@@ -1,0 +1,133 @@
+{
+    "component": "panel",
+    "summary": "A crowdfunding offering's raise: committed against the target and maximum, investors, days left and recent commitments",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "track an offering raise against its target",
+        "see investors and commitments in an offering",
+        "know when an offering can close"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Hilltop Creamery · community offering"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Revenue share notes · closes 6 Jan"
+                }
+            }
+        },
+        "progress": {
+            "component": "progress",
+            "_label": "Committed $362,400 of the $500,000 target (72%)",
+            "value": 72,
+            "max": 100
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 4,
+                "gap": "md"
+            },
+            "children": {
+                "inv": {
+                    "component": "stat",
+                    "_label": "Investors",
+                    "value": 418
+                },
+                "avg": {
+                    "component": "stat",
+                    "_label": "Average",
+                    "value": 867,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
+                },
+                "left": {
+                    "component": "stat",
+                    "_label": "Days left",
+                    "value": 19
+                },
+                "max": {
+                    "component": "stat",
+                    "_label": "Maximum",
+                    "value": 1000000,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
+                }
+            }
+        },
+        "recent": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "none",
+            "columns": {
+                "when": {
+                    "_title": "When",
+                    "field": "when"
+                },
+                "investor": {
+                    "_title": "Investor",
+                    "field": "investor"
+                },
+                "amount": {
+                    "_title": "Amount",
+                    "field": "amount",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "when": "Today 10:12",
+                    "investor": "J. Whitcomb",
+                    "amount": 1000
+                },
+                {
+                    "id": "r2",
+                    "when": "Today 09:40",
+                    "investor": "R. Adeyemi",
+                    "amount": 250
+                },
+                {
+                    "id": "r3",
+                    "when": "Yesterday",
+                    "investor": "Halvorsen family trust",
+                    "amount": 5000
+                }
+            ]
+        },
+        "note": {
+            "component": "alert",
+            "tone": "info",
+            "_title": "Closing early",
+            "_text": "The issuer may close early once the target is met and 21 days have passed."
+        }
+    },
+    "exposes": {
+        "children.progress.value": "Percent of the target committed",
+        "children.totals.children": "Investors, average, days left and maximum",
+        "children.recent.items": "Recent commitments: records { id, when, investor, amount }"
+    }
+}

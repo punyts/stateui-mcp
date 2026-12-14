@@ -130,19 +130,19 @@
                 "placed": {
                     "component": "stat",
                     "_label": "Placed",
-                    "value": "40",
-                    "_unit": "yd³"
+                    "_unit": "yd³",
+                    "value": 40
                 },
                 "left": {
                     "component": "stat",
                     "_label": "Left to place",
-                    "value": "46",
-                    "_unit": "yd³"
+                    "_unit": "yd³",
+                    "value": 46
                 },
                 "sets": {
                     "component": "stat",
                     "_label": "Cylinder sets",
-                    "value": "2"
+                    "value": 2
                 }
             }
         },

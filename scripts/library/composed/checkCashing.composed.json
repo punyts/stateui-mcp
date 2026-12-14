@@ -112,12 +112,18 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Fee at 2.5 %",
-                    "value": "$31.01"
+                    "value": 31.01,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 2
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Paid out",
-                    "value": "$1,209.49"
+                    "value": 1209.49,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 2
                 }
             }
         },

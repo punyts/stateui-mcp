@@ -1,0 +1,160 @@
+{
+    "component": "panel",
+    "summary": "Buying gold from the public: each piece by karat and weight, the melt value off spot, the offer, ID and the hold",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "buy gold jewelry by karat and weight",
+        "work out melt value from the spot price",
+        "hold bought gold for the police period"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Buy · ticket G-3310"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Spot gold $2,040.00 / oz t · paying 80 % of melt"
+                }
+            }
+        },
+        "items": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "piece": {
+                    "_title": "Piece",
+                    "field": "piece",
+                    "width": "2fr"
+                },
+                "karat": {
+                    "_title": "Karat",
+                    "field": "karat"
+                },
+                "grams": {
+                    "_title": "Grams",
+                    "field": "grams",
+                    "format": "number",
+                    "align": "end"
+                },
+                "melt": {
+                    "_title": "Melt",
+                    "field": "melt",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "offer": {
+                    "_title": "Offer",
+                    "field": "offer",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "piece": "Chain",
+                    "karat": "14k",
+                    "grams": 12.4,
+                    "melt": 475.67,
+                    "offer": 380.54
+                },
+                {
+                    "id": "r2",
+                    "piece": "Ring",
+                    "karat": "10k",
+                    "grams": 3.1,
+                    "melt": 84.94,
+                    "offer": 67.95
+                },
+                {
+                    "id": "r3",
+                    "piece": "Earrings",
+                    "karat": "18k",
+                    "grams": 2.2,
+                    "melt": 108.22,
+                    "offer": 86.58
+                }
+            ]
+        },
+        "sum": {
+            "component": "descriptionList",
+            "record": {
+                "melt": "$668.83",
+                "offer": "$535.07",
+                "hold": "29 Dec (15 days)"
+            },
+            "items": {
+                "melt": {
+                    "_term": "Melt value",
+                    "field": "melt"
+                },
+                "offer": {
+                    "_term": "Offer at 80 %",
+                    "field": "offer"
+                },
+                "hold": {
+                    "_term": "Hold until",
+                    "field": "hold"
+                }
+            }
+        },
+        "seller": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 2,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "name": {
+                    "component": "textField",
+                    "_label": "Seller",
+                    "value": "D. Fontaine"
+                },
+                "id": {
+                    "component": "textField",
+                    "_label": "ID checked",
+                    "value": "Driver licence, ending 4471"
+                }
+            }
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "pay": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Pay $535.07"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.items.items": "The pieces: records { id, piece, karat, grams, melt, offer }",
+        "children.sum": "Melt, offer and hold",
+        "children.actions.children.pay.on.press": "Pay the seller"
+    }
+}

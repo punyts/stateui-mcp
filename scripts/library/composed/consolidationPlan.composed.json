@@ -244,19 +244,20 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Volume used",
-                    "value": "41.3 of 76",
-                    "_unit": "m³"
+                    "_unit": "of 76 m³",
+                    "value": 41.3,
+                    "fractionDigits": 1
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Weight",
-                    "value": "12,180",
-                    "_unit": "kg"
+                    "_unit": "kg",
+                    "value": 12180
                 },
                 "t3": {
                     "component": "stat",
                     "_label": "Shippers",
-                    "value": "4"
+                    "value": 4
                 }
             }
         },

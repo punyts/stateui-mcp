@@ -1,0 +1,142 @@
+{
+    "component": "panel",
+    "summary": "An auto auction run list by lane: each car in run order with year, model, miles, the seller, floor price and grade",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "set the run order of cars by auction lane",
+        "see the floor price for each auction car",
+        "check condition grades before an auction"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "filters": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "lane": {
+                    "component": "selectField",
+                    "_label": "Lane",
+                    "options": {
+                        "l1": {
+                            "_label": "Lane 1 · dealer"
+                        },
+                        "l2": {
+                            "_label": "Lane 2 · fleet"
+                        },
+                        "l3": {
+                            "_label": "Lane 3 · as-is"
+                        }
+                    },
+                    "value": "l1",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "run": {
+                    "_title": "Run",
+                    "field": "run"
+                },
+                "car": {
+                    "_title": "Vehicle",
+                    "field": "car",
+                    "width": "2fr"
+                },
+                "miles": {
+                    "_title": "Miles",
+                    "field": "miles",
+                    "format": "number",
+                    "align": "end"
+                },
+                "seller": {
+                    "_title": "Seller",
+                    "field": "seller"
+                },
+                "floor": {
+                    "_title": "Floor",
+                    "field": "floor",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "grade": {
+                    "_title": "Grade",
+                    "field": "grade"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "run": "1-001",
+                    "car": "2021 Sedan LX",
+                    "miles": 48210,
+                    "seller": "Harbor Auto",
+                    "floor": 14500,
+                    "grade": "3.8"
+                },
+                {
+                    "id": "r2",
+                    "run": "1-002",
+                    "car": "2019 Pickup crew cab",
+                    "miles": 91400,
+                    "seller": "Valley Motors",
+                    "floor": 21000,
+                    "grade": "3.2"
+                },
+                {
+                    "id": "r3",
+                    "run": "1-003",
+                    "car": "2022 Compact SUV",
+                    "miles": 30880,
+                    "seller": "Harbor Auto",
+                    "floor": 19800,
+                    "grade": "4.1"
+                },
+                {
+                    "id": "r4",
+                    "run": "1-004",
+                    "car": "2018 Minivan",
+                    "miles": 112300,
+                    "seller": "Westgate Cars",
+                    "floor": 8900,
+                    "grade": "2.7"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Add a car to the lane",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.filters.children": "The filters",
+        "children.list.items": "The cars in run order: records { id, run, car, miles, seller, floor, grade }",
+        "children.actions.children.a1.on.press": "Add a car to the lane"
+    }
+}

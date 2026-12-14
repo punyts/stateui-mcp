@@ -138,19 +138,21 @@
                 "lye": {
                     "component": "stat",
                     "_label": "Sodium hydroxide",
-                    "value": "6.71",
-                    "_unit": "oz"
+                    "_unit": "oz",
+                    "value": 6.71,
+                    "fractionDigits": 2
                 },
                 "water": {
                     "component": "stat",
                     "_label": "Water",
-                    "value": "14.76",
-                    "_unit": "oz"
+                    "_unit": "oz",
+                    "value": 14.76,
+                    "fractionDigits": 2
                 },
                 "bars": {
                     "component": "stat",
                     "_label": "Bars",
-                    "value": "16"
+                    "value": 16
                 }
             }
         },

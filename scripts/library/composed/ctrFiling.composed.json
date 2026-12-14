@@ -141,17 +141,24 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Cash in",
-                    "value": "$11,900"
+                    "value": 11900,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Cash out",
-                    "value": "$0"
+                    "value": 0,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 },
                 "t3": {
                     "component": "stat",
                     "_label": "File by",
-                    "value": "29 Dec"
+                    "value": 29,
+                    "_unit": "Dec"
                 }
             }
         },

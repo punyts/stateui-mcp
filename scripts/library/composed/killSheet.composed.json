@@ -45,18 +45,18 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Head",
-                    "value": "14"
+                    "value": 14
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Hot weight",
-                    "value": "9,860",
-                    "_unit": "lb"
+                    "_unit": "lb",
+                    "value": 9860
                 },
                 "t3": {
                     "component": "stat",
                     "_label": "Condemned",
-                    "value": "0"
+                    "value": 0
                 }
             }
         },

@@ -57,17 +57,23 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Open claims",
-                    "value": "9"
+                    "value": 9
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Owed",
-                    "value": "$14,280"
+                    "value": 14280,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 },
                 "t3": {
                     "component": "stat",
                     "_label": "Paid this month",
-                    "value": "$6,410"
+                    "value": 6410,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 }
             }
         },

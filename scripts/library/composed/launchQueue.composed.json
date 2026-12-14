@@ -1,0 +1,161 @@
+{
+    "component": "panel",
+    "summary": "The forklift launch queue for dry-stack storage: boats requested by time, from which rack, and in or out",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "queue dry-stack boat launches for the forklift",
+        "see boats asked for at the dock by time",
+        "put boats back in the rack after use"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Launch queue · Sat 19 Dec"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Forklift 1 · operator D. Haines"
+                }
+            }
+        },
+        "counts": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "center",
+                "wrap": true
+            },
+            "children": {
+                "wait": {
+                    "component": "badge",
+                    "tone": "warning",
+                    "_text": "4 waiting"
+                },
+                "water": {
+                    "component": "badge",
+                    "tone": "info",
+                    "_text": "6 on the water"
+                },
+                "done": {
+                    "component": "badge",
+                    "tone": "success",
+                    "_text": "11 done today"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "time": {
+                    "_title": "Ready by",
+                    "field": "time"
+                },
+                "boat": {
+                    "_title": "Boat",
+                    "field": "boat"
+                },
+                "slot": {
+                    "_title": "Rack",
+                    "field": "slot"
+                },
+                "way": {
+                    "_title": "Move",
+                    "field": "way"
+                },
+                "owner": {
+                    "_title": "Owner",
+                    "field": "owner"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "time": "09:30",
+                    "boat": "Tern 26",
+                    "slot": "A4",
+                    "way": "Launch",
+                    "owner": "G. Pryor",
+                    "status": "Next",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r2",
+                    "time": "09:45",
+                    "boat": "Osprey 25",
+                    "slot": "B3",
+                    "way": "Launch",
+                    "owner": "L. Varga",
+                    "status": "Waiting",
+                    "tone": "neutral"
+                },
+                {
+                    "id": "r3",
+                    "time": "10:00",
+                    "boat": "Gull 19",
+                    "slot": "C1",
+                    "way": "Launch",
+                    "owner": "H. Sato",
+                    "status": "Waiting",
+                    "tone": "neutral"
+                },
+                {
+                    "id": "r4",
+                    "time": "10:15",
+                    "boat": "Bayrunner 23",
+                    "slot": "B2",
+                    "way": "Haul out, wash",
+                    "owner": "R. Cole",
+                    "status": "Waiting",
+                    "tone": "neutral"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Done",
+                    "icon": "check"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.counts.children": "Counts by state",
+        "children.list.items": "The requests: records { id, time, boat, slot, way, owner, status, tone }",
+        "children.actions.children.a1.on.press": "Done"
+    }
+}

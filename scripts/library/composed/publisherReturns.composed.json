@@ -130,17 +130,20 @@
                 "t1": {
                     "component": "stat",
                     "_label": "Books",
-                    "value": "13"
+                    "value": 13
                 },
                 "t2": {
                     "component": "stat",
                     "_label": "Credit at 50 %",
-                    "value": "$153"
+                    "value": 153,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
                 },
                 "t3": {
                     "component": "stat",
                     "_label": "Cartons",
-                    "value": "1"
+                    "value": 1
                 }
             }
         },

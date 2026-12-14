@@ -1,0 +1,137 @@
+{
+    "component": "panel",
+    "summary": "Pipeline segments on a map with their patrol: when each was last patrolled, what was found, and patrols due",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "see pipeline segments and their patrols on a map",
+        "record findings from a pipeline patrol",
+        "see pipeline patrols that are due"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Line 4 · 38 mi gathering system"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Patrol every 3 weeks; class 3 areas monthly"
+                }
+            }
+        },
+        "map": {
+            "component": "map",
+            "_label": "Segments",
+            "lat": 32.42,
+            "lng": -101.62,
+            "zoom": 10,
+            "markers": {
+                "m1": {
+                    "lat": 32.45,
+                    "lng": -101.7,
+                    "_label": "Seg 4-01 · patrolled 2 Dec · clear"
+                },
+                "m2": {
+                    "lat": 32.43,
+                    "lng": -101.62,
+                    "_label": "Seg 4-02 · digging nearby, marked"
+                },
+                "m3": {
+                    "lat": 32.4,
+                    "lng": -101.55,
+                    "_label": "Seg 4-03 · patrol due 15 Dec"
+                },
+                "m4": {
+                    "lat": 32.38,
+                    "lng": -101.48,
+                    "_label": "Seg 4-04 · exposed span"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "seg": {
+                    "_title": "Segment",
+                    "field": "seg"
+                },
+                "last": {
+                    "_title": "Last patrol",
+                    "field": "last"
+                },
+                "found": {
+                    "_title": "Found",
+                    "field": "found",
+                    "width": "2fr"
+                },
+                "due": {
+                    "_title": "Due",
+                    "field": "due"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "seg": "4-01",
+                    "last": "2 Dec",
+                    "found": "Clear",
+                    "due": "23 Dec"
+                },
+                {
+                    "id": "r2",
+                    "seg": "4-02",
+                    "last": "2 Dec",
+                    "found": "Third-party digging 40 ft off ROW",
+                    "due": "16 Dec"
+                },
+                {
+                    "id": "r3",
+                    "seg": "4-03",
+                    "last": "24 Nov",
+                    "found": "—",
+                    "due": "15 Dec"
+                },
+                {
+                    "id": "r4",
+                    "seg": "4-04",
+                    "last": "24 Nov",
+                    "found": "Exposed span at creek",
+                    "due": "15 Dec"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "log": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Log a patrol"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.map.markers": "The segments on the map",
+        "children.list.items": "Segments: records { id, seg, last, found, due }",
+        "children.actions.children.log.on.press": "Log a patrol"
+    }
+}

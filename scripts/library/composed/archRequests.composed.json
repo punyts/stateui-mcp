@@ -1,0 +1,117 @@
+{
+    "component": "panel",
+    "summary": "Architectural requests to an HOA: the change asked for, plans attached, committee votes and the decision due date",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "review architectural change requests",
+        "record committee votes on an HOA request",
+        "answer architectural requests by their due date"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Architectural requests"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Committee meets 6 Jan"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "lot": {
+                    "_title": "Lot",
+                    "field": "lot"
+                },
+                "change": {
+                    "_title": "Change",
+                    "field": "change",
+                    "width": "2fr"
+                },
+                "votes": {
+                    "_title": "Votes",
+                    "field": "votes"
+                },
+                "due": {
+                    "_title": "Decide by",
+                    "field": "due"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "lot": "Lot 8",
+                    "change": "Screened porch on the rear deck",
+                    "votes": "2 of 3 yes",
+                    "due": "12 Jan",
+                    "status": "In review",
+                    "tone": "info"
+                },
+                {
+                    "id": "r2",
+                    "lot": "Lot 21",
+                    "change": "Solar panels on the south roof",
+                    "votes": "3 of 3 yes",
+                    "due": "20 Dec",
+                    "status": "Approved",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "lot": "Lot 52",
+                    "change": "Stain the fence dark grey",
+                    "votes": "1 yes, 2 no",
+                    "due": "19 Dec",
+                    "status": "Denied",
+                    "tone": "danger"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Record my vote",
+                    "icon": "check"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.list.items": "Requests: records { id, lot, change, votes, due, status, tone }",
+        "children.actions.children.a1.on.press": "Record my vote"
+    }
+}
