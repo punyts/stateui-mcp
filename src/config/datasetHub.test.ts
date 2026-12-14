@@ -164,7 +164,7 @@ beforeEach(async () => {
     report = vi.fn<(message: string, details?: unknown) => void>();
     const accessOf = (person: string): Access => {
         const grant = grants.get(person);
-        return person === OWNER ? { subject: OWNER } : grant === undefined ? { subject: person } : { subject: person, grant };
+        return person === OWNER ? { subject: OWNER } : grant === undefined ? { subject: person } : { subject: person, grants: [grant] };
     };
     hub = new DatasetHub(
         models,
