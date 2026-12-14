@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **The hands are traced from Twemoji.** The waving hand, pointing hand, thumbs up and handshake are Twemoji's emoji (CC-BY 4.0), their path data fitted to each shape's units by `scripts/shapes/trace.mjs` (`fit`) and drawn in the kit's colours with outlines; `scripts/shapes/people.mjs` credits the source. Covered by `test/shapes.test.ts`.
 - **Nine composed parts for a dental office.** `universal.composed.bundle` adds `toothChart` (a drawing of the 32
   teeth with five surfaces each), `perioChart`, `clinicalImages` (a record grid and a lightbox), `visitCoding`,
   `eligibilityCheck`, `prescriptionEntry`, `controlledSigning` (EPCS with a PIN and a token code), `noteSigning` and
