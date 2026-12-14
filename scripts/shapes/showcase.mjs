@@ -29,7 +29,7 @@ export const SHOWCASES = [
  */
 export const SCHEMES = ['mono', 'outline', 'duotone', 'tritone', 'spectrum', 'vivid'];
 
-/** The header's effect picker, whose value every tile's shape of the screen links as its effect */
+/** The header's effect picker, whose value every tile's shape of the screen links as its effect; a pick sets it on every screen */
 const EFFECT_PICKER = 'effects';
 
 /** The showcase's themes, each { name, title, diagram }: the diagram tokens of the scheme over the default palette */
@@ -197,7 +197,7 @@ function menuOf(showcase, notations) {
 }
 
 /** A screen root: the title bar on top with the scheme picker, the menu down the side (a menu button on a phone) and the content in the middle */
-function framed(title, menu, content) {
+function framed(title, menu, content, screens) {
     return {
         component: 'panel',
         padding: 'none',
@@ -223,7 +223,9 @@ function framed(title, menu, content) {
                         size: 'sm',
                         _label: 'Shape effect',
                         options: { none: { _label: 'Flat' }, shadow: { _label: 'Shadow' }, lift: { _label: 'Lift' }, glow: { _label: 'Glow' } },
-                        value: 'none'
+                        value: 'none',
+                        // A pick sets the picker of every screen, so the effect stays as the menu moves between them
+                        on: { change: screens.map((name) => ({ command: 'set', target: `$.screens.${name}.children.header.children.effect.value`, from: '.value' })) }
                     }
                 }
             },
@@ -394,7 +396,8 @@ export function shapeShowcases(notations) {
 /** One showcase app */
 function showcaseApp(showcase, notations, total) {
     const menu = menuOf(showcase, notations);
-    const screen = (name, title, content) => ({ name, title, root: framed(showcase.title, menu, content) });
+    const names = ['home', ...(showcase.controls ? ['controls'] : []), ...notations.map((notation) => notation.key)];
+    const screen = (name, title, content) => ({ name, title, root: framed(showcase.title, menu, content, names) });
     const notationScreens = notations.map((notation) =>
         screen(notation.key, notation.title, tilesOf(notation))
     );
