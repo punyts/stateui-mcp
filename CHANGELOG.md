@@ -9,6 +9,10 @@
   `<-sheets` to a record. The showcase example is a workbook of two sheets. Covered by the library and showcase seed
   tests.
 - **The hands are traced from Twemoji.** The waving hand, pointing hand, thumbs up and handshake are Twemoji's emoji (CC-BY 4.0), their path data fitted to each shape's units by `scripts/shapes/trace.mjs` (`fit`) and drawn in the kit's colours with outlines; `scripts/shapes/people.mjs` credits the source. Covered by `test/shapes.test.ts`.
+- **Two composed parts for a plumber and a daycare.** `universal.composed.bundle` adds `planTakeoff` (runs measured,
+  fixtures counted and areas traced on a plan drawing, with quantities by cost code) and `ratioSchedule` (each room's
+  children and staff by hour against its ratio, with the hours short). Test: `test/library.test.ts`,
+  `test/libraryTake.test.ts`.
 - **Eleven composed parts for farms, a vending operator and a uniform service.** `universal.composed.bundle` adds
   `taskTimer`, `chuteSide` (working cattle at the chute), `milkShipments`, `fieldOperation` (an application with its
   products, weather and re-entry time), `binCards`, `scaleWeighing` and `scaleTicket`, `pieceRateTickets` (piece pay
