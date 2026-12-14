@@ -101,8 +101,8 @@ const sheets = {
     title: 'Spreadsheets',
     summary: 'A spreadsheet to view and edit: a workbook of sheets in tabs, cells with formulas in the expression language '
         + 'that read across sheets, a formula bar and a toolbar that styles cells, rows and columns, as a composed editor '
-        + 'to place anywhere, a screen that fills with it, a read-only viewer for screens, documents and slides, and a '
-        + 'workbook model whose records both link to',
+        + 'to place anywhere with conditional formats, a screen that fills with it, a read-only viewer and a chart of a range '
+        + 'for screens, documents and slides, and a workbook model whose records they all link to',
     sources: [],
     terms: { licence: 'free' },
     models: [{ name: partName(S, 'sheets', 'workbook'),

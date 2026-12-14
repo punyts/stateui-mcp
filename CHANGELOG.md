@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **The spreadsheet editor has a Conditional format menu, and a chart part charts a range.**
+  `universal.sheets.spreadsheet` (2.3) adds a toolbar menu of comparisons with the active value, top and bottom 10,
+  averages, duplicates, errors, colour scales, data bars and clearing. The new composed part `universal.sheets.chart`
+  is a hidden sheet linked to a workbook record and a chart of its `dataRange`. Covered by the library seed tests.
 - **The spreadsheet editor has sheet tabs, and a viewer shows a workbook record.** `universal.sheets.spreadsheet` (2.x)
   places its sheet's `sheets` and a tab strip below the grid (tabs, a menu with rename, add and delete, a + button and
   the shown sheet's name); the editor pattern's `cells` slot is `sheets`. The bundle adds the model
