@@ -2,6 +2,10 @@
 
 ## Unreleased
 - **The hands are traced from Twemoji.** The waving hand, pointing hand, thumbs up and handshake are Twemoji's emoji (CC-BY 4.0), their path data fitted to each shape's units by `scripts/shapes/trace.mjs` (`fit`) and drawn in the kit's colours with outlines; `scripts/shapes/people.mjs` credits the source. Covered by `test/shapes.test.ts`.
+- **Six composed parts for a veterinary clinic.** `universal.composed.bundle` adds `vaccineCertificate` (a rabies
+  certificate on a page), `healthCertificate` (a travel health certificate), `dispensingLabel` (the fill beside a
+  label preview), `treatmentSheet` (inpatient orders by hour), `anesthesiaRecord` (drugs, vital signs on a chart and
+  events) and `reportCard` (a pet's day for its owner). Test: `test/library.test.ts`, `test/libraryTake.test.ts`.
 - **Nine composed parts for a dental office.** `universal.composed.bundle` adds `toothChart` (a drawing of the 32
   teeth with five surfaces each), `perioChart`, `clinicalImages` (a record grid and a lightbox), `visitCoding`,
   `eligibilityCheck`, `prescriptionEntry`, `controlledSigning` (EPCS with a PIN and a token code), `noteSigning` and
