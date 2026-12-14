@@ -10,7 +10,10 @@
         "point of sale number pad"
     ],
     "bordered": true,
-    "layout": { "type": "column", "gap": "sm" },
+    "layout": {
+        "type": "column",
+        "gap": "sm"
+    },
     "children": {
         "display": {
             "component": "textField",
@@ -24,20 +27,108 @@
         "keys": {
             "component": "panel",
             "padding": "none",
-            "layout": { "type": "grid", "cols": 3, "gap": "sm" },
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "sm"
+            },
             "children": {
-                "d7": { "component": "button", "variant": "outline", "tone": "neutral", "size": "lg", "width": "fill", "_title": "7" },
-                "d8": { "component": "button", "variant": "outline", "tone": "neutral", "size": "lg", "width": "fill", "_title": "8" },
-                "d9": { "component": "button", "variant": "outline", "tone": "neutral", "size": "lg", "width": "fill", "_title": "9" },
-                "d4": { "component": "button", "variant": "outline", "tone": "neutral", "size": "lg", "width": "fill", "_title": "4" },
-                "d5": { "component": "button", "variant": "outline", "tone": "neutral", "size": "lg", "width": "fill", "_title": "5" },
-                "d6": { "component": "button", "variant": "outline", "tone": "neutral", "size": "lg", "width": "fill", "_title": "6" },
-                "d1": { "component": "button", "variant": "outline", "tone": "neutral", "size": "lg", "width": "fill", "_title": "1" },
-                "d2": { "component": "button", "variant": "outline", "tone": "neutral", "size": "lg", "width": "fill", "_title": "2" },
-                "d3": { "component": "button", "variant": "outline", "tone": "neutral", "size": "lg", "width": "fill", "_title": "3" },
-                "d00": { "component": "button", "variant": "outline", "tone": "neutral", "size": "lg", "width": "fill", "_title": "00" },
-                "d0": { "component": "button", "variant": "outline", "tone": "neutral", "size": "lg", "width": "fill", "_title": "0" },
-                "dot": { "component": "button", "variant": "outline", "tone": "neutral", "size": "lg", "width": "fill", "_title": "." },
+                "d7": {
+                    "component": "button",
+                    "variant": "outline",
+                    "tone": "neutral",
+                    "size": "lg",
+                    "width": "fill",
+                    "_title": "7"
+                },
+                "d8": {
+                    "component": "button",
+                    "variant": "outline",
+                    "tone": "neutral",
+                    "size": "lg",
+                    "width": "fill",
+                    "_title": "8"
+                },
+                "d9": {
+                    "component": "button",
+                    "variant": "outline",
+                    "tone": "neutral",
+                    "size": "lg",
+                    "width": "fill",
+                    "_title": "9"
+                },
+                "d4": {
+                    "component": "button",
+                    "variant": "outline",
+                    "tone": "neutral",
+                    "size": "lg",
+                    "width": "fill",
+                    "_title": "4"
+                },
+                "d5": {
+                    "component": "button",
+                    "variant": "outline",
+                    "tone": "neutral",
+                    "size": "lg",
+                    "width": "fill",
+                    "_title": "5"
+                },
+                "d6": {
+                    "component": "button",
+                    "variant": "outline",
+                    "tone": "neutral",
+                    "size": "lg",
+                    "width": "fill",
+                    "_title": "6"
+                },
+                "d1": {
+                    "component": "button",
+                    "variant": "outline",
+                    "tone": "neutral",
+                    "size": "lg",
+                    "width": "fill",
+                    "_title": "1"
+                },
+                "d2": {
+                    "component": "button",
+                    "variant": "outline",
+                    "tone": "neutral",
+                    "size": "lg",
+                    "width": "fill",
+                    "_title": "2"
+                },
+                "d3": {
+                    "component": "button",
+                    "variant": "outline",
+                    "tone": "neutral",
+                    "size": "lg",
+                    "width": "fill",
+                    "_title": "3"
+                },
+                "d00": {
+                    "component": "button",
+                    "variant": "outline",
+                    "tone": "neutral",
+                    "size": "lg",
+                    "width": "fill",
+                    "_title": "00"
+                },
+                "d0": {
+                    "component": "button",
+                    "variant": "outline",
+                    "tone": "neutral",
+                    "size": "lg",
+                    "width": "fill",
+                    "_title": "0"
+                },
+                "dot": {
+                    "component": "button",
+                    "variant": "outline",
+                    "tone": "neutral",
+                    "size": "lg",
+                    "width": "fill",
+                    "_title": "."
+                },
                 "clear": {
                     "component": "button",
                     "variant": "soft",
@@ -45,7 +136,9 @@
                     "size": "lg",
                     "width": "fill",
                     "_title": "Clear",
-                    "placement": { "span": 2 }
+                    "placement": {
+                        "span": 2
+                    }
                 },
                 "back": {
                     "component": "button",
@@ -54,19 +147,42 @@
                     "size": "lg",
                     "width": "fill",
                     "icon": "backspace",
-                    "iconPosition": "only",
-                    "_title": "Backspace"
+                    "iconPosition": "start",
+                    "_title": "Back"
                 }
             }
         },
         "tenders": {
             "component": "panel",
             "padding": "none",
-            "layout": { "type": "grid", "cols": 3, "gap": "sm" },
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "sm"
+            },
             "children": {
-                "cash": { "component": "button", "size": "lg", "width": "fill", "icon": "cash", "_title": "Cash" },
-                "card": { "component": "button", "size": "lg", "width": "fill", "icon": "credit-card", "_title": "Card" },
-                "other": { "component": "button", "variant": "outline", "size": "lg", "width": "fill", "icon": "wallet", "_title": "Other" }
+                "cash": {
+                    "component": "button",
+                    "size": "lg",
+                    "width": "fill",
+                    "icon": "cash",
+                    "_title": "Cash"
+                },
+                "card": {
+                    "component": "button",
+                    "size": "lg",
+                    "width": "fill",
+                    "icon": "credit-card",
+                    "_title": "Card"
+                },
+                "other": {
+                    "component": "button",
+                    "variant": "outline",
+                    "size": "lg",
+                    "width": "fill",
+                    "icon": "wallet",
+                    "_title": "Other"
+                }
             }
         }
     },
@@ -77,5 +193,8 @@
         "children.tenders.children.card.on.press": "What tendering by card does, such as starting the card payment the host runs",
         "children.tenders.children.other.on.press": "What another tender does, such as opening a dialog to choose a voucher or an account",
         "children.tenders.children": "The tender buttons: replace the map for other tenders, keeping the three columns or changing layout.cols with it"
+    },
+    "placement": {
+        "maxWidth": "24rem"
     }
 }

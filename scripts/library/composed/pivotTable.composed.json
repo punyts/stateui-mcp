@@ -3,8 +3,15 @@
     "summary": "A report that groups records by a chosen field and totals a chosen measure, with a bar chart above the table",
     "category": "data",
     "package": "extended",
-    "purposes": ["total a measure by a chosen grouping", "build a pivot report of records", "see group totals as a chart above a table"],
-    "layout": { "type": "column", "gap": "md" },
+    "purposes": [
+        "total a measure by a chosen grouping",
+        "build a pivot report of records",
+        "see group totals as a chart above a table"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
     "children": {
         "controls": {
             "component": "toolbar",
@@ -15,10 +22,21 @@
                     "_label": "Group by",
                     "width": "auto",
                     "value": "region",
-                    "options": { "region": { "_label": "Region" }, "product": { "_label": "Product" } },
+                    "options": {
+                        "region": {
+                            "_label": "Region"
+                        },
+                        "product": {
+                            "_label": "Product"
+                        }
+                    },
                     "on": {
                         "change": [
-                            { "command": "set", "target": "#pivotTable.children.table.columns.group.field", "from": "#pivotTable.children.controls.children.group.value" }
+                            {
+                                "command": "set",
+                                "target": "#pivotTable.children.table.columns.group.field",
+                                "from": "#pivotTable.children.controls.children.group.value"
+                            }
                         ]
                     }
                 },
@@ -27,11 +45,26 @@
                     "_label": "Measure",
                     "width": "auto",
                     "value": "amount",
-                    "options": { "amount": { "_label": "Amount" }, "quantity": { "_label": "Quantity" } },
+                    "options": {
+                        "amount": {
+                            "_label": "Amount"
+                        },
+                        "quantity": {
+                            "_label": "Quantity"
+                        }
+                    },
                     "on": {
                         "change": [
-                            { "command": "set", "target": "#pivotTable.children.table.columns.measure.field", "from": "#pivotTable.children.controls.children.measure.value" },
-                            { "command": "set", "target": "#pivotTable.children.chart.series.measure.field", "from": "#pivotTable.children.controls.children.measure.value" }
+                            {
+                                "command": "set",
+                                "target": "#pivotTable.children.table.columns.measure.field",
+                                "from": "#pivotTable.children.controls.children.measure.value"
+                            },
+                            {
+                                "command": "set",
+                                "target": "#pivotTable.children.chart.series.measure.field",
+                                "from": "#pivotTable.children.controls.children.measure.value"
+                            }
                         ]
                     }
                 },
@@ -41,15 +74,29 @@
                     "width": "auto",
                     "value": "sum",
                     "options": {
-                        "sum": { "_label": "Sum" },
-                        "average": { "_label": "Average" },
-                        "min": { "_label": "Smallest" },
-                        "max": { "_label": "Largest" },
-                        "count": { "_label": "Count" }
+                        "sum": {
+                            "_label": "Sum"
+                        },
+                        "average": {
+                            "_label": "Average"
+                        },
+                        "min": {
+                            "_label": "Smallest"
+                        },
+                        "max": {
+                            "_label": "Largest"
+                        },
+                        "count": {
+                            "_label": "Count"
+                        }
                     },
                     "on": {
                         "change": [
-                            { "command": "set", "target": "#pivotTable.children.table.columns.measure.total", "from": "#pivotTable.children.controls.children.total.value" }
+                            {
+                                "command": "set",
+                                "target": "#pivotTable.children.table.columns.measure.total",
+                                "from": "#pivotTable.children.controls.children.total.value"
+                            }
                         ]
                     }
                 }
@@ -61,17 +108,89 @@
             "legend": "none",
             "<-x": "#pivotTable.children.controls.children.group.value",
             "<-sortBy": "#pivotTable.children.controls.children.group.value",
-            "series": { "measure": { "field": "amount", "_label": "Measure" } }
+            "series": {
+                "measure": {
+                    "field": "amount",
+                    "_label": "Measure"
+                }
+            },
+            "records": [
+                {
+                    "id": "r1",
+                    "region": "North",
+                    "name": "Oak desk",
+                    "amount": 4200
+                },
+                {
+                    "id": "r2",
+                    "region": "North",
+                    "name": "Lamp",
+                    "amount": 900
+                },
+                {
+                    "id": "r3",
+                    "region": "South",
+                    "name": "Oak desk",
+                    "amount": 3100
+                },
+                {
+                    "id": "r4",
+                    "region": "West",
+                    "name": "Chair",
+                    "amount": 2600
+                }
+            ]
         },
         "table": {
             "component": "table",
             "stackBelow": "sm",
             "<-groupBy": "#pivotTable.children.controls.children.group.value",
             "columns": {
-                "group": { "_title": "Group", "field": "region", "sortable": true },
-                "name": { "_title": "Name", "field": "name", "sortable": true },
-                "measure": { "_title": "Measure", "field": "amount", "align": "end", "format": "number", "sortable": true, "total": "sum" }
-            }
+                "group": {
+                    "_title": "Group",
+                    "field": "region",
+                    "sortable": true
+                },
+                "name": {
+                    "_title": "Name",
+                    "field": "name",
+                    "sortable": true
+                },
+                "measure": {
+                    "_title": "Measure",
+                    "field": "amount",
+                    "align": "end",
+                    "format": "number",
+                    "sortable": true,
+                    "total": "sum"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "region": "North",
+                    "name": "Oak desk",
+                    "amount": 4200
+                },
+                {
+                    "id": "r2",
+                    "region": "North",
+                    "name": "Lamp",
+                    "amount": 900
+                },
+                {
+                    "id": "r3",
+                    "region": "South",
+                    "name": "Oak desk",
+                    "amount": 3100
+                },
+                {
+                    "id": "r4",
+                    "region": "West",
+                    "name": "Chair",
+                    "amount": 2600
+                }
+            ]
         }
     },
     "exposes": {

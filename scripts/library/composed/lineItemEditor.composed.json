@@ -10,7 +10,10 @@
         "give a line a discount"
     ],
     "padding": "none",
-    "layout": { "type": "column", "gap": "md" },
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
     "children": {
         "table": {
             "component": "table",
@@ -18,13 +21,49 @@
             "key": "id",
             "_empty": "No lines yet",
             "columns": {
-                "item": { "_title": "Item", "field": "item", "width": "2fr", "edit": "text", "required": true },
-                "quantity": { "_title": "Quantity", "field": "quantity", "align": "end", "format": "number", "edit": "number", "min": 0, "step": 1 },
-                "unitPrice": { "_title": "Unit price", "field": "unitPrice", "align": "end", "format": "currency", "currency": "EUR", "edit": "number", "min": 0 },
-                "discount": { "_title": "Discount", "field": "discount", "align": "end", "format": "percent", "edit": "number", "min": 0, "max": 1 },
-                "amount": { "_title": "Amount", "field": "amount", "align": "end", "format": "currency", "currency": "EUR" },
+                "item": {
+                    "_title": "Item",
+                    "field": "item",
+                    "width": "2fr",
+                    "edit": "text",
+                    "required": true
+                },
+                "quantity": {
+                    "_title": "Quantity",
+                    "field": "quantity",
+                    "align": "end",
+                    "format": "number",
+                    "edit": "number",
+                    "min": 0,
+                    "step": 1
+                },
+                "unitPrice": {
+                    "_title": "Unit price",
+                    "field": "unitPrice",
+                    "align": "end",
+                    "format": "currency",
+                    "currency": "EUR",
+                    "edit": "number",
+                    "min": 0
+                },
+                "discount": {
+                    "_title": "Discount",
+                    "field": "discount",
+                    "align": "end",
+                    "format": "percent",
+                    "edit": "number",
+                    "min": 0,
+                    "max": 1
+                },
+                "amount": {
+                    "_title": "Amount",
+                    "field": "amount",
+                    "align": "end",
+                    "format": "currency",
+                    "currency": "EUR"
+                },
                 "remove": {
-                    "_title": "Remove",
+                    "_title": "",
                     "align": "end",
                     "width": "64px",
                     "cell": {
@@ -34,24 +73,71 @@
                         "icon": "trash",
                         "iconPosition": "only",
                         "_title": "Remove line",
-                        "on": { "press": { "command": "delete", "target": "$row" } }
+                        "on": {
+                            "press": {
+                                "command": "delete",
+                                "target": "$row"
+                            }
+                        }
                     }
+                }
+            },
+            "items": {
+                "l1": {
+                    "id": "l1",
+                    "item": "Desk lamp",
+                    "quantity": 2,
+                    "unitPrice": 39,
+                    "discount": 0,
+                    "amount": 78
+                },
+                "l2": {
+                    "id": "l2",
+                    "item": "Office chair",
+                    "quantity": 1,
+                    "unitPrice": 249,
+                    "discount": 0.1,
+                    "amount": 224.1
                 }
             }
         },
         "actions": {
             "component": "toolbar",
             "children": {
-                "add": { "component": "button", "variant": "outline", "icon": "plus", "_title": "Add line" }
+                "add": {
+                    "component": "button",
+                    "variant": "outline",
+                    "icon": "plus",
+                    "_title": "Add line"
+                }
             }
         },
         "totals": {
             "component": "descriptionList",
-            "record": { "subtotal": 0, "tax": 0, "total": 0 },
+            "record": {
+                "subtotal": 302.1,
+                "tax": 60.42,
+                "total": 362.52
+            },
             "items": {
-                "subtotal": { "_term": "Subtotal", "field": "subtotal", "format": "currency", "currency": "EUR" },
-                "tax": { "_term": "Tax", "field": "tax", "format": "currency", "currency": "EUR" },
-                "total": { "_term": "Total", "field": "total", "format": "currency", "currency": "EUR" }
+                "subtotal": {
+                    "_term": "Subtotal",
+                    "field": "subtotal",
+                    "format": "currency",
+                    "currency": "EUR"
+                },
+                "tax": {
+                    "_term": "Tax",
+                    "field": "tax",
+                    "format": "currency",
+                    "currency": "EUR"
+                },
+                "total": {
+                    "_term": "Total",
+                    "field": "total",
+                    "format": "currency",
+                    "currency": "EUR"
+                }
             }
         }
     },

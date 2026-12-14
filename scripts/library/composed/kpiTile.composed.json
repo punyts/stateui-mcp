@@ -9,31 +9,54 @@
         "compare a figure with the period before",
         "fill an overview with headline numbers in cards"
     ],
-    "layout": { "type": "column", "gap": "sm" },
+    "layout": {
+        "type": "column",
+        "gap": "sm"
+    },
     "children": {
         "figure": {
             "component": "panel",
             "padding": "none",
-            "layout": { "type": "row", "gap": "md", "align": "end", "justify": "between", "wrap": true },
+            "layout": {
+                "type": "row",
+                "gap": "md",
+                "align": "end",
+                "justify": "between",
+                "wrap": true
+            },
             "children": {
                 "stat": {
                     "component": "stat",
                     "_label": "Revenue",
                     "format": "number",
                     "_unit": "",
-                    "value": 0,
-                    "delta": 0,
-                    "trend": "flat"
+                    "value": 48200,
+                    "delta": 6.4,
+                    "trend": "up"
                 },
                 "sparkline": {
                     "component": "sparkline",
                     "type": "area",
                     "_label": "Recent values",
-                    "values": [12, 14, 13, 17, 16, 19, 21]
+                    "values": [
+                        12,
+                        14,
+                        13,
+                        17,
+                        16,
+                        19,
+                        21
+                    ]
                 }
             }
         },
-        "target": { "component": "text", "element": "p", "textRole": "caption", "muted": true, "_text": "Target: 25" }
+        "target": {
+            "component": "text",
+            "element": "p",
+            "textRole": "caption",
+            "muted": true,
+            "_text": "Target: 50,000"
+        }
     },
     "exposes": {
         "children.figure.children.stat._label": "The label: what the figure measures",

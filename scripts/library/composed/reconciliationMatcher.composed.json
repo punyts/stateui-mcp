@@ -3,24 +3,55 @@
     "summary": "Matches items of two sides, such as bank lines against ledger entries, showing the difference of the selection",
     "category": "data",
     "package": "extended",
-    "purposes": ["reconcile bank lines against ledger entries", "match items of two lists by amount", "see the difference of the selected amounts"],
-    "layout": { "type": "column", "gap": "md" },
+    "purposes": [
+        "reconcile bank lines against ledger entries",
+        "match items of two lists by amount",
+        "see the difference of the selected amounts"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
     "children": {
         "summary": {
             "component": "toolbar",
             "overflow": "wrap",
             "children": {
-                "left": { "component": "stat", "_label": "Bank selected", "format": "number", "fractionDigits": 2, "value": 0 },
-                "right": { "component": "stat", "_label": "Ledger selected", "format": "number", "fractionDigits": 2, "value": 0 },
-                "difference": { "component": "stat", "_label": "Difference", "format": "number", "fractionDigits": 2, "value": 0 },
+                "left": {
+                    "component": "stat",
+                    "_label": "Bank selected",
+                    "format": "number",
+                    "fractionDigits": 2,
+                    "value": 0
+                },
+                "right": {
+                    "component": "stat",
+                    "_label": "Ledger selected",
+                    "format": "number",
+                    "fractionDigits": 2,
+                    "value": 0
+                },
+                "difference": {
+                    "component": "stat",
+                    "_label": "Difference",
+                    "format": "number",
+                    "fractionDigits": 2,
+                    "value": 0
+                },
                 "match": {
                     "component": "button",
                     "_title": "Match",
                     "icon": "link",
                     "on": {
                         "press": [
-                            { "command": "clearSelection", "target": "#reconciliationMatcher.children.sides.start.children.table" },
-                            { "command": "clearSelection", "target": "#reconciliationMatcher.children.sides.end.children.table" }
+                            {
+                                "command": "clearSelection",
+                                "target": "#reconciliationMatcher.children.sides.start.children.table"
+                            },
+                            {
+                                "command": "clearSelection",
+                                "target": "#reconciliationMatcher.children.sides.end.children.table"
+                            }
                         ]
                     }
                 }
@@ -38,10 +69,39 @@
                         "selectable": "multi",
                         "stackBelow": "sm",
                         "columns": {
-                            "date": { "_title": "Date", "field": "date", "format": "date", "sortable": true },
-                            "description": { "_title": "Description", "field": "description" },
-                            "amount": { "_title": "Amount", "field": "amount", "align": "end", "format": "number", "fractionDigits": 2, "sortable": true }
-                        }
+                            "date": {
+                                "_title": "Date",
+                                "field": "date",
+                                "format": "date",
+                                "sortable": true
+                            },
+                            "description": {
+                                "_title": "Description",
+                                "field": "description"
+                            },
+                            "amount": {
+                                "_title": "Amount",
+                                "field": "amount",
+                                "align": "end",
+                                "format": "number",
+                                "fractionDigits": 2,
+                                "sortable": true
+                            }
+                        },
+                        "items": [
+                            {
+                                "id": "b1",
+                                "date": "2026-12-01",
+                                "description": "Card payout",
+                                "amount": 1250
+                            },
+                            {
+                                "id": "b2",
+                                "date": "2026-12-02",
+                                "description": "Transfer to supplier",
+                                "amount": -480
+                            }
+                        ]
                     }
                 }
             },
@@ -54,10 +114,39 @@
                         "selectable": "multi",
                         "stackBelow": "sm",
                         "columns": {
-                            "date": { "_title": "Date", "field": "date", "format": "date", "sortable": true },
-                            "description": { "_title": "Description", "field": "description" },
-                            "amount": { "_title": "Amount", "field": "amount", "align": "end", "format": "number", "fractionDigits": 2, "sortable": true }
-                        }
+                            "date": {
+                                "_title": "Date",
+                                "field": "date",
+                                "format": "date",
+                                "sortable": true
+                            },
+                            "description": {
+                                "_title": "Description",
+                                "field": "description"
+                            },
+                            "amount": {
+                                "_title": "Amount",
+                                "field": "amount",
+                                "align": "end",
+                                "format": "number",
+                                "fractionDigits": 2,
+                                "sortable": true
+                            }
+                        },
+                        "items": [
+                            {
+                                "id": "e1",
+                                "date": "2026-12-01",
+                                "description": "Sales receipts",
+                                "amount": 1250
+                            },
+                            {
+                                "id": "e2",
+                                "date": "2026-12-03",
+                                "description": "Bill 1043",
+                                "amount": -480
+                            }
+                        ]
                     }
                 }
             }
@@ -74,11 +163,30 @@
                     "row": {
                         "component": "panel",
                         "padding": "none",
-                        "layout": { "type": "row", "gap": "md" },
+                        "layout": {
+                            "type": "row",
+                            "gap": "md"
+                        },
                         "children": {
-                            "left": { "component": "text", "<-_text": "$row.left", "placement": { "grow": 1 } },
-                            "right": { "component": "text", "<-_text": "$row.right", "placement": { "grow": 1 } },
-                            "amount": { "component": "text", "muted": true, "<-_text": "$row.amount" }
+                            "left": {
+                                "component": "text",
+                                "<-_text": "$row.left",
+                                "placement": {
+                                    "grow": 1
+                                }
+                            },
+                            "right": {
+                                "component": "text",
+                                "<-_text": "$row.right",
+                                "placement": {
+                                    "grow": 1
+                                }
+                            },
+                            "amount": {
+                                "component": "text",
+                                "muted": true,
+                                "<-_text": "$row.amount"
+                            }
                         }
                     }
                 }

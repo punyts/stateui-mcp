@@ -11,21 +11,49 @@
     ],
     "_title": "Request",
     "bordered": true,
-    "layout": { "type": "column", "gap": "md" },
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
     "children": {
-        "amount": { "component": "stat", "_label": "Amount", "format": "currency", "currency": "EUR", "size": "lg", "value": 0 },
+        "amount": {
+            "component": "stat",
+            "_label": "Amount",
+            "format": "currency",
+            "currency": "EUR",
+            "size": "lg",
+            "value": 1840
+        },
         "facts": {
             "component": "descriptionList",
             "items": {
-                "requester": { "_term": "Requested by", "field": "requester" },
-                "submitted": { "_term": "Submitted", "field": "submitted", "format": "date" },
-                "reason": { "_term": "Reason", "field": "reason" }
+                "requester": {
+                    "_term": "Requested by",
+                    "field": "requester"
+                },
+                "submitted": {
+                    "_term": "Submitted",
+                    "field": "submitted",
+                    "format": "date"
+                },
+                "reason": {
+                    "_term": "Reason",
+                    "field": "reason"
+                }
+            },
+            "record": {
+                "requester": "Dana Lee",
+                "submitted": "2026-12-01",
+                "reason": "Conference travel"
             }
         },
         "decision": {
             "component": "descriptionList",
             "hidden": true,
-            "record": { "id": "", "note": "" },
+            "record": {
+                "id": "",
+                "note": ""
+            },
             "items": {}
         },
         "comment": {
@@ -46,19 +74,43 @@
                     "tone": "danger",
                     "icon": "x",
                     "_title": "Reject",
-                    "on": { "press": [{ "command": "open", "target": "#approvalPanel.children.rejectDialog" }] }
+                    "on": {
+                        "press": [
+                            {
+                                "command": "open",
+                                "target": "#approvalPanel.children.rejectDialog"
+                            }
+                        ]
+                    }
                 },
                 "approve": {
                     "component": "button",
                     "tone": "success",
                     "icon": "check",
                     "_title": "Approve",
-                    "on": { "press": [{ "command": "request.approve", "from": "#approvalPanel.children.decision.record.id" }] }
+                    "on": {
+                        "press": [
+                            {
+                                "command": "request.approve",
+                                "from": "#approvalPanel.children.decision.record.id"
+                            }
+                        ]
+                    }
                 }
             }
         },
-        "historyTitle": { "component": "text", "element": "h3", "textRole": "heading", "_text": "History" },
-        "history": { "component": "timeline", "_label": "Approval history", "_empty": "No decisions yet", "entries": {} },
+        "historyTitle": {
+            "component": "text",
+            "element": "h3",
+            "textRole": "heading",
+            "_text": "History"
+        },
+        "history": {
+            "component": "timeline",
+            "_label": "Approval history",
+            "_empty": "No decisions yet",
+            "entries": {}
+        },
         "rejectDialog": {
             "component": "modal",
             "width": "sm",
@@ -77,8 +129,14 @@
                 },
                 "on": {
                     "submitted": [
-                        { "command": "request.reject", "from": "#approvalPanel.children.decision.record" },
-                        { "command": "close", "target": "#approvalPanel.children.rejectDialog" }
+                        {
+                            "command": "request.reject",
+                            "from": "#approvalPanel.children.decision.record"
+                        },
+                        {
+                            "command": "close",
+                            "target": "#approvalPanel.children.rejectDialog"
+                        }
                     ]
                 }
             },
@@ -90,13 +148,27 @@
                         "component": "button",
                         "variant": "ghost",
                         "_title": "Cancel",
-                        "on": { "press": [{ "command": "close", "target": "#approvalPanel.children.rejectDialog" }] }
+                        "on": {
+                            "press": [
+                                {
+                                    "command": "close",
+                                    "target": "#approvalPanel.children.rejectDialog"
+                                }
+                            ]
+                        }
                     },
                     "reject": {
                         "component": "button",
                         "tone": "danger",
                         "_title": "Reject",
-                        "on": { "press": [{ "command": "submit", "target": "#approvalPanel.children.rejectDialog.body" }] }
+                        "on": {
+                            "press": [
+                                {
+                                    "command": "submit",
+                                    "target": "#approvalPanel.children.rejectDialog.body"
+                                }
+                            ]
+                        }
                     }
                 }
             }

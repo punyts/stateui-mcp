@@ -20,19 +20,46 @@
                     "_label": "Service",
                     "required": true,
                     "options": {
-                        "short": { "_label": "30 minutes" },
-                        "long": { "_label": "60 minutes" }
-                    }
+                        "short": {
+                            "_label": "30 minutes"
+                        },
+                        "long": {
+                            "_label": "60 minutes"
+                        }
+                    },
+                    "value": "short"
                 },
-                "date": { "component": "dateField", "_label": "Date", "required": true },
+                "date": {
+                    "component": "dateField",
+                    "_label": "Date",
+                    "required": true
+                },
                 "slot": {
                     "component": "radioField",
                     "_label": "Free times",
                     "appearance": "card",
                     "orientation": "horizontal",
                     "required": true,
-                    "_errors": { "required": "Choose a time" },
-                    "options": []
+                    "_errors": {
+                        "required": "Choose a time"
+                    },
+                    "options": {
+                        "t0900": {
+                            "_label": "09:00"
+                        },
+                        "t0930": {
+                            "_label": "09:30"
+                        },
+                        "t1100": {
+                            "_label": "11:00"
+                        },
+                        "t1400": {
+                            "_label": "14:00"
+                        },
+                        "t1530": {
+                            "_label": "15:30"
+                        }
+                    }
                 }
             },
             "actions": {
@@ -43,7 +70,12 @@
                         "component": "button",
                         "icon": "check",
                         "_title": "Confirm booking",
-                        "on": { "press": { "command": "submit", "target": "#slotPicker.children.form" } }
+                        "on": {
+                            "press": {
+                                "command": "submit",
+                                "target": "#slotPicker.children.form"
+                            }
+                        }
                     }
                 }
             }

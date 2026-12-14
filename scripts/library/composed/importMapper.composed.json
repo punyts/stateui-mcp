@@ -3,14 +3,23 @@
     "summary": "Imports a spreadsheet or CSV file: map each of its columns to a field, preview the first rows and import them",
     "category": "forms",
     "package": "extended",
-    "purposes": ["import records from a CSV file", "map the columns of a file to fields", "preview rows before an import"],
-    "layout": { "type": "column", "gap": "md" },
+    "purposes": [
+        "import records from a CSV file",
+        "map the columns of a file to fields",
+        "preview rows before an import"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
     "children": {
         "file": {
             "component": "fileField",
             "_label": "File",
             "_help": "A CSV file with a header row",
-            "accept": ["text/csv"],
+            "accept": [
+                "text/csv"
+            ],
             "maxFiles": 1
         },
         "mapping": {
@@ -21,8 +30,15 @@
                     "component": "table",
                     "stackBelow": "sm",
                     "columns": {
-                        "column": { "_title": "Column in the file", "field": "column" },
-                        "sample": { "_title": "First value", "field": "sample", "hideBelow": "md" },
+                        "column": {
+                            "_title": "Column in the file",
+                            "field": "column"
+                        },
+                        "sample": {
+                            "_title": "First value",
+                            "field": "sample",
+                            "hideBelow": "md"
+                        },
                         "field": {
                             "_title": "Field",
                             "width": "16rem",
@@ -31,10 +47,34 @@
                                 "_label": "Field",
                                 "titlePosition": "hidden",
                                 "<-value": "$row.field",
-                                "options": { "skip": { "_label": "Do not import" }, "name": { "_label": "Name" }, "email": { "_label": "Email" } }
+                                "options": {
+                                    "skip": {
+                                        "_label": "Do not import"
+                                    },
+                                    "name": {
+                                        "_label": "Name"
+                                    },
+                                    "email": {
+                                        "_label": "Email"
+                                    }
+                                }
                             }
                         }
-                    }
+                    },
+                    "items": [
+                        {
+                            "id": "c1",
+                            "column": "Full name",
+                            "sample": "Dana Lee",
+                            "field": "name"
+                        },
+                        {
+                            "id": "c2",
+                            "column": "E-mail",
+                            "sample": "dana@example.com",
+                            "field": "email"
+                        }
+                    ]
                 }
             }
         },
@@ -46,9 +86,27 @@
                     "component": "table",
                     "stackBelow": "sm",
                     "columns": {
-                        "name": { "_title": "Name", "field": "name" },
-                        "email": { "_title": "Email", "field": "email" }
-                    }
+                        "name": {
+                            "_title": "Name",
+                            "field": "name"
+                        },
+                        "email": {
+                            "_title": "Email",
+                            "field": "email"
+                        }
+                    },
+                    "items": [
+                        {
+                            "id": "p1",
+                            "name": "Dana Lee",
+                            "email": "dana@example.com"
+                        },
+                        {
+                            "id": "p2",
+                            "name": "Sam Patel",
+                            "email": "sam@example.com"
+                        }
+                    ]
                 }
             }
         },
@@ -57,9 +115,24 @@
             "align": "end",
             "overflow": "wrap",
             "children": {
-                "rows": { "component": "stat", "_label": "Rows", "format": "number", "value": 0 },
-                "errors": { "component": "stat", "_label": "Rows with errors", "format": "number", "tone": "danger", "value": 0 },
-                "import": { "component": "button", "_title": "Import", "icon": "upload" }
+                "rows": {
+                    "component": "stat",
+                    "_label": "Rows",
+                    "format": "number",
+                    "value": 2
+                },
+                "errors": {
+                    "component": "stat",
+                    "_label": "Rows with errors",
+                    "format": "number",
+                    "tone": "danger",
+                    "value": 0
+                },
+                "import": {
+                    "component": "button",
+                    "_title": "Import",
+                    "icon": "upload"
+                }
             }
         }
     },

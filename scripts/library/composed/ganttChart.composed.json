@@ -3,21 +3,48 @@
     "summary": "Tasks on a time axis: a table of tasks with their dates and owners beside a bar for each task",
     "category": "data",
     "package": "extended",
-    "purposes": ["plan tasks on a gantt chart", "see when each task starts and ends as a bar", "lay out a project schedule by task"],
-    "layout": { "type": "column", "gap": "md" },
+    "purposes": [
+        "plan tasks on a gantt chart",
+        "see when each task starts and ends as a bar",
+        "lay out a project schedule by task"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
     "children": {
         "controls": {
             "component": "toolbar",
             "overflow": "wrap",
             "children": {
-                "from": { "component": "dateField", "_label": "From", "width": "auto", "value": "" },
-                "to": { "component": "dateField", "_label": "To", "width": "auto", "value": "" },
+                "from": {
+                    "component": "dateField",
+                    "_label": "From",
+                    "width": "auto",
+                    "value": ""
+                },
+                "to": {
+                    "component": "dateField",
+                    "_label": "To",
+                    "width": "auto",
+                    "value": ""
+                },
                 "scale": {
                     "component": "selectField",
                     "_label": "Scale",
                     "width": "auto",
                     "value": "week",
-                    "options": { "day": { "_label": "Days" }, "week": { "_label": "Weeks" }, "month": { "_label": "Months" } }
+                    "options": {
+                        "day": {
+                            "_label": "Days"
+                        },
+                        "week": {
+                            "_label": "Weeks"
+                        },
+                        "month": {
+                            "_label": "Months"
+                        }
+                    }
                 }
             }
         },
@@ -28,17 +55,87 @@
                 "component": "table",
                 "rowHeight": "md",
                 "columns": {
-                    "name": { "_title": "Task", "field": "name" },
-                    "start": { "_title": "Start", "field": "start", "format": "date", "hideBelow": "md" },
-                    "end": { "_title": "End", "field": "end", "format": "date", "hideBelow": "md" },
-                    "owner": { "_title": "Owner", "field": "owner", "hideBelow": "lg" }
-                }
+                    "name": {
+                        "_title": "Task",
+                        "field": "name"
+                    },
+                    "start": {
+                        "_title": "Start",
+                        "field": "start",
+                        "format": "date"
+                    },
+                    "end": {
+                        "_title": "End",
+                        "field": "end",
+                        "format": "date"
+                    },
+                    "owner": {
+                        "_title": "Owner",
+                        "field": "owner",
+                        "hideBelow": "lg"
+                    }
+                },
+                "items": [
+                    {
+                        "id": "t1",
+                        "name": "Design",
+                        "start": "2026-12-01",
+                        "end": "2026-12-06",
+                        "owner": "Dana",
+                        "x": 0,
+                        "width": 180,
+                        "y": 16,
+                        "labelX": 8,
+                        "labelY": 28
+                    },
+                    {
+                        "id": "t2",
+                        "name": "Build",
+                        "start": "2026-12-05",
+                        "end": "2026-12-14",
+                        "owner": "Sam",
+                        "x": 150,
+                        "width": 380,
+                        "y": 56,
+                        "labelX": 158,
+                        "labelY": 68
+                    },
+                    {
+                        "id": "t3",
+                        "name": "Test",
+                        "start": "2026-12-14",
+                        "end": "2026-12-19",
+                        "owner": "Ana",
+                        "x": 500,
+                        "width": 220,
+                        "y": 96,
+                        "labelX": 508,
+                        "labelY": 108
+                    },
+                    {
+                        "id": "t4",
+                        "name": "Launch",
+                        "start": "2026-12-20",
+                        "end": "2026-12-23",
+                        "owner": "Dana",
+                        "x": 740,
+                        "width": 120,
+                        "y": 136,
+                        "labelX": 748,
+                        "labelY": 148
+                    }
+                ]
             },
             "end": {
                 "component": "drawing",
                 "_title": "Task bars",
                 "fit": "width",
-                "viewBox": { "x": 0, "y": 0, "width": 1000, "height": 400 },
+                "viewBox": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 1000,
+                    "height": 176
+                },
                 "children": {
                     "bars": {
                         "component": "drawRepeat",
@@ -52,7 +149,57 @@
                             "<-y": "$row.y",
                             "<-width": "$row.width",
                             "<-_label": "$row.name"
-                        }
+                        },
+                        "records": [
+                            {
+                                "id": "t1",
+                                "name": "Design",
+                                "start": "2026-12-01",
+                                "end": "2026-12-06",
+                                "owner": "Dana",
+                                "x": 0,
+                                "width": 180,
+                                "y": 16,
+                                "labelX": 8,
+                                "labelY": 28
+                            },
+                            {
+                                "id": "t2",
+                                "name": "Build",
+                                "start": "2026-12-05",
+                                "end": "2026-12-14",
+                                "owner": "Sam",
+                                "x": 150,
+                                "width": 380,
+                                "y": 56,
+                                "labelX": 158,
+                                "labelY": 68
+                            },
+                            {
+                                "id": "t3",
+                                "name": "Test",
+                                "start": "2026-12-14",
+                                "end": "2026-12-19",
+                                "owner": "Ana",
+                                "x": 500,
+                                "width": 220,
+                                "y": 96,
+                                "labelX": 508,
+                                "labelY": 108
+                            },
+                            {
+                                "id": "t4",
+                                "name": "Launch",
+                                "start": "2026-12-20",
+                                "end": "2026-12-23",
+                                "owner": "Dana",
+                                "x": 740,
+                                "width": 120,
+                                "y": 136,
+                                "labelX": 748,
+                                "labelY": 148
+                            }
+                        ]
                     },
                     "labels": {
                         "component": "drawRepeat",
@@ -64,7 +211,57 @@
                             "<-x": "$row.labelX",
                             "<-y": "$row.labelY",
                             "<-_text": "$row.name"
-                        }
+                        },
+                        "records": [
+                            {
+                                "id": "t1",
+                                "name": "Design",
+                                "start": "2026-12-01",
+                                "end": "2026-12-06",
+                                "owner": "Dana",
+                                "x": 0,
+                                "width": 180,
+                                "y": 16,
+                                "labelX": 8,
+                                "labelY": 28
+                            },
+                            {
+                                "id": "t2",
+                                "name": "Build",
+                                "start": "2026-12-05",
+                                "end": "2026-12-14",
+                                "owner": "Sam",
+                                "x": 150,
+                                "width": 380,
+                                "y": 56,
+                                "labelX": 158,
+                                "labelY": 68
+                            },
+                            {
+                                "id": "t3",
+                                "name": "Test",
+                                "start": "2026-12-14",
+                                "end": "2026-12-19",
+                                "owner": "Ana",
+                                "x": 500,
+                                "width": 220,
+                                "y": 96,
+                                "labelX": 508,
+                                "labelY": 108
+                            },
+                            {
+                                "id": "t4",
+                                "name": "Launch",
+                                "start": "2026-12-20",
+                                "end": "2026-12-23",
+                                "owner": "Dana",
+                                "x": 740,
+                                "width": 120,
+                                "y": 136,
+                                "labelX": 748,
+                                "labelY": 148
+                            }
+                        ]
                     }
                 }
             }
