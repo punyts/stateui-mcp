@@ -1,0 +1,48 @@
+{
+    "component": "panel",
+    "summary": "A read-only spreadsheet with its sheets as tabs, linked to a workbook record to show in a screen, document or slide",
+    "category": "data",
+    "purposes": [
+        "show a spreadsheet read-only in a screen, document or slide",
+        "embed a workbook record without its editor",
+        "link a shared workbook into a page to view"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "sm"
+    },
+    "children": {
+        "grid": {
+            "component": "sheet",
+            "editable": false,
+            "sheets": {
+                "s1": {
+                    "name": "Sheet1",
+                    "columnCount": 6,
+                    "rowCount": 12,
+                    "cells": {}
+                }
+            },
+            "placement": {
+                "grow": 1,
+                "height": "12rem"
+            }
+        },
+        "tabs": {
+            "component": "segmented",
+            "_label": "Sheets",
+            "overflow": "scroll",
+            "<-options": "#viewer.children.grid.sheetTabs",
+            "<-value": "#viewer.children.grid.shownSheet",
+            "<-hidden": "#viewer.children.grid.singleSheet"
+        }
+    },
+    "exposes": {
+        "children.grid.sheets": "The workbook to show: link it to a workbook record (<-sheets: $.data.<binding>.<id>.sheets) so the editor's changes show here, or give its sheets by key (s1, s2), each { name, cells, columns, rows, columnCount, rowCount }",
+        "children.grid.activeSheet": "The key of the sheet shown first",
+        "children.grid.headers": "false hides the column letters and row numbers",
+        "children.grid.gridlines": "false hides the lines between the cells",
+        "children.grid.placement": "The sheet's size: a height, or grow 1 in a column",
+        "placement": "Where the viewer sits in its parent: give it grow 1 in a column, or a height"
+    }
+}

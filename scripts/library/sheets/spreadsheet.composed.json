@@ -1,6 +1,6 @@
 {
     "component": "panel",
-    "summary": "A spreadsheet editor: undo, redo, a folding format toolbar, a formula bar and a sheet with a context menu",
+    "summary": "A spreadsheet editor: a format toolbar, a formula bar, a sheet with a context menu and the workbook's sheets as tabs",
     "category": "data",
     "purposes": [
         "place a spreadsheet editor in a screen or panel",
@@ -758,9 +758,14 @@
             },
             "trigger": {
                 "component": "sheet",
-                "columnCount": 10,
-                "rowCount": 100,
-                "cells": {}
+                "sheets": {
+                    "s1": {
+                        "name": "Sheet1",
+                        "columnCount": 10,
+                        "rowCount": 100,
+                        "cells": {}
+                    }
+                }
             },
             "children": {
                 "cut": {
@@ -2186,20 +2191,103 @@
                     }
                 }
             }
+        },
+        "tabs": {
+            "component": "panel",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "center"
+            },
+            "children": {
+                "sheets": {
+                    "component": "menu",
+                    "anchor": "pointer",
+                    "_label": "Sheet actions",
+                    "placement": {
+                        "grow": 1,
+                        "shrink": 1,
+                        "basis": "0"
+                    },
+                    "trigger": {
+                        "component": "segmented",
+                        "_label": "Sheets",
+                        "overflow": "scroll",
+                        "<-options": "#spreadsheet.children.grid.trigger.sheetTabs",
+                        "<-value": "#spreadsheet.children.grid.trigger.shownSheet"
+                    },
+                    "children": {
+                        "rename": {
+                            "component": "menuItem",
+                            "_label": "Rename",
+                            "icon": "pencil",
+                            "on": {
+                                "press": {
+                                    "command": "edit",
+                                    "target": "#spreadsheet.children.tabs.children.name"
+                                }
+                            }
+                        },
+                        "add": {
+                            "component": "menuItem",
+                            "_label": "Add sheet",
+                            "icon": "plus",
+                            "on": {
+                                "press": {
+                                    "command": "addSheet",
+                                    "target": "#spreadsheet.children.grid.trigger"
+                                }
+                            }
+                        },
+                        "remove": {
+                            "component": "menuItem",
+                            "_label": "Delete sheet",
+                            "icon": "trash",
+                            "on": {
+                                "press": {
+                                    "command": "deleteSheet",
+                                    "target": "#spreadsheet.children.grid.trigger"
+                                }
+                            }
+                        }
+                    }
+                },
+                "add": {
+                    "component": "button",
+                    "size": "sm",
+                    "variant": "ghost",
+                    "_title": "Add sheet",
+                    "icon": "plus",
+                    "iconPosition": "only",
+                    "on": {
+                        "press": {
+                            "command": "addSheet",
+                            "target": "#spreadsheet.children.grid.trigger"
+                        }
+                    }
+                },
+                "name": {
+                    "component": "editableText",
+                    "_label": "Sheet name",
+                    "<-value": "#spreadsheet.children.grid.trigger.sheetName",
+                    "required": true,
+                    "maxLength": 31,
+                    "placement": {
+                        "basis": "10rem",
+                        "shrink": 0
+                    }
+                }
+            }
         }
     },
     "exposes": {
-        "children.grid.trigger.cells": "The cells by address (A1, B12), each { input, style }: input is a number, a text or a formula (= and an expression)",
-        "children.grid.trigger.columns": "The columns by letters, each { width in px, style }",
-        "children.grid.trigger.rows": "The rows by r and their number (r1, r12), each { height in px, style }",
-        "children.grid.trigger.columnCount": "How many columns the sheet has, up to 52",
-        "children.grid.trigger.rowCount": "How many rows the sheet has, up to 500",
-        "children.grid.trigger.frozenRows": "The rows that stay in view at the top, up to 20",
-        "children.grid.trigger.frozenColumns": "The columns that stay in view at the start, up to 10",
+        "children.grid.trigger.sheets": "The workbook: its sheets by key (s1, s2) in tab order, each { name, cells, columns, rows, columnCount, rowCount, frozenRows, frozenColumns, filter }; cells by address (A1) are { input, style }. Link it to a workbook record (<-sheets: $.data.<binding>.<id>.sheets) to edit a shared workbook",
+        "children.grid.trigger.activeSheet": "The key of the sheet shown first",
         "children.grid.trigger.editable": "false makes a viewer: the cells cannot be edited",
         "children.grid.trigger._exportName": "The name of an exported CSV or workbook file",
         "children.toolbar.children": "The toolbar's controls, each linked to #spreadsheet.children.grid.trigger.style or sending a command to #spreadsheet.children.grid.trigger; add or remove entries",
         "children.grid.children": "The context menu of a right press on a cell, row or column header: menu items and submenus sending commands to #spreadsheet.children.grid.trigger",
-        "placement": "Where the editor sits in its parent: give it grow 1 in a column, or a height"
+        "placement": "Where the editor sits in its parent: give it grow 1 in a column, or a height",
+        "children.tabs.children.sheets.children": "The menu of a right press on a sheet tab: items sending addSheet, deleteSheet or renameSheet to #spreadsheet.children.grid.trigger"
     }
 }

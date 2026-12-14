@@ -99,10 +99,31 @@ const docs = {
 const sheets = {
     scope: S, subject: 'sheets', key: `${S}.sheets`, fits: fitsAll, preview: partName(S, 'sheets', 'preview'),
     title: 'Spreadsheets',
-    summary: 'A spreadsheet to view and edit: cells with formulas in the expression language, a formula bar and a '
-        + 'toolbar that styles cells, rows and columns, as a composed part to place anywhere and a screen that fills with it',
+    summary: 'A spreadsheet to view and edit: a workbook of sheets in tabs, cells with formulas in the expression language '
+        + 'that read across sheets, a formula bar and a toolbar that styles cells, rows and columns, as a composed editor '
+        + 'to place anywhere, a screen that fills with it, a read-only viewer for screens, documents and slides, and a '
+        + 'workbook model whose records both link to',
     sources: [],
     terms: { licence: 'free' },
+    models: [{ name: partName(S, 'sheets', 'workbook'),
+        summary: 'A workbook: its name and its sheets, the record a spreadsheet editor and its viewers link to',
+        purposes: ['keep a spreadsheet workbook as a record', 'share one workbook between an editor and its viewers',
+            'store the sheets of a budget or ledger'],
+        fields: { name: F.str('Name', { required: true }),
+            sheets: F.obj('Sheets', { default: { s1: { name: 'Sheet1' } },
+                description: 'The sheets by key (s1, s2) in tab order, each { name, cells, columns, rows, columnCount, rowCount, frozenRows, frozenColumns, filter }. Link a sheet\'s sheets here (<-sheets)' }) } }],
+    data: [{ binding: 'workbooks', dataset: partName(S, 'sheets', 'sample-workbooks'), model: partName(S, 'sheets', 'workbook'),
+        records: { budget: { name: 'Household budget', sheets: {
+            s1: { name: 'Costs', columnCount: 4, rowCount: 12, columns: { A: { width: 160 } }, cells: {
+                A1: { input: 'Item', style: { bold: true } }, B1: { input: 'Monthly', style: { bold: true, align: 'end' } },
+                A2: { input: 'Rent' }, B2: { input: '1200', style: { format: 'currency' } },
+                A3: { input: 'Food' }, B3: { input: '450', style: { format: 'currency' } },
+                A4: { input: 'Transport' }, B4: { input: '180', style: { format: 'currency' } },
+                A5: { input: 'Total', style: { bold: true } }, B5: { input: '=SUM(B2:B4)', style: { format: 'currency', bold: true } } } },
+            s2: { name: 'Summary', columnCount: 3, rowCount: 8, columns: { A: { width: 160 } }, cells: {
+                A1: { input: 'Monthly costs' }, B1: { input: '=Costs!B5', style: { format: 'currency' } },
+                A2: { input: 'Yearly costs' }, B2: { input: '=Costs!B5 * 12', style: { format: 'currency' } },
+                A3: { input: 'Largest cost' }, B3: { input: '=MAX(Costs!B2:B4)', style: { format: 'currency' } } } } } } } }],
     components: filesOf('sheets', '.composed.json').map((file) => composedOf('sheets', file)),
     patterns: filesOf('sheets', '.pattern.json').map(({ name, json }) => ({ name: partName(S, 'sheets', name), ...json }))
 };
