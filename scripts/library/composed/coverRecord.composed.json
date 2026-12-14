@@ -1,0 +1,159 @@
+{
+    "component": "panel",
+    "summary": "A mare's breeding season: covers by the stallion, pregnancy checks at 14, 28 and 45 days, and the due date",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "record a mare covered by a stallion",
+        "track pregnancy checks of a mare",
+        "see a mare foaling due date"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Juniper Belle · 2014 mare"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Season 2026 · booked to Silver Arrow"
+                }
+            }
+        },
+        "facts": {
+            "component": "descriptionList",
+            "record": {
+                "stallion": "Silver Arrow",
+                "method": "Live cover",
+                "last": "14 Apr",
+                "due": "20 Mar 2027"
+            },
+            "items": {
+                "stallion": {
+                    "_term": "Stallion",
+                    "field": "stallion"
+                },
+                "method": {
+                    "_term": "Method",
+                    "field": "method"
+                },
+                "last": {
+                    "_term": "Last cover",
+                    "field": "last"
+                },
+                "due": {
+                    "_term": "Due",
+                    "field": "due"
+                }
+            },
+            "stackBelow": "none"
+        },
+        "covers": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "date": {
+                    "_title": "Date",
+                    "field": "date"
+                },
+                "what": {
+                    "_title": "Cover or check",
+                    "field": "what",
+                    "width": "2fr"
+                },
+                "by": {
+                    "_title": "By",
+                    "field": "by"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "date": "12 Apr",
+                    "what": "Covered",
+                    "by": "Stud manager",
+                    "status": "Done",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "date": "14 Apr",
+                    "what": "Covered",
+                    "by": "Stud manager",
+                    "status": "Done",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "date": "28 Apr",
+                    "what": "Ultrasound, 14 days",
+                    "by": "Dr. Lind",
+                    "status": "In foal, single",
+                    "tone": "success"
+                },
+                {
+                    "id": "r4",
+                    "date": "12 May",
+                    "what": "Ultrasound, 28 days",
+                    "by": "Dr. Lind",
+                    "status": "Heartbeat seen",
+                    "tone": "success"
+                },
+                {
+                    "id": "r5",
+                    "date": "29 May",
+                    "what": "Ultrasound, 45 days",
+                    "by": "Dr. Lind",
+                    "status": "Due",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "check": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Record a check"
+                },
+                "cover": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Record a cover",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.facts.record": "Stallion, method and due date",
+        "children.covers.items": "Covers and checks: records { id, date, what, by, status, tone }",
+        "children.actions.children.cover.on.press": "Record a cover"
+    }
+}

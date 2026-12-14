@@ -1,0 +1,164 @@
+{
+    "component": "panel",
+    "summary": "Authorized therapy hours against hours used by client and service, the weeks left, and those at risk of running out",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "compare authorized hours with hours used",
+        "find authorizations running out early",
+        "renew an insurance authorization in time"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Authorizations · this period"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "24 clients · 3 need renewal"
+                }
+            }
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "t1": {
+                    "component": "stat",
+                    "_label": "Hours authorized",
+                    "value": "4,180"
+                },
+                "t2": {
+                    "component": "stat",
+                    "_label": "Hours used",
+                    "value": "2,960"
+                },
+                "t3": {
+                    "component": "stat",
+                    "_label": "Renewals due in 30 days",
+                    "value": 3
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "client": {
+                    "_title": "Client",
+                    "field": "client"
+                },
+                "service": {
+                    "_title": "Service",
+                    "field": "service"
+                },
+                "auth": {
+                    "_title": "Authorized",
+                    "field": "auth",
+                    "format": "number",
+                    "align": "end"
+                },
+                "used": {
+                    "_title": "Used",
+                    "field": "used",
+                    "format": "number",
+                    "align": "end"
+                },
+                "ends": {
+                    "_title": "Ends",
+                    "field": "ends"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "client": "J.M.",
+                    "service": "Direct therapy",
+                    "auth": 240,
+                    "used": 228,
+                    "ends": "31 Dec",
+                    "status": "Runs out in 1 week",
+                    "tone": "danger"
+                },
+                {
+                    "id": "r2",
+                    "client": "J.M.",
+                    "service": "Supervision",
+                    "auth": 36,
+                    "used": 22,
+                    "ends": "31 Dec",
+                    "status": "On track",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "client": "A.K.",
+                    "service": "Direct therapy",
+                    "auth": 300,
+                    "used": 140,
+                    "ends": "28 Feb",
+                    "status": "Under-used",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r4",
+                    "client": "T.R.",
+                    "service": "Parent training",
+                    "auth": 24,
+                    "used": 12,
+                    "ends": "15 Jan",
+                    "status": "Renew now",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Request a renewal",
+                    "icon": "send"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.totals.children": "Hours authorized, Hours used, Renewals due in 30 days",
+        "children.list.items": "Authorizations: records { id, client, service, auth, used, ends, status, tone }",
+        "children.actions.children.a1.on.press": "Request a renewal"
+    }
+}

@@ -1,0 +1,182 @@
+{
+    "component": "panel",
+    "summary": "Substitute teacher requests for a district: absences by school and day, the sub assigned, and ones unfilled",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "fill substitute teacher requests",
+        "see unfilled teacher absences by school",
+        "assign a substitute to an absence"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "filters": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "day": {
+                    "component": "selectField",
+                    "_label": "Day",
+                    "options": {
+                        "t": {
+                            "_label": "Tue 15 Dec"
+                        },
+                        "w": {
+                            "_label": "Wed 16 Dec"
+                        }
+                    },
+                    "value": "t",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                },
+                "school": {
+                    "component": "selectField",
+                    "_label": "School",
+                    "options": {
+                        "all": {
+                            "_label": "All schools"
+                        },
+                        "a": {
+                            "_label": "Pine Ridge Elementary"
+                        },
+                        "b": {
+                            "_label": "Valley Middle"
+                        }
+                    },
+                    "value": "all",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                }
+            }
+        },
+        "counts": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "center",
+                "wrap": true
+            },
+            "children": {
+                "open": {
+                    "component": "badge",
+                    "tone": "danger",
+                    "_text": "3 unfilled"
+                },
+                "filled": {
+                    "component": "badge",
+                    "tone": "success",
+                    "_text": "14 filled"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "teacher": {
+                    "_title": "Absent teacher",
+                    "field": "teacher"
+                },
+                "school": {
+                    "_title": "School",
+                    "field": "school"
+                },
+                "class": {
+                    "_title": "Class",
+                    "field": "class",
+                    "width": "2fr"
+                },
+                "time": {
+                    "_title": "Time",
+                    "field": "time"
+                },
+                "sub": {
+                    "_title": "Substitute",
+                    "field": "sub"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "teacher": "M. Okafor",
+                    "school": "Pine Ridge Elementary",
+                    "class": "Grade 3",
+                    "time": "Full day",
+                    "sub": "—",
+                    "status": "Unfilled",
+                    "tone": "danger"
+                },
+                {
+                    "id": "r2",
+                    "teacher": "R. Lind",
+                    "school": "Valley Middle",
+                    "class": "Science 7",
+                    "time": "AM",
+                    "sub": "J. Ferris",
+                    "status": "Accepted",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "teacher": "S. Banks",
+                    "school": "Valley Middle",
+                    "class": "PE",
+                    "time": "Full day",
+                    "sub": "Offered to 4",
+                    "status": "Waiting",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Offer to the sub list",
+                    "icon": "send"
+                },
+                "a2": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Assign a sub",
+                    "icon": "user"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.filters.children": "The filters",
+        "children.counts.children": "Counts by state",
+        "children.list.items": "The absences: records { id, teacher, school, class, time, sub, status, tone }",
+        "children.actions.children.a2.on.press": "Assign a sub"
+    }
+}

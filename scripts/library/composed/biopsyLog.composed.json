@@ -1,0 +1,154 @@
+{
+    "component": "panel",
+    "summary": "A biopsy log: each specimen from the procedure to the lab, the pathology result, and when the patient was told",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "track biopsies until the result is back",
+        "make sure every patient hears a biopsy result",
+        "see overdue pathology results"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Biopsy log"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "4 waiting on the lab · 1 result to tell"
+                }
+            }
+        },
+        "counts": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "center",
+                "wrap": true
+            },
+            "children": {
+                "lab": {
+                    "component": "badge",
+                    "tone": "info",
+                    "_text": "4 at the lab"
+                },
+                "tell": {
+                    "component": "badge",
+                    "tone": "warning",
+                    "_text": "1 to tell"
+                },
+                "late": {
+                    "component": "badge",
+                    "tone": "danger",
+                    "_text": "1 overdue"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "patient": {
+                    "_title": "Patient",
+                    "field": "patient"
+                },
+                "site": {
+                    "_title": "Site",
+                    "field": "site"
+                },
+                "taken": {
+                    "_title": "Taken",
+                    "field": "taken"
+                },
+                "result": {
+                    "_title": "Result",
+                    "field": "result",
+                    "width": "2fr"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "patient": "R. Halvorsen",
+                    "site": "Left upper back",
+                    "taken": "14 Dec",
+                    "result": "At the lab",
+                    "status": "Waiting",
+                    "tone": "info"
+                },
+                {
+                    "id": "r2",
+                    "patient": "T. Moreau",
+                    "site": "Right cheek",
+                    "taken": "2 Dec",
+                    "result": "Basal cell carcinoma",
+                    "status": "Tell the patient",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r3",
+                    "patient": "J. Ibsen",
+                    "site": "Left forearm",
+                    "taken": "24 Nov",
+                    "result": "No result in 14 days",
+                    "status": "Call the lab",
+                    "tone": "danger"
+                },
+                {
+                    "id": "r4",
+                    "patient": "K. Osei",
+                    "site": "Scalp",
+                    "taken": "20 Nov",
+                    "result": "Benign nevus",
+                    "status": "Told 1 Dec",
+                    "tone": "success"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Log a biopsy",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.counts.children": "Counts by state",
+        "children.list.items": "Biopsies: records { id, patient, site, taken, result, status, tone }",
+        "children.actions.children.a1.on.press": "Log a biopsy"
+    }
+}

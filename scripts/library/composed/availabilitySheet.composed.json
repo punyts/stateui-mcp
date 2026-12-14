@@ -1,0 +1,166 @@
+{
+    "component": "panel",
+    "summary": "A wholesale florist's daily availability: flowers on hand by variety and length, price per stem and bunch",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "send florists the daily flower availability",
+        "list flowers on hand by stem length",
+        "price cut flowers per stem and bunch"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Availability · Wed 16 Dec"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Updated 06:15"
+                }
+            }
+        },
+        "filters": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "kind": {
+                    "component": "selectField",
+                    "_label": "Kind",
+                    "options": {
+                        "all": {
+                            "_label": "All"
+                        },
+                        "rose": {
+                            "_label": "Roses"
+                        },
+                        "filler": {
+                            "_label": "Fillers and greens"
+                        }
+                    },
+                    "value": "all",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "variety": {
+                    "_title": "Variety",
+                    "field": "variety",
+                    "width": "2fr"
+                },
+                "length": {
+                    "_title": "Length",
+                    "field": "length"
+                },
+                "color": {
+                    "_title": "Colour",
+                    "field": "color"
+                },
+                "bunches": {
+                    "_title": "Bunches",
+                    "field": "bunches",
+                    "format": "number",
+                    "align": "end"
+                },
+                "stem": {
+                    "_title": "Per stem",
+                    "field": "stem",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "bunch": {
+                    "_title": "Per bunch",
+                    "field": "bunch",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "variety": "Rose Freedom",
+                    "length": "60 cm",
+                    "color": "Red",
+                    "bunches": 48,
+                    "stem": 1.35,
+                    "bunch": 33.75
+                },
+                {
+                    "id": "r2",
+                    "variety": "Rose Vendela",
+                    "length": "50 cm",
+                    "color": "Ivory",
+                    "bunches": 22,
+                    "stem": 1.2,
+                    "bunch": 30
+                },
+                {
+                    "id": "r3",
+                    "variety": "Hydrangea select",
+                    "length": "—",
+                    "color": "White",
+                    "bunches": 14,
+                    "stem": 3.5,
+                    "bunch": 35
+                },
+                {
+                    "id": "r4",
+                    "variety": "Eucalyptus silver dollar",
+                    "length": "—",
+                    "color": "Green",
+                    "bunches": 60,
+                    "stem": 0.6,
+                    "bunch": 6
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Send to florists",
+                    "icon": "send"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.filters.children": "The filters",
+        "children.list.items": "The flowers on hand: records { id, variety, length, color, bunches, stem, bunch }",
+        "children.actions.children.a1.on.press": "Send to florists"
+    }
+}

@@ -1,0 +1,182 @@
+{
+    "component": "panel",
+    "summary": "An oilfield field ticket written at the well: the job, rig and crew hours, items used, and the company man's signature",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "write an oilfield field ticket at the well",
+        "get a field ticket signed by the operator",
+        "record rig and crew hours on a ticket"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Ticket 88213 · Rig 7"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Hollis 14-2H · pulling rods"
+                }
+            }
+        },
+        "job": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "lease": {
+                    "component": "textField",
+                    "_label": "Lease and well",
+                    "value": "Hollis 14-2H"
+                },
+                "start": {
+                    "component": "textField",
+                    "_label": "Start",
+                    "value": "06:00"
+                },
+                "end": {
+                    "component": "textField",
+                    "_label": "End",
+                    "value": "17:30"
+                }
+            }
+        },
+        "lines": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "item": {
+                    "_title": "Item",
+                    "field": "item",
+                    "width": "2fr"
+                },
+                "qty": {
+                    "_title": "Qty",
+                    "field": "qty",
+                    "format": "number",
+                    "align": "end"
+                },
+                "unit": {
+                    "_title": "Unit",
+                    "field": "unit"
+                },
+                "rate": {
+                    "_title": "Rate",
+                    "field": "rate",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "amount": {
+                    "_title": "Amount",
+                    "field": "amount",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "item": "Rig and crew",
+                    "qty": 11.5,
+                    "unit": "hr",
+                    "rate": 385,
+                    "amount": 4427.5
+                },
+                {
+                    "id": "r2",
+                    "item": "Pump truck",
+                    "qty": 4,
+                    "unit": "hr",
+                    "rate": 210,
+                    "amount": 840
+                },
+                {
+                    "id": "r3",
+                    "item": "Rod wipers",
+                    "qty": 2,
+                    "unit": "ea",
+                    "rate": 45,
+                    "amount": 90
+                },
+                {
+                    "id": "r4",
+                    "item": "Mileage",
+                    "qty": 64,
+                    "unit": "mi",
+                    "rate": 3.25,
+                    "amount": 208
+                }
+            ]
+        },
+        "total": {
+            "component": "descriptionList",
+            "record": {
+                "total": "$5,565.50"
+            },
+            "items": {
+                "total": {
+                    "_term": "Ticket total",
+                    "field": "total"
+                }
+            }
+        },
+        "sign": {
+            "component": "paintField",
+            "_label": "Operator representative",
+            "width": 480,
+            "height": 140,
+            "tools": [
+                "brush",
+                "eraser"
+            ],
+            "colors": [
+                "{color.text.base}"
+            ],
+            "sizes": [
+                2,
+                4
+            ],
+            "required": true
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "send": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Sign and send"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.job.children": "Well and times",
+        "children.lines.items": "Ticket lines: records { id, item, qty, unit, rate, amount }",
+        "children.total.record": "The total",
+        "children.actions.children.send.on.press": "Sign and send the ticket"
+    }
+}

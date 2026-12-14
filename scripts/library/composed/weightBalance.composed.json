@@ -1,0 +1,162 @@
+{
+    "component": "panel",
+    "summary": "Weight and balance for a tour flight: each seat's passenger weight, fuel and the centre of gravity against limits",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "work out weight and balance for a flight",
+        "assign tour passengers to seats by weight",
+        "check the centre of gravity before takeoff"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Flight 4 · 10:30 · N77HT"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Pilot: S. Varga · Coast and canyons, 45 min"
+                }
+            }
+        },
+        "seats": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "seat": {
+                    "_title": "Seat",
+                    "field": "seat"
+                },
+                "who": {
+                    "_title": "Who",
+                    "field": "who",
+                    "width": "2fr"
+                },
+                "lb": {
+                    "_title": "Weight, lb",
+                    "field": "lb",
+                    "format": "number",
+                    "align": "end"
+                },
+                "arm": {
+                    "_title": "Arm, in",
+                    "field": "arm",
+                    "format": "number",
+                    "align": "end"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "seat": "Pilot",
+                    "who": "S. Varga",
+                    "lb": 182,
+                    "arm": 46
+                },
+                {
+                    "id": "r2",
+                    "seat": "Front left",
+                    "who": "D. Park",
+                    "lb": 164,
+                    "arm": 46
+                },
+                {
+                    "id": "r3",
+                    "seat": "Rear left",
+                    "who": "L. Park",
+                    "lb": 128,
+                    "arm": 79
+                },
+                {
+                    "id": "r4",
+                    "seat": "Rear middle",
+                    "who": "K. Park",
+                    "lb": 96,
+                    "arm": 79
+                },
+                {
+                    "id": "r5",
+                    "seat": "Rear right",
+                    "who": "J. Okafor",
+                    "lb": 205,
+                    "arm": 79
+                },
+                {
+                    "id": "r6",
+                    "seat": "Fuel 40 gal",
+                    "who": "—",
+                    "lb": 240,
+                    "arm": 106
+                }
+            ]
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "t1": {
+                    "component": "stat",
+                    "_label": "Takeoff weight",
+                    "value": "2,612 of 2,800",
+                    "_unit": "lb"
+                },
+                "t2": {
+                    "component": "stat",
+                    "_label": "Centre of gravity",
+                    "value": "102.4",
+                    "_unit": "in"
+                },
+                "t3": {
+                    "component": "stat",
+                    "_label": "Limits",
+                    "value": "92–108",
+                    "_unit": "in"
+                }
+            }
+        },
+        "state": {
+            "component": "alert",
+            "tone": "success",
+            "_title": "Within limits",
+            "_text": "Move the heaviest passenger forward if fuel is added."
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "ok": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Approve the load"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.seats.items": "Seats: records { id, seat, who, lb, arm }",
+        "children.totals.children": "Weight and centre of gravity",
+        "children.state": "Whether it is within limits",
+        "children.actions.children.ok.on.press": "Approve the load"
+    }
+}

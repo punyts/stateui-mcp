@@ -1,0 +1,132 @@
+{
+    "component": "panel",
+    "summary": "Cutting fabric from the bolt: scan the bolt, the length cut, price by the yard, and what remains on the bolt",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "cut fabric from a bolt by the yard",
+        "price a fabric cut by length",
+        "keep yardage left on each bolt"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Cut from the bolt"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Counter 1"
+                }
+            }
+        },
+        "bolt": {
+            "component": "descriptionList",
+            "record": {
+                "name": "Meadow Calico, blue",
+                "sku": "B-20418",
+                "price": "$12.99 / yd",
+                "left": "6.25 yd"
+            },
+            "items": {
+                "name": {
+                    "_term": "Fabric",
+                    "field": "name"
+                },
+                "sku": {
+                    "_term": "Bolt",
+                    "field": "sku"
+                },
+                "price": {
+                    "_term": "Price",
+                    "field": "price"
+                },
+                "left": {
+                    "_term": "On the bolt",
+                    "field": "left"
+                }
+            },
+            "stackBelow": "none"
+        },
+        "cut": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "len": {
+                    "component": "selectField",
+                    "_label": "Length",
+                    "options": {
+                        "q": {
+                            "_label": "1/4 yd"
+                        },
+                        "h": {
+                            "_label": "1/2 yd"
+                        },
+                        "y1": {
+                            "_label": "1 yd"
+                        },
+                        "y15": {
+                            "_label": "1 1/2 yd"
+                        },
+                        "y2": {
+                            "_label": "2 yd"
+                        }
+                    },
+                    "value": "y15"
+                },
+                "fq": {
+                    "component": "checkField",
+                    "_label": "Fat quarter",
+                    "checked": false
+                },
+                "total": {
+                    "component": "textField",
+                    "_label": "Price",
+                    "value": "$19.49"
+                }
+            }
+        },
+        "note": {
+            "component": "alert",
+            "tone": "info",
+            "_title": "4.75 yd left after this cut",
+            "_text": "Under 1 yd left marks the bolt as an end."
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "cut": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Add the cut to the ticket"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.bolt.record": "The bolt",
+        "children.cut.children": "The cut and its price",
+        "children.actions.children.cut.on.press": "Add the cut"
+    }
+}

@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- **A hundred and eighteen composed parts for a hundred new businesses.** `universal.composed.bundle` adds the screens
+  of the hundred businesses newly in the catalog: forms and entries (`killSheet`, `lyeCalculator`, `charterQuote`,
+  `feeBill`, `rentCalculation`, `weightBalance`, `checkCashing`), documents (`houseBill`, `wasteManifest`,
+  `calibrationCertificate`, `planOfCare`, `ceremonyScript`, `financeAgreement`), lists and boards (`locateTickets`,
+  `taskCards`, `legalNotices`, `biopsyLog`, `roommateMatch`) and drawings and maps (`treeBlocks`, `stripingLayout`,
+  `fenceLayout`, `signElevation`, `haulerLoad`, `consolidationPlan`, `surveyPlat`, `footExam`, `lesionMap`,
+  `tournamentBracket`, `printTemplate`, `fleetMap`, `billboardMap`). `lesionMap` draws the Commons body outlines.
+  Test: `test/library.test.ts`, `test/libraryTake.test.ts`.
 - **A hundred and sixty-one composed parts for a second hundred businesses.** `universal.composed.bundle` adds the
   screens 71 businesses lacked and the last eight the catalog marked missing: forms and records (`heatEntry`,
   `cellarOperation`, `labCaseIntake`, `newPawn`, `mdsAssessment`, `soilCarbonSamples`, `catchEntry`, `childCheckIn`,

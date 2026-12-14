@@ -1,0 +1,142 @@
+{
+    "component": "panel",
+    "summary": "Aircraft task cards on a work order: each task, the mechanic and inspector sign-offs, hours, and what is left",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "sign off aircraft maintenance task cards",
+        "see inspector buy-back on task cards",
+        "track hours by task on a work order"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Work order WO-7712 · N418TA, 100-hour inspection"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Bay 2 · 14 of 22 cards done"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "card": {
+                    "_title": "Card",
+                    "field": "card"
+                },
+                "task": {
+                    "_title": "Task",
+                    "field": "task",
+                    "width": "2fr"
+                },
+                "mech": {
+                    "_title": "Mechanic",
+                    "field": "mech"
+                },
+                "insp": {
+                    "_title": "Inspector",
+                    "field": "insp"
+                },
+                "hours": {
+                    "_title": "Hours",
+                    "field": "hours",
+                    "format": "number",
+                    "align": "end"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "card": "TC-01",
+                    "task": "Remove cowling, inspect engine mounts",
+                    "mech": "R. Diaz",
+                    "insp": "K. Moss",
+                    "hours": 1.5,
+                    "status": "Done",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "card": "TC-06",
+                    "task": "Compression check, cylinders 1–4",
+                    "mech": "R. Diaz",
+                    "insp": "—",
+                    "hours": 1.2,
+                    "status": "Needs inspector",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r3",
+                    "card": "TC-09",
+                    "task": "Replace left brake linings",
+                    "mech": "P. Lind",
+                    "insp": "—",
+                    "hours": 0,
+                    "status": "Waiting for parts",
+                    "tone": "info"
+                },
+                {
+                    "id": "r4",
+                    "card": "TC-14",
+                    "task": "Corrosion found, lower spar cap",
+                    "mech": "—",
+                    "insp": "—",
+                    "hours": 0,
+                    "status": "Discrepancy",
+                    "tone": "danger"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Add a discrepancy",
+                    "icon": "plus"
+                },
+                "a2": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Sign the selected card",
+                    "icon": "check"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.list.items": "The task cards: records { id, card, task, mech, insp, hours, status, tone }",
+        "children.actions.children.a2.on.press": "Sign the selected card"
+    }
+}

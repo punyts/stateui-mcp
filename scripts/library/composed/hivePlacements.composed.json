@@ -1,0 +1,161 @@
+{
+    "component": "panel",
+    "summary": "Beehives placed on growers' fields for pollination: drops on a map with hive counts, the crop and dates",
+    "category": "graphics",
+    "package": "extended",
+    "purposes": [
+        "see beehives placed on growers fields",
+        "plan hive drops for crop pollination",
+        "track hive counts by orchard"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Almond season · 1,840 hives out"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Placed 18–22 Feb · pick up after petal fall"
+                }
+            }
+        },
+        "map": {
+            "component": "map",
+            "_label": "Hive drops",
+            "lat": 37.33,
+            "lng": -120.84,
+            "zoom": 11,
+            "markers": {
+                "d1": {
+                    "lat": 37.35,
+                    "lng": -120.88,
+                    "_label": "Bianchi orchard · 320 hives"
+                },
+                "d2": {
+                    "lat": 37.31,
+                    "lng": -120.8,
+                    "_label": "Lone Oak ranch · 480 hives"
+                },
+                "d3": {
+                    "lat": 37.29,
+                    "lng": -120.9,
+                    "_label": "Delta Rise farms · 640 hives"
+                },
+                "yard": {
+                    "lat": 37.37,
+                    "lng": -120.78,
+                    "_label": "Holding yard · 400 hives"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "grower": {
+                    "_title": "Grower",
+                    "field": "grower",
+                    "width": "2fr"
+                },
+                "crop": {
+                    "_title": "Crop",
+                    "field": "crop"
+                },
+                "hives": {
+                    "_title": "Hives",
+                    "field": "hives",
+                    "format": "number",
+                    "align": "end"
+                },
+                "rate": {
+                    "_title": "Per acre",
+                    "field": "rate"
+                },
+                "placed": {
+                    "_title": "Placed",
+                    "field": "placed"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "grower": "Bianchi orchard",
+                    "crop": "Almonds",
+                    "hives": 320,
+                    "rate": "2",
+                    "placed": "18 Feb",
+                    "status": "Placed",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "grower": "Lone Oak ranch",
+                    "crop": "Almonds",
+                    "hives": 480,
+                    "rate": "2.5",
+                    "placed": "20 Feb",
+                    "status": "Placed",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "grower": "Delta Rise farms",
+                    "crop": "Almonds",
+                    "hives": 640,
+                    "rate": "2",
+                    "placed": "22 Feb",
+                    "status": "Partly placed",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "move": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Plan a night move",
+                    "icon": "truck"
+                },
+                "add": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Add a drop",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.map.markers": "The hive drops on the map",
+        "children.list.items": "Placements: records { id, grower, crop, hives, rate, placed, status, tone }",
+        "children.actions.children.add.on.press": "Add a drop"
+    }
+}
