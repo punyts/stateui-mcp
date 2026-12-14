@@ -16,13 +16,8 @@
         },
         "children": {
             "toolbar": {
-                "component": "panel",
-                "layout": {
-                    "type": "row",
-                    "gap": "sm",
-                    "align": "center",
-                    "wrap": true
-                },
+                "component": "toolbar",
+                "overflow": "collapse",
                 "children": {
                     "undo": {
                         "component": "button",

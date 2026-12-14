@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **The spreadsheet editor's toolbar folds on narrow screens.** It is a `toolbar` with `overflow: collapse`: one line
+  at any width, with what does not fit in its more menu. Test: `test/libraryTake.test.ts`.
 - **Fix: the spreadsheet editor fills the screen without scrolling the page.** The grid starts at 16rem and grows into
   the height the toolbar and formula bar leave, so only the sheet scrolls; it was a fixed 36rem, which with a wrapped
   toolbar made the page taller than the window. Test: `test/libraryTake.test.ts`.
