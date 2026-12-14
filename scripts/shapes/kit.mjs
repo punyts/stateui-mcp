@@ -95,6 +95,27 @@ function onSlot(node, slot, keepTones, layer = 1) {
     return result;
 }
 
+/** True for a fill that paints nothing */
+const clear = (fill) => fill === undefined || fill === 'transparent' || fill === 'none';
+
+/** The colour paths a part exposes: every fill and stroke of its nodes that paints something, nested groups included */
+function colourPaths(node, at) {
+    if (node.component === 'drawGroup') return Object.entries(node.children ?? {}).flatMap(([key, child]) => colourPaths(child, `${at}.children.${key}`));
+    return ['fill', 'stroke'].filter((key) => typeof node[key] === 'string' && !clear(node[key])).map((key) => ({ key, path: `${at}.${key}` }));
+}
+
+/** The exposed fills and strokes of a shape's parts, the outline's own left to its two fixed entries */
+function partExposes(children) {
+    return Object.entries(children).filter(([key]) => key !== 'texts').flatMap(([key, node]) => {
+        const paths = colourPaths(node, `children.body.children.${key}`).filter(({ path }) => !['children.body.children.outline.fill', 'children.body.children.outline.stroke'].includes(path));
+        const named = key === 'outline' ? 'the outline' : `the ${key} part`;
+        return paths.map(({ key: leaf, path }) => ({
+            path,
+            description: leaf === 'fill' ? `A fill of ${named}: a theme colour such as {color.accent.soft}, a literal colour or a paint` : `A line colour of ${named}: a theme colour such as {color.accent.base} or a literal colour`
+        }));
+    });
+}
+
 /** The slot of a shape: its own, else its notation's table's, which the build refuses outside the closed list */
 function slotOf(notation, name, own) {
     const table = SHAPE_SLOTS[notation.key];
@@ -239,6 +260,7 @@ export function shapePart(notation, definition) {
     const children = Object.fromEntries(keys.map((key) => [key === outlineKey ? 'outline' : key, onSlot(parts[key], slot, keepTones, layerOf(key, key === outlineKey, layers))]));
     // A solid outline with its label inside takes the slot's fill, so the label in the slot's text stays readable
     if (label === LABEL.inside && children.outline.fill === `{diagram.${slot}.stroke}`) children.outline = { ...children.outline, fill: `{diagram.${slot}.fill}` };
+    const colours = partExposes(children);
     const texts = textsOf(notation, definition, slot, keepTones, keys);
     if (texts.node !== undefined) children.texts = texts.node;
     const labelText = text ?? (label === LABEL.none ? '' : title);
@@ -249,7 +271,8 @@ export function shapePart(notation, definition) {
         x: 0,
         y: 0,
         children: {
-            body: { component: 'drawGroup', scale: 1, anchors: anchors ?? sides(w, h), children },
+            // The renderer lays the theme's depth over every filled area; its default gloss and shade draw the shape flat
+            body: { component: 'drawGroup', scale: 1, shading: 'depth', anchors: anchors ?? sides(w, h), children },
             label: { component: 'drawText', _text: labelText, x: labelX, y: labelY, ...(labelRotate !== 0 && { rotate: labelRotate }), anchor: 'middle', baseline: 'middle', font: '{font.family.sans}', fontSize, fill: slotColour(labelFill, 'fill', slot, keepTones, true) }
         }
     };
@@ -263,6 +286,10 @@ export function shapePart(notation, definition) {
         { path: 'children.label.y', description: 'Where the label sits down from the centre; times sy when the outline is stretched' },
         { path: 'children.body.children.outline.fill', description: 'The outline\'s fill: a theme colour such as {color.accent.soft}' },
         { path: 'children.body.children.outline.stroke', description: 'The outline\'s line colour: a theme colour such as {color.accent.base}' },
+        ...colours,
+        { path: 'children.body.shading', description: 'depth (the default) lays the theme\'s diagram depth light and shadow over the shape; none draws it flat whatever the theme' },
+        { path: 'children.body.effect', description: 'An effect round the whole shape: none, shadow, lift or glow' },
+        { path: 'children.body.effectColor', description: 'The colour of the effect; unset takes the theme\'s diagram.depth.shadow or diagram.depth.glow' },
         ...texts.exposes
     ];
     const phrases = [purpose, ...purposes, ...notation.purposes].slice(0, 8);

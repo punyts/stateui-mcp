@@ -27,7 +27,10 @@ export const SHOWCASES = [
  * The themes every showcase app lists (docs/design/shape-colour-slots.md): the default palette with each of the theme
  * org's diagram schemes, mono first, so the picker in each screen's header draws every notation in each scheme
  */
-export const SCHEMES = ['mono', 'outline', 'duotone', 'tritone', 'spectrum'];
+export const SCHEMES = ['mono', 'outline', 'duotone', 'tritone', 'spectrum', 'vivid'];
+
+/** The header's effect picker, whose value every tile's shape of the screen links as its effect */
+const EFFECT_PICKER = 'effects';
 
 /** The showcase's themes, each { name, title, diagram }: the diagram tokens of the scheme over the default palette */
 export function schemeThemes() {
@@ -94,7 +97,8 @@ function aboutOf(part) {
  */
 function tileShape(part) {
     const slots = textSlotsOf(part);
-    const node = { component: part.name, x: 0, y: 0, children: { label: { _text: '' } } };
+    // The effect the header's picker chose (`EFFECT_PICKER`), on every tile's shape
+    const node = { component: part.name, x: 0, y: 0, '<-effect': `#${EFFECT_PICKER}.value`, children: { label: { _text: '' } } };
     if (slots.length > 0) node.children.body = { children: { texts: { children: Object.fromEntries(slots.map((slot, index) => [slot.key, { _text: String(index + 1) }])) } } };
     return node;
 }
@@ -188,14 +192,8 @@ function menuOf(showcase, notations) {
     const children = { home: { component: 'menuItem', icon: 'home', _label: 'Home', screen: 'home' } };
     if (showcase.controls) children.controls = { component: 'menuItem', icon: 'squares', _label: 'Drawing controls', screen: 'controls' };
     for (const notation of notations) children[notation.key] = { component: 'menuItem', _label: notation.title, screen: notation.key };
-    const count = notations.reduce((sum, notation) => sum + notation.parts.length, 0);
-    return {
-        component: 'nav',
-        collapseBelow: 'md',
-        _label: `${showcase.title} sections`,
-        children,
-        footer: { component: 'text', textRole: 'caption', _text: `${count} shapes in ${notations.length} notations of @punyts/stateui-2d` }
-    };
+    // The home screen says how many shapes there are; the menu carries no footer, as each screen repeats it inline
+    return { component: 'nav', collapseBelow: 'md', _label: `${showcase.title} sections`, children };
 }
 
 /** A screen root: the title bar on top with the scheme picker, the menu down the side (a menu button on a phone) and the content in the middle */
@@ -218,6 +216,14 @@ function framed(title, menu, content) {
                         options: Object.fromEntries(schemeThemes().map((theme) => [theme.name, { _label: theme.title }])),
                         value: '{{ $.theme.active.theme }}',
                         on: { change: [{ command: 'set', target: '$.theme.active.theme', from: '.value' }] }
+                    },
+                    effect: {
+                        component: 'segmented',
+                        '@id': EFFECT_PICKER,
+                        size: 'sm',
+                        _label: 'Shape effect',
+                        options: { none: { _label: 'Flat' }, shadow: { _label: 'Shadow' }, lift: { _label: 'Lift' }, glow: { _label: 'Glow' } },
+                        value: 'none'
                     }
                 }
             },

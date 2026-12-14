@@ -137,6 +137,25 @@ describe('the turned groups of shapes', () => {
     });
 });
 
+describe('the colours, depth and effects of shapes', () => {
+    it('should expose every painted part, shade the body with depth and expose the shading and effect', () => {
+        // Arrange
+        const capsule = shapeParts().find((part) => part.name === 'universal.medical.capsule');
+        const body = (capsule?.tree['children'] as Record<string, JsonObject>)['body'] as JsonObject;
+
+        // Act
+        const paths = (capsule?.exposes ?? []).map((entry) => entry.path);
+
+        // Assert
+        expect(body.shading).toBe('depth');
+        expect(Object.keys(body.children as JsonObject)).toEqual(['outline', 'other', 'shine']);
+        expect(paths).toContain('children.body.children.other.children.right.fill');
+        expect(paths).toContain('children.body.children.shine.children.stroke.stroke');
+        expect(paths).toEqual(expect.arrayContaining(['children.body.shading', 'children.body.effect', 'children.body.effectColor']));
+        for (const part of shapeParts()) expect(part.exposes.map((entry) => entry.path), part.name).toContain('children.body.effect');
+    });
+});
+
 describe('the shapes showcase', () => {
     it('should hold the showcase apps, every notation a screen of one of them and the drawing controls in the first', async () => {
         // Act

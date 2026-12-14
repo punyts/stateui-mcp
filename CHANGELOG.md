@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Shapes expose every part's colours, shading and effect; a vivid scheme.** The kit exposes the fill and stroke of every painted node of each part, `children.body.shading` (depth by default) and `children.body.effect` and `effectColor`. The theme org adds `universal.diagram.vivid` (accent bodies, solid secondary and tertiary parts, light and shade on). Each shape showcase's header has the vivid scheme and an effect picker (Flat, Shadow, Lift, Glow), which takes the place of the menu's footer to stay under the node limit. Tests: `test/shapes.test.ts`, `test/showcase.test.ts`, `test/libraryTake.test.ts`.
 - **The spreadsheet editor shows the border, colour and size keys.** Every border item, the row height and column width
   presets, and new Next colour and Next fill items carry their Ctrl+Alt+Shift keys. Test: `test/libraryTake.test.ts`.
 - **Every key of the spreadsheet editor shows where its action is.** The decimals, import and export buttons' tips, the

@@ -49,6 +49,12 @@ const INK = { fill: '{color.surface.base}', stroke: '{color.text.base}', text: '
 /** A colour family as a tone: its soft as the fill, its base as the stroke, the theme's ink as the text */
 const family = (role) => ({ fill: `{${role}.soft}`, stroke: `{${role}.base}`, text: '{color.text.base}' });
 
+/** A colour family as a solid tone: its base as both the fill and the stroke */
+const solid = (role) => ({ fill: `{${role}.base}`, stroke: `{${role}.base}`, text: '{color.text.base}' });
+
+/** The light and shadow the vivid scheme lays over shapes' bodies, and its shadow and glow */
+const VIVID_DEPTH = { gloss: 'rgba(255, 255, 255, 0.6)', shade: 'rgba(0, 0, 0, 0.22)', shadow: 'rgba(9, 9, 11, 0.35)', glow: '{color.accent.base}' };
+
 /** A slot's leaves from its three tones: the body, the second (the body when left out) and the third (the second) */
 const tones = (body, second = body, third = second) => ({
     fill: body.fill,
@@ -60,9 +66,9 @@ const tones = (body, second = body, third = second) => ({
     stroke3: third.stroke
 });
 
-/** A diagram scheme: the leaves of every slot, from a function of the slot */
-function diagram(summary, slotOf) {
-    return { kind: 'diagram', summary, tokens: { diagram: Object.fromEntries(DIAGRAM_SLOTS.map((slot) => [slot, slotOf(slot)])) } };
+/** A diagram scheme: the leaves of every slot, from a function of the slot, and the light and shadow of `depth` when given */
+function diagram(summary, slotOf, depth) {
+    return { kind: 'diagram', summary, tokens: { diagram: { ...Object.fromEntries(DIAGRAM_SLOTS.map((slot) => [slot, slotOf(slot)])), ...(depth !== undefined && { depth }) } } };
 }
 
 /** The families of a shape's tones in a duotone or tritone scheme; a group's frame keeps the plain body */
@@ -161,6 +167,11 @@ export const HANDMADE_FACETS = [
     {
         name: 'universal.diagram.tritone',
         ...diagram('Tritone: each shape in three tones, its body in the accent, its parts in the secondary and its details in the tertiary colour', toned(['accent', 'secondary', 'tertiary']))
+    },
+    {
+        name: 'universal.diagram.vivid',
+        ...diagram('Vivid: shapes lit from above with a shadow at the bottom, the body in the accent and its parts in solid secondary and tertiary colours, for showy clip art', (slot) =>
+            slot === 'group' ? tones(plainSlot(slot)) : tones(family('color.accent'), solid('color.secondary'), solid('color.tertiary')), VIVID_DEPTH)
     },
     {
         name: 'universal.diagram.spectrum',
