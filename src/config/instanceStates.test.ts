@@ -118,6 +118,30 @@ afterEach(async () => {
 });
 
 describe('running instances of owner apps', () => {
+    it('should assemble an app once while neither it nor a part changes, and again after a part changes', async () => {
+        // Arrange: the parts are watched, as the workspace's services watch them
+        const { states, authorities } = server();
+        states.watchParts((listener) => parts.onChange(listener));
+        const store = await app();
+        await states.shape(store);
+        const productRevision = (await parts.findByName('models', 'product'))?.revision;
+        const reads = vi.spyOn(parts, 'findByName');
+
+        // Act
+        await states.shape(store);
+        const unchanged = reads.mock.calls.length;
+        const written = await writePart.execute({ kind: 'models', name: 'product', body: { fields: { name: { type: 'string', required: true }, price: { type: 'number', default: 1 } } }, expectedRevision: productRevision } as never);
+        reads.mockClear();
+        await states.shape(store);
+        const changed = reads.mock.calls.length;
+        await authorities.close();
+
+        // Assert
+        expect(written.kind).toBe('written');
+        expect(unchanged).toBe(0);
+        expect(changed).toBeGreaterThan(0);
+    });
+
     it('should start from the assembled view: sparse nodes, the start route, the shared copy and the person defaults', async () => {
         // Arrange
         const { states, authorities } = server();
