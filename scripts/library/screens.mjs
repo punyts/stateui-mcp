@@ -6,7 +6,8 @@
 // `universal.screen.bundle` and `universal.composed.bundle`. The slide layouts and the deck pattern
 // (docs/design/slide-decks.md) sit in `slides/` and ship as `universal.slides.bundle`; the document pages and the report
 // and letter patterns (docs/design/documents.md) sit in `docs/` and ship as `universal.docs.bundle`; the spreadsheet
-// editor (docs/design/spreadsheets.md) sits in `sheets/` and ships as `universal.sheets.bundle`.
+// editor (docs/design/spreadsheets.md) sits in `sheets/`: the composed part `spreadsheet` and the screen `editor`
+// that places it, and ships as `universal.sheets.bundle`.
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -99,9 +100,10 @@ const sheets = {
     scope: S, subject: 'sheets', key: `${S}.sheets`, fits: fitsAll, preview: partName(S, 'sheets', 'preview'),
     title: 'Spreadsheets',
     summary: 'A spreadsheet to view and edit: cells with formulas in the expression language, a formula bar and a '
-        + 'toolbar that styles cells, rows and columns',
+        + 'toolbar that styles cells, rows and columns, as a composed part to place anywhere and a screen that fills with it',
     sources: [],
     terms: { licence: 'free' },
+    components: filesOf('sheets', '.composed.json').map((file) => composedOf('sheets', file)),
     patterns: filesOf('sheets', '.pattern.json').map(({ name, json }) => ({ name: partName(S, 'sheets', name), ...json }))
 };
 

@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- **The spreadsheet editor is a composed part.** `scripts/library/sheets/spreadsheet.composed.json` builds
+  `universal.sheets.spreadsheet` (1.0.0): the toolbar, formula bar and sheet in its context menu, as one node an app
+  places in any screen or panel and follows by version. Its nodes reach the sheet as
+  `#spreadsheet.children.grid.trigger` instead of `@id sheet`, so two editors on a screen stay apart; it exposes the
+  sheet's cells, columns, rows, counts and frozen panes. The pattern `universal.sheets.editor` (6.0.0) is a screen
+  whose root is the part, with its slots at the same paths. Breaking: the pattern no longer copies the tree, and the
+  sheet has no `@id`. Checked by `library:build` (each part written and validated through the tools) and in the live
+  preview.
 - **The hands, the bevel gear and the heart are redrawn.** The waving hand, pointing hand, thumbs up and handshake were boxes laid over each other, with seams where they crossed; each is now one outline (the waving hand's splayed fingers and thumb, the pointing hand's index and curled fingers, the thumbs up's fist), and the handshake is a hand closing over the other's back with its thumb across. The bevel gear's two cones overlapped; they now narrow to one apex and mesh along their shared slant. The heart's aorta read as a horseshoe magnet; it is an arch with its three branches. Covered by `test/shapes.test.ts`.
 - **The shapes contact sheet draws chosen shapes enlarged.** `scripts/shapes/render.mjs` takes the shape names (comma-separated) and a scale after the scheme, to look at one shape's detail.
 - **The shapes board's scheme select shows the active scheme.** It links its value to `$.theme.active.theme` instead of holding a `{{ }}` text, which a node value never evaluates; a pick switches the scheme on both screens. Fix: the select was blank until a pick. Covered by `test/shapes.test.ts`.
