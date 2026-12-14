@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **A test of the reused assembly.** `instanceStates.test.ts` checks that an instance whose parts are watched
+  assembles its app once while nothing changes and again after a part is written.
+- **The sheet viewer has an Edit link.** `universal.sheets.viewer` puts its tabs in a row with an Edit link on the
+  right (`children.bar.children.edit`), shown only to people who may write the workbook (the sheet's `viewOnly`); the
+  app sets the screen and params it opens. Breaking: the tabs moved to `children.bar.children.tabs`. Covered by the
+  library seed tests.
 - **The spreadsheet editor has a Conditional format menu, and a chart part charts a range.**
   `universal.sheets.spreadsheet` (2.3) adds a toolbar menu of comparisons with the active value, top and bottom 10,
   averages, duplicates, errors, colour scales, data bars and clearing. The new composed part `universal.sheets.chart`
@@ -13,6 +19,9 @@
   `<-sheets` to a record. The showcase example is a workbook of two sheets. Covered by the library and showcase seed
   tests.
 - **The hands are traced from Twemoji.** The waving hand, pointing hand, thumbs up and handshake are Twemoji's emoji (CC-BY 4.0), their path data fitted to each shape's units by `scripts/shapes/trace.mjs` (`fit`) and drawn in the kit's colours with outlines; `scripts/shapes/people.mjs` credits the source. Covered by `test/shapes.test.ts`.
+- **Four composed parts for a dry cleaner.** `universal.composed.bundle` adds `garmentTicket` (garments on a ticket),
+  `ticketAssembly` (assembly to tickets), `driverRoute` (the driver's route with bag scans) and `solventLog` (solvent
+  purchases and usage). Test: `test/library.test.ts`, `test/libraryTake.test.ts`.
 - **Twelve composed parts for an auto repair shop, a bakery and an accounting firm.** `universal.composed.bundle` adds
   `vinDecode`, `laborGuide`, `partsCatalog`, `partsQuotes`, `estimateSend` and `repairAuthorizations` for the shop,
   `pickupSchedule` for pre-orders by pickup time, `helpCenter` and `myCases` for the help desk, and `documentRequests`,
