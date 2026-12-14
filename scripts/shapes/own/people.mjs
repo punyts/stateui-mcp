@@ -8,6 +8,9 @@ const skinB = { fill: '#e0a774', stroke: '#9c6338' };
 const skinC = { fill: '#c68642', stroke: '#87562a' };
 const skinD = { fill: '#a0663a', stroke: '#6b4024' };
 const skinE = { fill: '#7a4a2a', stroke: '#4a2b17' };
+/** A skin tone for flesh drawn as outlined strokes: its outline pass, then its fill pass */
+const skinEdge = (skin) => ({ fill: skin.stroke, stroke: skin.stroke });
+const skinCore = (skin) => ({ fill: skin.fill, stroke: skin.fill });
 
 export default {
     personStanding: {
@@ -87,28 +90,36 @@ export default {
         'child.head': skinB
     },
     handWave: {
-        outline: skinB,
+        'outline.edge': skinEdge(skinB),
+        'outline.core': skinCore(skinB),
+        creases: { stroke: skinB.stroke },
         cuff: { fill: '#2563eb', stroke: '#1e3a8a' },
-        creases: { stroke: '#9c6338' },
         motion: { stroke: '#64748b' }
     },
     handPoint: {
-        cuff: { fill: '#dc2626', stroke: '#991b1b' },
-        outline: skinC,
-        folds: { stroke: '#87562a' }
+        'outline.hand.edge': skinEdge(skinC),
+        'outline.hand.core': skinCore(skinC),
+        'outline.thumb.edge': skinEdge(skinC),
+        'outline.thumb.core': skinCore(skinC),
+        folds: { stroke: skinC.stroke },
+        cuff: { fill: '#dc2626', stroke: '#991b1b' }
     },
     thumbsUp: {
-        cuff: { fill: '#16a34a', stroke: '#14532d' },
-        outline: skinA,
-        folds: { stroke: '#b9805a' }
+        'outline.edge': skinEdge(skinA),
+        'outline.core': skinCore(skinA),
+        folds: { stroke: skinA.stroke },
+        cuff: { fill: '#16a34a', stroke: '#14532d' }
     },
     handshake: {
+        'under.edge': skinEdge(skinD),
+        'under.core': skinCore(skinD),
+        'outline.edge': skinEdge(skinB),
+        'outline.core': skinCore(skinB),
+        fingers: { stroke: skinB.stroke },
+        'grip.edge': skinEdge(skinD),
+        'grip.core': skinCore(skinD),
         'sleeves.left': { fill: '#2563eb', stroke: '#1e3a8a' },
-        'sleeves.right': { fill: '#475569', stroke: '#1e293b' },
-        under: skinD,
-        outline: skinB,
-        grip: skinD,
-        fingers: { stroke: '#9c6338' }
+        'sleeves.right': { fill: '#475569', stroke: '#1e293b' }
     },
     personSpeaking: {
         outline: { fill: '#0d9488', stroke: '#115e59' },

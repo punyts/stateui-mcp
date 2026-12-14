@@ -16,6 +16,42 @@ function stroke(points, w = 9) {
 }
 
 /**
+ * Flesh drawn as outlined strokes: each piece [d, w] is path data drawn `w` wide with round ends and its closed subpaths
+ * filled; every piece's border-coloured pass goes under every piece's surface-coloured one, so the palm and the fingers
+ * join into one outline with no seams
+ */
+function flesh(...pieces) {
+    const look = (colour, width) => ({ fill: colour, stroke: colour, strokeWidth: width, cap: 'round', join: 'round' });
+    const pass = (colour, less) => group(0, 0, Object.fromEntries(pieces.map(([d, w], index) => [`p${index + 1}`, path(d, look(colour, w - less))])));
+    return group(0, 0, { edge: pass(ROLE.border, 0), core: pass(ROLE.surface, 3) });
+}
+
+const num = (value) => Math.round(value * 10) / 10;
+/** Straight fingers as path data, each [from, to] a centre line */
+const bones = (fingers) => fingers.map(([[x1, y1], [x2, y2]]) => `M ${num(x1)} ${num(y1)} L ${num(x2)} ${num(y2)}`).join(' ');
+/** A closed outline (a palm) through the points, as path data */
+const pad = (points) => `M ${points.map(([x, y]) => `${num(x)} ${num(y)}`).join(' L ')} Z`;
+/** A finger from its knuckle at [x, y], `len` long, leaning `angle` degrees clockwise from straight up */
+const finger = ([x, y], len, angle) => [[x, y], [x + len * Math.sin((angle * Math.PI) / 180), y - len * Math.cos((angle * Math.PI) / 180)]];
+
+/**
+ * The lines between fingers `w` wide where they still touch: along the middle of each neighbouring pair, from near the
+ * knuckles to where their outlines part
+ */
+function splits(fingers, w = 10, from = 0.15) {
+    const at = ([[x1, y1], [x2, y2]], t) => [x1 + (x2 - x1) * t, y1 + (y2 - y1) * t];
+    return fingers.slice(1).map((next, index) => {
+        const last = fingers[index];
+        const gap = (t) => Math.hypot(at(last, t)[0] - at(next, t)[0], at(last, t)[1] - at(next, t)[1]);
+        let t = 1;
+        for (let step = 0; step <= 100; step += 1) if (gap(step / 100) >= w) { t = step / 100; break; }
+        const mid = (u) => [(at(last, u)[0] + at(next, u)[0]) / 2, (at(last, u)[1] + at(next, u)[1]) / 2];
+        const [a, b] = [mid(from), mid(t)];
+        return `M ${num(a[0])} ${num(a[1])} L ${num(b[0])} ${num(b[1])}`;
+    }).join(' ');
+}
+
+/**
  * A standing figure centred on [x, y] at `s` times 36 × 80: its limbs (arms and legs, turned by `arms` and `legs`), its
  * torso and its head
  */
@@ -41,6 +77,25 @@ function bust(x, y, s = 1) {
         head: dot(k(10), BODY, { cx: x, cy: y - k(19) })
     };
 }
+
+// The hands: palm and fingers in one outline (flesh), the parts in front of it (a thumb, the other hand) each their own
+const wave = {
+    fingers: [finger([-11, -4], 20, -14), finger([-3, -6], 24, -5), finger([5, -6], 23, 4), finger([12.5, -3], 18, 14)],
+    thumb: [[-9, 9], [-23, -5]]
+};
+const thumbUp = {
+    curled: [[[-4, 1], [16, 1]], [[-4, 10.5], [15, 10.5]], [[-4, 20], [13.5, 20]], [[-4, 29.5], [11.5, 29.5]]],
+    thumb: [[-9, -2], [-12, -22]]
+};
+const point = {
+    index: [[-6, -10], [28, -10]],
+    curled: [[[-6, -1], [6, -1]], [[-6, 8], [5, 8]], [[-6, 17], [3, 17]]],
+    thumb: [[-19, -14], [-3, -15]]
+};
+const shake = {
+    front: [[[-8, -8], [-8, 12]], [[0, -8], [0, 14]], [[8, -8], [8, 13]], [[15.5, -7], [15.5, 9]]],
+    grip: [[26, -8], [12, -12]]
+};
 
 const standing = figure(0, 0);
 const waving = figure(0, 0, 1, { arms: [10, -150], legs: [3, -3] });
@@ -117,36 +172,40 @@ export default notation({
             child: group(0, 0, { limbs: child.limbs, torso: child.torso, head: child.head })
         }, { layers: { heads: 2, child: 3 } }),
         symbol('handWave', 'Waving hand', 'Draw an open waving hand for a greeting', [72, 76], {
-            // One outline: a broad palm, four fingers side by side and the thumb out to the left
-            outline: path('M -10 31 C -12 26 -14 22 -15 18 C -20 14 -27 8 -30 2 C -32 -2 -27 -7 -22.5 -3.5 C -20 -1.5 -18 1.5 -16 4 L -16 -25 C -16 -31 -7 -31 -7 -25 L -7 -29 C -7 -35 2 -35 2 -29 L 2 -26 C 2 -32 11 -32 11 -26 L 11 -19 C 11 -25 20 -25 20 -19 L 20 8 C 20 16 18 24 14 31 Z', BODY),
-            cuff: box(30, 8, BODY, { cx: 2, cy: 34, radius: 2 }),
-            creases: path('M -7 -25 L -7 -7 M 2 -26 L 2 -6 M 11 -19 L 11 -5 M -15 18 C -10 14 -6 13 -2 14', ink),
-            motion: path('M -33 -26 Q -39 -18 -33 -10 M 27 -30 Q 33 -22 27 -14', ink)
+            // The palm and wrist, four fingers fanned open and the thumb out to the left, in one outline
+            outline: flesh([pad([[-12, -6], [13, -6], [12, 10], [7, 24], [-4, 24], [-10, 12]]), 12], [bones(wave.fingers), 11], [bones([wave.thumb]), 13]),
+            creases: path(`${splits(wave.fingers, 11)} M -11 8 Q -6 13 -5 19`, ink),
+            cuff: box(26, 8, BODY, { cx: 2, cy: 32, radius: 2 }),
+            motion: path('M -30 -28 Q -36 -20 -30 -12 M 30 -30 Q 36 -22 30 -14', ink)
         }, { layers: { cuff: 2, creases: 3, motion: 3 } }),
         symbol('handPoint', 'Pointing hand', 'Draw a hand pointing the way or at a detail', [84, 44], {
-            cuff: box(10, 28, BODY, { cx: -37, cy: 3, radius: 2 }),
-            // The back of the hand with the index finger out to the right, three fingers curled under it and the thumb's edge
-            // across them
-            outline: path('M -32 -8 C -26 -13 -18 -14 -10 -13 L 30 -13 C 35 -13 37 -10 37 -7.5 C 37 -5 35 -2 30 -2 L 3 -2 C 9.4 -2 11 0.31000000000000005 11 1.85 C 11 4.16 8.6 5.7 3 5.7 C 9.4 5.7 11 8.01 11 9.55 C 11 11.86 8.6 13.4 3 13.4 C 9.4 13.4 11 15.71 11 17.25 C 11 19.560000000000002 8.6 21.1 1 21.1 C -8 23 -22 22 -32 15 Z', BODY),
-            folds: path('M -3 5.7 L 11 5.7 M -3 13.4 L 11 13.4 M -22 -3 C -12 -6 -2 -5 3 -2', ink)
+            // The back of the hand, the index finger out to the right and three fingers curled under it, in one outline, and
+            // the thumb along its top
+            outline: group(0, 0, {
+                hand: flesh([pad([[-30, -10], [-6, -11], [-6, 15], [-30, 15]]), 12], [bones([point.index, ...point.curled]), 11]),
+                thumb: flesh([bones([point.thumb]), 11])
+            }),
+            folds: path(splits([point.index, ...point.curled].map(([from, to]) => [from, [Math.min(to[0], 8), to[1]]]), 11, 0.3), ink),
+            cuff: box(10, 30, BODY, { cx: -36, cy: 2, radius: 2 })
         }, { layers: { cuff: 2, folds: 3 } }),
         symbol('thumbsUp', 'Thumbs up', 'Draw a thumbs up for approval or a good job', [64, 72], {
-            cuff: box(10, 34, BODY, { cx: -27, cy: 17, radius: 2 }),
-            // The fist with its thumb up: the thumb rises from the top left, the four curled fingers bulge to the right
-            outline: path('M -22 34 L -22 2 C -22 -2 -20 -4 -17 -5 L -17 -27 C -17 -34.5 -5 -34.5 -5 -27 L -5 -8 C -5 -5 -3 -3 0 -3 L 10 -3 C 15.2 -3 16.5 -0.2250000000000001 16.5 1.625 C 16.5 4.4 14.55 6.25 10 6.25 C 15.2 6.25 16.5 9.025 16.5 10.875 C 16.5 13.65 14.55 15.5 10 15.5 C 15.2 15.5 16.5 18.275 16.5 20.125 C 16.5 22.9 14.55 24.75 10 24.75 C 15.2 24.75 16.5 27.525 16.5 29.375 C 16.5 32.15 14.55 34 8 34 Z', BODY),
-            folds: path('M 0 6.25 L 15 6.25 M 0 15.5 L 15 15.5 M 0 24.75 L 15 24.75 M -17 -5 Q -11 -2 -5 -6', ink)
+            // The fist, its four curled fingers stacked to the right and the thumb up, in one outline
+            outline: flesh([pad([[-15, 0], [-4, 0], [-4, 29], [-15, 29]]), 12], [bones(thumbUp.curled), 11], [bones([thumbUp.thumb]), 14]),
+            folds: path(splits(thumbUp.curled.map(([from, to]) => [from, [Math.min(to[0], 18), to[1]]]), 11, 0.3), ink),
+            cuff: box(10, 36, BODY, { cx: -25, cy: 15, radius: 2 })
         }, { layers: { cuff: 2, folds: 3 } }),
-        symbol('handshake', 'Handshake', 'Draw a handshake for a deal or a partnership', [84, 40], {
+        symbol('handshake', 'Handshake', 'Draw a handshake for a deal or a partnership', [84, 48], {
+            // The right hand reaching in from the right
+            under: flesh([pad([[-2, -7], [32, -8], [32, 8], [-2, 9]]), 12]),
+            // The left hand from the left, its four fingers wrapped down over the back of the right hand
+            outline: flesh([pad([[-32, -6], [-16, -10], [15, -10], [15, -6], [-12, 6], [-32, 10]]), 12], [bones(shake.front), 9.5]),
+            fingers: path(splits(shake.front, 9.5, 0.15), ink),
+            // The right hand's thumb across the top of the left hand
+            grip: flesh([bones([shake.grip]), 11]),
             sleeves: group(0, 0, {
-                left: box(10, 24, BODY, { cx: -37, cy: 5.5, radius: 2 }),
-                right: box(10, 26, BODY, { cx: 37, cy: 0, radius: 2 })
-            }),
-            // The right hand reaches in from the right, under; the left hand closes over it, its curled fingers to the right,
-            // and the right thumb lies across its back
-            under: path('M 32 -13 C 20 -14 6 -13 -4 -10 C -8 -9 -10 -6 -10 -2 L -10 12 L 32 12 Z', BODY),
-            outline: path('M -32 -5 C -22 -7 -10 -8 0 -8 L 6 -8 C 10.4 -8 11.5 -6.125 11.5 -4.875 C 11.5 -3 9.85 -1.75 6 -1.75 C 10.4 -1.75 11.5 0.125 11.5 1.375 C 11.5 3.25 9.85 4.5 6 4.5 C 10.4 4.5 11.5 6.375 11.5 7.625 C 11.5 9.5 9.85 10.75 6 10.75 C 10.4 10.75 11.5 12.625 11.5 13.875 C 11.5 15.75 9.85 17 4 17 C -6 19 -20 18 -32 16 Z', BODY),
-            grip: path('M 20 -13 C 12 -14 2 -13 -4 -11 C -8 -10 -8 -5 -4 -5 C 4 -6 12 -6.5 20 -6.5 Z', BODY),
-            fingers: path('M 0 -1.75 L 11.5 -1.75 M 0 4.5 L 11.5 4.5 M 0 10.75 L 11.5 10.75', ink)
+                left: box(10, 26, BODY, { cx: -37, cy: 2, radius: 2 }),
+                right: box(10, 28, BODY, { cx: 37, cy: -0.5, radius: 2 })
+            })
         }, { layers: { sleeves: 2, under: 2, grip: 2, fingers: 3 } }),
         symbol('personSpeaking', 'Person speaking', 'Draw a person speaking with a speech bubble', [96, 72], {
             outline: speaker.shoulders,
