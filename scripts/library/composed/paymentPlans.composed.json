@@ -1,0 +1,115 @@
+{
+    "component": "panel",
+    "summary": "Payment plans on collection accounts: each plan's amount and schedule, payments made, and plans that missed",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "set up payment plans with debtors",
+        "see payment plans that missed a payment",
+        "track what is left on a payment plan"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "account": {
+                    "_title": "Account",
+                    "field": "account"
+                },
+                "debtor": {
+                    "_title": "Debtor",
+                    "field": "debtor"
+                },
+                "plan": {
+                    "_title": "Plan",
+                    "field": "plan"
+                },
+                "paid": {
+                    "_title": "Paid",
+                    "field": "paid",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "left": {
+                    "_title": "Left",
+                    "field": "left",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "next": {
+                    "_title": "Next",
+                    "field": "next"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "account": "C-88131",
+                    "debtor": "L. Grant",
+                    "plan": "$50 every 2 weeks",
+                    "paid": 150,
+                    "left": 162,
+                    "next": "18 Dec",
+                    "status": "Current",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "account": "C-87501",
+                    "debtor": "J. Fields",
+                    "plan": "$100 monthly",
+                    "paid": 300,
+                    "left": 940,
+                    "next": "1 Dec",
+                    "status": "Missed",
+                    "tone": "danger"
+                },
+                {
+                    "id": "r3",
+                    "account": "C-87420",
+                    "debtor": "M. Doyle",
+                    "plan": "$75 monthly",
+                    "paid": 600,
+                    "left": 0,
+                    "next": "—",
+                    "status": "Paid off",
+                    "tone": "neutral"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "New plan",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.list.items": "The plans: records { id, account, debtor, plan, paid, left, next, status, tone }",
+        "children.actions.children.a1.on.press": "New plan"
+    }
+}

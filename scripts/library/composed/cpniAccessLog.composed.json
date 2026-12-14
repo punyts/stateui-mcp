@@ -1,0 +1,103 @@
+{
+    "component": "panel",
+    "summary": "A CPNI access log: every view of a customer's call records with who, when, why and how the caller was verified",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "log access to customer proprietary network information",
+        "verify callers before giving out call records",
+        "audit CPNI access for the annual certification"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "when": {
+                    "_title": "When",
+                    "field": "when"
+                },
+                "who": {
+                    "_title": "Employee",
+                    "field": "who"
+                },
+                "account": {
+                    "_title": "Account",
+                    "field": "account"
+                },
+                "reason": {
+                    "_title": "Reason",
+                    "field": "reason",
+                    "width": "2fr"
+                },
+                "verified": {
+                    "_title": "Verified by",
+                    "field": "verified"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "when": "14 Dec 09:12",
+                    "who": "K. Moss",
+                    "account": "55-1042",
+                    "reason": "Billing dispute call",
+                    "verified": "Password",
+                    "status": "OK",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "when": "14 Dec 10:40",
+                    "who": "L. Grant",
+                    "account": "55-2210",
+                    "reason": "Port-out question",
+                    "verified": "Callback to number of record",
+                    "status": "OK",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "when": "14 Dec 11:05",
+                    "who": "K. Moss",
+                    "account": "55-3381",
+                    "reason": "Caller asked for call detail",
+                    "verified": "Failed",
+                    "status": "Refused",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Export for certification",
+                    "icon": "download"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.list.items": "The access: records { id, when, who, account, reason, verified, status, tone }",
+        "children.actions.children.a1.on.press": "Export for certification"
+    }
+}

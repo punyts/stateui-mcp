@@ -1,0 +1,117 @@
+{
+    "component": "panel",
+    "summary": "Lien sales of storage units: the sale date, how it was advertised, the winning bid and surplus for the tenant",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "run a lien sale of storage units",
+        "record winning bids at a lien sale",
+        "hold sale surplus for the former tenant"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "unit": {
+                    "_title": "Unit",
+                    "field": "unit"
+                },
+                "date": {
+                    "_title": "Sale",
+                    "field": "date"
+                },
+                "advert": {
+                    "_title": "Advertised",
+                    "field": "advert"
+                },
+                "bid": {
+                    "_title": "Winning bid",
+                    "field": "bid",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "owed": {
+                    "_title": "Owed",
+                    "field": "owed",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "surplus": {
+                    "_title": "Surplus",
+                    "field": "surplus",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "unit": "A-031",
+                    "date": "9 Jan",
+                    "advert": "Online auction, 2 notices",
+                    "bid": null,
+                    "owed": 498,
+                    "surplus": null,
+                    "status": "Listed",
+                    "tone": "info"
+                },
+                {
+                    "id": "r2",
+                    "unit": "A-008",
+                    "date": "12 Dec",
+                    "advert": "Online auction",
+                    "bid": 640,
+                    "owed": 455,
+                    "surplus": 185,
+                    "status": "Sold",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "unit": "C-044",
+                    "date": "12 Dec",
+                    "advert": "Online auction",
+                    "bid": null,
+                    "owed": 380,
+                    "surplus": null,
+                    "status": "Redeemed",
+                    "tone": "neutral"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Record a sale"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.list.items": "The sales: records { id, unit, date, advert, bid, owed, surplus, status, tone }",
+        "children.actions.children.a1.on.press": "Record a sale"
+    }
+}

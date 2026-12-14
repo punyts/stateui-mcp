@@ -1,0 +1,108 @@
+{
+    "component": "panel",
+    "summary": "Placements from creditors: each batch of accounts placed, the count and balance, the fee rate, and accounts loaded",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "load new account placements from creditors",
+        "see placed balances by creditor",
+        "check a placement file before working it"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "batch": {
+                    "_title": "Batch",
+                    "field": "batch"
+                },
+                "creditor": {
+                    "_title": "Creditor",
+                    "field": "creditor",
+                    "width": "2fr"
+                },
+                "accounts": {
+                    "_title": "Accounts",
+                    "field": "accounts",
+                    "format": "number",
+                    "align": "end"
+                },
+                "balance": {
+                    "_title": "Balance",
+                    "field": "balance",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "fee": {
+                    "_title": "Fee",
+                    "field": "fee"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "batch": "P-1214",
+                    "creditor": "Lakeview Medical",
+                    "accounts": 412,
+                    "balance": 384200,
+                    "fee": "28 %",
+                    "status": "Loaded",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "batch": "P-1210",
+                    "creditor": "Harbor Utility",
+                    "accounts": 1180,
+                    "balance": 221400,
+                    "fee": "22 %",
+                    "status": "Loaded",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "batch": "P-1215",
+                    "creditor": "Oak Park Dental",
+                    "accounts": 64,
+                    "balance": 51800,
+                    "fee": "30 %",
+                    "status": "6 rows rejected",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Load a file",
+                    "icon": "upload"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.list.items": "The placements: records { id, batch, creditor, accounts, balance, fee, status, tone }",
+        "children.actions.children.a1.on.press": "Load a file"
+    }
+}

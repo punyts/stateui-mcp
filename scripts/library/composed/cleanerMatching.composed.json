@@ -1,0 +1,116 @@
+{
+    "component": "panel",
+    "summary": "Matching cleaners to clients: each open job, its time and needs, and the cleaners free then ranked by fit",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "match house cleaners to client jobs",
+        "see which cleaners are free for a job",
+        "keep regular cleaners with the same clients"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Okafor home · Thu 17 Dec 09:00–12:00"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Biweekly · has a dog · prefers the same cleaner"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "cleaner": {
+                    "_title": "Cleaner",
+                    "field": "cleaner"
+                },
+                "free": {
+                    "_title": "Free",
+                    "field": "free"
+                },
+                "distance": {
+                    "_title": "Distance",
+                    "field": "distance"
+                },
+                "history": {
+                    "_title": "History with client",
+                    "field": "history",
+                    "width": "2fr"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "cleaner": "A. Mensah",
+                    "free": "Yes",
+                    "distance": "2.1 mi",
+                    "history": "6 past visits, rated 5",
+                    "status": "Best fit",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "cleaner": "R. Ortiz",
+                    "free": "Yes",
+                    "distance": "5.4 mi",
+                    "history": "None; fine with dogs",
+                    "status": "Fit",
+                    "tone": "info"
+                },
+                {
+                    "id": "r3",
+                    "cleaner": "K. Wu",
+                    "free": "After 11:00",
+                    "distance": "1.2 mi",
+                    "history": "2 past visits",
+                    "status": "Partly free",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Assign A. Mensah"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.list.items": "The cleaners: records { id, cleaner, free, distance, history, status, tone }",
+        "children.actions.children.a1.on.press": "Assign A. Mensah"
+    }
+}

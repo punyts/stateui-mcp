@@ -1,0 +1,147 @@
+{
+    "component": "panel",
+    "summary": "Writing a new pawn: the customer, the item described with serial and photos, the loan offered, fees, term and the ticket",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "write a pawn loan ticket",
+        "describe a pawned item with its serial number",
+        "figure pawn loan fees and the redemption amount"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "New pawn · D. Rowe"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "ID checked · driver licence ··4412"
+                }
+            }
+        },
+        "item": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 2,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "cat": {
+                    "component": "selectField",
+                    "_label": "Category",
+                    "options": {
+                        "j": {
+                            "_label": "Jewelry"
+                        },
+                        "t": {
+                            "_label": "Tools"
+                        },
+                        "e": {
+                            "_label": "Electronics"
+                        },
+                        "m": {
+                            "_label": "Musical instruments"
+                        }
+                    },
+                    "value": "t"
+                },
+                "desc": {
+                    "component": "textField",
+                    "_label": "Description",
+                    "value": "Cordless miter saw, 12 in, with 2 batteries"
+                }
+            }
+        },
+        "id": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 2,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "serial": {
+                    "component": "textField",
+                    "_label": "Serial number",
+                    "value": "MS12-0442881"
+                },
+                "photos": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Add photos",
+                    "icon": "camera"
+                }
+            }
+        },
+        "loan": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "amount": {
+                    "component": "numberField",
+                    "_label": "Loan",
+                    "value": 120
+                },
+                "fee": {
+                    "component": "textField",
+                    "_label": "Fees, 30 days",
+                    "value": "$24.00"
+                },
+                "redeem": {
+                    "component": "textField",
+                    "_label": "To redeem",
+                    "value": "$144.00"
+                }
+            }
+        },
+        "term": {
+            "component": "textField",
+            "_label": "Due",
+            "value": "13 Jan 2027 · grace to 12 Feb"
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "print": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Print the ticket",
+                    "icon": "printer"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.item.children": "Category and description",
+        "children.id.children": "Serial and photos",
+        "children.loan.children": "Loan, fees and redemption",
+        "children.actions.children.print.on.press": "Write the pawn"
+    }
+}

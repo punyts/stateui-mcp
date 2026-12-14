@@ -1,0 +1,106 @@
+{
+    "component": "panel",
+    "summary": "Field visits to franchise locations: each visit with the consultant, the audit score, issues found and their follow-up",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "schedule franchise field visits",
+        "score a franchise location against brand standards",
+        "follow up issues found at a franchise visit"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "location": {
+                    "_title": "Location",
+                    "field": "location",
+                    "width": "2fr"
+                },
+                "consultant": {
+                    "_title": "Consultant",
+                    "field": "consultant"
+                },
+                "date": {
+                    "_title": "Date",
+                    "field": "date"
+                },
+                "score": {
+                    "_title": "Score",
+                    "field": "score",
+                    "format": "number",
+                    "align": "end"
+                },
+                "issues": {
+                    "_title": "Issues",
+                    "field": "issues",
+                    "width": "2fr"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "location": "#112 Harbor Point",
+                    "consultant": "D. Kim",
+                    "date": "8 Dec",
+                    "score": 94,
+                    "issues": "—",
+                    "status": "Passed",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "location": "#118 Lakeview",
+                    "consultant": "D. Kim",
+                    "date": "10 Dec",
+                    "score": 76,
+                    "issues": "Walk-in cooler 44 °F; uniforms",
+                    "status": "Follow up 24 Dec",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r3",
+                    "location": "#121 Oak Park",
+                    "consultant": "R. Patel",
+                    "date": "17 Dec",
+                    "score": null,
+                    "issues": "—",
+                    "status": "Scheduled",
+                    "tone": "info"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Schedule a visit",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.list.items": "The visits: records { id, location, consultant, date, score, issues, status, tone }",
+        "children.actions.children.a1.on.press": "Schedule a visit"
+    }
+}

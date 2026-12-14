@@ -1,0 +1,109 @@
+{
+    "component": "panel",
+    "summary": "Home access notes for a cleaning client: entry, codes, alarm, parking, pets and rooms to skip, for the cleaner",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "keep entry instructions for a client's home",
+        "record pets, alarm codes and lockbox codes",
+        "show home access notes to the assigned cleaner"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Okafor home · access"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Visible to the assigned cleaner on the day only"
+                }
+            }
+        },
+        "entry": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 2,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "how": {
+                    "component": "selectField",
+                    "_label": "Entry",
+                    "options": {
+                        "lock": {
+                            "_label": "Lockbox"
+                        },
+                        "key": {
+                            "_label": "Key held by us"
+                        },
+                        "home": {
+                            "_label": "Client home"
+                        }
+                    },
+                    "value": "lock"
+                },
+                "code": {
+                    "component": "textField",
+                    "_label": "Lockbox code",
+                    "value": "••••"
+                },
+                "alarm": {
+                    "component": "textField",
+                    "_label": "Alarm",
+                    "value": "Panel in the hall; code given on the day"
+                },
+                "park": {
+                    "component": "textField",
+                    "_label": "Parking",
+                    "value": "Driveway, left side"
+                }
+            }
+        },
+        "pets": {
+            "component": "textField",
+            "_label": "Pets",
+            "value": "Dog, Pepper: friendly; keep the back gate shut"
+        },
+        "skip": {
+            "component": "textareaField",
+            "_label": "Do not",
+            "rows": 2,
+            "value": "Skip the home office. No bleach on the counters."
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "save": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Save"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.entry.children": "Entry, codes, alarm and parking",
+        "children.pets.value": "Pets",
+        "children.skip.value": "What to skip",
+        "children.actions.children.save.on.press": "Save the notes"
+    }
+}

@@ -1,0 +1,122 @@
+{
+    "component": "panel",
+    "summary": "A room-by-room cleaning checklist on a phone: each room's tasks ticked off, photos, and a note for the client",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "check off cleaning tasks room by room",
+        "take photos of cleaned rooms",
+        "leave notes for a cleaning client"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Okafor home · Thu 17 Dec"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "A. Mensah · 3 of 6 rooms done"
+                }
+            }
+        },
+        "kitchen": {
+            "component": "card",
+            "_title": "Kitchen",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "a": {
+                    "component": "checkField",
+                    "_label": "Counters and backsplash",
+                    "checked": true
+                },
+                "b": {
+                    "component": "checkField",
+                    "_label": "Appliance fronts",
+                    "checked": true
+                },
+                "c": {
+                    "component": "checkField",
+                    "_label": "Sink and fixtures",
+                    "checked": true
+                },
+                "d": {
+                    "component": "checkField",
+                    "_label": "Floor mopped",
+                    "checked": false
+                }
+            }
+        },
+        "bath": {
+            "component": "card",
+            "_title": "Main bath",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "a": {
+                    "component": "checkField",
+                    "_label": "Shower and tub",
+                    "checked": true
+                },
+                "b": {
+                    "component": "checkField",
+                    "_label": "Toilet",
+                    "checked": true
+                },
+                "c": {
+                    "component": "checkField",
+                    "_label": "Mirror and vanity",
+                    "checked": false
+                }
+            }
+        },
+        "note": {
+            "component": "textareaField",
+            "_label": "Note for the client",
+            "rows": 2,
+            "value": "Ran out of the eco floor cleaner; used the one under the sink."
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "photo": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Photo",
+                    "icon": "camera"
+                },
+                "done": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Finish the visit"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.kitchen.children": "Kitchen tasks",
+        "children.bath.children": "Bath tasks",
+        "children.note.value": "Note to the client",
+        "children.actions.children.done.on.press": "Finish the visit"
+    }
+}

@@ -1,0 +1,133 @@
+{
+    "component": "panel",
+    "summary": "Unit charges to bill a packaging client: each job's units at its unit price, plus storage and materials, for the invoice",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "bill packaging clients by the unit",
+        "add storage and material charges to a kitting invoice",
+        "prepare a contract packaging invoice"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "filters": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "client": {
+                    "component": "selectField",
+                    "_label": "Client",
+                    "options": {
+                        "a": {
+                            "_label": "Cove Ceramics"
+                        },
+                        "b": {
+                            "_label": "Northline Audio"
+                        }
+                    },
+                    "value": "a",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "item": {
+                    "_title": "Charge",
+                    "field": "item",
+                    "width": "2fr"
+                },
+                "qty": {
+                    "_title": "Quantity",
+                    "field": "qty",
+                    "format": "number",
+                    "align": "end"
+                },
+                "unit": {
+                    "_title": "Unit",
+                    "field": "unit"
+                },
+                "price": {
+                    "_title": "Price",
+                    "field": "price",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "ext": {
+                    "_title": "Amount",
+                    "field": "ext",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "item": "K-2210 gift set assembly",
+                    "qty": 4200,
+                    "unit": "unit",
+                    "price": 0.42,
+                    "ext": 1764
+                },
+                {
+                    "id": "r2",
+                    "item": "Shrink wrap and insert",
+                    "qty": 4200,
+                    "unit": "unit",
+                    "price": 0.08,
+                    "ext": 336
+                },
+                {
+                    "id": "r3",
+                    "item": "Pallet storage, November",
+                    "qty": 14,
+                    "unit": "pallet",
+                    "price": 18,
+                    "ext": 252
+                },
+                {
+                    "id": "r4",
+                    "item": "Corrugate, client-specified",
+                    "qty": 350,
+                    "unit": "case",
+                    "price": 1.1,
+                    "ext": 385
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Make the invoice"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.filters.children": "The filters",
+        "children.list.items": "The charges: records { id, item, qty, unit, price, ext }",
+        "children.actions.children.a1.on.press": "Make the invoice"
+    }
+}

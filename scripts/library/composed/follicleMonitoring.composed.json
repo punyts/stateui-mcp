@@ -1,0 +1,133 @@
+{
+    "component": "panel",
+    "summary": "An IVF monitoring visit: follicle sizes by ovary, the lining, estradiol and LH, and the dose and next visit decided",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "record follicle sizes at an IVF monitoring visit",
+        "enter hormone levels for a stimulation cycle",
+        "set the next dose and visit in an IVF cycle"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Cycle 26-0412 · stimulation day 8"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "L. Brandt · 14 Dec"
+                }
+            }
+        },
+        "follicles": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 2,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "right": {
+                    "component": "textField",
+                    "_label": "Right ovary, mm",
+                    "value": "18, 17, 16, 15, 14, 12"
+                },
+                "left": {
+                    "component": "textField",
+                    "_label": "Left ovary, mm",
+                    "value": "19, 17, 15, 13, 11"
+                }
+            }
+        },
+        "labs": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "lining": {
+                    "component": "numberField",
+                    "_label": "Lining, mm",
+                    "value": 9.4
+                },
+                "e2": {
+                    "component": "numberField",
+                    "_label": "Estradiol, pg/mL",
+                    "value": 1840
+                },
+                "lh": {
+                    "component": "numberField",
+                    "_label": "LH, IU/L",
+                    "value": 2.1
+                }
+            }
+        },
+        "plan": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 2,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "dose": {
+                    "component": "textField",
+                    "_label": "Dose",
+                    "value": "Continue 225 IU; add antagonist"
+                },
+                "next": {
+                    "component": "textField",
+                    "_label": "Next visit",
+                    "value": "Wed 16 Dec"
+                }
+            }
+        },
+        "trigger": {
+            "component": "alert",
+            "tone": "info",
+            "_title": "Trigger likely in 2 days",
+            "_text": "6 follicles at 16 mm or more."
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "send": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Send the plan to the patient",
+                    "icon": "send"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.follicles.children": "Follicle sizes by ovary",
+        "children.labs.children": "Lining and hormone levels",
+        "children.plan.children": "Dose and next visit",
+        "children.actions.children.send.on.press": "Send the plan"
+    }
+}

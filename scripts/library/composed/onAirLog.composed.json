@@ -1,0 +1,126 @@
+{
+    "component": "panel",
+    "summary": "The on-air program log for a day: each break and element in time order, as scheduled and as aired, with discrepancies",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "keep a station's on-air log",
+        "reconcile scheduled spots with what aired",
+        "find log discrepancies for billing"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Program log · KHPR 94.1 · Mon 14 Dec"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Reconciled with automation at 23:59"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "time": {
+                    "_title": "Scheduled",
+                    "field": "time"
+                },
+                "element": {
+                    "_title": "Element",
+                    "field": "element",
+                    "width": "2fr"
+                },
+                "length": {
+                    "_title": "Length",
+                    "field": "length"
+                },
+                "aired": {
+                    "_title": "Aired",
+                    "field": "aired"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "time": "07:20:00",
+                    "element": "Break 1: Harbor Honda dealers",
+                    "length": ":30",
+                    "aired": "07:20:14",
+                    "status": "Aired",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "time": "07:20:30",
+                    "element": "Break 1: Juniper & Rye",
+                    "length": ":30",
+                    "aired": "07:20:44",
+                    "status": "Aired",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "time": "07:40:00",
+                    "element": "Break 2: Lakeview Medical",
+                    "length": ":60",
+                    "aired": "—",
+                    "status": "Not aired",
+                    "tone": "danger"
+                },
+                {
+                    "id": "r4",
+                    "time": "08:00:00",
+                    "element": "Legal ID",
+                    "length": ":10",
+                    "aired": "08:00:02",
+                    "status": "Aired",
+                    "tone": "success"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Export the log",
+                    "icon": "download"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.list.items": "The log: records { id, time, element, length, aired, status, tone }",
+        "children.actions.children.a1.on.press": "Export the log"
+    }
+}

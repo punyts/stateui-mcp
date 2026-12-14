@@ -1,0 +1,154 @@
+{
+    "component": "panel",
+    "summary": "A build sheet for one unit built to order: the chassis, each option with its part and station, and what is still short",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "build a vehicle or machine to a customer order",
+        "list the options and parts of one unit on the line",
+        "see which parts of a build are short"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Build sheet · unit 26-0417"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Ambulance, type III on a 14,500 lb chassis · dealer: Harbor Fleet · due 30 Jan"
+                }
+            }
+        },
+        "counts": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "center",
+                "wrap": true
+            },
+            "children": {
+                "a": {
+                    "component": "badge",
+                    "tone": "neutral",
+                    "_text": "18 options"
+                },
+                "b": {
+                    "component": "badge",
+                    "tone": "danger",
+                    "_text": "2 parts short"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "option": {
+                    "_title": "Option",
+                    "field": "option",
+                    "width": "2fr"
+                },
+                "part": {
+                    "_title": "Part",
+                    "field": "part"
+                },
+                "station": {
+                    "_title": "Station",
+                    "field": "station"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "option": "Chassis 14,500 lb GVWR, diesel",
+                    "part": "CH-145D",
+                    "station": "Frame",
+                    "status": "Received",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "option": "Module 170 in, aluminium",
+                    "part": "MD-170A",
+                    "station": "Body",
+                    "status": "In build",
+                    "tone": "info"
+                },
+                {
+                    "id": "r3",
+                    "option": "LED warning package, front and sides",
+                    "part": "LT-PKG4",
+                    "station": "Electrical",
+                    "status": "Short 3",
+                    "tone": "danger"
+                },
+                {
+                    "id": "r4",
+                    "option": "Power cot mount",
+                    "part": "CT-PM2",
+                    "station": "Interior",
+                    "status": "Received",
+                    "tone": "success"
+                },
+                {
+                    "id": "r5",
+                    "option": "Oxygen system, 2 M-size",
+                    "part": "OX-2M",
+                    "station": "Interior",
+                    "status": "On order",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Print",
+                    "icon": "printer"
+                },
+                "a2": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Release to the line"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.counts.children": "Counts by state",
+        "children.list.items": "The options: records { id, option, part, station, status, tone }",
+        "children.actions.children.a2.on.press": "Release to the line"
+    }
+}

@@ -1,0 +1,118 @@
+{
+    "component": "panel",
+    "summary": "A ferry timetable by season: each route's departures by day of week, the vessel and the dates the season runs",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "publish a ferry timetable",
+        "set departures by season and weekday",
+        "assign vessels to timetabled sailings"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "filters": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "season": {
+                    "component": "selectField",
+                    "_label": "Season",
+                    "options": {
+                        "w": {
+                            "_label": "Winter, 4 Jan – 31 Mar"
+                        },
+                        "s": {
+                            "_label": "Summer, 15 Jun – 7 Sep"
+                        }
+                    },
+                    "value": "w",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "depart": {
+                    "_title": "Departs",
+                    "field": "depart"
+                },
+                "route": {
+                    "_title": "Route",
+                    "field": "route",
+                    "width": "2fr"
+                },
+                "days": {
+                    "_title": "Days",
+                    "field": "days"
+                },
+                "vessel": {
+                    "_title": "Vessel",
+                    "field": "vessel"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "depart": "07:30",
+                    "route": "Harbor Point → Gull Island",
+                    "days": "Daily",
+                    "vessel": "MV Gull Wing"
+                },
+                {
+                    "id": "r2",
+                    "depart": "10:15",
+                    "route": "Harbor Point → Gull Island",
+                    "days": "Fri–Sun",
+                    "vessel": "MV Gull Wing"
+                },
+                {
+                    "id": "r3",
+                    "depart": "08:45",
+                    "route": "Gull Island → Harbor Point",
+                    "days": "Daily",
+                    "vessel": "MV Gull Wing"
+                },
+                {
+                    "id": "r4",
+                    "depart": "17:00",
+                    "route": "Gull Island → Harbor Point",
+                    "days": "Daily",
+                    "vessel": "MV Tern"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Publish",
+                    "icon": "upload"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.filters.children": "The filters",
+        "children.list.items": "The departures: records { id, depart, route, days, vessel }",
+        "children.actions.children.a1.on.press": "Publish"
+    }
+}

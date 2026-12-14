@@ -1,0 +1,111 @@
+{
+    "component": "panel",
+    "summary": "A rider's signature at pickup or drop-off on a phone: the trip, the time and place, who signed and the signature",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "collect a rider signature for a transport trip",
+        "prove a ride took place for billing",
+        "record who signed when the rider cannot"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Trip T-88210 · drop-off"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Lakeview Dialysis · 08:52"
+                }
+            }
+        },
+        "facts": {
+            "component": "descriptionList",
+            "record": {
+                "rider": "M. Okafor",
+                "driver": "A. Mensah, van 6",
+                "miles": "14.2"
+            },
+            "items": {
+                "rider": {
+                    "_term": "Rider",
+                    "field": "rider"
+                },
+                "driver": {
+                    "_term": "Driver",
+                    "field": "driver"
+                },
+                "miles": {
+                    "_term": "Miles",
+                    "field": "miles"
+                }
+            },
+            "stackBelow": "none"
+        },
+        "who": {
+            "component": "selectField",
+            "_label": "Signed by",
+            "options": {
+                "rider": {
+                    "_label": "The rider"
+                },
+                "aide": {
+                    "_label": "Attendant or caregiver"
+                },
+                "refused": {
+                    "_label": "Refused to sign"
+                }
+            },
+            "value": "rider"
+        },
+        "sign": {
+            "component": "paintField",
+            "_label": "Signature",
+            "width": 480,
+            "height": 140,
+            "tools": [
+                "brush",
+                "eraser"
+            ],
+            "colors": [
+                "{color.text.base}"
+            ],
+            "sizes": [
+                2,
+                4
+            ],
+            "required": true
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "done": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Complete the drop-off"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.facts.record": "Rider, driver and miles",
+        "children.who.value": "Who signed",
+        "children.actions.children.done.on.press": "Complete the stop"
+    }
+}

@@ -1,0 +1,94 @@
+{
+    "component": "panel",
+    "summary": "Signing a child in or out at child care: the adult checked against the pickup list, and a signature",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "sign a child in or out at daycare",
+        "check an adult is authorized to pick up a child",
+        "collect a signature at child pickup"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Sign out · Mia Okafor · Butterflies room"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "In at 07:52"
+                }
+            }
+        },
+        "who": {
+            "component": "selectField",
+            "_label": "Picked up by",
+            "options": {
+                "m": {
+                    "_label": "Ada Okafor, parent"
+                },
+                "g": {
+                    "_label": "Grace Lind, grandparent"
+                },
+                "other": {
+                    "_label": "Someone else"
+                }
+            },
+            "value": "g"
+        },
+        "check": {
+            "component": "alert",
+            "tone": "success",
+            "_title": "Authorized",
+            "_text": "Grace Lind is on the pickup list. Photo ID checked at the first pickup on 2 Sep."
+        },
+        "sign": {
+            "component": "paintField",
+            "_label": "Signature",
+            "width": 480,
+            "height": 140,
+            "tools": [
+                "brush",
+                "eraser"
+            ],
+            "colors": [
+                "{color.text.base}"
+            ],
+            "sizes": [
+                2,
+                4
+            ],
+            "required": true
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "done": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Sign out at 17:18"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.who.value": "Who picks up",
+        "children.check": "Whether the adult is authorized",
+        "children.actions.children.done.on.press": "Sign the child out"
+    }
+}

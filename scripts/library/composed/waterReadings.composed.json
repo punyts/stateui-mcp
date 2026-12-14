@@ -1,0 +1,136 @@
+{
+    "component": "panel",
+    "summary": "Water readings at a pool visit on a phone: each test against its range, and the chemicals added",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "record pool water readings at a service visit",
+        "see readings out of range at a pool",
+        "log chemicals added at a pool visit"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Okafor pool · Thu 17 Dec"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "T. Moore · last visit 10 Dec"
+                }
+            }
+        },
+        "readings": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "test": {
+                    "_title": "Test",
+                    "field": "test"
+                },
+                "value": {
+                    "_title": "Reading",
+                    "field": "value"
+                },
+                "range": {
+                    "_title": "Range",
+                    "field": "range"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "test": "Free chlorine",
+                    "value": "1.2 ppm",
+                    "range": "2–4",
+                    "status": "Low",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r2",
+                    "test": "pH",
+                    "value": "7.9",
+                    "range": "7.4–7.6",
+                    "status": "High",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r3",
+                    "test": "Total alkalinity",
+                    "value": "70 ppm",
+                    "range": "80–120",
+                    "status": "Low",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r4",
+                    "test": "Cyanuric acid",
+                    "value": "40 ppm",
+                    "range": "30–50",
+                    "status": "OK",
+                    "tone": "success"
+                },
+                {
+                    "id": "r5",
+                    "test": "Salt",
+                    "value": "3,200 ppm",
+                    "range": "2,700–3,400",
+                    "status": "OK",
+                    "tone": "success"
+                }
+            ]
+        },
+        "added": {
+            "component": "textareaField",
+            "_label": "Chemicals added",
+            "rows": 2,
+            "value": "Liquid chlorine 54 fl oz; muriatic acid 20 fl oz; bicarbonate 5.4 lb"
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "photo": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Photo",
+                    "icon": "camera"
+                },
+                "done": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Finish the visit"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.readings.items": "Readings: records { id, test, value, range, status, tone }",
+        "children.added.value": "Chemicals added",
+        "children.actions.children.done.on.press": "Finish the visit"
+    }
+}

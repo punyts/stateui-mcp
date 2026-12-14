@@ -1,0 +1,87 @@
+{
+    "component": "panel",
+    "summary": "A child check-in kiosk: find the family, tick each child for their room, print labels with a security code",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "check children in at a kiosk",
+        "print name tags with security codes",
+        "note allergies on a child check-in"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Check in · Sunday 10:30"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Find your family by phone number"
+                }
+            }
+        },
+        "family": {
+            "component": "textField",
+            "_label": "Phone number",
+            "value": "(541) 555-0177"
+        },
+        "kids": {
+            "component": "card",
+            "_title": "The Okafor family",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "a": {
+                    "component": "checkField",
+                    "_label": "Mia · Butterflies (age 4) · allergy: peanuts",
+                    "checked": true
+                },
+                "b": {
+                    "component": "checkField",
+                    "_label": "Theo · Explorers (age 7)",
+                    "checked": true
+                }
+            }
+        },
+        "code": {
+            "component": "alert",
+            "tone": "info",
+            "_title": "Security code 4K7",
+            "_text": "The parent tag carries the same code for pickup."
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "print": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Check in and print",
+                    "icon": "printer"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.family.value": "The phone number searched",
+        "children.kids.children": "The children to check in",
+        "children.code": "The security code",
+        "children.actions.children.print.on.press": "Check in and print labels"
+    }
+}

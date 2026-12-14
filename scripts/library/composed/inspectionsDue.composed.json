@@ -1,0 +1,132 @@
+{
+    "component": "panel",
+    "summary": "Fire inspections due by property: each system and the code interval, the last and next dates, and the visit booked",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "schedule fire inspections that come due",
+        "see overdue fire system inspections",
+        "book recurring sprinkler and alarm tests"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "filters": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "month": {
+                    "component": "selectField",
+                    "_label": "Due",
+                    "options": {
+                        "jan": {
+                            "_label": "January 2027"
+                        },
+                        "feb": {
+                            "_label": "February 2027"
+                        }
+                    },
+                    "value": "jan",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "site": {
+                    "_title": "Property",
+                    "field": "site",
+                    "width": "2fr"
+                },
+                "system": {
+                    "_title": "System",
+                    "field": "system"
+                },
+                "interval": {
+                    "_title": "Interval",
+                    "field": "interval"
+                },
+                "last": {
+                    "_title": "Last",
+                    "field": "last"
+                },
+                "next": {
+                    "_title": "Due",
+                    "field": "next"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "site": "Harborview Plaza",
+                    "system": "Sprinkler, wet",
+                    "interval": "Annual",
+                    "last": "Jan 2026",
+                    "next": "Jan 2027",
+                    "status": "Booked 12 Jan",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "site": "Lakeview Medical",
+                    "system": "Fire alarm",
+                    "interval": "Annual",
+                    "last": "Dec 2025",
+                    "next": "Dec 2026",
+                    "status": "Overdue",
+                    "tone": "danger"
+                },
+                {
+                    "id": "r3",
+                    "site": "Oak Park library",
+                    "system": "Extinguishers",
+                    "interval": "Annual",
+                    "last": "Jan 2026",
+                    "next": "Jan 2027",
+                    "status": "To book",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Book selected"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.filters.children": "The filters",
+        "children.list.items": "The inspections: records { id, site, system, interval, last, next, status, tone }",
+        "children.actions.children.a1.on.press": "Book selected"
+    }
+}

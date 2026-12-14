@@ -1,0 +1,105 @@
+{
+    "component": "panel",
+    "summary": "Ethical walls in a law firm: each screen's matter, who is walled off and why, since when, and access blocked",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "set up an ethical wall around a matter",
+        "screen a lateral hire from conflicted matters",
+        "audit attempts to reach walled matters"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "matter": {
+                    "_title": "Matter",
+                    "field": "matter",
+                    "width": "2fr"
+                },
+                "screened": {
+                    "_title": "Screened",
+                    "field": "screened"
+                },
+                "reason": {
+                    "_title": "Reason",
+                    "field": "reason"
+                },
+                "since": {
+                    "_title": "Since",
+                    "field": "since"
+                },
+                "blocked": {
+                    "_title": "Blocked",
+                    "field": "blocked",
+                    "format": "number",
+                    "align": "end"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "matter": "Calder Foods v. Northline",
+                    "screened": "J. Park",
+                    "reason": "Lateral hire, worked for Northline",
+                    "since": "2 Nov",
+                    "blocked": 1,
+                    "status": "Active",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "matter": "Harbor Bank acquisition",
+                    "screened": "Tax group",
+                    "reason": "Represents the target",
+                    "since": "20 Oct",
+                    "blocked": 0,
+                    "status": "Active",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "matter": "Estate of R. Lind",
+                    "screened": "M. Ross",
+                    "reason": "Family relation",
+                    "since": "—",
+                    "blocked": 0,
+                    "status": "To approve",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "New wall",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.list.items": "The walls: records { id, matter, screened, reason, since, blocked, status, tone }",
+        "children.actions.children.a1.on.press": "New wall"
+    }
+}

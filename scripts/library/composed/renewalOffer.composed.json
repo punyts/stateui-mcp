@@ -1,0 +1,106 @@
+{
+    "component": "panel",
+    "summary": "A lease renewal offer: current and new rent, the increase against the local cap, the notice due, and the offer",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "offer a lease renewal with a rent increase",
+        "check a rent increase against the local cap",
+        "give the notice period a rent increase needs"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Renewal · 418 Alder Ln #2 · M. Okafor"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Lease ends 28 Feb 2027"
+                }
+            }
+        },
+        "rent": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "now": {
+                    "component": "textField",
+                    "_label": "Current rent",
+                    "value": "$1,850"
+                },
+                "next": {
+                    "component": "numberField",
+                    "_label": "New rent",
+                    "value": 1960
+                },
+                "term": {
+                    "component": "selectField",
+                    "_label": "Term",
+                    "options": {
+                        "m12": {
+                            "_label": "12 months"
+                        },
+                        "m6": {
+                            "_label": "6 months"
+                        },
+                        "mtm": {
+                            "_label": "Month to month"
+                        }
+                    },
+                    "value": "m12"
+                }
+            }
+        },
+        "check": {
+            "component": "alert",
+            "tone": "success",
+            "_title": "Within the cap",
+            "_text": "5.9 % against a local cap of 7 % plus CPI (9.4 % this year). Notice of 90 days is due by 30 Nov: sent 22 Nov."
+        },
+        "note": {
+            "component": "textareaField",
+            "_label": "Message",
+            "rows": 2,
+            "value": "We would love to have you stay. Your renewal offer is attached."
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "send": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Send the offer",
+                    "icon": "send"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.rent.children": "Current rent, new rent and term",
+        "children.check": "The cap and notice check",
+        "children.note.value": "The message",
+        "children.actions.children.send.on.press": "Send the offer"
+    }
+}

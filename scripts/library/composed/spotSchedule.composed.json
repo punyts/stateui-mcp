@@ -1,0 +1,133 @@
+{
+    "component": "panel",
+    "summary": "An advertiser's spot schedule: spots by week and daypart, the rate, and the inventory left in each daypart",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "schedule radio spots by daypart",
+        "see inventory left by daypart",
+        "price an ad schedule by week"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Order O-7731 · Lakeview Medical"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "4 weeks from 4 Jan · :60s"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "daypart": {
+                    "_title": "Daypart",
+                    "field": "daypart"
+                },
+                "w1": {
+                    "_title": "Wk 1",
+                    "field": "w1",
+                    "format": "number",
+                    "align": "end"
+                },
+                "w2": {
+                    "_title": "Wk 2",
+                    "field": "w2",
+                    "format": "number",
+                    "align": "end"
+                },
+                "w3": {
+                    "_title": "Wk 3",
+                    "field": "w3",
+                    "format": "number",
+                    "align": "end"
+                },
+                "w4": {
+                    "_title": "Wk 4",
+                    "field": "w4",
+                    "format": "number",
+                    "align": "end"
+                },
+                "rate": {
+                    "_title": "Rate",
+                    "field": "rate",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "left": {
+                    "_title": "Inventory left",
+                    "field": "left"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "daypart": "Morning drive 6–10a",
+                    "w1": 5,
+                    "w2": 5,
+                    "w3": 5,
+                    "w4": 5,
+                    "rate": 85,
+                    "left": "12 %"
+                },
+                {
+                    "id": "r2",
+                    "daypart": "Midday 10a–3p",
+                    "w1": 4,
+                    "w2": 4,
+                    "w3": 4,
+                    "w4": 4,
+                    "rate": 42,
+                    "left": "38 %"
+                },
+                {
+                    "id": "r3",
+                    "daypart": "Afternoon drive 3–7p",
+                    "w1": 6,
+                    "w2": 6,
+                    "w3": 6,
+                    "w4": 6,
+                    "rate": 78,
+                    "left": "9 %"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Send the contract",
+                    "icon": "send"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.list.items": "Spots by daypart: records { id, daypart, w1, w2, w3, w4, rate, left }",
+        "children.actions.children.a1.on.press": "Send the contract"
+    }
+}

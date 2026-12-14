@@ -1,0 +1,143 @@
+{
+    "component": "panel",
+    "summary": "Accessioning a lab specimen: the requisition and patient, tubes scanned against the tests ordered, and labels",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "accession specimens at a clinical lab",
+        "check tubes received against the tests ordered",
+        "print specimen labels with an accession number"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Accession 26-441208"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Requisition from Lakeview Family Medicine · received 14 Dec 10:42"
+                }
+            }
+        },
+        "patient": {
+            "component": "descriptionList",
+            "record": {
+                "patient": "J. Adeyemi",
+                "dob": "1971",
+                "doctor": "Dr S. Laine",
+                "bill": "Insurance"
+            },
+            "items": {
+                "patient": {
+                    "_term": "Patient",
+                    "field": "patient"
+                },
+                "dob": {
+                    "_term": "Born",
+                    "field": "dob"
+                },
+                "doctor": {
+                    "_term": "Ordering",
+                    "field": "doctor"
+                },
+                "bill": {
+                    "_term": "Bill to",
+                    "field": "bill"
+                }
+            },
+            "stackBelow": "none"
+        },
+        "tubes": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "test": {
+                    "_title": "Test",
+                    "field": "test",
+                    "width": "2fr"
+                },
+                "tube": {
+                    "_title": "Tube",
+                    "field": "tube"
+                },
+                "scanned": {
+                    "_title": "Scanned",
+                    "field": "scanned"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "test": "Comprehensive metabolic panel",
+                    "tube": "Gold SST",
+                    "scanned": "Yes",
+                    "status": "Matched",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "test": "CBC with differential",
+                    "tube": "Lavender EDTA",
+                    "scanned": "Yes",
+                    "status": "Matched",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "test": "Hemoglobin A1c",
+                    "tube": "Lavender EDTA",
+                    "scanned": "No",
+                    "status": "Missing tube",
+                    "tone": "danger"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "problem": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Log a problem"
+                },
+                "labels": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Print labels",
+                    "icon": "printer"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.patient.record": "Patient, ordering doctor and billing",
+        "children.tubes.items": "Tests and tubes: records { id, test, tube, scanned, status, tone }",
+        "children.actions.children.labels.on.press": "Print the labels"
+    }
+}

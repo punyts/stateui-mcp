@@ -1,6 +1,16 @@
 # Changelog
 
 ## Unreleased
+- **A hundred and sixty-one composed parts for a second hundred businesses.** `universal.composed.bundle` adds the
+  screens 71 businesses lacked and the last eight the catalog marked missing: forms and records (`heatEntry`,
+  `cellarOperation`, `labCaseIntake`, `newPawn`, `mdsAssessment`, `soilCarbonSamples`, `catchEntry`, `childCheckIn`,
+  `childSignOut`), documents (`closingStatement`, `injurySettlement`, `certificateOfInsurance`, `callSheet`,
+  `acordApplication`, `fireInspectionReport`), lists and boards (`signalQueue`, `policeHolds`, `courtDeadlines`,
+  `storageLienSteps`, `accountsToWork`, `teeSheet`, `credentialVault`, `proofSelection`) and drawings and maps
+  (`sprinklerLayout`, `trussLayout`, `nestParts`, `droneMission`, `airspaceCheck`, `termiteGraph`, `removalPlan`,
+  `deviceMap`, `propertyMeasure`). The body charts `acupuncturePoints` and `soapBodyNote` draw the CC0 gender-neutral
+  front and back outlines from Wikimedia Commons as path shapes. Test: `test/library.test.ts`,
+  `test/libraryTake.test.ts`.
 - **A test of the reused assembly.** `instanceStates.test.ts` checks that an instance whose parts are watched
   assembles its app once while nothing changes and again after a part is written.
 - **The sheet viewer has an Edit link.** `universal.sheets.viewer` puts its tabs in a row with an Edit link on the

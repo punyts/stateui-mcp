@@ -1,0 +1,87 @@
+{
+    "component": "panel",
+    "summary": "Paying an invoice from a client trust account: the trust balance, the amount applied and the balance after",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "pay a legal invoice from client trust funds",
+        "check a client's trust balance before paying",
+        "record a transfer from trust to operating"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Invoice 26-1188 · Calder Foods"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "$18,420.00 due"
+                }
+            }
+        },
+        "balance": {
+            "component": "descriptionList",
+            "record": {
+                "trust": "$25,000.00",
+                "invoice": "$18,420.00",
+                "after": "$6,580.00"
+            },
+            "items": {
+                "trust": {
+                    "_term": "Trust balance",
+                    "field": "trust"
+                },
+                "invoice": {
+                    "_term": "Invoice",
+                    "field": "invoice"
+                },
+                "after": {
+                    "_term": "Balance after",
+                    "field": "after"
+                }
+            },
+            "stackBelow": "none"
+        },
+        "amount": {
+            "component": "numberField",
+            "_label": "Amount from trust",
+            "value": 18420
+        },
+        "notice": {
+            "component": "checkField",
+            "_label": "Client was sent the invoice 10 days before",
+            "checked": true
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "pay": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Transfer to operating"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.balance.record": "Trust balance, invoice and balance after",
+        "children.amount.value": "The amount",
+        "children.actions.children.pay.on.press": "Transfer the funds"
+    }
+}

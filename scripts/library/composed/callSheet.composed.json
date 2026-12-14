@@ -1,0 +1,162 @@
+{
+    "component": "panel",
+    "summary": "A shoot call sheet: the day's location and times, the schedule of scenes, cast and crew calls, and the nearest hospital",
+    "category": "content",
+    "package": "extended",
+    "purposes": [
+        "send a call sheet for a shoot day",
+        "list cast and crew call times",
+        "give the shoot location, parking and hospital"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Call sheet · Harbor Honda :30 · day 1 of 2"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Wed 16 Dec · crew call 06:30 · sunrise 07:41"
+                }
+            }
+        },
+        "where": {
+            "component": "descriptionList",
+            "record": {
+                "loc": "Harbor Honda, 1200 Bay Rd",
+                "parking": "Back lot, row F",
+                "hospital": "Mercy Hospital, 2.1 mi",
+                "weather": "48 °F, clear"
+            },
+            "items": {
+                "loc": {
+                    "_term": "Location",
+                    "field": "loc"
+                },
+                "parking": {
+                    "_term": "Parking",
+                    "field": "parking"
+                },
+                "hospital": {
+                    "_term": "Nearest hospital",
+                    "field": "hospital"
+                },
+                "weather": {
+                    "_term": "Weather",
+                    "field": "weather"
+                }
+            }
+        },
+        "schedule": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "none",
+            "columns": {
+                "time": {
+                    "_title": "Time",
+                    "field": "time"
+                },
+                "scene": {
+                    "_title": "Scene",
+                    "field": "scene",
+                    "width": "2fr"
+                },
+                "cast": {
+                    "_title": "Cast",
+                    "field": "cast"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "time": "07:45",
+                    "scene": "1: Wide of the lot at sunrise",
+                    "cast": "—"
+                },
+                {
+                    "id": "r2",
+                    "time": "09:30",
+                    "scene": "2: Family test drive",
+                    "cast": "Talent 1, 2, 3"
+                },
+                {
+                    "id": "r3",
+                    "time": "13:00",
+                    "scene": "3: Salesperson handshake",
+                    "cast": "Talent 1, 4"
+                }
+            ]
+        },
+        "calls": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "none",
+            "columns": {
+                "name": {
+                    "_title": "Name",
+                    "field": "name"
+                },
+                "role": {
+                    "_title": "Role",
+                    "field": "role"
+                },
+                "call": {
+                    "_title": "Call",
+                    "field": "call"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "name": "A. Vance",
+                    "role": "Director",
+                    "call": "06:30"
+                },
+                {
+                    "id": "r2",
+                    "name": "K. Moss",
+                    "role": "DP",
+                    "call": "06:30"
+                },
+                {
+                    "id": "r3",
+                    "name": "Talent 1",
+                    "role": "Parent",
+                    "call": "08:30"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "send": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Send the call sheet",
+                    "icon": "send"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.where.record": "Location, parking, hospital and weather",
+        "children.schedule.items": "Scenes: records { id, time, scene, cast }",
+        "children.calls.items": "Calls: records { id, name, role, call }",
+        "children.actions.children.send.on.press": "Send the call sheet"
+    }
+}

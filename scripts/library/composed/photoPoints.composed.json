@@ -1,0 +1,102 @@
+{
+    "component": "panel",
+    "summary": "Monitoring sites with photo points: each site's location and bearing, and the photos taken there each season",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "keep photo points for land monitoring",
+        "repeat photos from the same point and bearing",
+        "see how a site changed over seasons"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "site": {
+                    "_title": "Site",
+                    "field": "site"
+                },
+                "farm": {
+                    "_title": "Farm",
+                    "field": "farm"
+                },
+                "where": {
+                    "_title": "Location",
+                    "field": "where"
+                },
+                "bearing": {
+                    "_title": "Bearing",
+                    "field": "bearing"
+                },
+                "last": {
+                    "_title": "Last photo",
+                    "field": "last"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "site": "PP-01",
+                    "farm": "Hollis Family Farm",
+                    "where": "44.211, -123.402",
+                    "bearing": "045°",
+                    "last": "Oct 2026",
+                    "status": "Current",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "site": "PP-02",
+                    "farm": "Hollis Family Farm",
+                    "where": "44.214, -123.398",
+                    "bearing": "180°",
+                    "last": "Apr 2026",
+                    "status": "Due",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r3",
+                    "site": "PP-07",
+                    "farm": "Cedar Creek Ranch",
+                    "where": "44.180, -123.510",
+                    "bearing": "270°",
+                    "last": "Oct 2026",
+                    "status": "Current",
+                    "tone": "success"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Take a photo",
+                    "icon": "camera"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.list.items": "The sites: records { id, site, farm, where, bearing, last, status, tone }",
+        "children.actions.children.a1.on.press": "Take a photo"
+    }
+}

@@ -1,0 +1,139 @@
+{
+    "component": "panel",
+    "summary": "Firmware releases by device: each version with its notes, how far it is rolled out and devices still on old versions",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "release firmware to devices in stages",
+        "see how far a firmware rollout has gone",
+        "find devices on old firmware"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "filters": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "device": {
+                    "component": "selectField",
+                    "_label": "Device",
+                    "options": {
+                        "g2": {
+                            "_label": "Gateway G2"
+                        },
+                        "s5": {
+                            "_label": "Sensor S5"
+                        }
+                    },
+                    "value": "g2",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "version": {
+                    "_title": "Version",
+                    "field": "version"
+                },
+                "date": {
+                    "_title": "Released",
+                    "field": "date"
+                },
+                "notes": {
+                    "_title": "Notes",
+                    "field": "notes",
+                    "width": "2fr"
+                },
+                "devices": {
+                    "_title": "Devices",
+                    "field": "devices",
+                    "format": "number",
+                    "align": "end"
+                },
+                "share": {
+                    "_title": "Rolled out",
+                    "field": "share"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "version": "2.4.1",
+                    "date": "10 Dec",
+                    "notes": "Fixes Wi-Fi reconnect after power loss",
+                    "devices": 1840,
+                    "share": "25 %",
+                    "status": "Rolling out",
+                    "tone": "info"
+                },
+                {
+                    "id": "r2",
+                    "version": "2.4.0",
+                    "date": "18 Nov",
+                    "notes": "Adds Modbus TCP; security fixes",
+                    "devices": 6210,
+                    "share": "100 %",
+                    "status": "Released",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "version": "2.2.7",
+                    "date": "Jun",
+                    "notes": "Old: no secure boot",
+                    "devices": 312,
+                    "share": "—",
+                    "status": "Retire",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Pause rollout"
+                },
+                "a2": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Widen to 50 %"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.filters.children": "The filters",
+        "children.list.items": "The versions: records { id, version, date, notes, devices, share, status, tone }",
+        "children.actions.children.a2.on.press": "Widen to 50 %"
+    }
+}

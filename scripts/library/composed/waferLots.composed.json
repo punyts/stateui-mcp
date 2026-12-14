@@ -1,0 +1,103 @@
+{
+    "component": "panel",
+    "summary": "Wafer and die lots from the foundry: each lot's wafers, the stage it is at, test yield and where the die went",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "track wafer lots through fab and test",
+        "see wafer sort yield by lot",
+        "trace die from a wafer lot to packaging"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "lot": {
+                    "_title": "Lot",
+                    "field": "lot"
+                },
+                "project": {
+                    "_title": "Project",
+                    "field": "project"
+                },
+                "wafers": {
+                    "_title": "Wafers",
+                    "field": "wafers",
+                    "format": "number",
+                    "align": "end"
+                },
+                "stage": {
+                    "_title": "Stage",
+                    "field": "stage"
+                },
+                "yield": {
+                    "_title": "Sort yield",
+                    "field": "yield"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "lot": "W26-0418",
+                    "project": "Sensor AFE rev B",
+                    "wafers": 25,
+                    "stage": "Wafer sort",
+                    "yield": "91.2 %",
+                    "status": "Done",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "lot": "W26-0431",
+                    "project": "Power manager",
+                    "wafers": 12,
+                    "stage": "In fab, metal 4",
+                    "yield": "—",
+                    "status": "In fab",
+                    "tone": "info"
+                },
+                {
+                    "id": "r3",
+                    "lot": "W26-0402",
+                    "project": "Sensor AFE rev A",
+                    "wafers": 25,
+                    "stage": "Packaging",
+                    "yield": "62.8 %",
+                    "status": "Low yield",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Ship to packaging"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.list.items": "The lots: records { id, lot, project, wafers, stage, yield, status, tone }",
+        "children.actions.children.a1.on.press": "Ship to packaging"
+    }
+}

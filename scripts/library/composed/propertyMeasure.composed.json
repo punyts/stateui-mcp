@@ -1,0 +1,116 @@
+{
+    "component": "panel",
+    "summary": "Measuring a property on a map: the areas traced for turf, beds and hard surfaces, with their sizes for a landscape quote",
+    "category": "graphics",
+    "package": "extended",
+    "purposes": [
+        "measure lawn area from a map",
+        "trace beds and turf for a landscaping quote",
+        "size a property before a site visit"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "22 Pine St · measure"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "From the aerial · 0.28 acre lot"
+                }
+            }
+        },
+        "map": {
+            "component": "map",
+            "_label": "The property",
+            "lat": 44.05,
+            "lng": -123.09,
+            "zoom": 19,
+            "markers": {
+                "lot": {
+                    "lat": 44.05,
+                    "lng": -123.09,
+                    "_label": "22 Pine St"
+                }
+            }
+        },
+        "areas": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "none",
+            "columns": {
+                "area": {
+                    "_title": "Area",
+                    "field": "area",
+                    "width": "2fr"
+                },
+                "kind": {
+                    "_title": "Kind",
+                    "field": "kind"
+                },
+                "size": {
+                    "_title": "Sq ft",
+                    "field": "size",
+                    "format": "number",
+                    "align": "end"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "area": "Front lawn",
+                    "kind": "Turf",
+                    "size": 3120
+                },
+                {
+                    "id": "r2",
+                    "area": "Back lawn",
+                    "kind": "Turf",
+                    "size": 4480
+                },
+                {
+                    "id": "r3",
+                    "area": "Beds along the drive",
+                    "kind": "Beds",
+                    "size": 640
+                },
+                {
+                    "id": "r4",
+                    "area": "Drive and walk",
+                    "kind": "Hard surface",
+                    "size": 1210
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "quote": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Make a quote"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.map": "The map of the property",
+        "children.areas.items": "Areas: records { id, area, kind, size }",
+        "children.actions.children.quote.on.press": "Make a quote from the areas"
+    }
+}

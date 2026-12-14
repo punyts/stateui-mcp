@@ -1,0 +1,130 @@
+{
+    "component": "panel",
+    "summary": "Line crews on call for outages: each crew with its members, truck, district, on-call window and current job",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "see which utility crews are on call",
+        "assign an on-call crew to an outage",
+        "track crew hours during a storm"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "t1": {
+                    "component": "stat",
+                    "_label": "Crews on call",
+                    "value": 6
+                },
+                "t2": {
+                    "component": "stat",
+                    "_label": "Out on jobs",
+                    "value": 4
+                },
+                "t3": {
+                    "component": "stat",
+                    "_label": "Hours on shift, longest",
+                    "value": 14,
+                    "_unit": "h"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "crew": {
+                    "_title": "Crew",
+                    "field": "crew"
+                },
+                "members": {
+                    "_title": "Members",
+                    "field": "members",
+                    "width": "2fr"
+                },
+                "truck": {
+                    "_title": "Truck",
+                    "field": "truck"
+                },
+                "district": {
+                    "_title": "District",
+                    "field": "district"
+                },
+                "job": {
+                    "_title": "Now on",
+                    "field": "job"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "crew": "Line 1",
+                    "members": "Larsen, Diaz, Moore",
+                    "truck": "Bucket 12",
+                    "district": "North",
+                    "job": "Outage 4411, 312 meters",
+                    "status": "On job",
+                    "tone": "info"
+                },
+                {
+                    "id": "r2",
+                    "crew": "Line 3",
+                    "members": "Okafor, Chen",
+                    "truck": "Digger 4",
+                    "district": "South",
+                    "job": "—",
+                    "status": "Available",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "crew": "Line 5",
+                    "members": "Wu, Park, Asante",
+                    "truck": "Bucket 9",
+                    "district": "East",
+                    "job": "Outage 4402",
+                    "status": "On job 14 h",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Assign to an outage"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.totals.children": "Crews on call, Out on jobs, Hours on shift, longest",
+        "children.list.items": "The crews: records { id, crew, members, truck, district, job, status, tone }",
+        "children.actions.children.a1.on.press": "Assign to an outage"
+    }
+}

@@ -1,0 +1,135 @@
+{
+    "component": "panel",
+    "summary": "A pool dosing calculator: the pool volume, readings now and targets, and the amount of each chemical to add",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "figure pool chemical doses from readings",
+        "calculate chlorine and acid to add to a pool",
+        "raise alkalinity or stabilizer by a target"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Dosing · Okafor pool"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "18,000 gal plaster · liquid chlorine 12.5 %"
+                }
+            }
+        },
+        "readings": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "fc": {
+                    "component": "numberField",
+                    "_label": "Free chlorine now, ppm",
+                    "value": 1.2
+                },
+                "fcT": {
+                    "component": "numberField",
+                    "_label": "Target",
+                    "value": 4
+                },
+                "ph": {
+                    "component": "numberField",
+                    "_label": "pH now",
+                    "value": 7.9
+                },
+                "phT": {
+                    "component": "numberField",
+                    "_label": "Target pH",
+                    "value": 7.5
+                },
+                "ta": {
+                    "component": "numberField",
+                    "_label": "Alkalinity now, ppm",
+                    "value": 70
+                },
+                "taT": {
+                    "component": "numberField",
+                    "_label": "Target",
+                    "value": 90
+                }
+            }
+        },
+        "doses": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "none",
+            "columns": {
+                "chem": {
+                    "_title": "Add",
+                    "field": "chem",
+                    "width": "2fr"
+                },
+                "amount": {
+                    "_title": "Amount",
+                    "field": "amount"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "chem": "Liquid chlorine 12.5 %",
+                    "amount": "54 fl oz"
+                },
+                {
+                    "id": "r2",
+                    "chem": "Muriatic acid 31.45 %",
+                    "amount": "20 fl oz"
+                },
+                {
+                    "id": "r3",
+                    "chem": "Sodium bicarbonate",
+                    "amount": "5.4 lb"
+                }
+            ]
+        },
+        "note": {
+            "component": "alert",
+            "tone": "info",
+            "_title": "Add acid first",
+            "_text": "Add the acid, circulate 30 minutes, then the bicarbonate."
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "log": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Log the doses"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.readings.children": "Readings and targets",
+        "children.doses.items": "Doses: records { id, chem, amount }",
+        "children.actions.children.log.on.press": "Log the doses"
+    }
+}

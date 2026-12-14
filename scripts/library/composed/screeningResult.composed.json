@@ -1,0 +1,134 @@
+{
+    "component": "panel",
+    "summary": "A tenant screening result: credit, income, eviction and criminal checks against the criteria, and the decision",
+    "category": "content",
+    "package": "extended",
+    "purposes": [
+        "read a tenant screening report",
+        "check an applicant against written rental criteria",
+        "send an adverse action notice"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Screening · J. Fields · 418 Alder Ln #2"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Run 11 Dec · consented"
+                }
+            }
+        },
+        "results": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "check": {
+                    "_title": "Check",
+                    "field": "check",
+                    "width": "2fr"
+                },
+                "result": {
+                    "_title": "Result",
+                    "field": "result"
+                },
+                "criteria": {
+                    "_title": "Criteria",
+                    "field": "criteria"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "check": "Credit score",
+                    "result": "642",
+                    "criteria": "600 or more",
+                    "status": "Meets",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "check": "Income",
+                    "result": "$3,880 / month verified",
+                    "criteria": "2.5× rent ($4,625)",
+                    "status": "Below",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r3",
+                    "check": "Evictions, 7 years",
+                    "result": "None",
+                    "criteria": "None",
+                    "status": "Meets",
+                    "tone": "success"
+                },
+                {
+                    "id": "r4",
+                    "check": "Criminal search",
+                    "result": "No records",
+                    "criteria": "Per local ordinance",
+                    "status": "Meets",
+                    "tone": "success"
+                }
+            ]
+        },
+        "decision": {
+            "component": "selectField",
+            "_label": "Decision",
+            "options": {
+                "approve": {
+                    "_label": "Approve"
+                },
+                "cond": {
+                    "_label": "Approve with a co-signer"
+                },
+                "deny": {
+                    "_label": "Deny"
+                }
+            },
+            "value": "cond"
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "notice": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Send the notice",
+                    "icon": "send"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.results.items": "Checks: records { id, check, result, criteria, status, tone }",
+        "children.decision.value": "The decision",
+        "children.actions.children.notice.on.press": "Send the decision notice"
+    }
+}
