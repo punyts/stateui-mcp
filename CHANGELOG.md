@@ -2,6 +2,11 @@
 
 ## Unreleased
 - **The hands are traced from Twemoji.** The waving hand, pointing hand, thumbs up and handshake are Twemoji's emoji (CC-BY 4.0), their path data fitted to each shape's units by `scripts/shapes/trace.mjs` (`fit`) and drawn in the kit's colours with outlines; `scripts/shapes/people.mjs` credits the source. Covered by `test/shapes.test.ts`.
+- **Eleven composed parts for farms, a vending operator and a uniform service.** `universal.composed.bundle` adds
+  `taskTimer`, `chuteSide` (working cattle at the chute), `milkShipments`, `fieldOperation` (an application with its
+  products, weather and re-entry time), `binCards`, `scaleWeighing` and `scaleTicket`, `pieceRateTickets` (piece pay
+  topped up to the minimum wage), `floorPlan` (a room's fixtures in a drawing), `visitProof` (photos and a signature) and
+  `scanInOut` (tagged garments against an account). Test: `test/library.test.ts`, `test/libraryTake.test.ts`.
 - **Six composed parts for a veterinary clinic.** `universal.composed.bundle` adds `vaccineCertificate` (a rabies
   certificate on a page), `healthCertificate` (a travel health certificate), `dispensingLabel` (the fill beside a
   label preview), `treatmentSheet` (inpatient orders by hour), `anesthesiaRecord` (drugs, vital signs on a chart and
