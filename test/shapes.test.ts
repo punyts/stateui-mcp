@@ -8,7 +8,7 @@ import { NOTATIONS, shapeParts } from '../scripts/shapes/index.mjs';
 import { ownGaps } from '../scripts/shapes/kit.mjs';
 import { OWN_COLOURS } from '../scripts/shapes/own/index.mjs';
 import { SHAPE_LAYERS } from '../scripts/shapes/layers.mjs';
-import { SHOWCASES } from '../scripts/shapes/showcase.mjs';
+import { FIELDS, SHOWCASE_APP } from '../scripts/shapes/showcase.mjs';
 
 /** The kind of a seed namespace's part */
 const kindOf = (state: JsonObject): string => (state['@part'] as { kind: string }).kind;
@@ -181,16 +181,29 @@ describe('the own colours of clip art', () => {
 });
 
 describe('the shapes showcase', () => {
-    it('should hold the showcase apps, every notation a screen of one of them and the drawing controls in the first', async () => {
-        // Act
+    it('should hold one showcase app whose board draws every shape once, a frame per notation, and a screen of the drawing controls', async () => {
+        // Arrange
         const seed = await readSeed(seedDirOf(SEED_OWNERS.shapes));
         const apps = new Map(seed.filter((namespace) => kindOf(namespace.state) === 'apps').map((namespace) => [namespace.path.split('/')[1], namespace.state]));
+        const app = apps.get(SHOWCASE_APP) as { screens: JsonObject; '@part': JsonObject };
+
+        // Act
+        const drawn: string[] = [];
+        const frames: string[] = [];
+        const visit = (value: unknown, key = ''): void => {
+            if (typeof value !== 'object' || value === null) return;
+            const node = value as JsonObject;
+            if (typeof node.component === 'string' && node.component.startsWith('universal.')) drawn.push(node.component);
+            if (node.component === 'drawGroup' && typeof node._label === 'string' && NOTATIONS.some((notation) => notation.key === key)) frames.push(key);
+            for (const [childKey, child] of Object.entries(node)) visit(child, childKey);
+        };
+        visit(app.screens.home);
 
         // Assert
-        expect([...apps.keys()].sort()).toEqual(SHOWCASES.map((showcase) => showcase.name).sort());
-        const screens = SHOWCASES.flatMap((showcase) => Object.keys((apps.get(showcase.name) as { screens: JsonObject }).screens));
-        for (const notation of NOTATIONS) expect(screens, notation.key).toContain(notation.key);
-        expect(Object.keys((apps.get(SHOWCASES[0]?.name ?? '') as { screens: JsonObject }).screens)).toContain('controls');
-        for (const [name, app] of apps) expect(app['@part'], name).toMatchObject({ kind: 'apps', id: starterId(`apps/${name}`) });
+        expect([...apps.keys()]).toEqual([SHOWCASE_APP]);
+        expect(drawn.sort()).toEqual(NOTATIONS.flatMap((notation) => notation.parts.map((part) => part.name)).sort());
+        expect(frames.sort()).toEqual(FIELDS.flatMap((field) => field.notations).sort());
+        expect(Object.keys(app.screens).sort()).toEqual(['controls', 'home']);
+        expect(app['@part']).toMatchObject({ kind: 'apps', id: starterId(`apps/${SHOWCASE_APP}`) });
     });
 });

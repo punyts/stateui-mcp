@@ -2,8 +2,8 @@
 // from scripts/shapes. Every shape is written through `ui_composed_write` into an owner that has the committed seed
 // installed: a shape whose content changed is written over it and released again (`ui_version` publish picks the patch,
 // minor or major version), a new shape gets its first release, and a shape the notations dropped is deleted. Each
-// notation's pack, a bundle of its shapes, is written and released beside them. The shapes showcase app (a screen per
-// notation and one of the drawing controls, scripts/shapes/showcase.mjs) is then made afresh with `ui_app_create` and
+// notation's pack, a bundle of its shapes, is written and released beside them. The shapes showcase board (every shape on one
+// pannable drawing, and a screen of the drawing controls, scripts/shapes/showcase.mjs) is then made afresh with `ui_app_create` and
 // `ui_screen_create` and checked with `ui_validate`, and the owner is exported with `seedOf`, each part with its starter
 // id and the showcase's fixed time, so the same notations always give the same seed.
 // `npm run shapes:build` (after `npm run build`) writes it; `npm run shapes:check` builds it and fails when the committed
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { BUILT_AT } from './buildShowcase.mjs';
 import { caller } from './library/author.mjs';
 import { NOTATIONS, shapeParts } from './shapes/index.mjs';
-import { SHOT_WIDTH, schemeThemes, shapeShowcases } from './shapes/showcase.mjs';
+import { SHOT_WIDTH, schemeThemes, shapeShowcase } from './shapes/showcase.mjs';
 
 /** What a build reports: nothing, since its parts are the seed */
 const QUIET = { info: () => undefined, warn: () => undefined, error: () => undefined };
@@ -132,7 +132,7 @@ export async function shapeSeed({ sheets } = {}) {
             for (const theme of themes) {
                 await call('ui_theme_write', { theme: theme.name, operations: Object.entries(theme.diagram).map(([slot, value]) => ({ op: 'set', path: `diagram.${slot}`, value })) });
             }
-            for (const showcase of shapeShowcases(NOTATIONS)) {
+            for (const showcase of [shapeShowcase(NOTATIONS)]) {
                 // Every screen links to the others, so each is made with a placeholder first and its root written after
                 const placeholder = (title) => ({ component: 'panel', _title: title });
                 let { revision } = await call('ui_app_create', { name: showcase.name, title: showcase.title, home: placeholder(showcase.title), themes: themes.map((theme) => theme.name) });
@@ -142,7 +142,7 @@ export async function shapeSeed({ sheets } = {}) {
                 for (const screen of [showcase.home, ...showcase.screens]) {
                     ({ revision } = await call('ui_nodes_write', { app: showcase.name, screen: screen.name, expectedRevision: revision, operations: [{ op: 'set', path: 'root', value: screen.root }] }));
                 }
-                ({ revision } = await call('ui_logic_write', { app: showcase.name, expectedRevision: revision, operations: Object.entries(showcase.logic).map(([unit, value]) => ({ op: 'set', unit, value })) }));
+                if (Object.keys(showcase.logic).length > 0) ({ revision } = await call('ui_logic_write', { app: showcase.name, expectedRevision: revision, operations: Object.entries(showcase.logic).map(([unit, value]) => ({ op: 'set', unit, value })) }));
                 const validation = await call('ui_validate', { app: showcase.name });
                 if (validation.valid !== true) throw new Error(`${showcase.name} is not valid: ${JSON.stringify(validation.errors ?? validation).slice(0, 2000)}`);
                 if (sheets !== undefined) {
