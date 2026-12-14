@@ -1,0 +1,151 @@
+{
+    "component": "panel",
+    "summary": "Logging a call, meeting or email with a contact: when, how long, the outcome, notes and a follow-up",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "log a sales call with a customer",
+        "record a meeting and its outcome",
+        "set a follow-up after talking to a contact"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "kind": {
+            "component": "segmented",
+            "_label": "What",
+            "value": "call",
+            "options": {
+                "call": {
+                    "_label": "Call"
+                },
+                "meeting": {
+                    "_label": "Meeting"
+                },
+                "email": {
+                    "_label": "Email"
+                },
+                "visit": {
+                    "_label": "Visit"
+                }
+            }
+        },
+        "who": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "contact": {
+                    "component": "textField",
+                    "_label": "Contact",
+                    "value": "Priya Shah · Harbour Bistro",
+                    "placement": {
+                        "grow": 1
+                    }
+                },
+                "when": {
+                    "component": "dateTimeField",
+                    "_label": "When",
+                    "value": "2026-12-13T10:30:00-05:00"
+                },
+                "duration": {
+                    "component": "numberField",
+                    "_label": "Minutes",
+                    "value": 15,
+                    "min": 0,
+                    "step": 5,
+                    "width": "8rem"
+                }
+            }
+        },
+        "outcome": {
+            "component": "selectField",
+            "_label": "Outcome",
+            "options": {
+                "reached": {
+                    "_label": "Spoke to them"
+                },
+                "message": {
+                    "_label": "Left a message"
+                },
+                "noAnswer": {
+                    "_label": "No answer"
+                },
+                "booked": {
+                    "_label": "Meeting booked"
+                },
+                "ordered": {
+                    "_label": "Placed an order"
+                }
+            },
+            "value": "reached"
+        },
+        "notes": {
+            "component": "textareaField",
+            "_label": "Notes",
+            "rows": 4,
+            "value": "Wants the new rosé list for the spring menu."
+        },
+        "follow": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "on": {
+                    "component": "switchField",
+                    "_label": "Follow up",
+                    "checked": true
+                },
+                "date": {
+                    "component": "dateField",
+                    "_label": "By",
+                    "value": "2026-12-20"
+                },
+                "task": {
+                    "component": "textField",
+                    "_label": "Task",
+                    "value": "Send the rosé list",
+                    "placement": {
+                        "grow": 1
+                    }
+                }
+            }
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "children": {
+                "cancel": {
+                    "component": "button",
+                    "variant": "ghost",
+                    "_title": "Cancel"
+                },
+                "save": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Log it"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.kind.value": "The kind of contact",
+        "children.who.children": "The contact, the time and the minutes: link each value to the activity record",
+        "children.outcome.value": "The outcome, from a closed list",
+        "children.notes.value": "What was said",
+        "children.follow.children": "Whether a follow-up task is made, its date and its text",
+        "children.actions.children.save.on.press": "Save the activity to the contact's timeline and create the follow-up task"
+    }
+}

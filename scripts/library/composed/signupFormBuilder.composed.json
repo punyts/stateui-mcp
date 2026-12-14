@@ -1,0 +1,158 @@
+{
+    "component": "panel",
+    "summary": "Building a mailing list sign-up form: the fields asked, consent text, button, a preview and the embed code",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "build a newsletter sign-up form",
+        "choose the fields a sign-up form asks for",
+        "get the embed code for a form"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "body": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "lg",
+                "align": "start",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "settings": {
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "column",
+                        "gap": "md"
+                    },
+                    "placement": {
+                        "grow": 1
+                    },
+                    "children": {
+                        "fields": {
+                            "component": "table",
+                            "key": "id",
+                            "columns": {
+                                "name": {
+                                    "_title": "Field",
+                                    "field": "name"
+                                },
+                                "shown": {
+                                    "_title": "Ask",
+                                    "field": "shown",
+                                    "align": "center",
+                                    "edit": "check"
+                                },
+                                "required": {
+                                    "_title": "Required",
+                                    "field": "required",
+                                    "align": "center",
+                                    "edit": "check"
+                                }
+                            },
+                            "items": [
+                                {
+                                    "id": "email",
+                                    "name": "Email",
+                                    "shown": true,
+                                    "required": true
+                                },
+                                {
+                                    "id": "name",
+                                    "name": "First name",
+                                    "shown": true,
+                                    "required": false
+                                },
+                                {
+                                    "id": "birthday",
+                                    "name": "Date of birth",
+                                    "shown": true,
+                                    "required": true
+                                },
+                                {
+                                    "id": "phone",
+                                    "name": "Phone",
+                                    "shown": false,
+                                    "required": false
+                                }
+                            ]
+                        },
+                        "consent": {
+                            "component": "textareaField",
+                            "_label": "Consent text",
+                            "rows": 2,
+                            "value": "I am 21 or older and agree to receive offers by email. Unsubscribe at any time."
+                        },
+                        "button": {
+                            "component": "textField",
+                            "_label": "Button text",
+                            "value": "Join the list"
+                        }
+                    }
+                },
+                "preview": {
+                    "component": "panel",
+                    "bordered": true,
+                    "_title": "Preview",
+                    "placement": {
+                        "basis": "22rem",
+                        "shrink": 0
+                    },
+                    "layout": {
+                        "type": "column",
+                        "gap": "sm"
+                    },
+                    "children": {
+                        "email": {
+                            "component": "textField",
+                            "_label": "Email",
+                            "value": "",
+                            "inputType": "email",
+                            "required": true
+                        },
+                        "name": {
+                            "component": "textField",
+                            "_label": "First name",
+                            "value": ""
+                        },
+                        "birthday": {
+                            "component": "dateField",
+                            "_label": "Date of birth",
+                            "required": true
+                        },
+                        "consent": {
+                            "component": "checkField",
+                            "_label": "I am 21 or older and agree to receive offers by email. Unsubscribe at any time.",
+                            "required": true
+                        },
+                        "join": {
+                            "component": "button",
+                            "variant": "solid",
+                            "_title": "Join the list",
+                            "width": "fill"
+                        }
+                    }
+                }
+            }
+        },
+        "embed": {
+            "component": "codeBlock",
+            "_label": "Embed code",
+            "language": "html",
+            "copyable": true,
+            "code": "<iframe src=\"https://example.com/forms/join\" title=\"Join the list\"></iframe>"
+        }
+    },
+    "exposes": {
+        "children.body.children.settings.children.fields.items": "The fields the form can ask: records { id, name, shown, required }; the preview follows them in app logic",
+        "children.body.children.settings.children.consent.value": "The consent text shown beside the check box",
+        "children.body.children.settings.children.button.value": "The button's text",
+        "children.body.children.preview": "The form as visitors see it",
+        "children.embed.code": "The code that places the form on another site"
+    }
+}

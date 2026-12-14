@@ -1,0 +1,116 @@
+{
+    "component": "panel",
+    "summary": "A staff roster: each person's shifts on a timeline by day, with open shifts and the hours scheduled",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "schedule staff shifts for the week",
+        "see who works when on a roster",
+        "show open shifts to fill"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "tools": {
+            "component": "toolbar",
+            "align": "between",
+            "overflow": "wrap",
+            "children": {
+                "hours": {
+                    "component": "text",
+                    "textRole": "label",
+                    "_text": "86 hours scheduled · 2 open shifts"
+                },
+                "actions": {
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "row",
+                        "gap": "sm",
+                        "align": "center"
+                    },
+                    "children": {
+                        "add": {
+                            "component": "button",
+                            "variant": "outline",
+                            "_title": "Add a shift",
+                            "icon": "plus"
+                        },
+                        "publish": {
+                            "component": "button",
+                            "variant": "solid",
+                            "_title": "Publish"
+                        }
+                    }
+                }
+            }
+        },
+        "calendar": {
+            "component": "calendar",
+            "view": "timeline",
+            "scale": "hour",
+            "date": "2026-12-14",
+            "key": "id",
+            "resourceField": "person",
+            "categoryField": "role",
+            "resources": {
+                "ana": {
+                    "_label": "Ana"
+                },
+                "leo": {
+                    "_label": "Leo"
+                },
+                "sam": {
+                    "_label": "Sam"
+                },
+                "open": {
+                    "_label": "Open shifts"
+                }
+            },
+            "records": [
+                {
+                    "id": "s1",
+                    "person": "ana",
+                    "title": "Till",
+                    "role": "till",
+                    "start": "2026-12-14T09:00",
+                    "end": "2026-12-14T15:00"
+                },
+                {
+                    "id": "s2",
+                    "person": "leo",
+                    "title": "Stock",
+                    "role": "stock",
+                    "start": "2026-12-14T07:00",
+                    "end": "2026-12-14T12:00"
+                },
+                {
+                    "id": "s3",
+                    "person": "sam",
+                    "title": "Till",
+                    "role": "till",
+                    "start": "2026-12-14T15:00",
+                    "end": "2026-12-14T22:00"
+                },
+                {
+                    "id": "s4",
+                    "person": "open",
+                    "title": "Delivery driver",
+                    "role": "delivery",
+                    "start": "2026-12-14T16:00",
+                    "end": "2026-12-14T20:00"
+                }
+            ]
+        }
+    },
+    "exposes": {
+        "children.calendar.records": "The shifts: link it with <-records to records { id, person, title, role, start, end }",
+        "children.calendar.resources": "The people in order, keyed by person, with open shifts as a row of their own",
+        "children.calendar.view": "timeline shows a day by hour; set scale to day for a month a day at a time",
+        "children.calendar.date": "The day shown",
+        "children.tools.children.hours._text": "The hours scheduled and the open shifts, written by a rule",
+        "children.tools.children.actions.children.publish.on.press": "Publish the roster to the staff"
+    }
+}

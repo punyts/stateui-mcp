@@ -1,6 +1,20 @@
 # Changelog
 
 ## Unreleased
+- **Fifty composed parts for single businesses.** `universal.composed.bundle` adds the parts the catalog's liquor
+  store, car dealership, realtor, pharmacy, hotel and resort lacked, most of which also fill the shared apps (INV,
+  BUY, POS, SHOP, CRM, PEOPLE, SUBS, MKT, DOCS, ASSET, MAIL, BOOK): `idCheck`, `receivingCheck`, `lotTrace`,
+  `purchaseOrderDocument`, `tenderPanel`, `openTickets`, `cashCount`, `saleReceipt`, `facetedSearch`,
+  `customerAccount`, `shippingRates`, `contactLog`, `shiftRoster`, `availabilityGrid`, `timeClock`, `expenseClaim`,
+  `memberPortal`, `segmentBuilder`, `mailDesigner`, `signupFormBuilder`, `planogram`, `templateFill`,
+  `signatureRequest`, `signingStatus`, `assetCheckout`, `maintenanceCalendar`, `depreciationSchedule`, `assetAudit`,
+  `mailRules`, `bookingChange`, `resourceDay`, `staffHours`, `listingEditor`, `threeWayReconciliation`,
+  `offerComparison`, `agreementDocument`, `commissionSplits`, `drugReview`, `controlledRegister`, `restrictedSaleLog`,
+  `provenanceLedger`, `batchRecord`, `roomGrid`, `rateCalendar`, `kitchenTickets`, `eventOrderDocument`,
+  `guestItinerary`, `spotMap`, `dealWorksheet`, `productMenu`. Each is a tree of existing components with sample
+  records and exposes that say what to link and which values the app's logic computes; the planogram, the spot map,
+  the kitchen board and the timeline calendars scroll sideways on a phone. Test: `test/library.test.ts`,
+  `test/libraryTake.test.ts`.
 - **The spreadsheet editor is a composed part.** `scripts/library/sheets/spreadsheet.composed.json` builds
   `universal.sheets.spreadsheet` (1.0.0): the toolbar, formula bar and sheet in its context menu, as one node an app
   places in any screen or panel and follows by version. Its nodes reach the sheet as

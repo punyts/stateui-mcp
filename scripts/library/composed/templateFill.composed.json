@@ -1,0 +1,146 @@
+{
+    "component": "panel",
+    "summary": "Filling a document template: pick the template, fill its fields and see the document with the answers in place",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "fill in a contract template",
+        "make a document from a template and fields",
+        "preview a filled template before sending"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "template": {
+            "component": "selectField",
+            "_label": "Template",
+            "options": {
+                "purchase": {
+                    "_label": "Vehicle purchase agreement"
+                },
+                "lease": {
+                    "_label": "Residential lease"
+                },
+                "consent": {
+                    "_label": "Treatment consent"
+                }
+            },
+            "value": "purchase"
+        },
+        "body": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 2,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "fields": {
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "column",
+                        "gap": "md"
+                    },
+                    "children": {
+                        "buyer": {
+                            "component": "textField",
+                            "_label": "Buyer",
+                            "value": "Maya Jensen"
+                        },
+                        "seller": {
+                            "component": "textField",
+                            "_label": "Seller",
+                            "value": "Harbour Motors"
+                        },
+                        "item": {
+                            "component": "textField",
+                            "_label": "Vehicle",
+                            "value": "2022 Subaru Outback, VIN 4S4BTAFC5N3123456"
+                        },
+                        "price": {
+                            "component": "numberField",
+                            "_label": "Price",
+                            "value": 27450,
+                            "format": "currency",
+                            "currency": "EUR",
+                            "min": 0
+                        },
+                        "date": {
+                            "component": "dateField",
+                            "_label": "Date",
+                            "value": "2026-12-13"
+                        }
+                    }
+                },
+                "preview": {
+                    "component": "panel",
+                    "bordered": true,
+                    "padding": "lg",
+                    "layout": {
+                        "type": "column",
+                        "gap": "sm"
+                    },
+                    "children": {
+                        "title": {
+                            "component": "text",
+                            "textRole": "title",
+                            "_text": "Vehicle purchase agreement"
+                        },
+                        "intro": {
+                            "component": "text",
+                            "_text": "This agreement is made on {date} between {seller}, the seller, and {buyer}, the buyer.",
+                            "values": {
+                                "date": "13 December 2026",
+                                "seller": "Harbour Motors",
+                                "buyer": "Maya Jensen"
+                            }
+                        },
+                        "item": {
+                            "component": "text",
+                            "_text": "The seller sells the buyer the {item} for {price}, paid in full at delivery.",
+                            "values": {
+                                "item": "2022 Subaru Outback, VIN 4S4BTAFC5N3123456",
+                                "price": "€27,450.00"
+                            }
+                        },
+                        "terms": {
+                            "component": "text",
+                            "textRole": "caption",
+                            "_text": "The vehicle is sold as described in the buyer's guide attached to this agreement."
+                        }
+                    }
+                }
+            }
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "save": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Save document"
+                },
+                "send": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Send for signature",
+                    "icon": "send"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.template.value": "The template chosen: its fields and text are app content",
+        "children.body.children.fields.children": "The template's fields: link each value to the document's answers; replace them with the template's own fields",
+        "children.body.children.preview.children": "The document with the answers in place: link each text's values to the same answers",
+        "children.actions.children.save.on.press": "Save the filled document",
+        "children.actions.children.send.on.press": "Open the signature request for the document"
+    }
+}

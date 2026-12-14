@@ -1,0 +1,139 @@
+{
+    "component": "panel",
+    "summary": "Planned and due maintenance on a month calendar by asset and kind, with the overdue jobs listed below",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "plan preventive maintenance on a calendar",
+        "see which equipment service is overdue",
+        "schedule inspections for vehicles and machines"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "tools": {
+            "component": "toolbar",
+            "align": "between",
+            "overflow": "wrap",
+            "children": {
+                "asset": {
+                    "component": "selectField",
+                    "_label": "Asset",
+                    "options": {
+                        "all": {
+                            "_label": "All assets"
+                        },
+                        "vehicles": {
+                            "_label": "Vehicles"
+                        },
+                        "hvac": {
+                            "_label": "Heating and cooling"
+                        },
+                        "lifts": {
+                            "_label": "Lifts"
+                        }
+                    },
+                    "value": "all",
+                    "width": "16rem"
+                },
+                "add": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Plan a job",
+                    "icon": "plus"
+                }
+            }
+        },
+        "calendar": {
+            "component": "calendar",
+            "view": "month",
+            "date": "2026-12-01",
+            "key": "id",
+            "categoryField": "kind",
+            "records": [
+                {
+                    "id": "m1",
+                    "title": "Lift 2 annual inspection",
+                    "kind": "inspection",
+                    "start": "2026-12-03",
+                    "end": "2026-12-03"
+                },
+                {
+                    "id": "m2",
+                    "title": "Shuttle van oil change",
+                    "kind": "service",
+                    "start": "2026-12-08",
+                    "end": "2026-12-08"
+                },
+                {
+                    "id": "m3",
+                    "title": "Boiler service",
+                    "kind": "service",
+                    "start": "2026-12-15",
+                    "end": "2026-12-16"
+                },
+                {
+                    "id": "m4",
+                    "title": "Fire extinguishers",
+                    "kind": "inspection",
+                    "start": "2026-12-21",
+                    "end": "2026-12-21"
+                }
+            ]
+        },
+        "overdueTitle": {
+            "component": "text",
+            "element": "h3",
+            "textRole": "heading",
+            "_text": "Overdue"
+        },
+        "overdue": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "asset": {
+                    "_title": "Asset",
+                    "field": "asset"
+                },
+                "job": {
+                    "_title": "Job",
+                    "field": "job"
+                },
+                "due": {
+                    "_title": "Was due",
+                    "field": "due",
+                    "format": "date"
+                },
+                "status": {
+                    "_title": "Late by",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "o1",
+                    "asset": "Golf cart 7",
+                    "job": "Battery check",
+                    "due": "2026-11-28",
+                    "status": "15 days",
+                    "tone": "danger"
+                }
+            ],
+            "_empty": "Nothing overdue"
+        }
+    },
+    "exposes": {
+        "children.tools.children.asset.value": "The assets shown; filter the records with a where in app logic",
+        "children.calendar.records": "The maintenance jobs: records { id, title, kind, start, end }",
+        "children.overdue.items": "Jobs past due: records { id, asset, job, due, status, tone }",
+        "children.tools.children.add.on.press": "Plan a maintenance job"
+    }
+}

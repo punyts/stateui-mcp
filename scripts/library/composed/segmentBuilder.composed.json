@@ -1,0 +1,172 @@
+{
+    "component": "panel",
+    "summary": "Building a customer segment from conditions, matching all or any, with how many customers it finds",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "build an audience from customer conditions",
+        "target customers who bought a product",
+        "count the customers a segment matches"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "name": {
+            "component": "textField",
+            "_label": "Segment name",
+            "value": "Whisky buyers near the store"
+        },
+        "match": {
+            "component": "segmented",
+            "_label": "Match",
+            "value": "all",
+            "options": {
+                "all": {
+                    "_label": "All conditions"
+                },
+                "any": {
+                    "_label": "Any condition"
+                }
+            }
+        },
+        "conditions": {
+            "component": "list",
+            "key": "id",
+            "overflow": "visible",
+            "rowHeight": "lg",
+            "items": [
+                {
+                    "id": "c1",
+                    "field": "bought",
+                    "operator": "is",
+                    "value": "Whisky"
+                },
+                {
+                    "id": "c2",
+                    "field": "distance",
+                    "operator": "below",
+                    "value": "15 km"
+                },
+                {
+                    "id": "c3",
+                    "field": "lastOrder",
+                    "operator": "within",
+                    "value": "6 months"
+                }
+            ],
+            "row": {
+                "component": "panel",
+                "padding": "none",
+                "layout": {
+                    "type": "row",
+                    "gap": "sm",
+                    "align": "center"
+                },
+                "children": {
+                    "field": {
+                        "component": "selectField",
+                        "_label": "Field",
+                        "titlePosition": "hidden",
+                        "<-value": "$row.field",
+                        "options": {
+                            "bought": {
+                                "_label": "Bought category"
+                            },
+                            "distance": {
+                                "_label": "Distance from store"
+                            },
+                            "lastOrder": {
+                                "_label": "Last order"
+                            },
+                            "spend": {
+                                "_label": "Spent in total"
+                            },
+                            "member": {
+                                "_label": "Club member"
+                            },
+                            "birthday": {
+                                "_label": "Birthday month"
+                            }
+                        },
+                        "placement": {
+                            "grow": 1
+                        }
+                    },
+                    "operator": {
+                        "component": "selectField",
+                        "_label": "Operator",
+                        "titlePosition": "hidden",
+                        "<-value": "$row.operator",
+                        "options": {
+                            "is": {
+                                "_label": "is"
+                            },
+                            "isNot": {
+                                "_label": "is not"
+                            },
+                            "below": {
+                                "_label": "below"
+                            },
+                            "above": {
+                                "_label": "above"
+                            },
+                            "within": {
+                                "_label": "within"
+                            }
+                        },
+                        "width": "10rem"
+                    },
+                    "value": {
+                        "component": "textField",
+                        "_label": "Value",
+                        "titlePosition": "hidden",
+                        "<-value": "$row.value",
+                        "placement": {
+                            "grow": 1
+                        }
+                    },
+                    "remove": {
+                        "component": "button",
+                        "variant": "ghost",
+                        "size": "sm",
+                        "icon": "x",
+                        "iconPosition": "only",
+                        "_title": "Remove"
+                    }
+                }
+            }
+        },
+        "add": {
+            "component": "button",
+            "variant": "ghost",
+            "_title": "Add a condition",
+            "icon": "plus"
+        },
+        "count": {
+            "component": "stat",
+            "_label": "Customers matched",
+            "value": 412
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "children": {
+                "save": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Save segment"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.name.value": "The segment's name",
+        "children.match.value": "all or any",
+        "children.conditions.items": "The conditions: link it with <-items to records { id, field, operator, value }; set the field options to the customer fields",
+        "children.add.on.press": "Add a condition record, keyed like c4, in app logic",
+        "children.count.value": "How many customers match, a query in app logic",
+        "children.actions.children.save.on.press": "Save the segment for campaigns"
+    }
+}

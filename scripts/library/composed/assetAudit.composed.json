@@ -1,0 +1,144 @@
+{
+    "component": "panel",
+    "summary": "Auditing the assets at a place: scan what is there, see what was found, missing or not expected, and finish the count",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "audit the equipment at a location",
+        "find missing assets by scanning tags",
+        "count fixed assets on a handheld"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "place": {
+            "component": "selectField",
+            "_label": "Location",
+            "options": {
+                "lotB": {
+                    "_label": "Lot B"
+                },
+                "shop": {
+                    "_label": "Service shop"
+                },
+                "office": {
+                    "_label": "Front office"
+                }
+            },
+            "value": "shop"
+        },
+        "progress": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "lg",
+                "align": "center"
+            },
+            "children": {
+                "found": {
+                    "component": "stat",
+                    "_label": "Found",
+                    "value": 18,
+                    "size": "sm"
+                },
+                "missing": {
+                    "component": "stat",
+                    "_label": "Missing",
+                    "value": 5,
+                    "size": "sm"
+                },
+                "extra": {
+                    "component": "stat",
+                    "_label": "Not expected",
+                    "value": 1,
+                    "size": "sm"
+                }
+            }
+        },
+        "scan": {
+            "component": "textareaField",
+            "_label": "Scan a tag",
+            "_placeholder": "Scan the asset tag",
+            "rows": 1,
+            "sendOnEnter": true,
+            "maxLength": 64
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "tag": {
+                    "_title": "Tag",
+                    "field": "tag"
+                },
+                "name": {
+                    "_title": "Asset",
+                    "field": "name"
+                },
+                "status": {
+                    "_title": "Status",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "a1",
+                    "tag": "A-0201",
+                    "name": "Tire changer",
+                    "status": "found",
+                    "tone": "success"
+                },
+                {
+                    "id": "a2",
+                    "tag": "A-0202",
+                    "name": "Wheel balancer",
+                    "status": "found",
+                    "tone": "success"
+                },
+                {
+                    "id": "a3",
+                    "tag": "A-0219",
+                    "name": "Diagnostic scanner",
+                    "status": "missing",
+                    "tone": "danger"
+                },
+                {
+                    "id": "a4",
+                    "tag": "A-0418",
+                    "name": "Floor jack",
+                    "status": "not expected here",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "finish": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Finish audit",
+                    "icon": "check"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.place.value": "The place audited: the expected assets are the ones recorded there",
+        "children.scan.on.send": "A scan marks the asset found, or adds it as not expected, in a rule on $.raised.<field path>.send",
+        "children.progress.children": "The counts, written by a rule",
+        "children.list.items": "The assets: records { id, tag, name, status, tone }",
+        "children.actions.children.finish.on.press": "Close the audit and flag the missing assets"
+    }
+}

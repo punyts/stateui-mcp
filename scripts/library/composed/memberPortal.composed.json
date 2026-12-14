@@ -1,0 +1,194 @@
+{
+    "component": "panel",
+    "summary": "A member's own page: plan and next bill, change plan, payment method, pause, cancel and billing history",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "let a member change their plan",
+        "pause or cancel a subscription",
+        "update the card for a membership",
+        "show a member their billing history"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "cards": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 2,
+                "gap": "md",
+                "collapseBelow": "sm"
+            },
+            "children": {
+                "plan": {
+                    "component": "card",
+                    "_title": "Wine Club · Explorer",
+                    "_subtitle": "Three bottles a month",
+                    "children": {
+                        "next": {
+                            "component": "descriptionList",
+                            "record": {
+                                "price": 59,
+                                "next": "2027-01-05"
+                            },
+                            "items": {
+                                "price": {
+                                    "field": "price",
+                                    "_term": "Price",
+                                    "format": "currency",
+                                    "currency": "EUR"
+                                },
+                                "next": {
+                                    "field": "next",
+                                    "_term": "Next shipment",
+                                    "format": "date"
+                                }
+                            }
+                        }
+                    },
+                    "actions": {
+                        "component": "toolbar",
+                        "children": {
+                            "change": {
+                                "component": "button",
+                                "variant": "outline",
+                                "_title": "Change plan"
+                            }
+                        }
+                    }
+                },
+                "payment": {
+                    "component": "card",
+                    "_title": "Payment",
+                    "_subtitle": "Visa ending 4412, expires 08/28",
+                    "actions": {
+                        "component": "toolbar",
+                        "children": {
+                            "update": {
+                                "component": "button",
+                                "variant": "outline",
+                                "_title": "Update card"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "pause": {
+            "component": "card",
+            "_title": "Take a break",
+            "_subtitle": "Skip shipments and keep your member price",
+            "children": {
+                "line": {
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "row",
+                        "gap": "sm",
+                        "align": "end",
+                        "wrap": true
+                    },
+                    "children": {
+                        "months": {
+                            "component": "selectField",
+                            "_label": "Pause for",
+                            "options": {
+                                "one": {
+                                    "_label": "1 month"
+                                },
+                                "two": {
+                                    "_label": "2 months"
+                                },
+                                "three": {
+                                    "_label": "3 months"
+                                }
+                            },
+                            "value": "one",
+                            "width": "12rem"
+                        },
+                        "go": {
+                            "component": "button",
+                            "variant": "outline",
+                            "_title": "Pause"
+                        }
+                    }
+                }
+            }
+        },
+        "history": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "_empty": "No bills yet",
+            "columns": {
+                "date": {
+                    "_title": "Date",
+                    "field": "date",
+                    "format": "date"
+                },
+                "what": {
+                    "_title": "For",
+                    "field": "what"
+                },
+                "amount": {
+                    "_title": "Amount",
+                    "field": "amount",
+                    "align": "end",
+                    "format": "currency",
+                    "currency": "EUR"
+                },
+                "status": {
+                    "_title": "Status",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "b1",
+                    "date": "2026-12-05",
+                    "what": "December shipment",
+                    "amount": 59,
+                    "status": "paid",
+                    "tone": "success"
+                },
+                {
+                    "id": "b2",
+                    "date": "2026-11-05",
+                    "what": "November shipment",
+                    "amount": 59,
+                    "status": "paid",
+                    "tone": "success"
+                }
+            ]
+        },
+        "cancel": {
+            "component": "toolbar",
+            "align": "end",
+            "children": {
+                "cancel": {
+                    "component": "button",
+                    "variant": "ghost",
+                    "_title": "Cancel membership",
+                    "tone": "danger"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.cards.children.plan": "The plan: link _title, _subtitle and the next record to the membership",
+        "children.cards.children.plan.actions.children.change.on.press": "Open the plans to choose from",
+        "children.cards.children.payment.actions.children.update.on.press": "Update the card through the payment provider's own page",
+        "children.pause.children.line.children.go.on.press": "Pause the membership for the months chosen",
+        "children.history.items": "The bills: records { id, date, what, amount, status, tone }",
+        "children.cancel.children.cancel.on.press": "Open a confirmDialog asking why, then cancel at the end of the period"
+    }
+}
