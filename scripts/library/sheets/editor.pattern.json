@@ -1032,7 +1032,8 @@
                                                     "size": "sm"
                                                 }
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+S"
                                     },
                                     "md": {
                                         "component": "menuItem",
@@ -1045,7 +1046,8 @@
                                                     "size": "md"
                                                 }
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+N"
                                     },
                                     "lg": {
                                         "component": "menuItem",
@@ -1058,7 +1060,8 @@
                                                     "size": "lg"
                                                 }
                                             }
-                                        }
+                                        },
+                                        "shortcut": "Ctrl+Alt+Shift+G"
                                     },
                                     "lineStep": {
                                         "component": "divider"

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **The spreadsheet editor's Text size items show their keys.** Small, Medium and Large carry Ctrl+Alt+Shift+S, N and G.
+  Test: `test/libraryTake.test.ts`.
 - **The spreadsheet editor's alignment segments show their keys.** Each align and vertical align option's tip names its
   Ctrl+Alt+Shift key. Test: `test/libraryTake.test.ts`.
 - **Thirteen composed parts for business screens.** `universal.composed.bundle` adds `filterBar`, `objectHeader`,
