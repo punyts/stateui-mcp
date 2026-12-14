@@ -221,8 +221,7 @@ function pickers(board) {
         component: 'select',
         _label: 'Shape colours',
         options: Object.fromEntries(schemeThemes().map((theme) => [theme.name, { _label: theme.title }])),
-        // Until a pick the app draws in its first theme, mono, so the select names it
-        value: `{{ $.theme.active.theme ?? '${schemeThemes()[0].name}' }}`,
+        value: '{{ $.theme.active.theme }}',
         on: { change: [{ command: 'set', target: '$.theme.active.theme', from: '.value' }] }
     };
     if (!board) return { scheme };
