@@ -760,7 +760,7 @@
                 "_label": "Cell actions",
                 "placement": {
                     "grow": 1,
-                    "height": "36rem"
+                    "height": "16rem"
                 },
                 "trigger": {
                     "component": "sheet",

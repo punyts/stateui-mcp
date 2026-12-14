@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **Fix: the spreadsheet editor fills the screen without scrolling the page.** The grid starts at 16rem and grows into
+  the height the toolbar and formula bar leave, so only the sheet scrolls; it was a fixed 36rem, which with a wrapped
+  toolbar made the page taller than the window. Test: `test/libraryTake.test.ts`.
 - **Clip art in its own colours.** The 19 clip art notations keep colours of their own in `scripts/shapes/own/` (the gift box blue with white dots and a red bow), which the kit writes onto each shape's nodes with their patterns and exposes with `colors`; a drawing or shape set to `colors: theme` draws them in the theme's diagram colours. `own/check.mjs` lists any painted node without one and renders the set's sheet (`render.mjs … own`); a shape past 100 exposes keeps only its direct parts' own colours. The clip art showcases add an Own colours / Theme picker that carries across screens. Covered by `test/shapes.test.ts`.
 - **The spreadsheet editor's Text size items show their keys.** Small, Medium and Large carry Ctrl+Alt+Shift+S, N and G.
   Test: `test/libraryTake.test.ts`.
