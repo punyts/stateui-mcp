@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **The spreadsheet editor's alignment segments show their keys.** Each align and vertical align option's tip names its
+  Ctrl+Alt+Shift key. Test: `test/libraryTake.test.ts`.
 - **Thirteen composed parts for business screens.** `universal.composed.bundle` adds `filterBar`, `objectHeader`,
   `kpiTile`, `activityTimeline`, `approvalPanel` (approve and reject through `request.approve` and `request.reject`,
   reject asking for a reason), `lineItemEditor`, `posKeypad`, `slotPicker`, `barcodeField` (keyboard-wedge scanners),
