@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **The shapes board's scheme select shows the active scheme.** It links its value to `$.theme.active.theme` instead of holding a `{{ }}` text, which a node value never evaluates; a pick switches the scheme on both screens. Fix: the select was blank until a pick. Covered by `test/shapes.test.ts`.
 - **The statenet bridge tells the pages whether it saves their changes.** `AppBridge` sends
   `{ type: 'saving', on, clientId }`: on after it reconciles the statenet with the instance attached, off when the
   instance's session closes, and the current value in answer to a page's hello; `StatenetLink` exposes its `clientId`

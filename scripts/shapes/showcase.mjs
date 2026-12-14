@@ -221,8 +221,8 @@ function pickers(board) {
         component: 'select',
         _label: 'Shape colours',
         options: Object.fromEntries(schemeThemes().map((theme) => [theme.name, { _label: theme.title }])),
-        value: '{{ $.theme.active.theme }}',
-        on: { change: [{ command: 'set', target: '$.theme.active.theme', from: '.value' }] }
+        // Linked to the active theme, which the runtime fills at mount: it shows the theme, and a pick switches it
+        '<-value': '$.theme.active.theme'
     };
     if (!board) return { scheme };
     return {
