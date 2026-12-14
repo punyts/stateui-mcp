@@ -1,0 +1,169 @@
+{
+    "component": "panel",
+    "summary": "A chain-of-custody hand-off on a phone: the item scanned, its temperature, who received it, and its hand-offs so far",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "scan an item at each chain of custody hand-off",
+        "log the temperature of a specimen at hand-off",
+        "record who received a custody item"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Tote T-0442 · lab specimens"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Lakeview Clinic to Meridian Reference Lab · hand-off 3 of 4"
+                }
+            }
+        },
+        "scan": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end"
+            },
+            "children": {
+                "field": {
+                    "component": "textField",
+                    "_label": "Item",
+                    "value": "",
+                    "_placeholder": "Scan the tote or bag seal",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "10rem"
+                    }
+                },
+                "go": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Scan",
+                    "icon": "scan"
+                }
+            }
+        },
+        "seal": {
+            "component": "alert",
+            "tone": "success",
+            "_title": "Seal 88120 intact",
+            "_text": "6 specimens, as at pickup."
+        },
+        "temp": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 2,
+                "gap": "md"
+            },
+            "children": {
+                "temp": {
+                    "component": "numberField",
+                    "_label": "Temperature, °C",
+                    "value": 4.2
+                },
+                "range": {
+                    "component": "textField",
+                    "_label": "Required",
+                    "value": "2 to 8 °C",
+                    "readonly": true
+                }
+            }
+        },
+        "receiver": {
+            "component": "textField",
+            "_label": "Received by",
+            "value": "R. Osei, courier hub"
+        },
+        "history": {
+            "component": "card",
+            "_title": "Hand-offs",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "list": {
+                    "component": "table",
+                    "key": "id",
+                    "stackBelow": "sm",
+                    "columns": {
+                        "when": {
+                            "_title": "When",
+                            "field": "when"
+                        },
+                        "who": {
+                            "_title": "From and to",
+                            "field": "who",
+                            "width": "2fr"
+                        },
+                        "temp": {
+                            "_title": "°C",
+                            "field": "temp",
+                            "align": "end"
+                        }
+                    },
+                    "items": [
+                        {
+                            "id": "h1",
+                            "when": "13:02",
+                            "who": "Lakeview Clinic to driver K. Ames",
+                            "temp": "4.8"
+                        },
+                        {
+                            "id": "h2",
+                            "when": "13:40",
+                            "who": "K. Ames to courier hub",
+                            "temp": "4.5"
+                        }
+                    ]
+                }
+            }
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "issue": {
+                    "component": "button",
+                    "variant": "ghost",
+                    "_title": "Report an exception"
+                },
+                "done": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Confirm hand-off",
+                    "icon": "check"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The item in custody",
+        "children.scan.children.field.value": "The item or seal scanned",
+        "children.seal": "The seal check",
+        "children.temp.children.temp.value": "The temperature at hand-off",
+        "children.receiver.value": "Who received it",
+        "children.history.children.list.items": "Earlier hand-offs: records { id, when, who, temp }",
+        "children.actions.children.done.on.press": "Record the hand-off"
+    }
+}
