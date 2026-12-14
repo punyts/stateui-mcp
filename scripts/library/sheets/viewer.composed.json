@@ -28,18 +28,38 @@
                 "height": "12rem"
             }
         },
-        "tabs": {
-            "component": "segmented",
-            "_label": "Sheets",
-            "overflow": "scroll",
-            "<-options": "#viewer.children.grid.sheetTabs",
-            "<-value": "#viewer.children.grid.shownSheet",
-            "<-hidden": "#viewer.children.grid.singleSheet"
+        "bar": {
+            "component": "panel",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "center"
+            },
+            "children": {
+                "tabs": {
+                    "component": "segmented",
+                    "_label": "Sheets",
+                    "overflow": "scroll",
+                    "<-options": "#viewer.children.grid.sheetTabs",
+                    "<-value": "#viewer.children.grid.shownSheet",
+                    "<-hidden": "#viewer.children.grid.singleSheet",
+                    "placement": {
+                        "grow": 1
+                    }
+                },
+                "edit": {
+                    "component": "link",
+                    "_text": "Edit",
+                    "<-hidden": "#viewer.children.grid.viewOnly"
+                }
+            }
         }
     },
     "exposes": {
         "children.grid.sheets": "The workbook to show: link it to a workbook record (<-sheets: $.data.<binding>.<id>.sheets) so the editor's changes show here, or give its sheets by key (s1, s2), each { name, cells, columns, rows, columnCount, rowCount }",
         "children.grid.activeSheet": "The key of the sheet shown first",
+        "children.bar.children.edit.screen": "The screen the Edit link opens, such as one made from universal.sheets.editor on the same workbook; the link shows only to people who may write the workbook",
+        "children.bar.children.edit.params": "The params the Edit link passes to its screen",
         "children.grid.headers": "false hides the column letters and row numbers",
         "children.grid.gridlines": "false hides the lines between the cells",
         "children.grid.placement": "The sheet's size: a height, or grow 1 in a column",
