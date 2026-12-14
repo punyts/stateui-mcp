@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Nine composed parts for a dental office.** `universal.composed.bundle` adds `toothChart` (a drawing of the 32
+  teeth with five surfaces each), `perioChart`, `clinicalImages` (a record grid and a lightbox), `visitCoding`,
+  `eligibilityCheck`, `prescriptionEntry`, `controlledSigning` (EPCS with a PIN and a token code), `noteSigning` and
+  `accessAudit`, which also fill the shared health apps. The tooth chart and the perio grid scroll sideways on a
+  phone. Test: `test/library.test.ts`, `test/libraryTake.test.ts`.
 - **Fifty composed parts for single businesses.** `universal.composed.bundle` adds the parts the catalog's liquor
   store, car dealership, realtor, pharmacy, hotel and resort lacked, most of which also fill the shared apps (INV,
   BUY, POS, SHOP, CRM, PEOPLE, SUBS, MKT, DOCS, ASSET, MAIL, BOOK): `idCheck`, `receivingCheck`, `lotTrace`,
