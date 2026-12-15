@@ -1,0 +1,161 @@
+{
+    "component": "panel",
+    "summary": "Spray foam thickness checks by wall: target against probe depth, with low spots to touch up",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "probe spray foam thickness wall by wall",
+        "find spray foam under its target depth",
+        "record spray foam checks for the inspector"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Thickness checks · Halverson pole barn"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "6 probes · 2 low"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "wall": {
+                    "_title": "Where",
+                    "field": "wall",
+                    "width": "2fr"
+                },
+                "target": {
+                    "_title": "Target, in",
+                    "field": "target",
+                    "format": "number",
+                    "align": "end"
+                },
+                "probe": {
+                    "_title": "Probe, in",
+                    "field": "probe",
+                    "format": "number",
+                    "align": "end"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "wall": "North wall · bay 1",
+                    "target": 3,
+                    "probe": 3.1
+                },
+                {
+                    "id": "r2",
+                    "wall": "North wall · bay 2",
+                    "target": 3,
+                    "probe": 2.6
+                },
+                {
+                    "id": "r3",
+                    "wall": "East wall",
+                    "target": 3,
+                    "probe": 3.3
+                },
+                {
+                    "id": "r4",
+                    "wall": "Rim joist",
+                    "target": 3,
+                    "probe": 3
+                },
+                {
+                    "id": "r5",
+                    "wall": "Roof deck · open cell",
+                    "target": 5.5,
+                    "probe": 5.8
+                },
+                {
+                    "id": "r6",
+                    "wall": "Roof deck · north",
+                    "target": 5.5,
+                    "probe": 5.2
+                }
+            ]
+        },
+        "alert": {
+            "component": "alert",
+            "tone": "warning",
+            "_title": "2 spots under target",
+            "_text": "Touch up north wall bay 2 and the north roof deck before the inspection."
+        },
+        "form": {
+            "component": "card",
+            "_title": "Add a probe",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "pick": {
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "grid",
+                        "cols": 3,
+                        "gap": "md",
+                        "collapseBelow": "md"
+                    },
+                    "children": {
+                        "where": {
+                            "component": "textField",
+                            "_label": "Where",
+                            "value": "West wall"
+                        },
+                        "target": {
+                            "component": "numberField",
+                            "_label": "Target, in",
+                            "value": 3
+                        },
+                        "probe": {
+                            "component": "numberField",
+                            "_label": "Probe, in",
+                            "value": 3.2
+                        }
+                    }
+                }
+            }
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "save": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Save the probe",
+                    "icon": "check"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.list.items": "Probes: records { id, wall, target, probe }",
+        "children.alert": "Low spots",
+        "children.form.children": "The probe",
+        "children.actions.children.save.on.press": "Save the probe"
+    }
+}

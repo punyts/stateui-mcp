@@ -1,0 +1,260 @@
+{
+    "component": "panel",
+    "summary": "An export crate quote: the item's size and weight, crate type and options, with lumber, labor and the price",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "quote an export crate from the item size",
+        "add foam, bracing and moisture barrier to a crate",
+        "price heat-treated lumber for an export crate"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Crate quote · Q-7740"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Northline Crating · for Weller Machine Works"
+                }
+            }
+        },
+        "item": {
+            "component": "card",
+            "_title": "Item",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "pick": {
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "grid",
+                        "cols": 4,
+                        "gap": "md",
+                        "collapseBelow": "md"
+                    },
+                    "children": {
+                        "length": {
+                            "component": "numberField",
+                            "_label": "Length, in",
+                            "value": 60
+                        },
+                        "width": {
+                            "component": "numberField",
+                            "_label": "Width, in",
+                            "value": 40
+                        },
+                        "height": {
+                            "component": "numberField",
+                            "_label": "Height, in",
+                            "value": 48
+                        },
+                        "weight": {
+                            "component": "numberField",
+                            "_label": "Weight, lb",
+                            "value": 2150
+                        }
+                    }
+                }
+            }
+        },
+        "crate": {
+            "component": "card",
+            "_title": "Crate",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "pick": {
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "grid",
+                        "cols": 3,
+                        "gap": "md",
+                        "collapseBelow": "md"
+                    },
+                    "children": {
+                        "type": {
+                            "component": "selectField",
+                            "_label": "Type",
+                            "options": {
+                                "open": {
+                                    "_label": "Open frame"
+                                },
+                                "closed": {
+                                    "_label": "Closed, plywood"
+                                },
+                                "ocean": {
+                                    "_label": "Ocean, sealed"
+                                }
+                            },
+                            "value": "closed"
+                        },
+                        "skid": {
+                            "component": "selectField",
+                            "_label": "Skid",
+                            "options": {
+                                "two": {
+                                    "_label": "4 × 4 runners"
+                                },
+                                "three": {
+                                    "_label": "4 × 6 runners"
+                                }
+                            },
+                            "value": "two"
+                        },
+                        "clear": {
+                            "component": "numberField",
+                            "_label": "Clearance a side, in",
+                            "value": 3
+                        }
+                    }
+                },
+                "opts": {
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "grid",
+                        "cols": 3,
+                        "gap": "md",
+                        "collapseBelow": "md"
+                    },
+                    "children": {
+                        "foam": {
+                            "component": "checkField",
+                            "_label": "Foam blocks",
+                            "checked": true
+                        },
+                        "vci": {
+                            "component": "checkField",
+                            "_label": "Moisture barrier bag",
+                            "checked": true
+                        },
+                        "tilt": {
+                            "component": "checkField",
+                            "_label": "Tilt and shock labels",
+                            "checked": true
+                        }
+                    }
+                }
+            }
+        },
+        "lines": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "none",
+            "columns": {
+                "line": {
+                    "_title": "Line",
+                    "field": "line",
+                    "width": "2fr"
+                },
+                "amount": {
+                    "_title": "Amount",
+                    "field": "amount",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "line": "Lumber, heat treated, stamped",
+                    "amount": 312
+                },
+                {
+                    "id": "r2",
+                    "line": "Plywood ¾ in, 6 sheets",
+                    "amount": 270
+                },
+                {
+                    "id": "r3",
+                    "line": "Labor, 3.5 h",
+                    "amount": 297.5
+                },
+                {
+                    "id": "r4",
+                    "line": "Foam, barrier and labels",
+                    "amount": 96
+                }
+            ]
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "outside": {
+                    "component": "stat",
+                    "_label": "Outside",
+                    "value": 70.5,
+                    "_unit": "in long",
+                    "fractionDigits": 1
+                },
+                "crate": {
+                    "component": "stat",
+                    "_label": "Crate weight",
+                    "value": 420,
+                    "_unit": "lb"
+                },
+                "price": {
+                    "component": "stat",
+                    "_label": "Price",
+                    "value": 975.5,
+                    "format": "currency",
+                    "currency": "USD"
+                }
+            }
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "save": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Save the quote"
+                },
+                "send": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Send the quote",
+                    "icon": "send"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.item.children": "The item",
+        "children.crate.children": "The crate and options",
+        "children.lines.items": "Lines: records { id, line, amount }",
+        "children.totals.children": "Outside, weight and price",
+        "children.actions.children.send.on.press": "Send the quote"
+    }
+}

@@ -1,0 +1,180 @@
+{
+    "component": "panel",
+    "summary": "An apostille order taken in: the client, the country, each document and its kind, speed and the fee",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "take in an apostille order from a client",
+        "list documents to be apostilled for a country",
+        "quote apostille service by speed"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "New order · AP-2611"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Taken 15 Dec"
+                }
+            }
+        },
+        "who": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 2,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "name": {
+                    "component": "textField",
+                    "_label": "Client",
+                    "value": "Inés Galván"
+                },
+                "email": {
+                    "component": "textField",
+                    "_label": "Email",
+                    "value": ""
+                }
+            }
+        },
+        "where": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 2,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "country": {
+                    "component": "selectField",
+                    "_label": "Country of use",
+                    "options": {
+                        "es": {
+                            "_label": "Spain · Hague member"
+                        },
+                        "mx": {
+                            "_label": "Mexico · Hague member"
+                        },
+                        "ae": {
+                            "_label": "UAE · embassy legalization"
+                        }
+                    },
+                    "value": "es"
+                },
+                "speed": {
+                    "component": "selectField",
+                    "_label": "Speed",
+                    "options": {
+                        "std": {
+                            "_label": "Standard, 10 days"
+                        },
+                        "exp": {
+                            "_label": "Expedited, 3 days"
+                        }
+                    },
+                    "value": "std"
+                }
+            }
+        },
+        "docs": {
+            "component": "card",
+            "_title": "Documents",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "a": {
+                    "component": "checkField",
+                    "_label": "Birth certificate, certified copy",
+                    "checked": true
+                },
+                "b": {
+                    "component": "checkField",
+                    "_label": "Marriage certificate",
+                    "checked": true
+                },
+                "c": {
+                    "component": "checkField",
+                    "_label": "FBI background check",
+                    "checked": true
+                },
+                "d": {
+                    "component": "checkField",
+                    "_label": "Diploma, notarized copy",
+                    "checked": true
+                },
+                "e": {
+                    "component": "checkField",
+                    "_label": "Power of attorney",
+                    "checked": true
+                }
+            }
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 2,
+                "gap": "md"
+            },
+            "children": {
+                "docs": {
+                    "component": "stat",
+                    "_label": "Documents",
+                    "value": 5
+                },
+                "fee": {
+                    "component": "stat",
+                    "_label": "Fee",
+                    "value": 625,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
+                }
+            }
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "take": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Take payment and start",
+                    "icon": "check"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.who.children": "The client",
+        "children.where.children": "Country and speed",
+        "children.docs.children": "The documents",
+        "children.totals.children": "Documents and fee",
+        "children.actions.children.take.on.press": "Take payment and start"
+    }
+}

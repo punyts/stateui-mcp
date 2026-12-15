@@ -1,0 +1,172 @@
+{
+    "component": "panel",
+    "summary": "Reentry house residents' goals: job, ID and housing steps, the target date and progress, with the case manager",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "track reentry residents' job and housing goals",
+        "see which reentry residents still need an ID",
+        "review reentry goals with a case manager"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Resident goals"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Residents listed by initials"
+                }
+            }
+        },
+        "counts": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "center",
+                "wrap": true
+            },
+            "children": {
+                "d": {
+                    "component": "badge",
+                    "tone": "success",
+                    "_text": "2 done"
+                },
+                "o": {
+                    "component": "badge",
+                    "tone": "info",
+                    "_text": "3 on track"
+                },
+                "b": {
+                    "component": "badge",
+                    "tone": "warning",
+                    "_text": "1 behind"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "who": {
+                    "_title": "Resident",
+                    "field": "who"
+                },
+                "goal": {
+                    "_title": "Goal",
+                    "field": "goal",
+                    "width": "2fr"
+                },
+                "target": {
+                    "_title": "Target",
+                    "field": "target"
+                },
+                "mgr": {
+                    "_title": "Case manager",
+                    "field": "mgr"
+                },
+                "state": {
+                    "_title": "Status",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "who": "A. M.",
+                    "goal": "State ID card",
+                    "target": "1 Dec",
+                    "mgr": "L. Brandt",
+                    "status": "Done",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "who": "A. M.",
+                    "goal": "Full-time job",
+                    "target": "15 Jan",
+                    "mgr": "L. Brandt",
+                    "status": "On track · 2 interviews",
+                    "tone": "info"
+                },
+                {
+                    "id": "r3",
+                    "who": "J. R.",
+                    "goal": "Forklift certificate",
+                    "target": "20 Dec",
+                    "mgr": "L. Brandt",
+                    "status": "On track",
+                    "tone": "info"
+                },
+                {
+                    "id": "r4",
+                    "who": "K. L.",
+                    "goal": "Savings for deposit, $1,200",
+                    "target": "1 Feb",
+                    "mgr": "H. Ortega",
+                    "status": "On track · $700 saved",
+                    "tone": "info"
+                },
+                {
+                    "id": "r5",
+                    "who": "S. P.",
+                    "goal": "Apartment lease",
+                    "target": "1 Jan",
+                    "mgr": "H. Ortega",
+                    "status": "Behind · no landlord yet",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r6",
+                    "who": "B. N.",
+                    "goal": "Driver's license back",
+                    "target": "10 Dec",
+                    "mgr": "H. Ortega",
+                    "status": "Done",
+                    "tone": "success"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Add a goal",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.counts.children": "Counts by state",
+        "children.list.items": "Goals: records { id, who, goal, target, mgr, status, tone }",
+        "children.actions.children.a1.on.press": "Add a goal"
+    }
+}

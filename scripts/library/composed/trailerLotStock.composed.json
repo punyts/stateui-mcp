@@ -1,0 +1,220 @@
+{
+    "component": "panel",
+    "summary": "A horse trailer dealer's lot: each trailer by stock number, model, hitch, year, price and status",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "list horse trailers on the dealer's lot",
+        "find gooseneck living quarters trailers in stock",
+        "see trade-in trailers being detailed"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Lot stock · Saddle Creek Trailers"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "6 trailers"
+                }
+            }
+        },
+        "filters": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "hitch": {
+                    "component": "selectField",
+                    "_label": "Hitch",
+                    "options": {
+                        "all": {
+                            "_label": "All"
+                        },
+                        "bumper": {
+                            "_label": "Bumper pull"
+                        },
+                        "goose": {
+                            "_label": "Gooseneck"
+                        }
+                    },
+                    "value": "all",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                }
+            }
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 2,
+                "gap": "md"
+            },
+            "children": {
+                "t1": {
+                    "component": "stat",
+                    "_label": "On the lot",
+                    "value": 3
+                },
+                "t2": {
+                    "component": "stat",
+                    "_label": "Lot value",
+                    "value": 108450,
+                    "format": "currency",
+                    "currency": "USD"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "stock": {
+                    "_title": "Stock",
+                    "field": "stock"
+                },
+                "model": {
+                    "_title": "Model",
+                    "field": "model",
+                    "width": "2fr"
+                },
+                "hitch": {
+                    "_title": "Hitch",
+                    "field": "hitch"
+                },
+                "year": {
+                    "_title": "Year",
+                    "field": "year"
+                },
+                "price": {
+                    "_title": "Price",
+                    "field": "price",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "state": {
+                    "_title": "Status",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "stock": "T-2207",
+                    "model": "Trailmaster 3H slant",
+                    "hitch": "Bumper pull",
+                    "year": 2026,
+                    "price": 28900,
+                    "status": "On the lot",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "stock": "T-2211",
+                    "model": "Prairie 2H straight",
+                    "hitch": "Bumper pull",
+                    "year": 2025,
+                    "price": 14650,
+                    "status": "On the lot",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "stock": "T-2214",
+                    "model": "Trailmaster 4H LQ 10 ft",
+                    "hitch": "Gooseneck",
+                    "year": 2026,
+                    "price": 89500,
+                    "status": "Sold · pending pickup",
+                    "tone": "neutral"
+                },
+                {
+                    "id": "r4",
+                    "stock": "T-2218",
+                    "model": "Ridgeline 2H slant",
+                    "hitch": "Bumper pull",
+                    "year": 2019,
+                    "price": 11200,
+                    "status": "Trade-in · detailing",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r5",
+                    "stock": "T-2220",
+                    "model": "Prairie stock 20 ft",
+                    "hitch": "Gooseneck",
+                    "year": 2026,
+                    "price": 22400,
+                    "status": "On order",
+                    "tone": "info"
+                },
+                {
+                    "id": "r6",
+                    "stock": "T-2223",
+                    "model": "Trailmaster 3H LQ 8 ft",
+                    "hitch": "Gooseneck",
+                    "year": 2024,
+                    "price": 64900,
+                    "status": "On the lot",
+                    "tone": "success"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Print the lot list",
+                    "icon": "printer"
+                },
+                "a2": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Add a trailer",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.filters.children": "The filters",
+        "children.totals.children": "On the lot, Lot value",
+        "children.list.items": "Trailers: records { id, stock, model, hitch, year, price, status, tone }",
+        "children.actions.children.a2.on.press": "Add a trailer"
+    }
+}

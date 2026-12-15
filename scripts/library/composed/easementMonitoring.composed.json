@@ -1,0 +1,207 @@
+{
+    "component": "panel",
+    "summary": "A land trust's yearly easement monitoring visit: the parcel, the walk, what was seen against the terms, and photos",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "record a yearly conservation easement monitoring visit",
+        "note possible easement violations on a parcel",
+        "send the landowner the easement visit report"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Monitoring visit · Linden Valley Land Trust"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Birch Ridge woods · 210 acres · easement of 2014"
+                }
+            }
+        },
+        "visit": {
+            "component": "card",
+            "_title": "Visit",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "pick": {
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "grid",
+                        "cols": 3,
+                        "gap": "md",
+                        "collapseBelow": "md"
+                    },
+                    "children": {
+                        "parcel": {
+                            "component": "selectField",
+                            "_label": "Parcel",
+                            "options": {
+                                "hart": {
+                                    "_label": "Hartwell farm"
+                                },
+                                "birch": {
+                                    "_label": "Birch Ridge woods"
+                                },
+                                "sor": {
+                                    "_label": "Sorensen pasture"
+                                }
+                            },
+                            "value": "birch"
+                        },
+                        "date": {
+                            "component": "textField",
+                            "_label": "Date",
+                            "value": "9 Dec 2026"
+                        },
+                        "by": {
+                            "component": "textField",
+                            "_label": "Monitor",
+                            "value": "E. Whitcombe"
+                        }
+                    }
+                }
+            }
+        },
+        "owner": {
+            "component": "checkField",
+            "_label": "Landowner joined the walk",
+            "checked": true
+        },
+        "terms": {
+            "component": "card",
+            "_title": "Against the terms",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "list": {
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "column",
+                        "gap": "sm"
+                    },
+                    "children": {
+                        "t1": {
+                            "component": "checkField",
+                            "_label": "No new buildings or roads",
+                            "checked": true
+                        },
+                        "t2": {
+                            "component": "checkField",
+                            "_label": "Timber cut only under the forest plan",
+                            "checked": true
+                        },
+                        "t3": {
+                            "component": "checkField",
+                            "_label": "No dumping or fill",
+                            "checked": false
+                        },
+                        "t4": {
+                            "component": "checkField",
+                            "_label": "Boundary markers in place",
+                            "checked": true
+                        },
+                        "t5": {
+                            "component": "checkField",
+                            "_label": "Stream buffer kept, 100 ft",
+                            "checked": true
+                        }
+                    }
+                }
+            }
+        },
+        "found": {
+            "component": "textareaField",
+            "_label": "What was seen",
+            "rows": 3,
+            "value": "Old appliances dumped near the north gate, about 0.2 acre; asked the landowner to remove them by spring."
+        },
+        "photos": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "photo": {
+                    "_title": "Photo point",
+                    "field": "photo",
+                    "width": "2fr"
+                },
+                "bearing": {
+                    "_title": "Bearing",
+                    "field": "bearing"
+                },
+                "note": {
+                    "_title": "Note",
+                    "field": "note",
+                    "width": "2fr"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "photo": "PP1 · north gate",
+                    "bearing": "180°",
+                    "note": "Dumped appliances"
+                },
+                {
+                    "id": "r2",
+                    "photo": "PP2 · ridge oak",
+                    "bearing": "90°",
+                    "note": "No change"
+                },
+                {
+                    "id": "r3",
+                    "photo": "PP3 · stream ford",
+                    "bearing": "270°",
+                    "note": "Buffer intact"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "send": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Send to the landowner",
+                    "icon": "send"
+                },
+                "save": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Save the visit",
+                    "icon": "check"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.visit.children": "Parcel, date and monitor",
+        "children.terms.children.list.children": "Term checks",
+        "children.photos.items": "Photo points: records { id, photo, bearing, note }",
+        "children.actions.children.save.on.press": "Save the visit"
+    }
+}

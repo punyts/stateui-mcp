@@ -1,0 +1,100 @@
+{
+    "component": "panel",
+    "summary": "A jazz club's nights by stage: each band's sets, sound check and the late jam, for one week",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "schedule jazz sets and sound checks by night",
+        "show the jazz club staff when each set starts",
+        "book the late jam after the last set"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "tools": {
+            "component": "toolbar",
+            "align": "between",
+            "overflow": "wrap",
+            "children": {
+                "day": {
+                    "component": "text",
+                    "textRole": "label",
+                    "_text": "Friday 5 Mar · the house trio and a guest quartet"
+                },
+                "add": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Add a set",
+                    "icon": "plus"
+                }
+            }
+        },
+        "calendar": {
+            "component": "calendar",
+            "view": "timeline",
+            "scale": "hour",
+            "date": "2027-03-05",
+            "key": "id",
+            "resourceField": "res",
+            "categoryField": "kind",
+            "resources": {
+                "main": {
+                    "_label": "Main stage"
+                },
+                "lounge": {
+                    "_label": "Back lounge"
+                }
+            },
+            "records": [
+                {
+                    "id": "j1",
+                    "res": "main",
+                    "title": "Sound check · Rhea Banks Quartet",
+                    "kind": "check",
+                    "start": "2027-03-05T17:30",
+                    "end": "2027-03-05T18:30"
+                },
+                {
+                    "id": "j2",
+                    "res": "main",
+                    "title": "Rhea Banks Quartet · set 1",
+                    "kind": "set",
+                    "start": "2027-03-05T20:00",
+                    "end": "2027-03-05T21:15"
+                },
+                {
+                    "id": "j3",
+                    "res": "main",
+                    "title": "Rhea Banks Quartet · set 2",
+                    "kind": "set",
+                    "start": "2027-03-05T22:00",
+                    "end": "2027-03-05T23:15"
+                },
+                {
+                    "id": "j4",
+                    "res": "lounge",
+                    "title": "House trio · dinner set",
+                    "kind": "set",
+                    "start": "2027-03-05T18:30",
+                    "end": "2027-03-05T19:45"
+                },
+                {
+                    "id": "j5",
+                    "res": "lounge",
+                    "title": "Open jam · house trio hosts",
+                    "kind": "jam",
+                    "start": "2027-03-05T23:30",
+                    "end": "2027-03-05T23:59"
+                }
+            ]
+        }
+    },
+    "exposes": {
+        "children.calendar.records": "Sets: records { id, res, title, kind, start, end }",
+        "children.calendar.resources": "The rows of the calendar",
+        "children.calendar.date": "The day shown",
+        "children.tools.children.add.on.press": "Add a set"
+    }
+}

@@ -1,0 +1,178 @@
+{
+    "component": "panel",
+    "summary": "Comparable deals for a business valuation: each sale with revenue, EBITDA and the multiple, used or set aside",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "pick comparable deals for a business valuation",
+        "derive an EBITDA multiple from comparable sales",
+        "note why a comparable deal was set aside"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Comparable deals · plumbing wholesale"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Revenue and EBITDA in millions"
+                }
+            }
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "t1": {
+                    "component": "stat",
+                    "_label": "Deals",
+                    "value": 5
+                },
+                "t2": {
+                    "component": "stat",
+                    "_label": "Used",
+                    "value": 3
+                },
+                "t3": {
+                    "component": "stat",
+                    "_label": "Median multiple used",
+                    "value": 4.4,
+                    "fractionDigits": 1
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "firm": {
+                    "_title": "Company",
+                    "field": "firm",
+                    "width": "2fr"
+                },
+                "year": {
+                    "_title": "Year",
+                    "field": "year"
+                },
+                "rev": {
+                    "_title": "Revenue",
+                    "field": "rev",
+                    "format": "number",
+                    "align": "end"
+                },
+                "ebitda": {
+                    "_title": "EBITDA",
+                    "field": "ebitda",
+                    "format": "number",
+                    "align": "end"
+                },
+                "mult": {
+                    "_title": "EV / EBITDA",
+                    "field": "mult",
+                    "format": "number",
+                    "align": "end"
+                },
+                "state": {
+                    "_title": "Use",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "firm": "Harlow Supply",
+                    "year": "2025",
+                    "rev": 18.4,
+                    "ebitda": 2.1,
+                    "mult": 4.6,
+                    "status": "Used",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "firm": "Pinecrest Pipe & Valve",
+                    "year": "2025",
+                    "rev": 9.6,
+                    "ebitda": 1.2,
+                    "mult": 4.1,
+                    "status": "Used",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "firm": "Ridgeway Distribution",
+                    "year": "2024",
+                    "rev": 31,
+                    "ebitda": 3.9,
+                    "mult": 5.4,
+                    "status": "Too large",
+                    "tone": "neutral"
+                },
+                {
+                    "id": "r4",
+                    "firm": "Tri-County Plumbing Wholesale",
+                    "year": "2024",
+                    "rev": 12.8,
+                    "ebitda": 1.5,
+                    "mult": 4.4,
+                    "status": "Used",
+                    "tone": "success"
+                },
+                {
+                    "id": "r5",
+                    "firm": "Gulfside Fixtures",
+                    "year": "2023",
+                    "rev": 7.2,
+                    "ebitda": 0.6,
+                    "mult": 3.2,
+                    "status": "Distressed",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Add a deal",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.totals.children": "Deals, Used, Median multiple used",
+        "children.list.items": "Deals: records { id, firm, year, rev, ebitda, mult, status, tone }",
+        "children.actions.children.a1.on.press": "Add a deal"
+    }
+}
