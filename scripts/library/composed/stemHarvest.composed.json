@@ -1,0 +1,165 @@
+{
+    "component": "panel",
+    "summary": "Stems cut by bed and variety this morning, by grade and bucket, against the florist orders to fill",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "log cut flower stems by bed",
+        "grade stems for florists and markets",
+        "match the morning cut to orders"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Cut · Tue 7 Jul"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Cut 05:30–08:10 · cooler at 36 °F"
+                }
+            }
+        },
+        "cut": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "bed": {
+                    "_title": "Bed",
+                    "field": "bed"
+                },
+                "variety": {
+                    "_title": "Variety",
+                    "field": "variety",
+                    "width": "2fr"
+                },
+                "stems": {
+                    "_title": "Stems",
+                    "field": "stems",
+                    "format": "number",
+                    "align": "end"
+                },
+                "first": {
+                    "_title": "First grade",
+                    "field": "first",
+                    "format": "number",
+                    "align": "end"
+                },
+                "buckets": {
+                    "_title": "Buckets",
+                    "field": "buckets",
+                    "format": "number",
+                    "align": "end"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "bed": "B2",
+                    "variety": "Zinnia, salmon",
+                    "stems": 240,
+                    "first": 210,
+                    "buckets": 6
+                },
+                {
+                    "id": "r2",
+                    "bed": "B3",
+                    "variety": "Dahlia, cafe",
+                    "stems": 85,
+                    "first": 70,
+                    "buckets": 4
+                },
+                {
+                    "id": "r3",
+                    "bed": "B5",
+                    "variety": "Snapdragon, white",
+                    "stems": 180,
+                    "first": 150,
+                    "buckets": 5
+                },
+                {
+                    "id": "r4",
+                    "bed": "B6",
+                    "variety": "Cosmos, mix",
+                    "stems": 300,
+                    "first": 240,
+                    "buckets": 6
+                },
+                {
+                    "id": "r5",
+                    "bed": "B8",
+                    "variety": "Sunflower, gold",
+                    "stems": 120,
+                    "first": 110,
+                    "buckets": 6
+                }
+            ]
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "stems": {
+                    "component": "stat",
+                    "_label": "Stems cut",
+                    "value": 925
+                },
+                "first": {
+                    "component": "stat",
+                    "_label": "First grade",
+                    "value": 0.865,
+                    "format": "percent",
+                    "fractionDigits": 1
+                },
+                "buckets": {
+                    "component": "stat",
+                    "_label": "Buckets",
+                    "value": 27
+                }
+            }
+        },
+        "orders": {
+            "component": "alert",
+            "tone": "info",
+            "_title": "Orders today need 640 first-grade stems",
+            "_text": "Cut covers them with 160 to spare for the market stand."
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "save": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Save the cut",
+                    "icon": "check"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.cut.items": "Stems by bed: records { id, bed, variety, stems, first, buckets }",
+        "children.totals.children": "Stems cut, first grade, buckets",
+        "children.actions.children.save.on.press": "Save the cut"
+    }
+}

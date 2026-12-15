@@ -1,0 +1,157 @@
+{
+    "component": "panel",
+    "summary": "An escrow's ledger: money in and out with the running balance, from earnest money to the seller's proceeds",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "see money in and out of an escrow",
+        "check an escrow balances to zero at close",
+        "record a wire into escrow"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Escrow 26-1182 · 41 Aspen Way"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Closed 12 Dec"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "date": {
+                    "_title": "Date",
+                    "field": "date"
+                },
+                "what": {
+                    "_title": "Entry",
+                    "field": "what",
+                    "width": "2fr"
+                },
+                "inn": {
+                    "_title": "In",
+                    "field": "inn",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "out": {
+                    "_title": "Out",
+                    "field": "out",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "bal": {
+                    "_title": "Balance",
+                    "field": "bal",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "date": "2 Dec",
+                    "what": "Earnest money from buyer",
+                    "inn": 10000,
+                    "out": 0,
+                    "bal": 10000
+                },
+                {
+                    "id": "r2",
+                    "date": "9 Dec",
+                    "what": "Buyer funds to close",
+                    "inn": 86410.5,
+                    "out": 0,
+                    "bal": 96410.5
+                },
+                {
+                    "id": "r3",
+                    "date": "10 Dec",
+                    "what": "Lender wire",
+                    "inn": 312000,
+                    "out": 0,
+                    "bal": 408410.5
+                },
+                {
+                    "id": "r4",
+                    "date": "12 Dec",
+                    "what": "Payoff to seller's lender",
+                    "inn": 0,
+                    "out": 241887.32,
+                    "bal": 166523.18
+                },
+                {
+                    "id": "r5",
+                    "date": "12 Dec",
+                    "what": "Title and recording",
+                    "inn": 0,
+                    "out": 2214,
+                    "bal": 164309.18
+                },
+                {
+                    "id": "r6",
+                    "date": "12 Dec",
+                    "what": "Commissions",
+                    "inn": 0,
+                    "out": 24600,
+                    "bal": 139709.18
+                },
+                {
+                    "id": "r7",
+                    "date": "12 Dec",
+                    "what": "Proceeds to seller",
+                    "inn": 0,
+                    "out": 139709.18,
+                    "bal": 0
+                }
+            ]
+        },
+        "ok": {
+            "component": "alert",
+            "tone": "success",
+            "_title": "Balanced to zero",
+            "_text": "In $408,410.50, out the same; the file can close."
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Record an entry",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.list.items": "The entries: records { id, date, what, inn, out, bal }",
+        "children.ok": "More of the record",
+        "children.actions.children.a1.on.press": "Record an entry"
+    }
+}

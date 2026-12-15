@@ -1,0 +1,188 @@
+{
+    "component": "panel",
+    "summary": "Saddle fitting: the horse's withers and back measured, the rider's size, and the tree, seat and flap chosen",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "measure a horse for a custom saddle",
+        "record the rider size for a saddle",
+        "choose the saddle tree and seat size"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Fitting · Bramble, 9-year-old mare"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Owner C. Whitley · fitted 14 Dec"
+                }
+            }
+        },
+        "horse": {
+            "component": "card",
+            "_title": "Horse",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "m": {
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "row",
+                        "gap": "sm",
+                        "align": "center"
+                    },
+                    "children": {
+                        "withers": {
+                            "component": "numberField",
+                            "_label": "Wither width, in",
+                            "value": 7.5
+                        },
+                        "back": {
+                            "component": "numberField",
+                            "_label": "Back length, in",
+                            "value": 19
+                        },
+                        "height": {
+                            "component": "numberField",
+                            "_label": "Height, hands",
+                            "value": 15.3
+                        }
+                    }
+                },
+                "shape": {
+                    "component": "selectField",
+                    "_label": "Back shape",
+                    "options": {
+                        "flat": {
+                            "_label": "Flat"
+                        },
+                        "curvy": {
+                            "_label": "Curvy"
+                        },
+                        "dipped": {
+                            "_label": "Dipped"
+                        }
+                    },
+                    "value": "curvy"
+                }
+            }
+        },
+        "rider": {
+            "component": "card",
+            "_title": "Rider",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "m": {
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "row",
+                        "gap": "sm",
+                        "align": "center"
+                    },
+                    "children": {
+                        "thigh": {
+                            "component": "numberField",
+                            "_label": "Thigh, in",
+                            "value": 18
+                        },
+                        "seat": {
+                            "component": "selectField",
+                            "_label": "Seat",
+                            "options": {
+                                "s16": {
+                                    "_label": "16 in"
+                                },
+                                "s17": {
+                                    "_label": "17 in"
+                                },
+                                "s18": {
+                                    "_label": "18 in"
+                                }
+                            },
+                            "value": "s17"
+                        },
+                        "flap": {
+                            "component": "selectField",
+                            "_label": "Flap",
+                            "options": {
+                                "forward": {
+                                    "_label": "Forward"
+                                },
+                                "standard": {
+                                    "_label": "Standard"
+                                }
+                            },
+                            "value": "forward"
+                        }
+                    }
+                }
+            }
+        },
+        "tree": {
+            "component": "selectField",
+            "_label": "Tree",
+            "options": {
+                "narrow": {
+                    "_label": "Narrow"
+                },
+                "medium": {
+                    "_label": "Medium"
+                },
+                "mw": {
+                    "_label": "Medium wide"
+                },
+                "wide": {
+                    "_label": "Wide"
+                }
+            },
+            "value": "mw"
+        },
+        "notes": {
+            "component": "textareaField",
+            "_label": "Fitter's notes",
+            "rows": 3,
+            "value": "Left shoulder larger; shim the left panel 3 mm. Recheck in 6 months."
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "order": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Send to the bench",
+                    "icon": "send"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.horse.children": "Horse measurements",
+        "children.rider.children": "Rider size",
+        "children.tree": "The tree chosen",
+        "children.actions.children.order.on.press": "Send to the bench"
+    }
+}

@@ -1,0 +1,158 @@
+{
+    "component": "panel",
+    "summary": "A newborn's feeding log for a lactation visit: feeds and wet diapers by day, and a weighted feed showing milk taken",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "log a newborn's feeds and diapers by day",
+        "weigh a baby before and after a feed",
+        "see whether a newborn is feeding enough"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Feeding · baby Larsen"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "9 days old · birth weight 3.48 kg"
+                }
+            }
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "feeds": {
+                    "component": "stat",
+                    "_label": "Feeds today",
+                    "value": 9
+                },
+                "wet": {
+                    "component": "stat",
+                    "_label": "Wet diapers",
+                    "value": 6
+                },
+                "taken": {
+                    "component": "stat",
+                    "_label": "Weighted feed",
+                    "value": 56,
+                    "_unit": "g"
+                }
+            }
+        },
+        "chart": {
+            "component": "chart",
+            "type": "bar",
+            "x": "day",
+            "_title": "Per day",
+            "min": 0,
+            "series": {
+                "feeds": {
+                    "field": "feeds",
+                    "_label": "Feeds"
+                },
+                "wet": {
+                    "field": "wet",
+                    "_label": "Wet diapers"
+                }
+            },
+            "records": [
+                {
+                    "id": "d5",
+                    "day": "Day 5",
+                    "feeds": 11,
+                    "wet": 5
+                },
+                {
+                    "id": "d6",
+                    "day": "Day 6",
+                    "feeds": 10,
+                    "wet": 6
+                },
+                {
+                    "id": "d7",
+                    "day": "Day 7",
+                    "feeds": 10,
+                    "wet": 6
+                },
+                {
+                    "id": "d8",
+                    "day": "Day 8",
+                    "feeds": 9,
+                    "wet": 7
+                },
+                {
+                    "id": "d9",
+                    "day": "Day 9",
+                    "feeds": 9,
+                    "wet": 6
+                }
+            ]
+        },
+        "weighed": {
+            "component": "descriptionList",
+            "record": {
+                "before": "3,412 g",
+                "after": "3,468 g",
+                "taken": "56 g",
+                "side": "Left 12 min, right 9 min"
+            },
+            "items": {
+                "before": {
+                    "_term": "Before the feed",
+                    "field": "before"
+                },
+                "after": {
+                    "_term": "After the feed",
+                    "field": "after"
+                },
+                "taken": {
+                    "_term": "Milk taken",
+                    "field": "taken"
+                },
+                "side": {
+                    "_term": "Sides",
+                    "field": "side"
+                }
+            }
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "add": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Add a feed",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.chart.records": "Feeds and diapers by day: records { id, day, feeds, wet }",
+        "children.weighed": "The weighted feed",
+        "children.actions.children.add.on.press": "Add a feed"
+    }
+}

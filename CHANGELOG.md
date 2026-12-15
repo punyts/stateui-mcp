@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- **A hundred and twenty-six composed parts for a fourth hundred businesses.** `universal.composed.bundle` adds the
+  screens of the fourth hundred businesses in the catalog: forms and entries (`hiveInspections`, `serveAttempts`,
+  `intakeDiagnostics`, `saddleFit`, `shoeingRecord`, `feedingLog`, `screeningOrder`), documents (`deviceHistoryRecord`,
+  `hazmatBol`, `eobDocument`, `affidavitOfService`, `banquetEventOrder`, `adverseAction`, `custodyForm`), lists and
+  boards (`switchList`, `newsRundown`, `shareRegister`, `evidenceLog`, `zoningCases`, `lifeguardRotation`,
+  `immunizationSchedule`) and drawings and maps (`udiLabel`, `lawTag`, `capacityPlate`, `irrigationZones`, `standMap`,
+  `tapLines`, `tileLayout`, `compartmentLoad`, `towMakeup`, `rampMap`, `familyTree`, `parcelMap`, `shellfishTags`,
+  `leaseGear`, `boardShape`, `dockLayout`, `frameDesign`, `stallBoard`).
+  Test: `test/library.test.ts`, `test/libraryTake.test.ts`.
 - **The people are traced from Pinhead.** The ten figures of `scripts/shapes/people.mjs` are Pinhead's map icons (CC0 1.0):
   their path data made absolute and split at its moves into a head, a body and props (`pin` fits each to the shape's
   units), drawn in the kit's colours with outlines; the board, wave marks and rays stay drawn. Presenting is the person

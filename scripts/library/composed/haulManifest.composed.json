@@ -1,0 +1,185 @@
+{
+    "component": "panel",
+    "summary": "A livestock haul: shipper and buyer, head and class, weights in and out, hours on the trailer and the rest stop",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "record a livestock load for hauling",
+        "log hours animals spend on a trailer",
+        "weigh livestock in and out of a haul"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Haul 3318 · feeder steers"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Rolling Hills sale barn to Brennan feedlot"
+                }
+            }
+        },
+        "who": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 2,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "shipper": {
+                    "component": "textField",
+                    "_label": "Shipper",
+                    "value": "Rolling Hills Auction"
+                },
+                "buyer": {
+                    "component": "textField",
+                    "_label": "Buyer",
+                    "value": "Brennan Feedyard"
+                }
+            }
+        },
+        "load": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "head": {
+                    "component": "numberField",
+                    "_label": "Head",
+                    "value": 62
+                },
+                "cls": {
+                    "component": "selectField",
+                    "_label": "Class",
+                    "options": {
+                        "steer": {
+                            "_label": "Steers"
+                        },
+                        "heifer": {
+                            "_label": "Heifers"
+                        },
+                        "cow": {
+                            "_label": "Cows"
+                        },
+                        "calf": {
+                            "_label": "Calves"
+                        }
+                    },
+                    "value": "steer"
+                },
+                "deck": {
+                    "component": "selectField",
+                    "_label": "Decks",
+                    "options": {
+                        "one": {
+                            "_label": "Single"
+                        },
+                        "two": {
+                            "_label": "Pot, two decks"
+                        }
+                    },
+                    "value": "two"
+                }
+            }
+        },
+        "weights": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "out": {
+                    "component": "numberField",
+                    "_label": "Weight loaded, lb",
+                    "value": 48360
+                },
+                "in": {
+                    "component": "numberField",
+                    "_label": "Weight delivered, lb",
+                    "value": 47120
+                },
+                "shrink": {
+                    "component": "numberField",
+                    "_label": "Shrink, %",
+                    "value": 2.6
+                }
+            }
+        },
+        "time": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "on": {
+                    "component": "textField",
+                    "_label": "Loaded",
+                    "value": "14 Dec 04:40"
+                },
+                "off": {
+                    "component": "textField",
+                    "_label": "Unloaded",
+                    "value": "14 Dec 15:10"
+                },
+                "hrs": {
+                    "component": "numberField",
+                    "_label": "Hours on the trailer",
+                    "value": 10.5
+                }
+            }
+        },
+        "rule": {
+            "component": "alert",
+            "tone": "info",
+            "_title": "Under the 28-hour limit",
+            "_text": "No rest stop needed on this haul."
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "done": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Close the haul"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.load.children": "The animals",
+        "children.weights.children": "The weights",
+        "children.actions.children.done.on.press": "Close the haul"
+    }
+}

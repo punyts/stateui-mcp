@@ -1,0 +1,164 @@
+{
+    "component": "panel",
+    "summary": "The ingredient list of a cosmetic in label order, largest first, with each ingredient's share and purpose",
+    "category": "content",
+    "package": "extended",
+    "purposes": [
+        "write the ingredient list for a cosmetic label",
+        "order cosmetic ingredients by amount",
+        "check cosmetic ingredients under one percent"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Oat and shea body lotion · 8 oz"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Formula BL-07 rev 2"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "name": {
+                    "_title": "Ingredient",
+                    "field": "name",
+                    "width": "2fr"
+                },
+                "pct": {
+                    "_title": "Share, %",
+                    "field": "pct",
+                    "format": "number",
+                    "align": "end"
+                },
+                "role": {
+                    "_title": "Purpose",
+                    "field": "role"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "name": "Water",
+                    "pct": 71.5,
+                    "role": "Base"
+                },
+                {
+                    "id": "r2",
+                    "name": "Butyrospermum parkii (shea) butter",
+                    "pct": 8,
+                    "role": "Moisturizer"
+                },
+                {
+                    "id": "r3",
+                    "name": "Caprylic/capric triglyceride",
+                    "pct": 6,
+                    "role": "Emollient"
+                },
+                {
+                    "id": "r4",
+                    "name": "Glycerin",
+                    "pct": 5,
+                    "role": "Humectant"
+                },
+                {
+                    "id": "r5",
+                    "name": "Cetearyl alcohol",
+                    "pct": 4,
+                    "role": "Thickener"
+                },
+                {
+                    "id": "r6",
+                    "name": "Glyceryl stearate",
+                    "pct": 3,
+                    "role": "Emulsifier"
+                },
+                {
+                    "id": "r7",
+                    "name": "Avena sativa (oat) kernel flour",
+                    "pct": 1,
+                    "role": "Soothing"
+                },
+                {
+                    "id": "r8",
+                    "name": "Phenoxyethanol",
+                    "pct": 0.8,
+                    "role": "Preservative"
+                },
+                {
+                    "id": "r9",
+                    "name": "Tocopherol",
+                    "pct": 0.5,
+                    "role": "Antioxidant"
+                },
+                {
+                    "id": "r10",
+                    "name": "Fragrance",
+                    "pct": 0.2,
+                    "role": "Scent"
+                }
+            ]
+        },
+        "label": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "t": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "As it goes on the label"
+                },
+                "v": {
+                    "component": "text",
+                    "textRole": "body",
+                    "_text": "Water, Butyrospermum Parkii (Shea) Butter, Caprylic/Capric Triglyceride, Glycerin, Cetearyl Alcohol, Glyceryl Stearate, Avena Sativa (Oat) Kernel Flour, Phenoxyethanol, Tocopherol, Fragrance."
+                }
+            }
+        },
+        "check": {
+            "component": "alert",
+            "tone": "success",
+            "_title": "Adds up to 100%",
+            "_text": "Ingredients under 1% may be listed in any order after the rest."
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "copy": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Send to the label"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.list.items": "Ingredients: records { id, name, pct, role }",
+        "children.label.children.v._text": "The label text",
+        "children.actions.children.copy.on.press": "Send to the label"
+    }
+}

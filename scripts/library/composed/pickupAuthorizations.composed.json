@@ -1,0 +1,181 @@
+{
+    "component": "panel",
+    "summary": "Who may pick up each child from after-school care: adults allowed, relation, ID on file, and anyone not allowed",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "list who may pick up a child from care",
+        "flag adults who must not pick up a child",
+        "check pickup ID against the authorized list"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Pickup list"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Maple Street after-school · 3 children shown"
+                }
+            }
+        },
+        "filters": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "child": {
+                    "component": "selectField",
+                    "_label": "Child",
+                    "options": {
+                        "all": {
+                            "_label": "All children"
+                        },
+                        "a": {
+                            "_label": "Ava R."
+                        },
+                        "b": {
+                            "_label": "Leo M."
+                        },
+                        "c": {
+                            "_label": "Noor S."
+                        }
+                    },
+                    "value": "all",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                }
+            }
+        },
+        "alert": {
+            "component": "alert",
+            "tone": "danger",
+            "_title": "Not allowed",
+            "_text": "Leo M.: by court order, T. Marsh may not pick up. Call the director and the parent on file."
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "child": {
+                    "_title": "Child",
+                    "field": "child"
+                },
+                "adult": {
+                    "_title": "Adult",
+                    "field": "adult",
+                    "width": "2fr"
+                },
+                "relation": {
+                    "_title": "Relation",
+                    "field": "relation"
+                },
+                "id": {
+                    "_title": "ID on file",
+                    "field": "id"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "Yes",
+                    "child": "Ava R.",
+                    "adult": "D. Ruiz",
+                    "relation": "Mother",
+                    "status": "Allowed",
+                    "tone": "success"
+                },
+                {
+                    "id": "Yes",
+                    "child": "Ava R.",
+                    "adult": "G. Ruiz",
+                    "relation": "Grandmother",
+                    "status": "Allowed",
+                    "tone": "success"
+                },
+                {
+                    "id": "Yes",
+                    "child": "Leo M.",
+                    "adult": "S. Marsh",
+                    "relation": "Mother",
+                    "status": "Allowed",
+                    "tone": "success"
+                },
+                {
+                    "id": "Yes",
+                    "child": "Leo M.",
+                    "adult": "T. Marsh",
+                    "relation": "Father",
+                    "status": "Not allowed",
+                    "tone": "danger"
+                },
+                {
+                    "id": "Yes",
+                    "child": "Noor S.",
+                    "adult": "H. Saleh",
+                    "relation": "Father",
+                    "status": "Allowed",
+                    "tone": "success"
+                },
+                {
+                    "id": "No",
+                    "child": "Noor S.",
+                    "adult": "Carpool, J. Webb",
+                    "relation": "Neighbor",
+                    "status": "ID needed",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Add an adult",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.filters.children": "The filters",
+        "children.alert": "A notice shown when it applies",
+        "children.list.items": "Authorized adults: records { id, child, adult, relation, id, status, tone }",
+        "children.actions.children.a1.on.press": "Add an adult"
+    }
+}

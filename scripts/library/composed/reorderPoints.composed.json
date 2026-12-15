@@ -1,0 +1,165 @@
+{
+    "component": "panel",
+    "summary": "Packaging items held for customers below their reorder point: on hand, the point, usage and the order to place",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "see packaging items below their reorder point",
+        "reorder stock held for a customer",
+        "see weekly usage of packaging items"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "filters": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "cust": {
+                    "component": "selectField",
+                    "_label": "Customer",
+                    "options": {
+                        "all": {
+                            "_label": "All"
+                        },
+                        "a": {
+                            "_label": "Brightline Foods"
+                        },
+                        "b": {
+                            "_label": "Hartwell Candles"
+                        },
+                        "c": {
+                            "_label": "Corbin Tools"
+                        }
+                    },
+                    "value": "all",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "item": {
+                    "_title": "Item",
+                    "field": "item",
+                    "width": "2fr"
+                },
+                "cust": {
+                    "_title": "Held for",
+                    "field": "cust"
+                },
+                "onhand": {
+                    "_title": "On hand",
+                    "field": "onhand",
+                    "format": "number",
+                    "align": "end"
+                },
+                "point": {
+                    "_title": "Reorder at",
+                    "field": "point",
+                    "format": "number",
+                    "align": "end"
+                },
+                "week": {
+                    "_title": "Weekly use",
+                    "field": "week",
+                    "format": "number",
+                    "align": "end"
+                },
+                "order": {
+                    "_title": "Order",
+                    "field": "order",
+                    "format": "number",
+                    "align": "end"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "item": "RSC box 12×10×8",
+                    "cust": "Brightline Foods",
+                    "onhand": 1800,
+                    "point": 2500,
+                    "week": 900,
+                    "order": 5000,
+                    "status": "Below",
+                    "tone": "danger"
+                },
+                {
+                    "id": "r2",
+                    "item": "Shrink film 18 in",
+                    "cust": "Hartwell Candles",
+                    "onhand": 14,
+                    "point": 20,
+                    "week": 6,
+                    "order": 40,
+                    "status": "Below",
+                    "tone": "danger"
+                },
+                {
+                    "id": "r3",
+                    "item": "Mailer 10×13",
+                    "cust": "Corbin Tools",
+                    "onhand": 3200,
+                    "point": 3000,
+                    "week": 700,
+                    "order": 0,
+                    "status": "Near",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r4",
+                    "item": "Void fill paper",
+                    "cust": "Brightline Foods",
+                    "onhand": 48,
+                    "point": 30,
+                    "week": 10,
+                    "order": 0,
+                    "status": "Fine",
+                    "tone": "success"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Place the orders",
+                    "icon": "send"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.filters.children": "The filters",
+        "children.list.items": "The items: records { id, item, cust, onhand, point, week, order, status, tone }",
+        "children.actions.children.a1.on.press": "Place the orders"
+    }
+}

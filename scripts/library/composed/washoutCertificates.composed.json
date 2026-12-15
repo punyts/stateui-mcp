@@ -1,0 +1,146 @@
+{
+    "component": "panel",
+    "summary": "Tank washout certificates by trailer: the last product, the wash rack, the method and whether it is clean for food",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "keep tank trailer washout certificates",
+        "check a tanker is clean for the next product",
+        "see the last product hauled in a tank"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "filters": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "kind": {
+                    "component": "selectField",
+                    "_label": "Next load",
+                    "options": {
+                        "all": {
+                            "_label": "All"
+                        },
+                        "food": {
+                            "_label": "Food grade"
+                        },
+                        "chem": {
+                            "_label": "Chemical"
+                        }
+                    },
+                    "value": "all",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "trailer": {
+                    "_title": "Trailer",
+                    "field": "trailer"
+                },
+                "last": {
+                    "_title": "Last product",
+                    "field": "last",
+                    "width": "2fr"
+                },
+                "rack": {
+                    "_title": "Wash rack",
+                    "field": "rack"
+                },
+                "date": {
+                    "_title": "Washed",
+                    "field": "date"
+                },
+                "method": {
+                    "_title": "Method",
+                    "field": "method"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "trailer": "T-208",
+                    "last": "Gasoline",
+                    "rack": "Eastport wash",
+                    "date": "12 Dec",
+                    "method": "Steam and dry",
+                    "status": "Clean",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "trailer": "T-311",
+                    "last": "Corn syrup",
+                    "rack": "Midway Tank Wash",
+                    "date": "13 Dec",
+                    "method": "Hot water and sanitize",
+                    "status": "Food grade",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "trailer": "T-215",
+                    "last": "Latex emulsion",
+                    "rack": "Midway Tank Wash",
+                    "date": "10 Dec",
+                    "method": "Caustic",
+                    "status": "Seal missing",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r4",
+                    "trailer": "T-330",
+                    "last": "Vegetable oil",
+                    "rack": "—",
+                    "date": "—",
+                    "method": "—",
+                    "status": "Needs wash",
+                    "tone": "danger"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Add a certificate",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.filters.children": "The filters",
+        "children.list.items": "The trailers: records { id, trailer, last, rack, date, method, status, tone }",
+        "children.actions.children.a1.on.press": "Add a certificate"
+    }
+}

@@ -1,0 +1,105 @@
+{
+    "component": "panel",
+    "summary": "The warehouse pull sheet for a party rental: each item and count to load, checked off as it goes on the truck",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "pull party rental items for an order",
+        "check rental items onto the truck",
+        "see what is still to pull for an event"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Order 5512 · Garcia quinceañera"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Deliver Fri 18 Dec 09:00 · truck 2"
+                }
+            }
+        },
+        "items": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "i1": {
+                    "component": "checkField",
+                    "_label": "Tent 20 × 40 ft, frame, sidewalls ×6",
+                    "checked": true
+                },
+                "i2": {
+                    "component": "checkField",
+                    "_label": "Round tables 60 in ×15",
+                    "checked": true
+                },
+                "i3": {
+                    "component": "checkField",
+                    "_label": "Chairs, white folding ×150",
+                    "checked": true
+                },
+                "i4": {
+                    "component": "checkField",
+                    "_label": "Linens, ivory 120 in round ×15",
+                    "checked": false
+                },
+                "i5": {
+                    "component": "checkField",
+                    "_label": "Dance floor panels 3 × 3 ft ×36",
+                    "checked": false
+                },
+                "i6": {
+                    "component": "checkField",
+                    "_label": "String lights 100 ft ×4",
+                    "checked": true
+                },
+                "i7": {
+                    "component": "checkField",
+                    "_label": "Propane heaters ×4, tanks full",
+                    "checked": false
+                }
+            }
+        },
+        "left": {
+            "component": "alert",
+            "tone": "warning",
+            "_title": "Three lines still to pull",
+            "_text": "Linens, dance floor and heaters; heaters need full tanks from the cage."
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "load": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Mark the truck loaded",
+                    "icon": "check"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.items.children": "Items to pull",
+        "children.actions.children.load.on.press": "Mark the truck loaded"
+    }
+}
