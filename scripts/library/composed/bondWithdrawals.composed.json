@@ -1,0 +1,183 @@
+{
+    "component": "panel",
+    "summary": "Withdraw goods from bond: the entry, the lines and quantities taken, duty owed and the customs filing",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "withdraw goods from a customs bonded warehouse",
+        "figure the duty owed on a bonded withdrawal",
+        "file the customs entry for a bond withdrawal"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Withdrawal from bond"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "ENT 551-0041182 · Harbor Vale Imports"
+                }
+            }
+        },
+        "kind": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "center"
+            },
+            "children": {
+                "type": {
+                    "component": "selectField",
+                    "_label": "Withdrawal for",
+                    "options": {
+                        "consume": {
+                            "_label": "Consumption"
+                        },
+                        "export": {
+                            "_label": "Export"
+                        },
+                        "transfer": {
+                            "_label": "Transfer to another bond"
+                        }
+                    },
+                    "value": "consume"
+                },
+                "date": {
+                    "component": "textField",
+                    "_label": "Date",
+                    "value": "14 Dec"
+                }
+            }
+        },
+        "lines": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "line": {
+                    "_title": "Line",
+                    "field": "line"
+                },
+                "goods": {
+                    "_title": "Goods",
+                    "field": "goods",
+                    "width": "2fr"
+                },
+                "qty": {
+                    "_title": "Cases",
+                    "field": "qty",
+                    "format": "number",
+                    "align": "end"
+                },
+                "duty": {
+                    "_title": "Duty",
+                    "field": "duty",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "line": "L1",
+                    "goods": "Single malt 12 yr",
+                    "qty": 120,
+                    "duty": 2232
+                },
+                {
+                    "id": "r2",
+                    "line": "L2",
+                    "goods": "Single malt 18 yr",
+                    "qty": 40,
+                    "duty": 744
+                }
+            ]
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "cases": {
+                    "component": "stat",
+                    "_label": "Cases out",
+                    "value": 160
+                },
+                "left": {
+                    "component": "stat",
+                    "_label": "Left in bond",
+                    "value": 200
+                },
+                "duty": {
+                    "component": "stat",
+                    "_label": "Duty owed",
+                    "value": 2976,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
+                }
+            }
+        },
+        "filing": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "center"
+            },
+            "children": {
+                "entry": {
+                    "component": "textField",
+                    "_label": "Customs entry",
+                    "value": "WD 551-0044017"
+                },
+                "broker": {
+                    "component": "textField",
+                    "_label": "Broker",
+                    "value": "Lindqvist Customs"
+                }
+            }
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "save": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Withdraw the goods",
+                    "icon": "check"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.kind.children": "What the withdrawal is for and when",
+        "children.lines.items": "Lines: records { id, line, goods, qty, duty }",
+        "children.totals.children": "Cases, left, duty",
+        "children.actions.children.save.on.press": "Withdraw the goods"
+    }
+}

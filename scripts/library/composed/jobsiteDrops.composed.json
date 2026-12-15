@@ -1,0 +1,174 @@
+{
+    "component": "panel",
+    "summary": "Plumbing supply drops to jobsites: the contractor, the site, what goes on the truck and the drop window",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "schedule plumbing supply drops at contractor jobsites",
+        "load the supply truck by jobsite drop",
+        "confirm a jobsite delivery with a photo"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Jobsite drops"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Tuesday 15 Dec · 2 trucks"
+                }
+            }
+        },
+        "filters": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "truck": {
+                    "component": "selectField",
+                    "_label": "Truck",
+                    "options": {
+                        "all": {
+                            "_label": "All trucks"
+                        },
+                        "t1": {
+                            "_label": "Flatbed 1"
+                        },
+                        "t2": {
+                            "_label": "Box 2"
+                        }
+                    },
+                    "value": "all",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "contractor": {
+                    "_title": "Contractor",
+                    "field": "contractor"
+                },
+                "site": {
+                    "_title": "Site",
+                    "field": "site",
+                    "width": "2fr"
+                },
+                "load": {
+                    "_title": "Load",
+                    "field": "load",
+                    "width": "2fr"
+                },
+                "window": {
+                    "_title": "Window",
+                    "field": "window"
+                },
+                "truck": {
+                    "_title": "Truck",
+                    "field": "truck"
+                },
+                "state": {
+                    "_title": "Status",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "contractor": "Dunmore Plumbing",
+                    "site": "418 Larch St, new build",
+                    "load": "Water heaters, 2; PEX rough-in kit",
+                    "window": "07:00–09:00",
+                    "truck": "Flatbed 1",
+                    "status": "Loaded",
+                    "tone": "info"
+                },
+                {
+                    "id": "r2",
+                    "contractor": "Kestrel Mechanical",
+                    "site": "Ridgeview Clinic, 2nd floor",
+                    "load": "Cast iron 4 in, 12 lengths",
+                    "window": "09:00–11:00",
+                    "truck": "Flatbed 1",
+                    "status": "Picking",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r3",
+                    "contractor": "A. Novak & Sons",
+                    "site": "77 Cooper Rd, remodel",
+                    "load": "Tub, valve, trim",
+                    "window": "13:00–15:00",
+                    "truck": "Box 2",
+                    "status": "Picking",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r4",
+                    "contractor": "Dunmore Plumbing",
+                    "site": "22 Fenwick Ct",
+                    "load": "Sump pump, check valve",
+                    "window": "10:00–12:00",
+                    "truck": "Box 2",
+                    "status": "Delivered",
+                    "tone": "success"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Print load sheets",
+                    "icon": "printer"
+                },
+                "a2": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Add a drop",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.filters.children": "The filters",
+        "children.list.items": "Drops: records { id, contractor, site, load, window, truck, status, tone }",
+        "children.actions.children.a2.on.press": "Add a drop"
+    }
+}

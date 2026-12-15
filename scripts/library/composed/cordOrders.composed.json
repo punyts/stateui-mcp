@@ -1,0 +1,208 @@
+{
+    "component": "panel",
+    "summary": "Firewood cord orders by delivery day: the wood, the amount, stacking and the truck that takes it",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "schedule firewood cord deliveries by day",
+        "see the wood and amount of each firewood order",
+        "mark firewood orders that need stacking"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Cord orders"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Week of 15 Dec · 2 trucks"
+                }
+            }
+        },
+        "filters": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "day": {
+                    "component": "selectField",
+                    "_label": "Day",
+                    "options": {
+                        "all": {
+                            "_label": "All days"
+                        },
+                        "mon": {
+                            "_label": "Monday"
+                        },
+                        "tue": {
+                            "_label": "Tuesday"
+                        },
+                        "wed": {
+                            "_label": "Wednesday"
+                        }
+                    },
+                    "value": "all",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                }
+            }
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "t1": {
+                    "component": "stat",
+                    "_label": "Cords this week",
+                    "value": 23
+                },
+                "t2": {
+                    "component": "stat",
+                    "_label": "Seasoned on hand",
+                    "value": 61,
+                    "_unit": "cords"
+                },
+                "t3": {
+                    "component": "stat",
+                    "_label": "Sales",
+                    "value": 7590,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "day": {
+                    "_title": "Day",
+                    "field": "day"
+                },
+                "who": {
+                    "_title": "Customer",
+                    "field": "who"
+                },
+                "wood": {
+                    "_title": "Wood",
+                    "field": "wood"
+                },
+                "cords": {
+                    "_title": "Cords",
+                    "field": "cords"
+                },
+                "stack": {
+                    "_title": "Stacking",
+                    "field": "stack"
+                },
+                "truck": {
+                    "_title": "Truck",
+                    "field": "truck"
+                },
+                "state": {
+                    "_title": "Order",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "day": "Mon",
+                    "who": "R. Lindqvist",
+                    "wood": "Oak, seasoned",
+                    "cords": "2",
+                    "stack": "Yes",
+                    "truck": "Dump 1",
+                    "status": "Scheduled",
+                    "tone": "info"
+                },
+                {
+                    "id": "r2",
+                    "day": "Mon",
+                    "who": "Pine Hollow Inn",
+                    "wood": "Mixed hardwood",
+                    "cords": "4",
+                    "stack": "No",
+                    "truck": "Dump 2",
+                    "status": "Scheduled",
+                    "tone": "info"
+                },
+                {
+                    "id": "r3",
+                    "day": "Tue",
+                    "who": "A. Moreau",
+                    "wood": "Ash, kiln-dried",
+                    "cords": "1",
+                    "stack": "Yes",
+                    "truck": "Dump 1",
+                    "status": "Paid",
+                    "tone": "success"
+                },
+                {
+                    "id": "r4",
+                    "day": "Wed",
+                    "who": "T. Barlow",
+                    "wood": "Oak, seasoned",
+                    "cords": "½",
+                    "stack": "No",
+                    "truck": "Dump 1",
+                    "status": "Unpaid",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Take an order",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.filters.children": "The filters",
+        "children.totals.children": "Cords this week, Seasoned on hand, Sales",
+        "children.list.items": "Orders: records { id, day, who, wood, cords, stack, truck, status, tone }",
+        "children.actions.children.a1.on.press": "Take an order"
+    }
+}
