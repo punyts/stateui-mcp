@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **The animals and sports are traced from Pinhead and Twemoji.** `scripts/shapes/animals.mjs` and `sports.mjs` draw
+  Pinhead's map icons (CC0 1.0) and Twemoji's emoji (CC-BY 4.0: the cow, turtle, stopwatch, goal and yoga pose) as path
+  data in the source's box, placed by `centre` in `scripts/shapes/trace.mjs`; the goal's net is two paths, as one is
+  over the path data limit. Each file credits its sources; the own colours follow the new parts. Covered by
+  `test/shapes.test.ts`.
 - **A hundred and fifty composed parts for a sixth hundred businesses.** `universal.composed.bundle` adds the
   screens of the sixth hundred businesses in the catalog: forms and entries (`roundupSheet`, `hullLayup`,
   `sailMeasurements`, `gearInspection`, `bindingRelease`, `seatingAssessment`, `merchantApplication`, `workingLengths`,

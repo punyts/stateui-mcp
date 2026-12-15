@@ -33,3 +33,9 @@ export function fit(d, scale, dx = 0, dy = 0) {
     }
     return out.join(' ').replace(/ ([a-zA-Z])/g, ' $1');
 }
+
+/** Path data `d` drawn in the box [x0, y0, x1, y1], scaled by `scale` about the box's centre and moved to [cx, cy] */
+export function centre(d, scale, [x0, y0, x1, y1], cx = 0, cy = 0) {
+    return fit(d, scale, cx - ((x0 + x1) / 2) * scale, cy - ((y0 + y1) / 2) * scale);
+}
+

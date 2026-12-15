@@ -1,17 +1,95 @@
 // Sports: sport and fitness things as flat clip art for slides, posters and infographics. Each is two to five parts a
 // duotone or tritone scheme colours apart: the thing's body, its other pieces, and the small details. Figures are generic:
-// a round head and rounded limbs, no faces.
-import { ROLE, box, dot, group, lines, notation, oval, paint, path, segment, symbol } from './kit.mjs';
+// no faces.
+import { box, group, notation, paint, path, symbol } from './kit.mjs';
+import { centre } from './trace.mjs';
 
 const ink = paint.line(1.5);
 const BODY = { ...paint.surface(), strokeWidth: 1.5 };
 const SOLID = paint.solid();
 
-/** A rounded limb along the points, `w` wide: an outlined stroke (a border-coloured line under a surface-coloured one) */
-function limb(points, w = 9) {
-    const line = (stroke, width) => lines(points, { fill: 'transparent', stroke, strokeWidth: width, cap: 'round', join: 'round' });
-    return group(0, 0, { edge: line(ROLE.border, w), core: line(ROLE.surface, w - 3) });
-}
+// Traced from Pinhead (https://github.com/waysidemapping/pinhead), its icons dedicated to the public domain under CC0
+// 1.0 (https://creativecommons.org/publicdomain/zero/1.0/): person running, dumbbell, bicycle, person swimming in
+// water, whistle, racket and tennis ball; and from Twemoji (https://github.com/jdecked/twemoji), its graphics ©
+// Twitter, Inc and other contributors under CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/): stopwatch (23f1),
+// goal net (1f945) and person in lotus position (1f9d8, without its face and shading). Changed: split into parts drawn
+// in this kit's colours with outlines; the dumbbell turned level, the bike's hubs and the yoga mat added. Each is path
+// data in the source's box (Pinhead's 15 × 15, Twemoji's 36 × 36), made absolute and split at its moves.
+const src = {
+    runner: {
+        head: 'M 10.48 2.31 C 11.12 2.31 11.63 1.79 11.63 1.15 C 11.63 0.52 11.12 0 10.48 0 C 9.85 0 9.33 0.52 9.33 1.15 C 9.33 1.79 9.85 2.31 10.48 2.31 Z',
+        body: 'M 1.83 10.38 L 4.71 10.38 L 5.87 6.92 L 7.02 4.9 L 5.87 4.62 L 3.21 5.77 C 2.89 5.9 2.53 5.75 2.4 5.42 C 2.29 5.14 2.4 4.82 2.65 4.67 L 2.75 4.62 L 5.87 3.46 L 8.17 3.46 L 10.48 4.62 L 11.63 5.77 L 13.37 5.77 C 13.69 5.77 13.94 6.02 13.94 6.35 C 13.94 6.67 13.69 6.92 13.37 6.92 L 10.48 6.92 L 9.33 5.77 L 8.17 8.08 L 10.48 10.38 L 10.48 14.42 C 10.48 14.75 10.23 15 9.9 15 C 9.58 15 9.33 14.75 9.33 14.42 L 9.33 10.83 L 7.02 9.23 L 5.87 11.54 L 1.83 11.54 C 1.5 11.54 1.25 11.28 1.25 10.96 C 1.25 10.64 1.5 10.38 1.83 10.38 Z'
+    },
+    dumbbell: {
+        plates: 'M 5.39 13.46 C 5.5 13.58 5.49 13.77 5.37 13.89 L 4.72 14.5 C 4.6 14.61 4.41 14.6 4.3 14.48 L 0.5 10.39 C 0.39 10.27 0.4 10.08 0.52 9.97 L 1.17 9.36 C 1.29 9.24 1.48 9.25 1.59 9.37 L 5.39 13.46 Z M 6.78 12.16 C 6.89 12.28 6.89 12.47 6.77 12.58 L 6.12 13.19 C 6 13.31 5.81 13.3 5.69 13.18 L 1.9 9.09 C 1.79 8.97 1.8 8.78 1.92 8.66 L 2.57 8.05 C 2.69 7.94 2.88 7.95 2.99 8.07 L 6.79 12.16 L 6.78 12.16 Z M 13.1 5.91 C 13.21 6.03 13.21 6.23 13.09 6.34 L 12.44 6.95 C 12.32 7.06 12.12 7.05 12.01 6.93 L 8.22 2.84 C 8.11 2.72 8.12 2.53 8.24 2.42 L 8.89 1.81 C 9.01 1.7 9.2 1.7 9.31 1.82 L 13.1 5.91 L 13.1 5.91 Z M 14.49 4.61 C 14.6 4.73 14.6 4.92 14.48 5.04 L 13.83 5.65 C 13.71 5.76 13.52 5.75 13.4 5.63 L 9.61 1.54 C 9.5 1.42 9.51 1.23 9.63 1.12 L 10.28 0.51 C 10.4 0.39 10.59 0.4 10.7 0.52 L 14.49 4.61 L 14.49 4.61 Z',
+        bar: 'M 10.23 5.77 C 10.34 5.89 10.34 6.08 10.22 6.19 L 6.11 10.02 C 5.99 10.14 5.8 10.13 5.69 10.01 L 4.71 8.95 C 4.6 8.83 4.61 8.64 4.73 8.53 L 8.83 4.7 C 8.95 4.58 9.14 4.59 9.25 4.71 L 10.23 5.77 L 10.23 5.77 Z'
+    },
+    bike: {
+        outline: 'M 7.5 2 C 6.82 1.99 6.82 3.01 7.5 3 L 9 3 L 9 4.27 L 6.2 6.6 L 5.22 4 L 5.5 4 C 6.18 4.01 6.18 2.99 5.5 3 L 3.5 3 C 2.82 2.99 2.82 4.01 3.5 4 L 4.15 4 L 5.04 6.38 C 4.58 6.14 4.06 6 3.5 6 C 1.57 6 0 7.57 0 9.5 S 1.57 13 3.5 13 S 7 11.43 7 9.5 C 7 8.83 6.8 8.21 6.47 7.68 L 9.29 5.33 L 9.75 6.49 C 8.71 7.09 8 8.21 8 9.5 C 8 11.43 9.57 13 11.5 13 S 15 11.43 15 9.5 S 13.43 6 11.5 6 C 11.22 6 10.95 6.04 10.68 6.11 L 10 4.4 L 10 2.5 C 10 2.22 9.78 2 9.5 2 L 7.5 2 Z M 3.5 7 C 4.09 7 4.63 7.21 5.05 7.55 L 3.18 9.11 C 2.67 9.54 3.31 10.3 3.82 9.88 L 5.7 8.32 C 5.88 8.67 6 9.07 6 9.5 C 6 10.89 4.89 12 3.5 12 S 1 10.89 1 9.5 S 2.11 7 3.5 7 L 3.5 7 Z M 11.5 7 C 12.89 7 14 8.11 14 9.5 S 12.89 12 11.5 12 S 9 10.89 9 9.5 C 9 8.62 9.45 7.86 10.13 7.41 L 11.04 9.68 C 11.29 10.3 12.22 9.93 11.97 9.31 L 11.06 7.04 C 11.2 7.02 11.35 7 11.5 7 L 11.5 7 Z'
+    },
+    swimmer: {
+        water: 'M 12.5 9.5 C 12.82 9.5 13.14 9.61 13.39 9.81 L 13.71 10.07 C 14.01 10.31 14.39 10.46 14.78 10.5 L 15 10.5 L 15 12 L 14.95 12 C 14.49 12 14.06 11.84 13.71 11.56 L 13.39 11.31 C 13.14 11.11 12.82 11 12.5 11 C 12.18 11 11.86 11.11 11.61 11.31 L 11.3 11.56 C 10.94 11.84 10.5 12 10.05 12 L 9.95 12 C 9.5 12 9.06 11.84 8.7 11.56 L 8.39 11.31 C 8.14 11.11 7.82 11 7.5 11 C 7.18 11 6.86 11.11 6.61 11.31 L 6.3 11.56 C 5.94 11.84 5.5 12 5.05 12 L 4.95 12 C 4.5 12 4.06 11.84 3.7 11.56 L 3.39 11.31 C 3.14 11.11 2.82 11 2.5 11 C 2.18 11 1.86 11.11 1.61 11.31 L 1.29 11.56 C 0.99 11.81 0.61 11.96 0.22 11.99 L 0 12 L 0 10.5 L 0.05 10.5 C 0.51 10.5 0.94 10.35 1.29 10.07 L 1.61 9.81 C 1.86 9.61 2.18 9.5 2.5 9.5 C 2.82 9.5 3.14 9.61 3.39 9.81 L 3.7 10.06 C 4.06 10.35 4.5 10.5 4.95 10.5 L 5.05 10.5 C 5.5 10.5 5.94 10.35 6.3 10.06 L 6.61 9.81 C 6.86 9.61 7.18 9.5 7.5 9.5 C 7.82 9.5 8.14 9.61 8.39 9.81 L 8.7 10.06 C 9.06 10.35 9.5 10.5 9.95 10.5 L 10.05 10.5 C 10.5 10.5 10.94 10.35 11.3 10.06 L 11.61 9.81 C 11.86 9.61 12.18 9.5 12.5 9.5 Z',
+        body: 'M 10.11 2 C 10.64 2 11 2.29 11 2.5 L 11.01 2.71 C 11.01 2.93 10.98 3.2 10.67 3.4 L 8 5 L 11.05 8.98 L 10.67 9.28 C 10.5 9.42 10.28 9.5 10.05 9.5 L 9.95 9.5 C 9.72 9.5 9.5 9.42 9.33 9.28 L 9.01 9.03 C 8.58 8.69 8.05 8.5 7.5 8.5 C 6.95 8.5 6.42 8.69 5.99 9.03 L 5.67 9.28 C 5.5 9.42 5.28 9.5 5.05 9.5 L 4.95 9.5 C 4.72 9.5 4.5 9.42 4.33 9.28 L 4.01 9.03 C 3.7 8.78 3.33 8.61 2.94 8.54 L 3 8.5 L 6.97 6.47 L 6 5.06 C 5.74 4.71 5.91 4 6.35 3.83 L 9.68 2.15 C 9.68 2.15 10 2 10.11 2 Z',
+        head: 'M 12.25 5 C 13.22 5 14 5.78 14 6.75 C 14 7.72 13.22 8.5 12.25 8.5 C 11.28 8.5 10.5 7.72 10.5 6.75 C 10.5 5.78 11.28 5 12.25 5 Z'
+    },
+    stopwatch: {
+        knob: 'M 16 5 L 20 5 L 20 8 L 16 8 Z',
+        buttons: 'M 22 1 L 14 1 C 12.9 1 12 1.9 12 3 S 12.9 5 14 5 L 22 5 C 23.1 5 24 4.1 24 3 S 23.1 1 22 1 Z M 28.18 11.51 L 26.68 10.19 C 25.85 9.46 25.77 8.19 26.49 7.37 C 27.22 6.54 28.49 6.46 29.32 7.18 L 30.82 8.5 C 31.65 9.22 31.73 10.49 31.01 11.32 C 30.28 12.15 29.01 12.23 28.18 11.51 Z',
+        face: 'M 7 21 A 11 11 0 1 0 29 21 A 11 11 0 1 0 7 21 Z',
+        ring: 'M 18 7 C 10.27 7 4 13.27 4 21 S 10.27 35 18 35 S 32 28.73 32 21 S 25.73 7 18 7 Z M 18 32 C 11.93 32 7 27.07 7 21 S 11.93 10 18 10 S 29 14.93 29 21 S 24.07 32 18 32 Z',
+        hand: 'M 27 22 L 17 22 C 16.45 22 16 21.55 16 21 S 16.45 20 17 20 L 27 20 C 27.55 20 28 20.45 28 21 S 27.55 22 27 22 Z M 12 28 C 11.74 28 11.49 27.9 11.29 27.71 C 10.9 27.32 10.9 26.68 11.29 26.29 L 18.29 19.29 C 18.68 18.9 19.32 18.9 19.71 19.29 S 20.1 20.32 19.71 20.71 L 12.71 27.71 C 12.51 27.9 12.26 28 12 28 Z',
+        ticks: 'M 17 12 A 1 1 0 1 0 19 12 A 1 1 0 1 0 17 12 Z M 17 30 A 1 1 0 1 0 19 30 A 1 1 0 1 0 17 30 Z M 11 15 A 1 1 0 1 0 13 15 A 1 1 0 1 0 11 15 Z M 23 27 A 1 1 0 1 0 25 27 A 1 1 0 1 0 23 27 Z M 8 21 A 1 1 0 1 0 10 21 A 1 1 0 1 0 8 21 Z M 23 15 A 1 1 0 1 0 25 15 A 1 1 0 1 0 23 15 Z'
+    },
+    whistle: {
+        outline: 'M 10.96 4 C 13.19 4 15 5.81 15 8.04 C 15 10.27 13.19 12.08 10.96 12.08 C 8.93 12.08 7.25 10.57 6.97 8.62 C 6.92 8.29 6.67 7.98 6.37 7.9 L 0 6.31 L 0.58 4 L 7 4 L 7 4.75 C 7 5.16 7.34 5.5 7.75 5.5 L 8.25 5.5 C 8.66 5.5 9 5.16 9 4.75 L 9 4 L 9 4 L 10.96 4 Z M 10.96 6.31 C 10 6.31 9.23 7.08 9.23 8.04 C 9.23 8.5 9.41 8.94 9.74 9.26 C 10.06 9.59 10.5 9.77 10.96 9.77 C 11.42 9.77 11.86 9.59 12.18 9.26 C 12.51 8.94 12.69 8.5 12.69 8.04 C 12.69 7.13 11.99 6.39 11.11 6.32 L 10.96 6.31 Z',
+        ball: 'M 10.96 6.31 C 10 6.31 9.23 7.08 9.23 8.04 C 9.23 8.5 9.41 8.94 9.74 9.26 C 10.06 9.59 10.5 9.77 10.96 9.77 C 11.42 9.77 11.86 9.59 12.18 9.26 C 12.51 8.94 12.69 8.5 12.69 8.04 C 12.69 7.13 11.99 6.39 11.11 6.32 L 10.96 6.31 Z'
+    },
+    goal: {
+        net: 'M 33.55 17.89 C 33.7 17.97 33.85 18 34 18 C 34.37 18 34.72 17.8 34.89 17.45 C 35.14 16.95 34.94 16.35 34.45 16.11 L 32 14.88 L 32 13.12 L 33.55 13.89 C 33.7 13.97 33.85 14 34 14 C 34.37 14 34.72 13.8 34.89 13.45 C 35.14 12.95 34.94 12.35 34.45 12.1 L 32 10.88 L 32 7 C 32 6.45 31.55 6 31 6 S 30 6.45 30 7 L 30 9.88 L 28.45 9.11 C 28.13 8.95 27.19 9 27 9 L 25 9 L 25 6 C 25 5.45 24.55 5 24 5 S 23 5.45 23 6 L 23 9 L 21 9 L 21 6 C 21 5.45 20.55 5 20 5 S 19 5.45 19 6 L 19 9 L 17 9 L 17 6 C 17 5.45 16.55 5 16 5 S 15 5.45 15 6 L 15 9 L 13 9 L 13 6.03 C 13 5.48 12.55 5.03 12 5.03 S 11 5.48 11 6.03 L 11 9 L 9 9 C 8.81 9 7.87 8.95 7.55 9.11 L 6 9.88 L 6 7 C 6 6.45 5.55 6 5 6 S 4 6.45 4 7 L 4 10.88 L 1.55 12.11 C 1.06 12.35 0.86 12.95 1.11 13.45 C 1.28 13.8 1.63 14 2 14 C 2.15 14 2.3 13.97 2.45 13.9 L 4 13.12 L 4 14.88 L 1.55 16.11 C 1.06 16.35 0.86 16.95 1.11 17.45 C 1.28 17.8 1.63 18 2 18 C 2.15 18 2.3 17.97 2.45 17.89 L 4 17.12 L 4 18.88 L 1.55 20.11 C 1.06 20.35 0.86 20.95 1.11 21.45 C 1.28 21.8 1.63 22 2 22 C 2.15 22 2.3 21.97 2.45 21.89 L 4 21.12 L 4 22.88 L 1.55 24.11 C 1.06 24.35 0.86 24.95 1.11 25.45 C 1.28 25.8 1.63 26 2 26 C 2.15 26 2.3 25.97 2.45 25.89 L 4 25.12 L 4 26.88 L 1.55 28.11 C 1.06 28.35 0.86 28.95 1.11 29.45 C 1.28 29.8 1.63 30 2 30 C 2.15 30 2.3 29.97 2.45 29.89 L 4 29.12 L 4 30 C 4 30.55 4.45 31 5 31 S 6 30.55 6 30 L 6 28.12 L 8.24 27 L 11 27 L 11 28.87 C 11 29.42 11.45 29.87 12 29.87 S 13 29.42 13 28.87 L 13 27 L 15 27 L 15 29 C 15 29.55 15.45 30 16 30 S 17 29.55 17 29 L 17 27 L 19 27 L 19 29.15 C 19 29.7 19.45 30.15 20 30.15 S 21 29.7 21 29.15 L 21 27 L 23 27 L 23 29.15 C 23 29.7 23.45 30.15 24 30.15 S 25 29.7 25 29.15 L 25 27 L 27.77 27 L 30 28.12 L 30 30 C 30 30.55 30.45 31 31 31 S 32 30.55 32 30 L 32 29.12 L 33.55 29.89 C 33.7 29.96 33.85 30 34 30 C 34.37 30 34.72 29.8 34.89 29.45 C 35.14 28.95 34.94 28.35 34.45 28.1 L 32 26.88 L 32 25.12 L 33.55 25.89 C 33.7 25.96 33.85 26 34 26 C 34.37 26 34.72 25.8 34.89 25.45 C 35.14 24.95 34.94 24.35 34.45 24.1 L 32 22.88 L 32 21.12 L 33.55 21.89 C 33.7 21.96 33.85 22 34 22 C 34.37 22 34.72 21.8 34.89 21.45 C 35.14 20.95 34.94 20.35 34.45 20.1 L 32 18.88 L 32 17.12 L 33.55 17.89 Z M 11 25 L 9 25 C 8.81 25 7.87 24.95 7.55 25.11 L 6 25.88 L 6 24.12 L 8.24 23 L 11 23 L 11 25 Z M 11 21 L 9 21 C 8.81 21 7.87 20.95 7.55 21.11 L 6 21.88 L 6 20.12 L 8.24 19 L 11 19 L 11 21 Z M 11 17 L 9 17 C 8.81 17 7.87 16.95 7.55 17.11 L 6 17.88 L 6 16.12 L 8.24 15 L 11 15 L 11 17 Z M 11 13 L 9 13 C 8.81 13 7.87 12.95 7.55 13.11 L 6 13.88 L 6 12.12 L 8.24 11 L 11 11 L 11 13 Z M 15 25 L 13 25 L 13 23 L 15 23 L 15 25 Z M 15 21 L 13 21 L 13 19 L 15 19 L 15 21 Z M 15 17 L 13 17 L 13 15 L 15 15 L 15 17 Z M 15 13 L 13 13 L 13 11 L 15 11 L 15 13 Z M 19 25 L 17 25 L 17 23 L 19 23 L 19 25 Z M 19 21 L 17 21 L 17 19 L 19 19 L 19 21 Z M 19 17 L 17 17 L 17 15 L 19 15 L 19 17 Z M 19 13 L 17 13 L 17 11 L 19 11 L 19 13 Z M 23 25 L 21 25 L 21 23 L 23 23 L 23 25 Z M 23 21 L 21 21 L 21 19 L 23 19 L 23 21 Z M 23 17 L 21 17 L 21 15 L 23 15 L 23 17 Z M 23 13 L 21 13 L 21 11 L 23 11 L 23 13 Z M 30 25.88 L 28.45 25.11 C 28.13 24.95 27.19 25 27 25 L 25 25 L 25 23 L 27.77 23 L 30 24.12 L 30 25.88 Z M 30 21.88 L 28.45 21.11 C 28.13 20.95 27.19 21 27 21 L 25 21 L 25 19 L 27.76 19 L 30 20.12 L 30 21.88 Z M 30 17.88 L 28.45 17.11 C 28.13 16.95 27.19 17 27 17 L 25 17 L 25 15 L 27.76 15 L 30 16.12 L 30 17.88 Z M 30 13.88 L 28.45 13.11 C 28.13 12.95 27.19 13 27 13 L 25 13 L 25 11 L 27.76 11 L 30 12.12 L 30 13.88 Z',
+        base: 'M 2 34 C 1.81 34 1.62 33.95 1.45 33.83 C 0.99 33.53 0.86 32.9 1.17 32.45 C 2.63 30.25 4.95 29 7.55 29 L 7.66 29 L 28.35 29 C 30.96 28.94 33.35 30.22 34.83 32.44 C 35.14 32.9 35.01 33.52 34.55 33.83 C 34.09 34.14 33.47 34.01 33.17 33.55 C 32.05 31.88 30.38 30.94 28.36 31 L 7.65 31 C 5.66 30.99 3.95 31.88 2.83 33.56 C 2.64 33.84 2.32 34 2 34 Z',
+        posts: 'M 28 30 C 27.45 30 27 29.55 27 29 L 27 6.32 C 27 5.77 27.45 5.32 28 5.32 S 29 5.77 29 6.32 L 29 29 C 29 29.55 28.55 30 28 30 Z M 8 29.87 C 7.45 29.87 7 29.42 7 28.87 L 7 6.03 C 7 5.48 7.45 5.03 8 5.03 S 9 5.48 9 6.03 L 9 28.87 C 9 29.42 8.55 29.87 8 29.87 Z',
+        frame: 'M 34 34.25 C 33.31 34.25 32.75 33.69 32.75 33 L 32.75 12 C 32.75 9.38 30.62 7.25 28 7.25 L 8 7.25 C 5.38 7.25 3.25 9.38 3.25 12 L 3.25 33 C 3.25 33.69 2.69 34.25 2 34.25 S 0.75 33.69 0.75 33 L 0.75 12 C 0.75 8 4 4.75 8 4.75 L 28 4.75 C 32 4.75 35.25 8 35.25 12 L 35.25 33 C 35.25 33.69 34.69 34.25 34 34.25 Z'
+    },
+    racket: {
+        outline: 'M 13.13 1.87 C 11.59 0.33 8.58 1.09 6.85 2.92 A 6.83 6.83 0 0 0 4.97 7.32 A 5.73 5.73 0 0 1 4.4 10.04 A 0.68 0.68 0 0 0 3.73 10.21 L 1.24 12.71 A 0.69 0.69 0 0 0 1.24 13.69 L 1.31 13.76 A 0.71 0.71 0 0 0 2.29 13.76 L 4.79 11.27 A 0.68 0.68 0 0 0 4.97 10.61 A 8.57 8.57 0 0 1 8.09 10.03 A 6.55 6.55 0 0 0 12.08 8.16 C 14.11 6.13 14.58 3.32 13.13 1.87 Z M 10.93 1.83 A 2.31 2.31 0 0 1 12.57 2.44 A 2.55 2.55 0 0 1 13.07 4.88 L 10.12 1.92 A 3.86 3.86 0 0 1 10.93 1.83 Z M 6.36 8.64 A 2.65 2.65 0 0 1 5.88 6.09 L 8.92 9.13 A 2.85 2.85 0 0 1 6.36 8.64 Z M 9.24 9.03 L 5.98 5.76 A 5.16 5.16 0 0 1 6.47 4.68 L 10.32 8.53 A 5.51 5.51 0 0 1 9.24 9.03 Z M 10.58 8.37 L 6.64 4.42 A 5.2 5.2 0 0 1 7.38 3.52 L 11.48 7.62 A 5.69 5.69 0 0 1 10.58 8.37 Z M 11.69 7.41 L 7.59 3.31 A 5.57 5.57 0 0 1 8.43 2.66 L 12.35 6.58 A 5.72 5.72 0 0 1 11.69 7.41 Z M 12.51 6.32 L 8.7 2.5 A 4.17 4.17 0 0 1 9.79 2.02 L 12.99 5.22 A 5.57 5.57 0 0 1 12.51 6.32 Z'
+    },
+    ball: {
+        outline: 'M 7.5 1 C 9.13 1 10.62 1.6 11.76 2.59 C 10.37 3.81 9.67 5.46 9.67 7.5 C 9.67 9.54 10.37 11.19 11.76 12.41 C 10.62 13.4 9.13 14 7.5 14 C 5.87 14 4.38 13.4 3.24 12.41 C 4.63 11.19 5.33 9.54 5.33 7.5 C 5.33 5.46 4.63 3.81 3.24 2.59 C 4.38 1.6 5.87 1 7.5 1 Z M 2.62 3.2 C 3.85 4.26 4.47 5.68 4.47 7.5 C 4.47 9.21 3.92 10.57 2.83 11.61 L 2.62 11.8 C 1.61 10.65 1 9.15 1 7.5 C 1 5.88 1.59 4.4 2.57 3.26 L 2.62 3.2 Z M 12.38 3.2 C 13.39 4.35 14 5.85 14 7.5 C 14 9.15 13.39 10.65 12.38 11.8 L 12.17 11.61 C 11.08 10.57 10.53 9.21 10.53 7.5 C 10.53 5.79 11.08 4.43 12.17 3.39 L 12.38 3.2 Z'
+    },
+    yoga: {
+        shorts: 'M 28.63 30.56 C 28.45 29.14 27.06 28.63 26.38 28.63 C 25.49 28.63 23.38 29.74 23 28.05 L 22.96 27.86 L 13.05 27.85 L 13 28.04 C 12.63 29.74 10.51 28.63 9.62 28.63 C 8.93 28.63 7.54 29.14 7.37 30.56 C 7.37 30.56 14.13 33 18 33 C 21.87 33 28.63 30.56 28.63 30.56 Z',
+        arms: 'M 12.17 17.45 C 11.62 17.35 11.1 17.68 11.01 18.22 L 10.19 22.78 C 10.12 22.83 10.05 22.87 9.97 22.92 C 8.21 24.05 8.31 26.45 7.04 27.53 C 6.87 27.68 6.09 28.3 5.83 28.86 C 5.5 29.6 6.05 29.3 5.88 29.55 C 5.47 30.14 5.47 31.03 5.75 31.24 L 6.13 31.34 C 6.68 31.74 8.21 30 8.41 29.04 C 8.71 27.6 11.48 25.79 12 24.39 C 12.16 23.94 12.22 23.6 12.17 23.31 L 13.28 18.17 C 13.37 17.62 12.71 17.54 12.17 17.45 Z M 30.09 29.61 C 29.91 29.36 30.52 29.6 30.19 28.86 C 29.93 28.3 29.1 27.68 28.93 27.53 C 27.66 26.45 27.81 24.05 26.05 22.92 C 25.97 22.86 25.89 22.81 25.81 22.77 L 24.99 18.22 C 24.9 17.68 24.38 17.36 23.84 17.45 C 23.29 17.54 22.6 17.62 22.69 18.17 L 23.84 23.39 C 23.81 23.66 23.88 23.98 24.03 24.39 C 24.54 25.79 27.32 27.59 27.62 29.04 C 27.82 30.01 29.34 31.74 29.9 31.34 L 30.27 31.24 C 30.56 31.03 30.49 30.2 30.09 29.61 Z',
+        legs: 'M 22.76 35.82 C 21.72 35.91 20.74 35.61 19.76 35.82 C 19.28 35.85 18.96 35.82 18.48 35.4 S 10.19 33.89 8.77 32.94 C 8.11 32.5 7.11 31.4 7.37 30.47 C 7.63 29.56 8.51 29.05 9.57 29.02 C 11.63 28.97 15.57 31.96 18.42 33.06 C 18.94 33.26 19.37 33.01 20.02 33.18 C 20.71 33.36 22.34 32.62 23.17 32.73 C 24.3 32.88 24.75 33.42 24.66 34.34 C 24.56 35.31 23.8 35.73 22.76 35.82 Z M 13.24 35.82 C 14.28 35.91 15.26 35.61 16.24 35.82 C 16.72 35.85 17.05 35.82 17.52 35.4 S 25.81 33.89 27.23 32.94 C 27.89 32.5 28.9 31.4 28.63 30.47 C 28.37 29.56 27.49 29.05 26.43 29.02 C 24.37 28.97 20.43 31.96 17.58 33.06 C 17.06 33.26 16.63 33.01 15.98 33.18 C 15.29 33.36 13.66 32.62 12.83 32.73 C 11.7 32.88 11.25 33.42 11.34 34.34 C 11.44 35.31 12.2 35.73 13.24 35.82 Z',
+        shirt: 'M 25.46 19.16 S 24.9 16.18 22.53 15.68 C 19.71 15.09 18.91 15 18 15 S 16.29 15.09 13.47 15.68 C 11.1 16.18 10.54 19.16 10.54 19.16 L 13 19.79 S 13.35 22.01 13.35 23.97 S 13 28 13 28 S 15.03 28.34 18 28.34 S 23 28 23 28 S 22.65 25.93 22.65 23.97 S 23 19.79 23 19.79 L 25.46 19.16 Z',
+        hair: 'M 20.22 0.2 C 19.08 -0.17 16.39 -0.07 15.72 0.81 C 13.98 0.84 11.93 2.42 11.66 4.5 C 11.4 6.56 11.99 7.51 12.2 9.06 C 12.44 10.82 13.42 11.38 14.21 11.61 C 15.35 13.11 16.55 13.05 18.58 13.05 C 22.53 13.05 24.41 10.4 24.58 5.91 C 24.68 3.19 23.09 1.13 20.22 0.2 Z',
+        neck: 'M 16.32 11.92 L 16.32 15.31 C 16.32 16.24 17.08 17 18.01 17 S 19.71 16.24 19.71 15.31 L 19.71 11.92 L 16.32 11.92 Z',
+        face: 'M 22.48 6.1 C 22.1 5.57 21.61 5.14 20.53 4.99 C 20.94 5.18 21.32 5.81 21.37 6.17 C 21.42 6.52 21.47 6.8 21.15 6.45 C 19.88 5.04 18.49 5.6 17.11 4.73 C 16.14 4.13 15.85 3.46 15.85 3.46 S 15.73 4.35 14.27 5.26 C 13.85 5.52 13.35 6.11 13.07 6.97 C 12.87 7.59 12.93 8.15 12.93 9.09 C 12.93 11.85 15.2 14.18 18.01 14.18 S 23.1 11.83 23.1 9.09 C 23.09 7.37 22.91 6.7 22.48 6.1 Z'
+    }
+};
+
+/** Draws path data of the source box `box` at `scale`, centred on [cx, cy] */
+const art = (box, scale, cx = 0, cy = 0) => (d, look = BODY) => path(centre(d, scale, box, cx, cy), look);
+/** A round dot of radius r at [x, y] in the source's units, as path data */
+const spot = (x, y, r) => `M ${x - r} ${y} A ${r} ${r} 0 1 0 ${x + r} ${y} A ${r} ${r} 0 1 0 ${x - r} ${y} Z`;
+
+/** Path data split at its moves into two halves, for a path over the path data limit */
+const halves = (d) => {
+    const parts = d.split(/ (?=M )/);
+    const mid = Math.ceil(parts.length / 2);
+    return [parts.slice(0, mid).join(' '), parts.slice(mid).join(' ')];
+};
+const [netLeft, netRight] = halves(src.goal.net);
+
+const runner = art([1.25, 0, 13.94, 15], 5.3);
+const dumbbell = art([0.39, 0.39, 14.61, 14.61], 5.1);
+const bike = art([0, 1.99, 15, 13], 6.1);
+const swimmer = art([0, 2, 15, 12], 5.9);
+const stopwatch = art([4, 1, 32, 35], 2.1);
+const whistle = art([0, 4, 15, 12.08], 4.8);
+const goal = art([0.75, 4.75, 35.25, 34.25], 2.6);
+const racket = art([1.24, 0.33, 14.58, 13.76], 5.2, -6, -6);
+const ball = art([1, 1, 14, 14], 1.5, 26, 26);
+const yoga = art([5.47, -0.17, 30.56, 35.91], 2.1, 0, -3);
 
 export default notation({
     key: 'sports',
@@ -21,95 +99,54 @@ export default notation({
     workTypes: ['illustration', 'presentations', 'infographics'],
     uses: ['add clip art of a sport or workout to a slide', 'illustrate fitness, training or a game'],
     shapes: [
-        symbol('runner', 'Runner', 'Draw a running person for speed or a race', [88, 80], {
-            back: group(0, 0, {
-                leg: limb([[2, 8], [-10, 22], [-27, 15]]),
-                arm: limb([[9, -14], [-3, -5], [-11, -15]], 7.5)
-            }),
-            outline: limb([[2, 6], [9, -13]], 16),
-            front: group(0, 0, {
-                leg: limb([[2, 8], [21, 14], [13, 34]]),
-                arm: limb([[9, -14], [20, -5], [28, -17]], 7.5)
-            }),
-            head: dot(9, BODY, { cx: 15, cy: -29 }),
-            speed: path('M -40 -10 L -28 -10 M -44 0 L -26 0 M -40 10 L -30 10', ink)
-        }, { layers: { back: 1, front: 1, head: 2, speed: 3 } }),
-        symbol('dumbbell', 'Dumbbell', 'Draw a dumbbell for strength training', [88, 40], {
-            bar: box(76, 6, BODY, { radius: 3 }),
-            outline: group(0, 0, {
-                innerL: box(10, 40, BODY, { cx: -22, radius: 3 }),
-                outerL: box(8, 28, BODY, { cx: -31, radius: 3 }),
-                innerR: box(10, 40, BODY, { cx: 22, radius: 3 }),
-                outerR: box(8, 28, BODY, { cx: 31, radius: 3 })
-            }),
-            grip: path('M -10 -3 L -10 3 M -5 -3 L -5 3 M 0 -3 L 0 3 M 5 -3 L 5 3 M 10 -3 L 10 3', paint.line(1))
-        }, { layers: { bar: 2, grip: 3 } }),
-        symbol('racingBike', 'Racing bike', 'Draw a bike for cycling or a ride', [92, 56], {
-            outline: group(0, 0, { back: dot(17, BODY, { cx: -28, cy: 10 }), front: dot(17, BODY, { cx: 28, cy: 10 }) }),
-            frame: path('M -28 10 L -8 10 L 18 -12 L -14 -12 Z M -8 10 L -16 -20 M 28 10 L 16 -22 L 22 -24', paint.line(2.5)),
-            parts: group(0, 0, {
-                seat: box(14, 4, BODY, { cx: -16, cy: -22, radius: 2 }),
-                hubs: path('M -28 10 L -28 10.1 M 28 10 L 28 10.1', paint.line(5)),
-                crank: dot(4, BODY, { cx: -8, cy: 10 })
-            })
-        }, { layers: { frame: 2, parts: 3 } }),
-        symbol('swimmer', 'Swimmer', 'Draw a swimmer for swimming or a pool', [88, 48], {
-            outline: group(0, 0, {
-                leg: box(26, 8, BODY, { cx: -26, cy: 2, radius: 4 }),
-                torso: box(30, 12, BODY, { cx: -2, cy: 0, radius: 6 })
-            }),
-            arm: limb([[2, -3], [10, -20], [26, -16]], 7.5),
-            head: dot(8, BODY, { cx: 21, cy: -1 }),
-            water: path('M -44 6 Q -38 0 -32 6 Q -26 12 -20 6 Q -14 0 -8 6 Q -2 12 4 6 Q 10 0 16 6 Q 22 12 28 6 Q 34 0 40 6 Q 42 8 44 8 L 44 24 L -44 24 Z', BODY)
-        }, { layers: { arm: 1, head: 2, water: 3 } }),
+        symbol('runner', 'Runner', 'Draw a running person for speed or a race', [68, 80], {
+            outline: runner(src.runner.body),
+            head: runner(src.runner.head)
+        }, { layers: { head: 2 } }),
+        symbol('dumbbell', 'Dumbbell', 'Draw a dumbbell for strength training', [90, 36], {
+            handle: group(0, 0, { bar: dumbbell(src.dumbbell.bar) }, 44),
+            outline: group(0, 0, { plates: dumbbell(src.dumbbell.plates) }, 44)
+        }, { layers: { handle: 2 } }),
+        symbol('racingBike', 'Bike', 'Draw a bike for cycling or a ride', [92, 68], {
+            outline: bike(src.bike.outline),
+            hubs: bike(spot(3.5, 9.5, 0.7) + ' ' + spot(11.5, 9.5, 0.7), SOLID)
+        }, { layers: { hubs: 3 } }),
+        symbol('swimmer', 'Swimmer', 'Draw a swimmer for swimming or a pool', [90, 60], {
+            water: swimmer(src.swimmer.water),
+            outline: swimmer(src.swimmer.body),
+            head: swimmer(src.swimmer.head)
+        }, { layers: { water: 3, head: 2 } }),
         symbol('stopwatch', 'Stopwatch', 'Draw a stopwatch for timing or a sprint', [60, 72], {
-            crown: group(0, 0, {
-                stem: box(8, 8, BODY, { cy: -30, radius: 1 }),
-                button: box(18, 6, BODY, { cy: -35, radius: 3 }),
-                side: group(0, 6, { lever: box(6, 8, BODY, { cy: -32, radius: 1.5 }) }, 45)
-            }),
-            outline: dot(28, BODY, { cy: 6 }),
-            ticks: path('M 0 -16 L 0 -12 M 22 6 L 18 6 M 0 28 L 0 24 M -22 6 L -18 6', ink),
-            hand: group(0, 0, { arm: segment([0, 6], [10, -6], paint.line(2)), pin: dot(2.5, SOLID, { cy: 6 }) })
-        }, { layers: { crown: 2, ticks: 3, hand: 3 } }),
-        symbol('whistle', 'Whistle', 'Draw a whistle for a coach, a referee or a start', [72, 44], {
-            ring: dot(5, BODY, { cx: -21, cy: -13 }),
-            outline: path('M 32 -14 L -6 -14 A 16 16 0 1 0 8.83 -4 L 32 -4 Z', BODY),
-            details: group(0, 0, { slot: box(7, 4, BODY, { cx: 18, cy: -14, radius: 1 }), pea: dot(4.5, BODY, { cx: -6, cy: 3 }) }),
-            sound: path('M 36 -20 L 42 -24 M 37 -9 L 44 -9', ink)
-        }, { layers: { ring: 2, details: 3, sound: 3 } }),
-        symbol('sportsGoal', 'Goal', 'Draw a goal with a net for scoring', [92, 60], {
-            net: path('M -40 -26 L -32 -18 L 32 -18 L 40 -26 L 40 28 L -40 28 Z', { ...paint.sunken(), strokeWidth: 1 }),
-            mesh: path('M -24 -18 L -24 28 M -12 -18 L -12 28 M 0 -18 L 0 28 M 12 -18 L 12 28 M 24 -18 L 24 28 M -36 -6 L 36 -6 M -38 6 L 38 6 M -40 18 L 40 18', paint.line(0.75)),
-            outline: path('M -44 30 L -44 -30 L 44 -30 L 44 30 L 38 30 L 38 -24 L -38 -24 L -38 30 Z', BODY),
-            ground: segment([-48, 30], [48, 30], ink)
-        }, { layers: { net: 2, mesh: 3, ground: 3 } }),
+            buttons: group(0, 0, { knob: stopwatch(src.stopwatch.knob), buttons: stopwatch(src.stopwatch.buttons) }),
+            face: stopwatch(src.stopwatch.face),
+            outline: stopwatch(src.stopwatch.ring),
+            hands: group(0, 0, { ticks: stopwatch(src.stopwatch.ticks, SOLID), hand: stopwatch(src.stopwatch.hand, SOLID) })
+        }, { layers: { buttons: 2, face: 2, hands: 3 } }),
+        symbol('whistle', 'Whistle', 'Draw a whistle for a coach, a referee or a start', [72, 40], {
+            outline: whistle(src.whistle.outline),
+            ball: whistle(src.whistle.ball)
+        }, { layers: { ball: 2 } }),
+        symbol('sportsGoal', 'Goal', 'Draw a goal with a net for scoring', [90, 78], {
+            net: group(0, 0, { left: goal(netLeft), right: goal(netRight) }),
+            posts: group(0, 0, { base: goal(src.goal.base), posts: goal(src.goal.posts) }),
+            outline: goal(src.goal.frame)
+        }, { layers: { net: 3, posts: 2 } }),
         symbol('tennisRacket', 'Racket and ball', 'Draw a racket and ball for tennis or a match', [76, 80], {
-            handle: group(0, 0, {
-                throat: path('M -6 4 L 0 16 L 6 4', paint.line(3)),
-                grip: box(9, 26, BODY, { cy: 28, radius: 3 })
-            }, 30),
-            outline: group(0, 0, { head: oval(34, 44, BODY, { cy: -18 }) }, 30),
-            strings: group(0, 0, {
-                across: path('M -14 -30 L 14 -30 M -16.5 -22 L 16.5 -22 M -16.5 -14 L 16.5 -14 M -15 -6 L 15 -6', paint.line(0.75)),
-                down: path('M -8 -38 L -8 1 M 0 -40 L 0 4 M 8 -38 L 8 1', paint.line(0.75))
-            }, 30),
-            ball: group(24, 24, { body: dot(8, BODY), seam: path('M -6 -5 Q 0 0 -6 5 M 6 -5 Q 0 0 6 5', paint.line(1)) })
-        }, { layers: { handle: 2, strings: 3, ball: 3 } }),
+            outline: racket(src.racket.outline),
+            ball: ball(src.ball.outline)
+        }, { layers: { ball: 2 } }),
         symbol('kettlebell', 'Kettlebell', 'Draw a kettlebell for a workout', [56, 64], {
             handle: path('M -18 -8 L -18 -18 Q -18 -32 0 -32 Q 18 -32 18 -18 L 18 -8 L 11 -8 L 11 -17 Q 11 -25 0 -25 Q -11 -25 -11 -17 L -11 -8 Z', BODY),
             outline: path('M -16 30 C -34 18 -30 -12 0 -12 C 30 -12 34 18 16 30 Z', BODY),
             shine: path('M -16 4 Q -14 -4 -6 -6', ink)
         }, { layers: { handle: 2, shine: 3 } }),
-        symbol('yogaPose', 'Yoga pose', 'Draw a person in a yoga pose on a mat', [80, 76], {
-            mat: box(80, 6, BODY, { cy: 35, radius: 3 }),
-            legs: path('M -30 32 Q -30 20 -16 18 L 16 18 Q 30 20 30 32 Z', BODY),
-            outline: box(22, 30, BODY, { cy: 4, radius: 8 }),
-            arms: group(0, 0, {
-                left: limb([[-9, -7], [-20, 6], [-24, 17]], 7.5),
-                right: limb([[9, -7], [20, 6], [24, 17]], 7.5)
-            }),
-            head: dot(9, BODY, { cy: -21 })
-        }, { layers: { mat: 3, legs: 1, arms: 1, head: 2 } })
+        symbol('yogaPose', 'Yoga pose', 'Draw a person in a yoga pose on a mat', [80, 84], {
+            mat: box(80, 6, BODY, { cy: 39, radius: 3 }),
+            shorts: yoga(src.yoga.shorts),
+            outline: group(0, 0, { arms: yoga(src.yoga.arms), legs: yoga(src.yoga.legs) }),
+            shirt: yoga(src.yoga.shirt),
+            hair: yoga(src.yoga.hair),
+            head: group(0, 0, { neck: yoga(src.yoga.neck), face: yoga(src.yoga.face) })
+        }, { layers: { mat: 3, shorts: 2, shirt: 2, hair: 3 } })
     ]
 });

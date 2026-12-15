@@ -1,21 +1,84 @@
-// Animals: friendly flat clip art of pets, farm animals and small creatures, drawn from the side, for slides, lessons
-// and children's pages. Each is a body with its other parts (an ear, a wing, spots) and small details (eyes, a nose).
-import { box, dot, group, notation, oval, paint, path, poly, symbol } from './kit.mjs';
+// Animals: friendly flat clip art of pets, farm animals and small creatures, for slides, lessons and children's pages.
+// Each is a body with its other parts (a shell, wings, spots) and small details (an eye).
+import { group, notation, paint, path, symbol } from './kit.mjs';
+import { centre } from './trace.mjs';
 
 const BODY = { ...paint.surface(), strokeWidth: 1.5 };
-const ink = paint.line(1.5);
 const SOLID = paint.solid();
 
-/** Four legs as rounded posts of width w from y `top` to `bottom`, at the x positions given */
-function legs(xs, top, bottom, w = 7) {
-    return Object.fromEntries(xs.map((x, index) => [`leg${String.fromCharCode(97 + index)}`, box(w, bottom - top, BODY, { cx: x, cy: (top + bottom) / 2, radius: w / 2 - 0.5 })]));
-}
+// The animals are traced from Pinhead (https://github.com/waysidemapping/pinhead), its icons dedicated to the public
+// domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/): dog, cat sitting, bird, fish, horse, bee,
+// butterfly and pawprint; and from Twemoji (https://github.com/jdecked/twemoji), its graphics © Twitter, Inc and other
+// contributors under CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/): cow (1f404) and turtle (1f422).
+// Changed: split into parts drawn in this kit's colours with outlines; the eyes, the bee's body under its stripes and
+// the butterfly's spots are added. Each is path data in the source's box (Pinhead's 15 × 15, Twemoji's 36 × 36), made
+// absolute and split at its moves.
+const src = {
+    dog: {
+        outline: 'M 2.5 6.5 C 3.16 6.17 3.88 6 4.62 6 L 6.75 6 C 7.06 6 7.36 5.85 7.55 5.6 L 8 5 L 9.86 1.28 C 9.95 1.11 10.12 1 10.31 1 L 10.5 1 C 10.78 1 11 1.22 11 1.5 L 11 2.69 C 11 2.88 11.11 3.05 11.28 3.14 L 14.55 4.78 C 14.83 4.91 15 5.19 15 5.5 L 15 5.59 C 15 5.85 14.89 6.11 14.71 6.29 L 14 7 L 12 7 L 11 9 L 11 12.79 C 11 12.93 11.05 13.05 11.15 13.15 L 11.85 13.85 C 11.95 13.95 12 14.07 12 14.21 L 12 14.5 C 12 14.78 11.78 15 11.5 15 L 10.21 15 C 10.07 15 9.95 14.95 9.85 14.85 L 9.15 14.15 C 9.05 14.05 9 13.93 9 13.79 L 9 11.5 C 9 11.22 8.78 11 8.5 11 L 5.31 11 C 5.12 11 4.95 11.11 4.86 11.28 L 4.16 12.68 C 4.06 12.87 4.1 13.1 4.25 13.25 L 4.85 13.85 C 4.95 13.95 5 14.07 5 14.21 L 5 14.5 C 5 14.78 4.78 15 4.5 15 L 3.21 15 C 3.07 15 2.95 14.95 2.85 14.85 L 2.15 14.15 C 2.05 14.05 2 13.93 2 13.79 L 2 9.21 C 2 9.07 1.95 8.95 1.85 8.85 L 0.88 7.88 C 0.32 7.32 0 6.55 0 5.76 L 0 5.5 C 0 4.56 0.47 3.69 1.25 3.17 L 1.5 3 L 1.5 4.88 C 1.5 5.51 1.83 6.1 2.36 6.42 L 2.5 6.5 Z'
+    },
+    cat: {
+        outline: 'M 7.54 0.08 L 9.27 1.33 L 10.45 1.33 L 12.19 0.08 C 12.45 -0.11 12.82 0.07 12.82 0.38 L 12.82 4.18 C 12.82 5 12.2 5.52 11.64 5.97 L 11.64 10.44 L 12.58 13.18 L 13.42 13.58 C 13.78 13.75 14 14.1 14 14.49 C 14 14.77 13.76 15 13.47 15 L 3.66 15 C 2.21 15 1 13.86 1 12.39 C 1 9.92 1.53 8.09 1.89 6.86 C 2.05 6.23 2.23 5.76 2.35 5.44 C 2.42 5.27 2.48 5.1 2.57 4.94 C 3.1 3.96 4.63 4.7 4.16 5.69 C 4.1 5.82 4.05 5.95 4 6.06 C 3.9 6.32 3.75 6.73 3.59 7.29 C 3.3 8.34 2.97 9.9 2.84 12 C 3.28 9.66 5.7 7.3 7.67 5.62 C 7.25 5.24 6.91 4.8 6.91 4.18 L 6.91 0.38 C 6.91 0.07 7.28 -0.11 7.54 0.08 Z'
+    },
+    bird: {
+        outline: 'M 6 15 L 4.13 12.94 L 1.5 14.06 L 3.52 11.12 C 4.02 10.38 4.2 9.45 4 8.58 L 3.83 7.83 C 3.74 7.42 3.69 6.98 3.69 6.56 C 3.69 6.12 3.75 5.7 3.88 5.29 L 3.91 5.21 C 4.05 4.77 4.36 4.39 4.77 4.19 L 6 3.57 L 6 2.24 C 6 1.27 6.66 0.43 7.59 0.21 L 8.33 0.03 C 8.8 -0.08 9.29 0.09 9.58 0.47 L 9.66 0.58 C 9.95 1.04 10.46 1.33 11 1.33 L 13.5 1.33 L 10.13 3.2 L 10 3.46 C 9.86 3.73 9.95 4.08 10.22 4.23 C 10.52 4.41 10.75 4.7 10.87 5.03 L 10.94 5.21 C 11.1 5.67 11.12 6.15 10.98 6.62 L 10.92 6.84 C 10.77 7.39 10.52 7.9 10.19 8.37 C 9.86 8.82 9.42 9.18 8.91 9.41 L 8.69 9.5 C 8.12 9.75 7.59 10.08 7.1 10.47 L 6.84 10.69 C 6.31 11.17 6 11.85 6 12.57 L 6 15 Z'
+    },
+    fish: {
+        outline: 'M 14.5 6.38 L 14.5 6.75 C 14.5 6.8 13.85 7.07 12.54 7.55 C 12.46 7.64 12.46 7.64 12.46 7.72 C 12.46 7.79 12.54 7.88 12.63 7.88 L 14.88 7.88 L 14.88 8.25 C 12.86 9.82 10.75 10.5 8.25 10.5 C 6.58 10.5 5 9.75 3.5 8.25 L 0 10.5 L 0 9.5 L 1.25 7.5 L 0 5.5 L 0 4.5 L 3.5 6.75 C 5 5.25 6.58 4.5 8.25 4.5 C 12.75 4.5 14.5 6.38 14.5 6.38 Z M 11.5 7.25 C 11.96 7.25 12.25 6.95 12.25 6.5 C 12.25 6.05 11.96 5.75 11.5 5.75 C 11.05 5.75 10.75 6.05 10.75 6.5 C 10.75 6.95 11.05 7.25 11.5 7.25 Z',
+        eye: 'M 11.5 7.25 C 11.96 7.25 12.25 6.95 12.25 6.5 C 12.25 6.05 11.96 5.75 11.5 5.75 C 11.05 5.75 10.75 6.05 10.75 6.5 C 10.75 6.95 11.05 7.25 11.5 7.25 Z'
+    },
+    horse: {
+        outline: 'M 12.8 2.82 L 12.89 2.31 C 12.89 2.29 12.9 2.27 12.9 2.25 C 12.9 2.11 12.79 2 12.65 2 C 12.59 2.01 12.54 2.03 12.49 2.06 L 9 5.01 L 8 5.01 L 6 5.01 L 4 5.01 C 3.5 5.02 3.04 5.26 2.76 5.67 C 2.49 5.27 2.04 5.02 1.56 5.01 L 1.5 5.01 C 1.12 5 0.74 5.14 0.46 5.4 C 0.18 5.67 0.01 6.03 0 6.41 L 0 6.5 C 0.01 7.18 0.21 7.83 0.56 8.41 C 0.61 8.47 0.68 8.5 0.75 8.51 C 0.82 8.51 0.88 8.48 0.93 8.44 C 0.97 8.39 1 8.32 1 8.26 L 1 7.01 C 1 7.01 0.98 6.09 1.75 6.01 C 2.25 5.96 2.5 6.26 2.5 6.51 L 2.5 9.01 L 2 11 L 2 12.75 C 2 12.89 2.11 13 2.25 13 C 2.38 13 2.49 12.9 2.5 12.77 L 2.5 11 L 4 9.01 L 4 10.01 L 4.5 12.8 C 4.53 12.92 4.63 13 4.75 13 C 4.82 13 4.88 12.97 4.93 12.93 C 4.97 12.88 5 12.82 5 12.75 L 4.86 10.3 L 5.5 9.01 L 8 9.01 L 8 10.01 L 8.51 12.81 C 8.54 12.92 8.64 13 8.75 13 C 8.89 13 9 12.89 9 12.75 L 9 10.01 L 9.37 9.01 C 9.62 8.88 9.81 8.67 9.91 8.41 L 12.07 4.65 C 12.27 5.01 12.7 5.17 13.09 5.04 L 14.16 5.86 C 14.26 5.95 14.38 6 14.51 6 C 14.75 6 14.95 5.83 14.99 5.6 C 15.01 5.44 14.96 5.28 14.85 5.15 L 12.8 2.82 Z'
+    },
+    cow: {
+        outline: 'M 34 15 C 34 13 31.87 10.3 30 11 C 22 14 11 9 11 9 C 8.79 9 4.14 18.26 6 19 C 6.28 19.11 6.54 19.23 6.8 19.34 C 4.65 20.09 4.28 21.81 6 22 C 15 23 12.9 36 14 36 C 15.34 36 16.68 33.39 17.42 31 L 27.22 31 C 27.51 33.35 28.09 36 29 36 C 29.87 36 31.61 32.46 32.79 26.86 C 33.53 24.23 34 20.33 34 15 Z',
+        head: 'M 10 22 C 8 22 5.05 22.09 3.03 22.09 S -0.62 18.61 0.69 17.31 C 2 16 6 15 5 11 C 4.46 8.83 9 8 11 9 C 15.82 11.41 16 19 9 19 C 9 19 12 22 10 22 Z',
+        spots: 'M 30 11 C 27.41 11.97 24.52 12.1 21.77 11.84 C 20.67 13.23 20 15.03 20 17 C 20 21.42 23.36 25 27.5 25 C 30.09 25 32.37 23.6 33.72 21.48 C 33.9 19.61 34 17.46 34 15 C 34 13 31.87 10.3 30 11 Z M 14 24.5 A 3.5 3.5 0 1 0 21 24.5 A 3.5 3.5 0 1 0 14 24.5 Z M 28 28 A 2 2 0 1 0 32 28 A 2 2 0 1 0 28 28 Z',
+        tail: 'M 35 24 C 34.45 24 34 23.55 34 23 L 34 18 C 34 16.56 33.44 16 32 16 C 31.45 16 31 15.55 31 15 S 31.45 14 32 14 C 34.54 14 36 15.46 36 18 L 36 23 C 36 23.55 35.55 24 35 24 Z',
+        horn: 'M 11 9 C 11 9.55 10.33 10 9.5 10 S 5 7.55 5 7 S 7.23 6.69 8 7 C 10.5 8 11 8.45 11 9 Z',
+        eye: 'M 7 13 A 1 1 0 1 0 9 13 A 1 1 0 1 0 7 13 Z'
+    },
+    bee: {
+        head: 'M 3.88 0.25 A 0.38 0.38 0 0 0 3.51 0.63 A 0.38 0.38 0 0 0 3.89 1.01 C 4.59 1.01 5.4 1.62 5.89 2.39 A 2 2.13 0 0 0 5.51 3.63 A 2 2.13 0 0 0 5.8 4.73 C 6.37 4.59 6.94 4.51 7.51 4.51 C 8.08 4.51 8.65 4.58 9.22 4.73 A 2 2.13 0 0 0 9.51 3.63 A 2 2.13 0 0 0 9.13 2.39 C 9.62 1.62 10.44 1.01 11.13 1.01 A 0.38 0.38 0 0 0 11.51 0.64 A 0.38 0.38 0 0 0 11.14 0.27 C 10.11 0.27 9.19 0.97 8.6 1.86 A 2 2.13 0 0 0 7.52 1.52 A 2 2.13 0 0 0 6.44 1.86 C 5.85 0.98 4.93 0.27 3.9 0.27 Z',
+        thorax: 'M 7.45 5.49 C 7.14 5.49 6.83 5.52 6.51 5.58 C 6.55 6.25 6.51 6.94 6.4 7.6 C 6.77 7.54 7.13 7.51 7.5 7.51 C 7.95 7.51 8.41 7.56 8.86 7.65 C 8.75 6.98 8.7 6.3 8.74 5.63 C 8.31 5.53 7.87 5.48 7.44 5.49 Z',
+        wingL: 'M 5.45 6.35 C 3 7.31 1.82 8.59 1.57 9.66 C 1.43 10.26 1.51 10.8 1.69 11.17 C 1.87 11.55 2.13 11.73 2.32 11.76 C 2.69 11.81 3.07 11.69 3.46 11.39 C 3.85 11.08 4.25 10.59 4.58 9.98 C 5.12 8.97 5.41 7.65 5.45 6.36 Z',
+        wingR: 'M 9.82 6.35 C 9.86 7.64 10.15 8.96 10.69 9.97 C 11.02 10.58 11.41 11.08 11.81 11.38 C 12.2 11.69 12.58 11.81 12.95 11.76 C 13.14 11.73 13.4 11.55 13.58 11.17 C 13.76 10.79 13.84 10.26 13.7 9.66 C 13.45 8.59 12.27 7.31 9.82 6.35 Z',
+        band: 'M 7.51 8.49 C 7.07 8.49 6.62 8.55 6.18 8.65 C 6 9.29 5.76 9.89 5.47 10.44 C 5.38 10.61 5.29 10.76 5.19 10.92 C 5.96 10.65 6.74 10.52 7.52 10.52 C 8.41 10.52 9.3 10.7 10.18 11.05 C 10.05 10.86 9.93 10.66 9.82 10.45 C 9.54 9.93 9.31 9.35 9.13 8.73 C 8.59 8.57 8.06 8.5 7.52 8.5 Z',
+        tip: 'M 7.51 11.49 C 6.7 11.49 5.88 11.67 5.05 12.03 C 5.72 13.37 6.84 14.5 7.51 14.5 S 9.3 13.38 9.97 12.03 C 9.14 11.67 8.33 11.49 7.51 11.49 Z'
+    },
+    butterfly: {
+        outline: 'M 5.61 0.52 C 5.52 0.55 5.45 0.63 5.44 0.72 C 5.42 0.81 5.46 0.9 5.54 0.95 C 6.19 1.41 6.63 2.3 6.88 3.09 C 6.98 3.4 7.04 3.67 7.09 3.9 C 6.79 4.09 6.5 4.41 6.5 4.55 L 6.54 5.66 C 6.49 5.48 6.43 5.3 6.36 5.12 C 5.6 3.14 4.07 2.13 2.78 2.01 C 2.59 1.99 2.41 1.99 2.24 2.01 C -1.41 2.41 0.19 5.79 1.21 7.02 L 1.26 7.08 C 1.82 7.73 2.6 8.77 3.41 9.49 C 3.26 9.58 3.1 9.68 2.96 9.81 C 1.8 10.78 1.49 12.31 2.26 13.23 C 3.03 14.14 4.59 14.1 5.75 13.13 C 6.25 12.7 6.58 12.17 6.75 11.63 L 6.78 12.64 C 6.77 13.53 8.07 13.56 8.15 12.73 L 8.19 11.63 C 8.35 12.17 8.68 12.7 9.19 13.13 C 10.34 14.1 11.9 14.14 12.67 13.23 C 13.44 12.31 13.13 10.78 11.97 9.81 C 11.83 9.69 11.67 9.58 11.52 9.49 C 12.25 8.84 12.95 7.94 13.5 7.29 L 13.67 7.08 C 14.69 5.9 16.4 2.42 12.69 2.01 C 12.52 1.99 12.34 1.99 12.16 2.01 C 10.86 2.13 9.33 3.14 8.57 5.12 C 8.5 5.3 8.44 5.49 8.39 5.67 L 8.43 4.51 C 8.43 4.39 8.19 4.13 7.91 3.95 C 8.03 3.67 8.17 3.35 8.36 2.99 C 8.81 2.13 9.48 1.18 10.29 0.76 C 10.41 0.69 10.46 0.55 10.39 0.43 C 10.33 0.32 10.19 0.27 10.07 0.33 C 9.1 0.84 8.41 1.87 7.93 2.76 C 7.66 3.29 7.63 3.43 7.52 3.74 L 7.45 3.36 C 7.43 3.26 7.4 3.14 7.34 2.94 C 7.07 2.11 6.62 1.12 5.81 0.56 C 5.77 0.53 5.71 0.51 5.66 0.52 L 5.61 0.52 Z'
+    },
+    pawPrint: {
+        pad: 'M 10.82 10.76 C 9.62 10.16 9.66 9.01 9.39 7.97 C 9.18 7.13 8.41 6.51 7.5 6.51 C 6.61 6.51 5.86 7.1 5.62 7.91 C 5.33 8.91 5.5 10.09 4.2 10.76 C 3.15 11.1 2.72 11.61 2.72 12.81 C 2.72 13.77 3.55 14.82 4.63 14.94 C 5.82 15.12 6.75 14.88 7.51 14.46 C 8.26 14.88 9.19 15.12 10.39 14.94 C 11.45 14.81 12.28 13.77 12.28 12.81 C 12.28 11.59 11.88 11.13 10.82 10.76 L 10.82 10.76 Z',
+        toes: 'M 5.34 5.65 C 6.1 5.52 6.66 4.84 6.75 4.01 C 6.84 3.17 7.03 -0.21 5.76 0.01 C 2.49 0.56 2.72 6.11 5.34 5.65 L 5.34 5.65 Z M 9.66 5.65 C 12.28 6.11 12.51 0.56 9.24 0.01 C 7.97 -0.21 8.17 3.17 8.26 4.01 C 8.34 4.84 8.9 5.53 9.66 5.65 Z M 4 8.27 C 4 7.83 3.85 7.44 3.59 7.14 C 3.17 6.6 1.85 5.5 1.54 5.78 C 0.86 6.37 0.88 7.82 1.29 8.87 C 1.5 9.46 2.01 9.87 2.59 9.87 C 3.37 9.87 4 9.15 4 8.27 L 4 8.27 Z M 13.47 5.78 C 13.14 5.5 11.83 6.6 11.42 7.14 C 11.16 7.44 11.01 7.83 11.01 8.27 C 11.01 9.15 11.63 9.87 12.41 9.87 C 13 9.87 13.51 9.46 13.71 8.87 C 14.12 7.82 14.15 6.37 13.47 5.78 Z'
+    },
+    turtle: {
+        skin: 'M 9.84 19.92 C 9.84 29.76 16.42 29.6 15 30 C 8 32 6.2 22.38 5.54 22.38 C 3.16 22.38 0 21.96 0 19.92 C 0 17.88 2.46 15 6.15 15 C 8.53 15 9.84 17.88 9.84 19.92 Z M 36 28.64 C 36 29.74 32.48 27.9 31 28.64 C 29 29.64 29 27.74 29 26.64 S 30.34 25.64 32 25.64 S 36 27.53 36 28.64 Z',
+        legs: 'M 16.72 33.14 C 16.72 35.9 15.44 36 13.86 36 S 11 35.9 11 33.14 C 11 32.65 11.09 32.11 11.23 31.56 C 11.92 28.97 13.99 26 15.29 26 C 16.86 26 16.72 30.38 16.72 33.14 Z M 25.29 33.14 C 25.29 35.9 26.56 36 28.14 36 C 29.72 36 31 35.9 31 33.14 C 31 32.65 30.92 32.11 30.77 31.56 C 30.08 28.97 28.01 26 26.71 26 C 25.14 26 25.29 30.38 25.29 33.14 Z',
+        shell: 'M 32 27 C 32 31 26.85 31 20.5 31 S 9 31 9 27 C 9 20.37 14.15 15 20.5 15 S 32 20.37 32 27 Z',
+        eye: 'M 4 18 A 1 1 0 1 0 6 18 A 1 1 0 1 0 4 18 Z',
+        plates: 'M 23.67 25.1 C 23.67 28.69 22.25 29 20.5 29 S 17.33 28.69 17.33 25.1 S 18.75 17 20.5 17 S 23.67 21.51 23.67 25.1 Z M 30 24 C 30.87 27.48 29.22 28 27.47 28 C 25.72 28 24.93 28.69 24.93 25.1 S 23.82 18.6 25.57 18.6 C 27.32 18.6 29 20 30 24 Z M 16.07 25.1 C 16.07 28.69 15.28 28 13.53 28 S 10.13 27.48 11 24 C 12 20 14.25 18.6 16 18.6 C 17.75 18.6 16.07 21.51 16.07 25.1 Z'
+    }
+};
 
-/** A band of the ellipse rx × ry centred on the origin, between x1 and x2 */
-function band(rx, ry, x1, x2) {
-    const y = (x) => Math.round(ry * Math.sqrt(1 - (x / rx) ** 2) * 10) / 10;
-    return `M ${x1} ${-y(x1)} A ${rx} ${ry} 0 0 1 ${x2} ${-y(x2)} L ${x2} ${y(x2)} A ${rx} ${ry} 0 0 1 ${x1} ${y(x1)} Z`;
-}
+/** Draws path data of the source box `box` at `scale`, centred on the shape's origin */
+const art = (box, scale) => (d, look = BODY) => path(centre(d, scale, box), look);
+/** A round dot of radius r at [x, y] in the source's units, as path data */
+const spot = (x, y, r) => `M ${x - r} ${y} A ${r} ${r} 0 1 0 ${x + r} ${y} A ${r} ${r} 0 1 0 ${x - r} ${y} Z`;
+/** An ellipse of radii rx × ry at [x, y] in the source's units, as path data */
+const ellipse = (x, y, rx, ry) => `M ${x - rx} ${y} A ${rx} ${ry} 0 1 0 ${x + rx} ${y} A ${rx} ${ry} 0 1 0 ${x - rx} ${y} Z`;
+
+const dog = art([0, 1, 15, 15], 4.6);
+const cat = art([1, -0.11, 14, 15], 4.6);
+const bird = art([1.5, -0.08, 13.5, 15], 4.2);
+const fish = art([0, 4.5, 14.88, 10.5], 5.9);
+const horse = art([0, 2, 15.01, 13], 6.4);
+const cow = art([-0.62, 6.69, 36, 36], 2.7);
+const bee = art([1.43, 0.25, 13.84, 14.5], 4.5);
+const butterfly = art([-1.41, 0.27, 16.4, 14.14], 4.6);
+const paw = art([0.86, -0.21, 14.15, 15.12], 4.2);
+const turtle = art([0, 15, 36, 36], 2.7);
 
 export default notation({
     key: 'animals',
@@ -25,139 +88,52 @@ export default notation({
     workTypes: ['children\'s pages', 'nature lessons', 'pet care leaflets'],
     uses: ['illustrate a pet, a farm animal or wildlife', 'add a friendly animal picture to a page'],
     shapes: [
-        symbol('dog', 'Dog', 'Show a dog for pets, walks or a vet', [92, 64], {
-            outline: group(-2, 2, {
-                tail: path('M -30 -4 C -38 -8 -40 -18 -36 -24', paint.line(4)),
-                ...legs([-24, -14, 6, 16], 6, 28),
-                body: box(52, 24, BODY, { cx: -4, cy: 0, radius: 12 }),
-                head: dot(13, BODY, { cx: 26, cy: -14 }),
-                snout: box(16, 12, BODY, { cx: 38, cy: -9, radius: 6 })
-            }),
-            ear: group(-2, 2, { flap: path('M 18 -26 C 10 -24 8 -12 12 -4 C 16 -2 22 -10 23 -18 Z', BODY) }),
-            face: group(-2, 2, { eye: dot(2, SOLID, { cx: 29, cy: -18 }), nose: dot(3, SOLID, { cx: 45, cy: -11 }) })
-        }, { layers: { ear: 2, face: 3 } }),
-        symbol('cat', 'Cat', 'Show a cat for pets or a home', [88, 70], {
-            outline: group(-2, 4, {
-                tail: path('M -28 -2 C -42 -6 -44 -26 -34 -32', paint.line(4)),
-                ...legs([-22, -13, 6, 15], 6, 26, 6),
-                body: box(50, 22, BODY, { cx: -4, cy: 0, radius: 11 }),
-                head: dot(12, BODY, { cx: 26, cy: -14 })
-            }),
-            ears: group(-2, 4, { back: poly([[16, -21], [17, -35], [26, -25]], BODY), front: poly([[27, -26], [35, -34], [37, -19]], BODY) }),
-            face: group(-2, 4, {
-                eye: oval(3, 5, SOLID, { cx: 30, cy: -16 }),
-                nose: dot(1.8, SOLID, { cx: 37.5, cy: -11 }),
-                whiskers: path('M 34 -9 L 44 -11 M 34 -7 L 44 -5', ink)
+        symbol('dog', 'Dog', 'Show a dog for pets, walks or a vet', [70, 66], {
+            outline: dog(src.dog.outline),
+            face: group(0, 0, { eye: dog(spot(12.3, 4.4, 0.5), SOLID) })
+        }, { layers: { face: 3 } }),
+        symbol('cat', 'Cat', 'Show a cat for pets or a home', [60, 70], {
+            outline: cat(src.cat.outline),
+            face: group(0, 0, { eye: cat(spot(11.2, 3, 0.45), SOLID) })
+        }, { layers: { face: 3 } }),
+        symbol('bird', 'Bird', 'Show a bird for nature, song or freedom', [52, 64], {
+            outline: bird(src.bird.outline),
+            beak: group(0, 0, { eye: bird(spot(9.6, 2.6, 0.5), SOLID) })
+        }, { layers: { beak: 3 } }),
+        symbol('fish', 'Fish', 'Show a fish for the sea, fishing or a pet', [88, 36], {
+            outline: fish(src.fish.outline),
+            details: group(0, 0, { eye: fish(src.fish.eye, SOLID) })
+        }, { layers: { details: 3 } }),
+        symbol('horse', 'Horse', 'Show a horse for riding, a farm or strength', [96, 72], {
+            outline: horse(src.horse.outline),
+            details: group(0, 0, { eye: horse(spot(13.3, 3.6, 0.3), SOLID) })
+        }, { layers: { details: 3 } }),
+        symbol('cow', 'Cow', 'Show a cow for a farm, dairy or the countryside', [100, 80], {
+            horn: cow(src.cow.horn),
+            outline: cow(src.cow.outline),
+            spots: group(0, 0, { head: cow(src.cow.head), spots: cow(src.cow.spots), tail: cow(src.cow.tail) }),
+            face: group(0, 0, { eye: cow(src.cow.eye, SOLID) })
+        }, { layers: { horn: 2, spots: 3, face: 2 } }),
+        symbol('bee', 'Bee', 'Show a bee for work, gardens or honey', [56, 66], {
+            wings: group(0, 0, { left: bee(src.bee.wingL), right: bee(src.bee.wingR) }),
+            outline: bee(ellipse(7.6, 10.1, 2.75, 4.5)),
+            stripes: group(0, 0, { head: bee(src.bee.head), thorax: bee(src.bee.thorax), band: bee(src.bee.band), tip: bee(src.bee.tip) })
+        }, { layers: { wings: 2, stripes: 3 } }),
+        symbol('butterfly', 'Butterfly', 'Show a butterfly for change, spring or growth', [84, 64], {
+            outline: butterfly(src.butterfly.outline),
+            spots: group(0, 0, {
+                upper: butterfly(spot(3.6, 4.6, 0.9) + ' ' + spot(11.4, 4.6, 0.9), SOLID),
+                lower: butterfly(spot(5.2, 10.6, 0.6) + ' ' + spot(9.8, 10.6, 0.6), SOLID)
             })
-        }, { layers: { ears: 2, face: 3 } }),
-        symbol('bird', 'Bird', 'Show a bird for nature, song or freedom', [80, 64], {
-            outline: group(0, -2, {
-                tail: poly([[-20, 0], [-38, -10], [-36, 4], [-20, 8]], BODY),
-                body: oval(46, 34, BODY, { cx: -2, cy: 4 }),
-                head: dot(13, BODY, { cx: 16, cy: -12 })
-            }),
-            wing: group(0, -2, { wing: path('M -16 0 C -6 -8 10 -4 10 6 C 2 14 -12 12 -16 0 Z', BODY) }),
-            beak: group(0, -2, { beak: poly([[27, -15], [38, -11], [27, -7]], BODY), eye: dot(2, SOLID, { cx: 19, cy: -15 }) }),
-            legs: group(0, -2, { legs: path('M -6 20 L -8 32 M -12 32 L -3 32 M 4 20 L 4 32 M 0 32 L 9 32', paint.line(2)) })
-        }, { layers: { wing: 2, beak: 3, legs: 3 } }),
-        symbol('fish', 'Fish', 'Show a fish for the sea, fishing or a pet', [88, 52], {
-            outline: group(2, 0, {
-                tail: poly([[-24, 0], [-44, -16], [-38, 0], [-44, 16]], BODY),
-                body: path('M -28 0 C -16 -22 18 -24 32 0 C 18 24 -16 22 -28 0 Z', BODY)
-            }),
-            fins: group(2, 0, {
-                top: path('M -8 -16 C -2 -26 10 -26 14 -17 Z', BODY),
-                bottom: path('M -8 15 C -4 23 4 24 8 16 Z', BODY)
-            }),
-            details: group(2, 0, {
-                gill: path('M 12 -10 C 16 -4 16 4 12 10', ink),
-                eye: dot(4, BODY, { cx: 22, cy: -4 }),
-                pupil: dot(2, SOLID, { cx: 23, cy: -4 })
-            })
-        }, { layers: { fins: 2, details: 3 } }),
-        symbol('horse', 'Horse', 'Show a horse for riding, a farm or strength', [96, 88], {
-            tail: group(-2, 4, { tail: path('M -32 -8 C -42 -6 -46 10 -42 24 C -38 16 -36 6 -30 0 Z', BODY) }),
-            outline: group(-2, 4, {
-                ...legs([-26, -17, 6, 15], 6, 38, 6),
-                body: box(52, 24, BODY, { cx: -6, cy: 0, radius: 12 }),
-                ear: poly([[27, -38], [29, -48], [33, -39]], BODY),
-                head: path('M 8 -10 L 21 -34 C 24 -41 32 -43 37 -38 L 49 -22 C 52 -17 47 -12 42 -14 L 32 -21 L 22 -2 Z', BODY)
-            }),
-            mane: group(-2, 4, { mane: path('M 22 -38 C 14 -30 10 -20 6 -8 L 12 -8 C 15 -18 19 -27 25 -34 Z', BODY) }),
-            details: group(-2, 4, {
-                eye: dot(2, SOLID, { cx: 33, cy: -32 }),
-                hooves: path('M -29 38 L -23 38 M -20 38 L -14 38 M 3 38 L 9 38 M 12 38 L 18 38', paint.line(3))
-            })
-        }, { layers: { tail: 2, mane: 2, details: 3 } }),
-        symbol('cow', 'Cow', 'Show a cow for a farm, dairy or the countryside', [100, 72], {
-            outline: group(-2, 4, {
-                tail: path('M -36 -10 C -42 -4 -42 6 -40 14', ink),
-                tuft: dot(3, BODY, { cx: -40, cy: 16 }),
-                ...legs([-29, -19, 8, 17], 8, 30),
-                body: box(60, 30, BODY, { cx: -6, cy: 0, radius: 9 }),
-                ear: oval(12, 6, BODY, { cx: 22, cy: -22 }),
-                head: box(22, 26, BODY, { cx: 34, cy: -14, radius: 9 })
-            }),
-            spots: group(-2, 4, {
-                back: path('M -26 -15 C -28 -6 -18 -2 -12 -8 C -8 -12 -9 -15 -11 -15 Z', BODY),
-                side: path('M 0 -4 C 6 -10 16 -6 14 2 C 12 10 2 10 0 4 Z', BODY)
-            }),
-            face: group(-2, 4, {
-                horns: path('M 28 -27 C 26 -32 27 -35 30 -36 M 40 -27 C 42 -32 41 -35 38 -36', paint.line(2.5)),
-                muzzle: box(22, 11, BODY, { cx: 36, cy: -4, radius: 5 }),
-                eye: dot(2, SOLID, { cx: 37, cy: -18 }),
-                nostril: dot(1.5, SOLID, { cx: 41, cy: -4 })
-            })
-        }, { layers: { spots: 2, face: 3 } }),
-        symbol('bee', 'Bee', 'Show a bee for work, gardens or honey', [84, 64], {
-            wings: group(-2, 2, {
-                back: group(-6, -16, { wing: oval(16, 26, BODY) }, -25),
-                front: group(6, -16, { wing: oval(16, 26, BODY) }, 25)
-            }),
-            outline: group(-2, 2, {
-                sting: poly([[-21, -3], [-30, 0], [-21, 3]], BODY),
-                body: oval(44, 30, BODY),
-                head: dot(10, BODY, { cx: 26, cy: 0 })
-            }),
-            stripes: group(-2, 2, { a: path(band(22, 15, -12, -5), SOLID), b: path(band(22, 15, 3, 10), SOLID) }),
-            face: group(-2, 2, {
-                eye: dot(2, SOLID, { cx: 30, cy: -2 }),
-                antennae: path('M 26 -10 C 26 -18 30 -22 34 -22 M 30 -9 C 32 -15 37 -17 40 -16', ink)
-            })
-        }, { layers: { wings: 2, stripes: 3, face: 3 } }),
-        symbol('butterfly', 'Butterfly', 'Show a butterfly for change, spring or growth', [84, 68], {
-            outline: group(0, 2, {
-                upperRight: path('M 2 -4 C 10 -30 40 -36 38 -14 C 36 -2 18 2 2 0 Z', BODY),
-                upperLeft: path('M -2 -4 C -10 -30 -40 -36 -38 -14 C -36 -2 -18 2 -2 0 Z', BODY),
-                lowerRight: path('M 2 2 C 18 4 32 12 26 24 C 20 32 6 26 2 6 Z', BODY),
-                lowerLeft: path('M -2 2 C -18 4 -32 12 -26 24 C -20 32 -6 26 -2 6 Z', BODY)
-            }),
-            body: group(0, 2, {
-                body: box(6, 36, BODY, { cy: 2, radius: 3 }),
-                head: dot(4, BODY, { cy: -19 }),
-                antennae: path('M -1 -22 C -4 -28 -8 -31 -12 -31 M 1 -22 C 4 -28 8 -31 12 -31', ink)
-            }),
-            spots: group(0, 2, { a: dot(4, BODY, { cx: 24, cy: -16 }), b: dot(4, BODY, { cx: -24, cy: -16 }), c: dot(2.5, BODY, { cx: 18, cy: 16 }), d: dot(2.5, BODY, { cx: -18, cy: 16 }) })
-        }, { layers: { body: 2, spots: 3 } }),
-        symbol('pawPrint', 'Paw print', 'Show a paw print for pets or a trail', [64, 64], {
-            outline: path('M 0 6 C 12 6 22 18 20 24 C 18 31 8 30 0 28 C -8 30 -18 31 -20 24 C -22 18 -12 6 0 6 Z', BODY),
-            toes: group(0, 0, {
-                a: group(-21, -2, { toe: oval(11, 15, BODY) }, -25),
-                b: group(-8, -18, { toe: oval(12, 16, BODY) }, -8),
-                c: group(8, -18, { toe: oval(12, 16, BODY) }, 8),
-                d: group(21, -2, { toe: oval(11, 15, BODY) }, 25)
-            })
-        }),
-        symbol('turtle', 'Turtle', 'Show a turtle for patience or a slow pace', [96, 56], {
-            limbs: group(0, 0, {
-                back: oval(12, 16, BODY, { cx: -20, cy: 14 }),
-                front: oval(12, 16, BODY, { cx: 18, cy: 14 }),
-                tail: poly([[-30, 6], [-40, 10], [-30, 10]], BODY),
-                head: path('M 26 4 L 30 -6 C 34 -14 48 -12 48 -2 C 48 6 40 8 34 6 Z', BODY)
-            }),
-            outline: path('M -34 6 C -32 -26 28 -26 30 6 Z', BODY),
-            rim: box(68, 6, BODY, { cx: -3, cy: 8, radius: 3 }),
-            pattern: group(0, 0, { plates: path('M -18 5 L -14 -8 L 6 -8 L 10 5 M -14 -8 L -8 -17 M 6 -8 L 0 -17 M -27 -4 L -14 -8 M 6 -8 L 22 -4', ink), eye: dot(2, SOLID, { cx: 41, cy: -4 }) })
-        }, { layers: { limbs: 2, rim: 2, pattern: 3 } })
+        }, { layers: { spots: 3 } }),
+        symbol('pawPrint', 'Paw print', 'Show a paw print for pets or a trail', [58, 66], {
+            outline: paw(src.pawPrint.pad),
+            toes: paw(src.pawPrint.toes)
+        }, { layers: { toes: 2 } }),
+        symbol('turtle', 'Turtle', 'Show a turtle for patience or a slow pace', [98, 58], {
+            limbs: group(0, 0, { skin: turtle(src.turtle.skin), legs: turtle(src.turtle.legs) }),
+            outline: turtle(src.turtle.shell),
+            pattern: group(0, 0, { plates: turtle(src.turtle.plates), eye: turtle(src.turtle.eye, SOLID) })
+        }, { layers: { limbs: 2, pattern: 3 } })
     ]
 });
