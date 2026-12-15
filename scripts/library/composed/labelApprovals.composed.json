@@ -1,0 +1,153 @@
+{
+    "component": "panel",
+    "summary": "Label approvals for imported wines: producer, the approval number, when filed and whether it is approved",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "track label approvals for imported wines",
+        "see which wine labels await federal approval",
+        "match each wine import lot to its approved label"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Label approvals"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Harbor & Vine Imports"
+                }
+            }
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "t1": {
+                    "component": "stat",
+                    "_label": "Approved",
+                    "value": 14
+                },
+                "t2": {
+                    "component": "stat",
+                    "_label": "Waiting",
+                    "value": 3
+                },
+                "t3": {
+                    "component": "stat",
+                    "_label": "Needs changes",
+                    "value": 1
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "wine": {
+                    "_title": "Wine",
+                    "field": "wine",
+                    "width": "2fr"
+                },
+                "producer": {
+                    "_title": "Producer",
+                    "field": "producer"
+                },
+                "cola": {
+                    "_title": "Approval no.",
+                    "field": "cola"
+                },
+                "filed": {
+                    "_title": "Filed",
+                    "field": "filed"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "wine": "Rioja Crianza 2021",
+                    "producer": "Bodegas Alcorta",
+                    "cola": "24118001000412",
+                    "filed": "2 Oct",
+                    "status": "Approved",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "wine": "Vinho Verde 2024",
+                    "producer": "Quinta do Sobral",
+                    "cola": "—",
+                    "filed": "28 Nov",
+                    "status": "Waiting",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r3",
+                    "wine": "Côtes du Rhône 2023",
+                    "producer": "Domaine Lavelle",
+                    "cola": "—",
+                    "filed": "3 Dec",
+                    "status": "Waiting",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r4",
+                    "wine": "Etna Rosso 2022",
+                    "producer": "Tenuta Scirocco",
+                    "cola": "—",
+                    "filed": "14 Nov",
+                    "status": "Alcohol statement",
+                    "tone": "danger"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "File a label",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.totals.children": "Approved, Waiting, Needs changes",
+        "children.list.items": "The labels: records { id, wine, producer, cola, filed, status, tone }",
+        "children.actions.children.a1.on.press": "File a label"
+    }
+}

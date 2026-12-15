@@ -1,0 +1,140 @@
+{
+    "component": "panel",
+    "summary": "A joint's range of motion over visits after surgery: flexion and extension in degrees against the goal",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "chart knee range of motion after surgery",
+        "compare joint flexion to the rehab goal",
+        "see range of motion gained between visits"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Range of motion · right knee"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Patient T. Rhee · total knee, 6 weeks out"
+                }
+            }
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "f": {
+                    "component": "stat",
+                    "_label": "Flexion",
+                    "value": 112,
+                    "_unit": "°"
+                },
+                "e": {
+                    "component": "stat",
+                    "_label": "Extension lag",
+                    "value": 3,
+                    "_unit": "°"
+                },
+                "g": {
+                    "component": "stat",
+                    "_label": "Flexion goal",
+                    "value": 120,
+                    "_unit": "°"
+                }
+            }
+        },
+        "chart": {
+            "component": "chart",
+            "type": "line",
+            "x": "week",
+            "_title": "Flexion, degrees, by week",
+            "min": 0,
+            "max": 130,
+            "series": {
+                "flex": {
+                    "field": "flex",
+                    "_label": "Flexion"
+                },
+                "goal": {
+                    "field": "goal",
+                    "_label": "Goal"
+                }
+            },
+            "records": [
+                {
+                    "id": "w1",
+                    "week": "1",
+                    "flex": 72,
+                    "goal": 120
+                },
+                {
+                    "id": "w2",
+                    "week": "2",
+                    "flex": 85,
+                    "goal": 120
+                },
+                {
+                    "id": "w3",
+                    "week": "3",
+                    "flex": 94,
+                    "goal": 120
+                },
+                {
+                    "id": "w4",
+                    "week": "4",
+                    "flex": 101,
+                    "goal": 120
+                },
+                {
+                    "id": "w5",
+                    "week": "5",
+                    "flex": 107,
+                    "goal": 120
+                },
+                {
+                    "id": "w6",
+                    "week": "6",
+                    "flex": 112,
+                    "goal": 120
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "add": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Record a measurement",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.totals.children": "Latest flexion, lag and goal",
+        "children.chart.records": "Weeks: records { id, week, flex, goal }",
+        "children.actions.children.add.on.press": "Record a measurement"
+    }
+}

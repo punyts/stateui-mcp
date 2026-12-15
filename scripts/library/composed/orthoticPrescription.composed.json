@@ -1,0 +1,98 @@
+{
+    "component": "panel",
+    "summary": "A custom foot orthotic prescription from the clinic: the patient, the cast, the shell, posts and top cover",
+    "category": "content",
+    "package": "extended",
+    "purposes": [
+        "read a custom foot orthotic prescription",
+        "check shell posting and top cover on an order",
+        "match an orthotic prescription to its cast"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Rx OR-5512 · Lakeside Podiatry"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Patient 31-0447 · casts received 10 Dec"
+                }
+            }
+        },
+        "rx": {
+            "component": "descriptionList",
+            "record": {
+                "cast": "Foam box, both feet",
+                "shell": "Polypropylene 4 mm, semi-rigid",
+                "posts": "Rearfoot 4° varus, both",
+                "addons": "Met pad left, heel lift 3 mm right",
+                "cover": "Neoprene, full length",
+                "shoe": "Running, size 10"
+            },
+            "items": {
+                "cast": {
+                    "_term": "Cast",
+                    "field": "cast"
+                },
+                "shell": {
+                    "_term": "Shell",
+                    "field": "shell"
+                },
+                "posts": {
+                    "_term": "Posting",
+                    "field": "posts"
+                },
+                "addons": {
+                    "_term": "Additions",
+                    "field": "addons"
+                },
+                "cover": {
+                    "_term": "Top cover",
+                    "field": "cover"
+                },
+                "shoe": {
+                    "_term": "Shoe",
+                    "field": "shoe"
+                }
+            }
+        },
+        "note": {
+            "component": "alert",
+            "tone": "info",
+            "_title": "Rush",
+            "_text": "The patient runs a race on 2 Jan; ship by 22 Dec."
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "accept": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Accept the order",
+                    "icon": "check"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.rx.record": "The prescription",
+        "children.note": "A note from the clinic",
+        "children.actions.children.accept.on.press": "Accept the order"
+    }
+}

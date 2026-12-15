@@ -1,0 +1,161 @@
+{
+    "component": "panel",
+    "summary": "Fireworks stands with their permits: jurisdiction, permit, fire inspection, opening date and what is still due",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "track permits for each fireworks stand",
+        "see fire inspections due before stands open",
+        "keep seasonal fireworks stand permits and dates"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Stands · July season"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Sale days 24 Jun – 5 Jul"
+                }
+            }
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "t1": {
+                    "component": "stat",
+                    "_label": "Stands",
+                    "value": 9
+                },
+                "t2": {
+                    "component": "stat",
+                    "_label": "Permits in hand",
+                    "value": 7
+                },
+                "t3": {
+                    "component": "stat",
+                    "_label": "Inspections left",
+                    "value": 3
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "stand": {
+                    "_title": "Stand",
+                    "field": "stand",
+                    "width": "2fr"
+                },
+                "city": {
+                    "_title": "Jurisdiction",
+                    "field": "city"
+                },
+                "permit": {
+                    "_title": "Permit",
+                    "field": "permit"
+                },
+                "insp": {
+                    "_title": "Fire inspection",
+                    "field": "insp"
+                },
+                "opens": {
+                    "_title": "Opens",
+                    "field": "opens"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "stand": "Stand 4 · Hwy 50",
+                    "city": "Ross County",
+                    "permit": "TF-2026-114",
+                    "insp": "22 Jun passed",
+                    "opens": "24 Jun",
+                    "status": "Ready",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "stand": "Stand 7 · Mill Rd",
+                    "city": "City of Ashby",
+                    "permit": "Applied",
+                    "insp": "—",
+                    "opens": "24 Jun",
+                    "status": "Permit pending",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r3",
+                    "stand": "Stand 9 · Fair lot",
+                    "city": "Ross County",
+                    "permit": "TF-2026-131",
+                    "insp": "23 Jun",
+                    "opens": "24 Jun",
+                    "status": "Inspection due",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r4",
+                    "stand": "Stand 2 · Kroll Plaza",
+                    "city": "Village of Kroll",
+                    "permit": "—",
+                    "insp": "—",
+                    "opens": "27 Jun",
+                    "status": "Not applied",
+                    "tone": "danger"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Add a stand",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.totals.children": "Stands, Permits in hand, Inspections left",
+        "children.list.items": "The stands: records { id, stand, city, permit, insp, opens, status, tone }",
+        "children.actions.children.a1.on.press": "Add a stand"
+    }
+}

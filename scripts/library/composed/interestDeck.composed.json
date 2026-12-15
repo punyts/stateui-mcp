@@ -1,0 +1,147 @@
+{
+    "component": "panel",
+    "summary": "A well's interest deck: each owner, interest type and decimal, pay status, and the decimals adding to one",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "list each owner's decimal interest in a well",
+        "check a well's interest deck adds to one",
+        "see owners in suspense on a well"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Interest deck · Tamsin 4-11H"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "7 owners · deck total 1.00000000"
+                }
+            }
+        },
+        "alert": {
+            "component": "alert",
+            "tone": "warning",
+            "_title": "1 owner in suspense",
+            "_text": "Ashby heirs: no signed division order, pay held."
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "owner": {
+                    "_title": "Owner",
+                    "field": "owner",
+                    "width": "2fr"
+                },
+                "type": {
+                    "_title": "Type",
+                    "field": "type"
+                },
+                "decimal": {
+                    "_title": "Decimal",
+                    "field": "decimal"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "owner": "Redbank Energy",
+                    "type": "Working",
+                    "decimal": "0.79687500",
+                    "status": "Paid",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "owner": "Lindell Mineral Trust",
+                    "type": "Royalty",
+                    "decimal": "0.00585938",
+                    "status": "Paid",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "owner": "Ashby heirs",
+                    "type": "Royalty",
+                    "decimal": "0.01171875",
+                    "status": "Suspense",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r4",
+                    "owner": "Coyle, R.",
+                    "type": "Overriding",
+                    "decimal": "0.02500000",
+                    "status": "Paid",
+                    "tone": "success"
+                },
+                {
+                    "id": "r5",
+                    "owner": "State school lands",
+                    "type": "Royalty",
+                    "decimal": "0.07812500",
+                    "status": "Paid",
+                    "tone": "success"
+                },
+                {
+                    "id": "r6",
+                    "owner": "Other royalty owners (2)",
+                    "type": "Royalty",
+                    "decimal": "0.08242187",
+                    "status": "Paid",
+                    "tone": "success"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Release suspense",
+                    "icon": "check"
+                },
+                "a2": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Export the deck",
+                    "icon": "download"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.alert": "A notice shown when it applies",
+        "children.list.items": "Owners: records { id, owner, type, decimal, status, tone }",
+        "children.actions.children.a2.on.press": "Export the deck"
+    }
+}

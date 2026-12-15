@@ -1,0 +1,186 @@
+{
+    "component": "panel",
+    "summary": "Cigars in the humidor by line and size: count on hand, price, and the humidity and temperature today",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "count cigars in the walk-in humidor",
+        "reorder cigar lines running low",
+        "log humidor humidity and temperature"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Humidor inventory"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Walk-in · checked 14 Dec, 10:00"
+                }
+            }
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "t1": {
+                    "component": "stat",
+                    "_label": "Humidity",
+                    "value": 0.69,
+                    "format": "percent",
+                    "fractionDigits": 0
+                },
+                "t2": {
+                    "component": "stat",
+                    "_label": "Temperature",
+                    "value": 68,
+                    "_unit": "°F"
+                },
+                "t3": {
+                    "component": "stat",
+                    "_label": "Cigars on hand",
+                    "value": 1846
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "line": {
+                    "_title": "Line",
+                    "field": "line",
+                    "width": "2fr"
+                },
+                "size": {
+                    "_title": "Size",
+                    "field": "size"
+                },
+                "ring": {
+                    "_title": "Ring",
+                    "field": "ring",
+                    "format": "number",
+                    "align": "end"
+                },
+                "count": {
+                    "_title": "On hand",
+                    "field": "count",
+                    "format": "number",
+                    "align": "end"
+                },
+                "price": {
+                    "_title": "Price",
+                    "field": "price",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "state": {
+                    "_title": "Stock",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "line": "Valle Seco Reserva",
+                    "size": "Robusto",
+                    "ring": 50,
+                    "count": 86,
+                    "price": 11.5,
+                    "status": "In stock",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "line": "Valle Seco Reserva",
+                    "size": "Toro",
+                    "ring": 52,
+                    "count": 14,
+                    "price": 12.75,
+                    "status": "Low",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r3",
+                    "line": "Harbor Light Maduro",
+                    "size": "Churchill",
+                    "ring": 48,
+                    "count": 62,
+                    "price": 9.25,
+                    "status": "In stock",
+                    "tone": "success"
+                },
+                {
+                    "id": "r4",
+                    "line": "Casa Ortega Lancero",
+                    "size": "Lancero",
+                    "ring": 38,
+                    "count": 0,
+                    "price": 14,
+                    "status": "Out",
+                    "tone": "danger"
+                },
+                {
+                    "id": "r5",
+                    "line": "Tres Rios Connecticut",
+                    "size": "Corona",
+                    "ring": 42,
+                    "count": 120,
+                    "price": 7.5,
+                    "status": "In stock",
+                    "tone": "success"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Log humidity"
+                },
+                "a2": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Reorder",
+                    "icon": "truck"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.totals.children": "Humidity, Temperature, Cigars on hand",
+        "children.list.items": "Cigar lines: records { id, line, size, ring, count, price, status, tone }",
+        "children.actions.children.a2.on.press": "Reorder"
+    }
+}

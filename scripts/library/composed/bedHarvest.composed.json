@@ -1,0 +1,189 @@
+{
+    "component": "panel",
+    "summary": "The cranberry harvest by bed: barrels delivered, the color grade, the trash and rot deductions and the pay",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "record cranberry barrels delivered by bed",
+        "see color grade and rot by cranberry bed",
+        "compare yield per acre across bog beds"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Harvest 2026 · Cedar Swamp"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Delivered to the handler's receiving station"
+                }
+            }
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "t1": {
+                    "component": "stat",
+                    "_label": "Barrels",
+                    "value": 6140,
+                    "_unit": "bbl"
+                },
+                "t2": {
+                    "component": "stat",
+                    "_label": "Per acre",
+                    "value": 207,
+                    "_unit": "bbl / ac"
+                },
+                "t3": {
+                    "component": "stat",
+                    "_label": "Pay",
+                    "value": 245600,
+                    "format": "currency",
+                    "currency": "USD",
+                    "fractionDigits": 0
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "bed": {
+                    "_title": "Bed",
+                    "field": "bed"
+                },
+                "variety": {
+                    "_title": "Variety",
+                    "field": "variety"
+                },
+                "bbl": {
+                    "_title": "Barrels",
+                    "field": "bbl",
+                    "format": "number",
+                    "align": "end"
+                },
+                "tacy": {
+                    "_title": "TAcy color",
+                    "field": "tacy",
+                    "format": "number",
+                    "align": "end"
+                },
+                "rot": {
+                    "_title": "Rot %",
+                    "field": "rot"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "bed": "B1",
+                    "variety": "Stevens",
+                    "bbl": 890,
+                    "tacy": 52,
+                    "rot": "2.1",
+                    "status": "Delivered",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "bed": "B2",
+                    "variety": "Stevens",
+                    "bbl": 802,
+                    "tacy": 49,
+                    "rot": "2.8",
+                    "status": "Delivered",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "bed": "B3",
+                    "variety": "Ben Lear",
+                    "bbl": 701,
+                    "tacy": 61,
+                    "rot": "1.4",
+                    "status": "Delivered",
+                    "tone": "success"
+                },
+                {
+                    "id": "r4",
+                    "bed": "B4",
+                    "variety": "Ben Lear",
+                    "bbl": 975,
+                    "tacy": 58,
+                    "rot": "1.9",
+                    "status": "Delivered",
+                    "tone": "success"
+                },
+                {
+                    "id": "r5",
+                    "bed": "B5",
+                    "variety": "Pilgrim",
+                    "bbl": 720,
+                    "tacy": 44,
+                    "rot": "4.6",
+                    "status": "Low color",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r6",
+                    "bed": "B6",
+                    "variety": "Pilgrim",
+                    "bbl": 0,
+                    "tacy": 0,
+                    "rot": "—",
+                    "status": "Flooded",
+                    "tone": "info"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Export to the handler",
+                    "icon": "download"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.totals.children": "Barrels, Per acre, Pay",
+        "children.list.items": "Beds: records { id, bed, variety, bbl, tacy, rot, status, tone }",
+        "children.actions.children.a1.on.press": "Export to the handler"
+    }
+}

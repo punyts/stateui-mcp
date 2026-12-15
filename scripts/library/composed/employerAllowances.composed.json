@@ -1,0 +1,187 @@
+{
+    "component": "panel",
+    "summary": "Uniform allowances by employee and employer: the allowance, spent and left, when it renews and its state",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "track uniform allowances by employer account",
+        "charge scrubs to an employee allowance",
+        "see allowance left for each employee"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Employer allowances"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Group accounts · 3 employers"
+                }
+            }
+        },
+        "filters": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "emp": {
+                    "component": "selectField",
+                    "_label": "Employer",
+                    "options": {
+                        "all": {
+                            "_label": "All"
+                        },
+                        "a": {
+                            "_label": "Lakeview Hospital"
+                        },
+                        "b": {
+                            "_label": "Brightsmile Dental"
+                        },
+                        "c": {
+                            "_label": "Northgate Clinic"
+                        }
+                    },
+                    "value": "all",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "emp": {
+                    "_title": "Employee",
+                    "field": "emp",
+                    "width": "2fr"
+                },
+                "employer": {
+                    "_title": "Employer",
+                    "field": "employer"
+                },
+                "allow": {
+                    "_title": "Allowance",
+                    "field": "allow",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "spent": {
+                    "_title": "Spent",
+                    "field": "spent",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "left": {
+                    "_title": "Left",
+                    "field": "left",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "renew": {
+                    "_title": "Renews",
+                    "field": "renew"
+                },
+                "state": {
+                    "_title": "",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "emp": "M. Ruiz",
+                    "employer": "Lakeview Hospital",
+                    "allow": 250,
+                    "spent": 212.4,
+                    "left": 37.6,
+                    "renew": "1 Jan",
+                    "status": "Low",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r2",
+                    "emp": "T. Okoye",
+                    "employer": "Lakeview Hospital",
+                    "allow": 250,
+                    "spent": 64,
+                    "left": 186,
+                    "renew": "1 Jan",
+                    "status": "Available",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "emp": "S. Park",
+                    "employer": "Brightsmile Dental",
+                    "allow": 180,
+                    "spent": 180,
+                    "left": 0,
+                    "renew": "1 Mar",
+                    "status": "Used up",
+                    "tone": "danger"
+                },
+                {
+                    "id": "r4",
+                    "emp": "J. Dunn",
+                    "employer": "Northgate Clinic",
+                    "allow": 300,
+                    "spent": 0,
+                    "left": 300,
+                    "renew": "1 Jul",
+                    "status": "Available",
+                    "tone": "success"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Bill the employers",
+                    "icon": "send"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.filters.children": "The filters",
+        "children.list.items": "The employees: records { id, emp, employer, allow, spent, left, renew, status, tone }",
+        "children.actions.children.a1.on.press": "Bill the employers"
+    }
+}
