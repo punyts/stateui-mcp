@@ -1,0 +1,131 @@
+{
+    "component": "panel",
+    "summary": "Blood drives through the month: host, place and booked donors on a calendar, with what each drive still needs",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "schedule blood drives with host organizations",
+        "see booked donors for each blood drive",
+        "staff blood drives on the month calendar"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "tools": {
+            "component": "toolbar",
+            "align": "between",
+            "overflow": "wrap",
+            "children": {
+                "month": {
+                    "component": "text",
+                    "textRole": "label",
+                    "_text": "December · 6 drives · 214 donors booked"
+                },
+                "add": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Plan a drive",
+                    "icon": "plus"
+                }
+            }
+        },
+        "calendar": {
+            "component": "calendar",
+            "view": "month",
+            "date": "2026-12-01",
+            "key": "id",
+            "categoryField": "kind",
+            "records": [
+                {
+                    "id": "d1",
+                    "title": "Ridgeview High · 42 booked",
+                    "kind": "school",
+                    "start": "2026-12-03",
+                    "end": "2026-12-03"
+                },
+                {
+                    "id": "d2",
+                    "title": "Harlow Mfg · 30 booked",
+                    "kind": "business",
+                    "start": "2026-12-08",
+                    "end": "2026-12-08"
+                },
+                {
+                    "id": "d3",
+                    "title": "St. Brendan parish · 38 booked",
+                    "kind": "community",
+                    "start": "2026-12-12",
+                    "end": "2026-12-12"
+                },
+                {
+                    "id": "d4",
+                    "title": "City hall · 26 booked",
+                    "kind": "community",
+                    "start": "2026-12-16",
+                    "end": "2026-12-16"
+                },
+                {
+                    "id": "d5",
+                    "title": "Lakeside College · 48 booked",
+                    "kind": "school",
+                    "start": "2026-12-18",
+                    "end": "2026-12-18"
+                },
+                {
+                    "id": "d6",
+                    "title": "Holiday drive, center · 30 booked",
+                    "kind": "center",
+                    "start": "2026-12-28",
+                    "end": "2026-12-29"
+                }
+            ]
+        },
+        "needs": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "none",
+            "columns": {
+                "drive": {
+                    "_title": "Drive",
+                    "field": "drive"
+                },
+                "staff": {
+                    "_title": "Staff",
+                    "field": "staff"
+                },
+                "need": {
+                    "_title": "Still needs",
+                    "field": "need",
+                    "width": "2fr"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "drive": "City hall",
+                    "staff": "5 of 6",
+                    "need": "One phlebotomist"
+                },
+                {
+                    "id": "r2",
+                    "drive": "Lakeside College",
+                    "staff": "7 of 7",
+                    "need": "Bus parking permit"
+                },
+                {
+                    "id": "r3",
+                    "drive": "Holiday drive",
+                    "staff": "4 of 8",
+                    "need": "Four staff, both days"
+                }
+            ]
+        }
+    },
+    "exposes": {
+        "children.calendar.records": "Drives: records { id, title, kind, start, end }",
+        "children.needs.items": "What drives still need: records { id, drive, staff, need }",
+        "children.tools.children.add.on.press": "Plan a drive"
+    }
+}

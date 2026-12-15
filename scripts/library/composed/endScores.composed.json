@@ -1,0 +1,191 @@
+{
+    "component": "panel",
+    "summary": "A curling scoreboard by end: points for each team end by end, the hammer and the score of the end being played",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "enter curling points end by end",
+        "track which curling team has the hammer",
+        "confirm a curling game's final score"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Sheet A · Larsen vs. Mbeki"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Draw 3 · Tuesday league · 8 ends"
+                }
+            }
+        },
+        "board": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "team": {
+                    "_title": "Team",
+                    "field": "team"
+                },
+                "e1": {
+                    "_title": "1",
+                    "field": "e1",
+                    "format": "number",
+                    "align": "end"
+                },
+                "e2": {
+                    "_title": "2",
+                    "field": "e2",
+                    "format": "number",
+                    "align": "end"
+                },
+                "e3": {
+                    "_title": "3",
+                    "field": "e3",
+                    "format": "number",
+                    "align": "end"
+                },
+                "e4": {
+                    "_title": "4",
+                    "field": "e4",
+                    "format": "number",
+                    "align": "end"
+                },
+                "e5": {
+                    "_title": "5",
+                    "field": "e5",
+                    "format": "number",
+                    "align": "end"
+                },
+                "tot": {
+                    "_title": "Total",
+                    "field": "tot",
+                    "format": "number",
+                    "align": "end"
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "team": "Larsen",
+                    "e1": 1,
+                    "e2": 0,
+                    "e3": 2,
+                    "e4": 0,
+                    "e5": 1,
+                    "tot": 4
+                },
+                {
+                    "id": "r2",
+                    "team": "Mbeki",
+                    "e1": 0,
+                    "e2": 2,
+                    "e3": 0,
+                    "e4": 1,
+                    "e5": 0,
+                    "tot": 3
+                }
+            ]
+        },
+        "form": {
+            "component": "card",
+            "_title": "End 6",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "pick": {
+                    "component": "panel",
+                    "padding": "none",
+                    "layout": {
+                        "type": "grid",
+                        "cols": 3,
+                        "gap": "md",
+                        "collapseBelow": "md"
+                    },
+                    "children": {
+                        "team": {
+                            "component": "selectField",
+                            "_label": "Scoring team",
+                            "options": {
+                                "larsen": {
+                                    "_label": "Larsen"
+                                },
+                                "mbeki": {
+                                    "_label": "Mbeki"
+                                },
+                                "blank": {
+                                    "_label": "Blank end"
+                                }
+                            },
+                            "value": "mbeki"
+                        },
+                        "pts": {
+                            "component": "numberField",
+                            "_label": "Points",
+                            "value": 2
+                        },
+                        "hammer": {
+                            "component": "selectField",
+                            "_label": "Hammer next end",
+                            "options": {
+                                "larsen": {
+                                    "_label": "Larsen"
+                                },
+                                "mbeki": {
+                                    "_label": "Mbeki"
+                                }
+                            },
+                            "value": "larsen"
+                        }
+                    }
+                },
+                "note": {
+                    "component": "textField",
+                    "_label": "Note",
+                    "value": "Mbeki drew to the button for two"
+                }
+            }
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "conceded": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Record a concession"
+                },
+                "save": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Save the end",
+                    "icon": "check"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.board.items": "Ends: records { id, team, e1, e2, e3, e4, e5, tot }",
+        "children.form.children": "The end being scored",
+        "children.actions.children.save.on.press": "Save the end"
+    }
+}

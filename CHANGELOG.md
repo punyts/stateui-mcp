@@ -6,6 +6,21 @@
   data in the source's box, placed by `centre` in `scripts/shapes/trace.mjs`; the goal's net is two paths, as one is
   over the path data limit. Each file credits its sources; the own colours follow the new parts. Covered by
   `test/shapes.test.ts`.
+- **A hundred and thirty-four composed parts for a seventh hundred businesses.** `universal.composed.bundle` adds the
+  screens of the seventh hundred businesses in the catalog: forms and entries (`gradeOut`, `stillRuns`, `plateTuning`,
+  `unitTally`, `colorOrder`, `tradeInGrading`, `dishAim`, `rescueReport`, `repoCondition`, `endScores`), documents
+  (`blendSheet`, `stitchOut`, `benefitEstimate`, `placementSlip`, `rateIndication`, `haccpPoints`, `mediationAgenda`,
+  `termsSheet`, `homeStudyChecklist`, `skillSheet`), charts (`storageTemps`, `chillHours`, `smokehouseLog`,
+  `springLoadTest`, `reeferTrace`, `sizeRun`, `fittingResults`, `drawSchedule`, `coverageReport`, `radonResult`,
+  `spirometry`, `tympanogram`, `licenseHours`, `sweatEquity`, `bloodSupply`, `fryPlan`, `scaleHouseTickets`), lists,
+  boards and calendars (`hullerReceipts`, `violinBench`, `riderBoard`, `bestByList`, `shotBoard`, `pitchTracker`,
+  `petClaims`, `virtualWaitingRoom`, `benefitClaims`, `procedureBoard`, `courtBookings`, `counterQueue`) and drawings
+  and maps (`shakeMap`, `flightPens`, `trapLines`, `panelNesting`, `trussProfile`, `crateDrawing`, `hoopPlacement`,
+  `flatPattern`, `armoredStops`, `truckLoadPlan`, `stowagePlan`, `tireRackMap`, `paperCutDown`, `bayPlanogram`,
+  `roomMeasure`, `tinWall`, `sheetIndex`, `programLayers`, `exchangeTimeline`, `boothPlan`, `facadeSurvey`, `beamCheck`,
+  `soundingsMap`, `registerPlan`, `jointCount`, `pocketChart`, `puttingCourse`, `preserveFields`, `houseTourRoute`,
+  `boatLineups`, `curlingDraw`, `glampMap`, `boatYardMap`, `lashMap`, `landfillCells`).
+  Test: `test/library.test.ts`, `test/libraryTake.test.ts`.
 - **A hundred and fifty composed parts for a sixth hundred businesses.** `universal.composed.bundle` adds the
   screens of the sixth hundred businesses in the catalog: forms and entries (`roundupSheet`, `hullLayup`,
   `sailMeasurements`, `gearInspection`, `bindingRelease`, `seatingAssessment`, `merchantApplication`, `workingLengths`,

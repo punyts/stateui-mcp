@@ -1,0 +1,189 @@
+{
+    "component": "panel",
+    "summary": "Skate park session check-in: each skater's waiver, pass and helmet check for one session, and who is still out",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "check skaters into a skate park session",
+        "stop a skater without a signed waiver",
+        "see how many skaters are in the park"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Check-in · Evening session 17:00–19:00"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Concrete bowl and street course · capacity 40"
+                }
+            }
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "t1": {
+                    "component": "stat",
+                    "_label": "Checked in",
+                    "value": 5
+                },
+                "t2": {
+                    "component": "stat",
+                    "_label": "No waiver",
+                    "value": 1
+                },
+                "t3": {
+                    "component": "stat",
+                    "_label": "Spots left",
+                    "value": 35
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "skater": {
+                    "_title": "Skater",
+                    "field": "skater",
+                    "width": "2fr"
+                },
+                "age": {
+                    "_title": "Age",
+                    "field": "age",
+                    "format": "number",
+                    "align": "end"
+                },
+                "pass": {
+                    "_title": "Pass",
+                    "field": "pass"
+                },
+                "waiver": {
+                    "_title": "Waiver",
+                    "field": "waiver"
+                },
+                "helmet": {
+                    "_title": "Helmet",
+                    "field": "helmet"
+                },
+                "state": {
+                    "_title": "Status",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "skater": "Milo Ferreira",
+                    "age": 14,
+                    "pass": "Punch card 6 of 10",
+                    "waiver": "Signed 2026",
+                    "helmet": "Own",
+                    "status": "In",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "skater": "Ava Lindgren",
+                    "age": 11,
+                    "pass": "Monthly",
+                    "waiver": "Signed 2026",
+                    "helmet": "Rental",
+                    "status": "In",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "skater": "Kai Nakamura",
+                    "age": 16,
+                    "pass": "Drop-in $12",
+                    "waiver": "Signed 2026",
+                    "helmet": "Own",
+                    "status": "In",
+                    "tone": "success"
+                },
+                {
+                    "id": "r4",
+                    "skater": "Jonah Pierce",
+                    "age": 9,
+                    "pass": "Drop-in $12",
+                    "waiver": "Missing",
+                    "helmet": "—",
+                    "status": "Needs a parent",
+                    "tone": "danger"
+                },
+                {
+                    "id": "r5",
+                    "skater": "Rosa Delgado",
+                    "age": 13,
+                    "pass": "Monthly",
+                    "waiver": "Signed 2026",
+                    "helmet": "Own",
+                    "status": "In",
+                    "tone": "success"
+                },
+                {
+                    "id": "r6",
+                    "skater": "Theo Bakker",
+                    "age": 15,
+                    "pass": "Annual",
+                    "waiver": "Signed 2026",
+                    "helmet": "Own",
+                    "status": "In",
+                    "tone": "success"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Send a waiver link",
+                    "icon": "send"
+                },
+                "a2": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Check in a skater",
+                    "icon": "check"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.totals.children": "Checked in, No waiver, Spots left",
+        "children.list.items": "Skaters: records { id, skater, age, pass, waiver, helmet, status, tone }",
+        "children.actions.children.a2.on.press": "Check in a skater"
+    }
+}

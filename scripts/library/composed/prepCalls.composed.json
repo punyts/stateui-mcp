@@ -1,0 +1,220 @@
+{
+    "component": "panel",
+    "summary": "Calls to patients before their colonoscopy: prep instructions reviewed, ride home confirmed and who to call back",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "call patients to review their colonoscopy prep",
+        "confirm a ride home before a sedated procedure",
+        "see which endoscopy patients have not been reached"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Prep calls"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "For procedures on 16 and 17 Dec · nurse line"
+                }
+            }
+        },
+        "filters": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "day": {
+                    "component": "selectField",
+                    "_label": "Procedure day",
+                    "options": {
+                        "all": {
+                            "_label": "Both days"
+                        },
+                        "d16": {
+                            "_label": "Wednesday 16 Dec"
+                        },
+                        "d17": {
+                            "_label": "Thursday 17 Dec"
+                        }
+                    },
+                    "value": "all",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                }
+            }
+        },
+        "counts": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "center",
+                "wrap": true
+            },
+            "children": {
+                "done": {
+                    "component": "badge",
+                    "tone": "success",
+                    "_text": "3 reached"
+                },
+                "retry": {
+                    "component": "badge",
+                    "tone": "warning",
+                    "_text": "2 call back"
+                },
+                "risk": {
+                    "component": "badge",
+                    "tone": "danger",
+                    "_text": "1 no ride"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "patient": {
+                    "_title": "Patient",
+                    "field": "patient"
+                },
+                "procedure": {
+                    "_title": "Procedure",
+                    "field": "procedure"
+                },
+                "arrive": {
+                    "_title": "Arrive",
+                    "field": "arrive"
+                },
+                "prep": {
+                    "_title": "Prep reviewed",
+                    "field": "prep"
+                },
+                "ride": {
+                    "_title": "Ride home",
+                    "field": "ride"
+                },
+                "state": {
+                    "_title": "Status",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "patient": "H. Wren",
+                    "procedure": "Colonoscopy",
+                    "arrive": "16 Dec, 7:00",
+                    "prep": "Yes",
+                    "ride": "Spouse",
+                    "status": "Reached",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "patient": "P. Lund",
+                    "procedure": "Colonoscopy",
+                    "arrive": "16 Dec, 8:00",
+                    "prep": "Yes",
+                    "ride": "Daughter",
+                    "status": "Reached",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "patient": "T. Iqbal",
+                    "procedure": "Upper and colonoscopy",
+                    "arrive": "16 Dec, 7:45",
+                    "prep": "Yes",
+                    "ride": "None yet",
+                    "status": "No ride",
+                    "tone": "danger"
+                },
+                {
+                    "id": "r4",
+                    "patient": "B. Carrow",
+                    "procedure": "Colonoscopy",
+                    "arrive": "17 Dec, 9:30",
+                    "prep": "No",
+                    "ride": "—",
+                    "status": "Voicemail left",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r5",
+                    "patient": "O. Feld",
+                    "procedure": "Upper endoscopy",
+                    "arrive": "17 Dec, 10:00",
+                    "prep": "No",
+                    "ride": "—",
+                    "status": "No answer",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r6",
+                    "patient": "N. Rask",
+                    "procedure": "Colonoscopy",
+                    "arrive": "17 Dec, 11:00",
+                    "prep": "Yes",
+                    "ride": "Friend",
+                    "status": "Reached",
+                    "tone": "success"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Send prep sheet",
+                    "icon": "send"
+                },
+                "a2": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Log a call",
+                    "icon": "phone"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.filters.children": "The filters",
+        "children.counts.children": "Counts by state",
+        "children.list.items": "Calls: records { id, patient, procedure, arrive, prep, ride, status, tone }",
+        "children.actions.children.a2.on.press": "Log a call"
+    }
+}

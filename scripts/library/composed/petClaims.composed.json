@@ -1,0 +1,211 @@
+{
+    "component": "panel",
+    "summary": "Pet insurance claims to work: the pet, the vet visit, the amount claimed, what the policy pays and why it waits",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "work pet insurance claims from vet invoices",
+        "check a pet claim against pre-existing conditions",
+        "reimburse pet owners for covered vet bills"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Claims to work"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Queue: accident and illness · 5 of 23 shown"
+                }
+            }
+        },
+        "filters": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "end",
+                "wrap": true
+            },
+            "children": {
+                "kind": {
+                    "component": "selectField",
+                    "_label": "Type",
+                    "options": {
+                        "all": {
+                            "_label": "All"
+                        },
+                        "acc": {
+                            "_label": "Accident"
+                        },
+                        "ill": {
+                            "_label": "Illness"
+                        },
+                        "well": {
+                            "_label": "Wellness"
+                        }
+                    },
+                    "value": "all",
+                    "placement": {
+                        "grow": 1,
+                        "minWidth": "12rem"
+                    }
+                }
+            }
+        },
+        "counts": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "row",
+                "gap": "sm",
+                "align": "center",
+                "wrap": true
+            },
+            "children": {
+                "review": {
+                    "component": "badge",
+                    "tone": "warning",
+                    "_text": "2 need records"
+                },
+                "deny": {
+                    "component": "badge",
+                    "tone": "danger",
+                    "_text": "1 to deny"
+                },
+                "pay": {
+                    "component": "badge",
+                    "tone": "success",
+                    "_text": "2 to pay"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "pet": {
+                    "_title": "Pet",
+                    "field": "pet",
+                    "width": "2fr"
+                },
+                "vet": {
+                    "_title": "Vet visit",
+                    "field": "vet"
+                },
+                "claimed": {
+                    "_title": "Claimed",
+                    "field": "claimed",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "pays": {
+                    "_title": "Policy pays",
+                    "field": "pays",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "state": {
+                    "_title": "Status",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "pet": "Biscuit · beagle, 4",
+                    "vet": "Swallowed sock, endoscopy",
+                    "claimed": 2140,
+                    "pays": 1712,
+                    "status": "Pay",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "pet": "Mochi · cat, 9",
+                    "vet": "Kidney panel, fluids",
+                    "claimed": 680,
+                    "pays": 0,
+                    "status": "Need records",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r3",
+                    "pet": "Juno · lab, 2",
+                    "vet": "Torn cruciate, surgery",
+                    "claimed": 5400,
+                    "pays": 0,
+                    "status": "Need records",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r4",
+                    "pet": "Pepper · terrier, 11",
+                    "vet": "Dental cleaning",
+                    "claimed": 420,
+                    "pays": 0,
+                    "status": "Not covered",
+                    "tone": "danger"
+                },
+                {
+                    "id": "r5",
+                    "pet": "Otis · mixed, 6",
+                    "vet": "Ear infection",
+                    "claimed": 236,
+                    "pays": 189,
+                    "status": "Pay",
+                    "tone": "success"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Ask the vet for records",
+                    "icon": "send"
+                },
+                "a2": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Pay the claim",
+                    "icon": "check"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.filters.children": "The filters",
+        "children.counts.children": "Counts by state",
+        "children.list.items": "Claims: records { id, pet, vet, claimed, pays, status, tone }",
+        "children.actions.children.a2.on.press": "Pay the claim"
+    }
+}
