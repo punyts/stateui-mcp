@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **The people are traced from Pinhead.** The ten figures of `scripts/shapes/people.mjs` are Pinhead's map icons (CC0 1.0):
+  their path data made absolute and split at its moves into a head, a body and props (`pin` fits each to the shape's
+  units), drawn in the kit's colours with outlines; the board, wave marks and rays stay drawn. Presenting is the person
+  holding branches without the branches, waving the person reaching up, and the desk's torso and top split along the
+  desk's edge. Their own colours follow the new parts. Covered by `test/shapes.test.ts`.
 - **A hundred and forty composed parts for a third hundred businesses.** `universal.composed.bundle` adds the screens
   of the third hundred businesses in the catalog: forms and entries (`feedCall`, `grainShrink`, `goldBuy`,
   `lensOrder`, `principalLimit`, `infusionRecord`, `driverBank`, `smokerLog`), documents (`batchTicket`,

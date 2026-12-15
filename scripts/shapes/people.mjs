@@ -1,47 +1,97 @@
-// People: simple generic figures and hands as flat clip art for slides, posters and infographics. A figure is a round
-// head, a rounded body and rounded limbs; no faces. Each shape is two to five parts a duotone or tritone scheme colours
-// apart: the figure's body, its head and props, and the small details.
-import { ROLE, box, dot, group, lines, notation, paint, path, symbol, text } from './kit.mjs';
+// People: generic figures and hands as flat clip art for slides, posters and infographics; no faces. Each shape is two
+// to five parts a duotone or tritone scheme colours apart: the figure's body, its head and props, and the small details.
+import { box, group, notation, paint, path, symbol, text } from './kit.mjs';
 import { fit } from './trace.mjs';
 
 const ink = paint.line(1.5);
 const BODY = { ...paint.surface(), strokeWidth: 1.5 };
 
-/** A limb of length `len` and width `w` hanging from its joint at [x, y], turned by `angle` degrees (positive swings it to the left) */
-const limb = (x, y, len, w, angle = 0) => group(x, y, { limb: box(w, len, BODY, { cy: len / 2 - w / 4, radius: w / 2 }) }, angle);
+// The figures are traced from Pinhead (https://github.com/waysidemapping/pinhead), its icons dedicated to the public
+// domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/): person standing, person sitting in seat,
+// person walking, person standing holding branches (the person, without the branches), person standing reaching up, the
+// family (person standing wearing dress beside child standing beside broadshouldered person standing), person, speech
+// bubble, person behind desk (its torso and desk top split along the desk's edge), human head and lightbulb. Changed:
+// split into parts (a head, a body, a prop) drawn in this kit's colours with outlines. Each is path data in the icon's
+// 15 × 15 box, made absolute and split at its moves.
+const pinhead = {
+    stand: {
+        head: 'M 7.5 0 C 8.47 0 9.25 0.78 9.25 1.75 C 9.25 2.72 8.47 3.5 7.5 3.5 C 6.52 3.5 5.75 2.72 5.75 1.75 C 5.75 0.78 6.52 0 7.5 0 Z',
+        body: 'M 5.25 4 L 9.75 4 C 10.05 4 10.33 4.18 10.45 4.48 L 12.2 8.98 C 12.35 9.36 12.16 9.8 11.77 9.95 C 11.39 10.1 10.95 9.91 10.8 9.52 L 9.5 6.18 L 9.5 8.98 L 9.75 14.21 C 9.77 14.63 9.45 14.98 9.04 15 C 8.62 15.02 8.27 14.7 8.25 14.29 L 8.05 10 L 6.95 10 L 6.75 14.29 C 6.73 14.7 6.38 15.02 5.96 15 C 5.55 14.98 5.23 14.63 5.25 14.21 L 5.5 8.98 L 5.5 6.18 L 4.2 9.52 C 4.05 9.91 3.61 10.1 3.23 9.95 C 2.84 9.8 2.65 9.36 2.8 8.98 L 4.55 4.48 C 4.67 4.18 4.95 4 5.25 4 Z'
+    },
+    sit: {
+        head: 'M 4.77 1.66 C 4.72 2.24 5 2.79 5.47 3.09 C 5.95 3.4 6.56 3.4 7.03 3.09 C 7.51 2.79 7.78 2.24 7.74 1.66 C 7.78 1.08 7.51 0.53 7.03 0.23 C 6.56 -0.08 5.95 -0.08 5.47 0.23 C 5 0.53 4.72 1.08 4.77 1.66 L 4.77 1.66 Z',
+        body: 'M 5.07 5.26 C 4.8 3.48 7.29 2.95 7.68 4.76 L 8.36 8.23 L 10.88 8.24 C 11.62 8.24 12 8.85 12 9.41 L 12 14.14 C 12 15.29 10.41 15.28 10.41 14.12 C 10.41 13.04 10.41 10.45 10.41 10.45 L 7.19 10.45 C 6.44 10.45 5.97 9.91 5.85 9.3 L 5.07 5.26 Z',
+        chair: 'M 3.02 7.12 C 2.84 6.13 4.1 5.9 4.27 6.89 L 4.83 9.98 C 4.95 10.62 5.41 11.18 6.07 11.38 C 6.26 11.45 6.47 11.45 6.67 11.47 L 8.49 11.48 C 9.46 11.47 9.45 12.79 8.48 12.78 L 6.57 12.77 C 6.27 12.77 5.98 12.73 5.68 12.64 C 4.55 12.29 3.76 11.33 3.55 10.21 L 3.02 7.12 Z'
+    },
+    walk: {
+        head: 'M 9.38 1.96 C 9.38 2.76 8.68 3.42 7.81 3.42 C 6.95 3.42 6.25 2.76 6.25 1.96 C 6.25 1.15 6.95 0.5 7.81 0.5 C 8.68 0.5 9.38 1.15 9.38 1.96 Z',
+        body: 'M 6.25 4 L 6.88 4 L 7.19 4 L 12.5 7.79 L 12.5 8.67 L 11.88 8.67 L 8.75 6.41 L 8.75 8.67 L 10 11 L 11.25 13.92 L 10.63 14.5 L 10 14.5 L 8.75 11.58 L 6.25 8.08 L 6.25 5.37 L 4.69 6.63 L 3.44 8.67 L 2.5 8.67 L 2.5 8.08 L 3.44 6.33 L 6.25 4 Z',
+        leg: 'M 6.78 10.07 L 5.33 14.5 L 4.69 14.5 L 4.06 13.92 L 5.82 8.99 Z'
+    },
+    present: {
+        head: 'M 5.8 2.45 C 5.11 2.45 4.57 1.91 4.57 1.23 C 4.57 0.55 5.11 0 5.8 0 C 6.48 0 7.02 0.55 7.02 1.23 C 7.02 1.91 6.48 2.45 5.8 2.45 Z',
+        body: 'M 11.52 4.77 C 11.52 4.77 9.95 4.77 9.61 4.77 C 9.41 4.57 8.18 3.48 7.91 3.14 C 7.91 3.14 7.77 3 7.77 3 C 7.5 2.86 7.16 2.73 6.75 2.73 L 4.23 2.73 C 3.27 2.73 2.45 3.48 2.45 4.3 L 2.45 8.05 C 2.45 8.8 3.41 8.8 3.41 8.05 L 3.41 4.36 L 4.09 4.36 L 4.09 14.32 C 4.09 14.73 4.36 15 4.77 15 C 5.18 15 5.45 14.66 5.45 14.32 L 5.45 8.86 L 6.14 8.86 L 6.14 14.32 C 6.14 14.73 6.48 15 6.82 15 C 7.23 15 7.5 14.66 7.5 14.32 L 7.5 4.09 L 9.07 5.59 C 9.14 5.66 9.27 5.73 9.41 5.73 L 11.52 5.73 C 11.8 5.73 12 5.52 12 5.25 C 12 4.98 11.8 4.77 11.52 4.77 Z'
+    },
+    cheer: {
+        head: 'M 7.5 0 C 8.47 0 9.25 0.78 9.25 1.75 C 9.25 2.72 8.47 3.5 7.5 3.5 C 6.52 3.5 5.75 2.72 5.75 1.75 C 5.75 0.78 6.52 0 7.5 0 Z',
+        body: 'M 12.71 0.15 C 13.03 0.41 13.1 0.88 12.85 1.21 L 9.6 5.46 C 9.57 5.49 9.53 5.53 9.5 5.56 L 9.5 8.97 L 10 14.18 C 10.04 14.59 9.73 14.96 9.32 15 C 8.91 15.04 8.54 14.73 8.5 14.32 L 8.09 10 L 6.91 10 L 6.5 14.32 C 6.46 14.73 6.09 15.04 5.68 15 C 5.27 14.96 4.96 14.59 5 14.18 L 5.5 8.96 L 5.5 5.56 C 5.47 5.53 5.43 5.49 5.4 5.46 L 2.15 1.21 C 1.9 0.88 1.97 0.41 2.29 0.15 C 2.62 -0.1 3.09 -0.03 3.35 0.29 L 6.18 4 L 8.82 4 L 11.65 0.29 C 11.91 -0.03 12.38 -0.1 12.71 0.15 Z'
+    },
+    family: {
+        headA: 'M 3 2 C 3.69 2 4.25 2.56 4.25 3.25 C 4.25 3.94 3.69 4.5 3 4.5 C 2.31 4.5 1.75 3.94 1.75 3.25 C 1.75 2.56 2.31 2 3 2 Z',
+        bodyA: 'M 4.48 5.67 L 6 10 L 6 10 L 4 10 L 4 13 L 2 13 L 2 10 L 0 10 L 1.52 5.67 C 1.66 5.27 2.03 5 2.46 5 L 3.54 5 C 3.97 5 4.34 5.27 4.48 5.67 Z',
+        headC: 'M 7.5 4.5 C 8.19 4.5 8.75 5.06 8.75 5.75 C 8.75 6.44 8.19 7 7.5 7 C 6.8 7 6.25 6.44 6.25 5.75 C 6.25 5.06 6.8 4.5 7.5 4.5 Z',
+        bodyC: 'M 8.5 13 L 6.5 13 L 6.5 10.5 L 6.14 9.04 C 6.05 8.69 6.09 8.32 6.25 8 C 6.4 7.69 6.72 7.5 7.06 7.5 L 7.94 7.5 C 8.28 7.5 8.6 7.69 8.75 8 C 8.91 8.32 8.95 8.69 8.86 9.04 L 8.5 10.5 L 8.5 10.5 L 8.5 13 Z',
+        headB: 'M 12 2 C 12.69 2 13.25 2.56 13.25 3.25 C 13.25 3.94 12.69 4.5 12 4.5 C 11.31 4.5 10.75 3.94 10.75 3.25 C 10.75 2.56 11.31 2 12 2 Z',
+        bodyB: 'M 13.5 13 L 10.5 13 L 10.5 9 L 9.5 9 L 9.5 6.5 C 9.5 5.67 10.17 5 11 5 L 13 5 C 13.83 5 14.5 5.67 14.5 6.5 L 14.5 9 L 14.5 9 L 13.5 9 L 13.5 13 Z'
+    },
+    bust: {
+        head: 'M 11 4.5 C 11 6.43 9.43 8 7.5 8 C 5.57 8 4 6.43 4 4.5 C 4 2.57 5.57 1 7.5 1 C 9.43 1 11 2.57 11 4.5 Z',
+        body: 'M 14 14 L 14 15 L 1 15 L 1 14 C 1 11.24 3.24 9 6 9 L 9 9 C 11.76 9 14 11.24 14 14 Z'
+    },
+    bubble: {
+        bubble: 'M 12 0 L 3 0 C 1.34 0 0 1.34 0 3 L 0 8 C 0 9.66 1.34 11 3 11 L 3 11 L 3 11 L 3 15 L 7 11 L 12 11 C 13.66 11 15 9.66 15 8 L 15 3 C 15 1.34 13.66 0 12 0 Z'
+    },
+    desk: {
+        head: 'M 7.5 1.4 C 6.92 1.4 6.45 1.88 6.45 2.46 C 6.45 3.04 6.92 3.51 7.5 3.51 C 8.08 3.51 8.55 3.04 8.55 2.46 C 8.55 1.88 8.08 1.4 7.5 1.4 Z',
+        body: 'M 6.19 3.74 C 5.91 3.75 5.68 3.99 5.67 4.28 L 5.12 6.01 L 9.9 6.01 L 9.36 4.28 C 9.35 3.99 9.12 3.75 8.83 3.74 Z M 6.12 5.59 L 6.13 5.59 C 6.17 5.59 6.2 5.61 6.2 5.65 L 6.19 6.01 L 5.96 6.01 L 6.06 5.65 C 6.06 5.62 6.08 5.59 6.12 5.59 Z M 8.88 5.59 L 8.9 5.59 C 8.94 5.59 8.97 5.61 8.97 5.65 L 9.07 6.01 L 8.83 6.01 L 8.83 5.65 C 8.83 5.62 8.85 5.59 8.88 5.59 Z',
+        top: 'M 0.42 6.01 L 14.58 6.01 C 14.81 6.01 15 6.27 15 6.5 C 15 6.73 14.81 7 14.58 7 L 0.42 7 C 0.19 7 0 6.73 0 6.5 C 0 6.27 0.19 6.01 0.42 6.01 Z',
+        desk: 'M 1.25 8 C 0.9 8 0.62 8.28 0.62 8.63 L 0.62 13.38 C 0.62 13.73 0.9 14 1.25 14 L 13.96 14 C 14.31 14 14.59 13.72 14.59 13.37 L 14.58 8.63 C 14.58 8.28 14.3 8 13.95 8 Z'
+    },
+    profile: {
+        head: 'M 2.65 9.96 L 2.65 15 L 9.63 15 L 9.63 12.65 C 9.54 12.64 9.45 12.63 9.36 12.62 C 8.5 12.55 7.54 12.38 6.8 12.02 C 6.49 11.86 6.37 11.49 6.52 11.18 C 6.68 10.87 7.05 10.74 7.36 10.9 C 7.88 11.16 8.64 11.3 9.48 11.38 C 10.28 11.45 11.07 11.45 11.64 11.45 L 11.68 11.45 L 11.68 11.46 L 12.27 11.46 C 12.74 11.46 13.11 11.09 13.11 10.63 L 13.11 8.64 L 13.66 8.64 C 14.28 8.64 14.68 7.99 14.42 7.44 C 13.79 6.13 12.81 4.04 12.27 2.61 C 12.12 2.22 11.84 1.97 11.48 1.64 C 11.44 1.6 11.4 1.57 11.36 1.53 C 10.37 0.62 9.24 0 6.7 0 C 1.76 0 0.5 3.27 0.5 4.97 C 0.5 7.36 1.93 9.22 2.65 9.96 Z'
+    },
+    bulb: {
+        glass: 'M 7.5 0.5 C 5.5 0.5 3 1.5 3 4 C 3 6 4 7.5 5 8.5 C 6 9.5 6 11.5 6.5 11.5 C 6.5 11.5 8.5 11.5 8.5 11.5 C 9 11.5 9 9.5 10 8.5 C 11 7.5 12 6 12 4 C 12 1.5 9.5 0.5 7.5 0.5 Z',
+        filament: 'M 7.5 4 C 8.25 5.25 8.75 5.25 9.75 4.25 C 9.75 4.25 8.75 8.5 8.75 8.5 C 8.75 8.75 8.25 8.75 8.25 8.5 C 8.25 8.5 9 5.25 9 5.25 C 8.5 5.5 8.25 5.5 7.5 4.75 C 6.75 5.5 6.5 5.5 6 5.25 L 6.75 8.5 C 6.75 8.75 6.25 8.75 6.25 8.5 C 6.25 8.5 5.25 4.25 5.25 4.25 C 6.25 5.25 6.75 5.25 7.5 4 Z',
+        cap: 'M 8.5 11.75 L 6.5 11.75 C 6.25 11.75 6 12 6 12.25 C 6 12.5 6.25 12.75 6.5 12.75 L 8.5 12.75 C 8.75 12.75 9 12.5 9 12.25 C 9 12 8.75 11.75 8.5 11.75 Z M 8.5 13 C 8.75 13 9 13.25 9 13.5 C 9 13.75 8.75 14 8.5 14 L 8.25 14 C 8.25 14 8 14.5 7.5 14.5 C 7 14.5 6.75 14 6.75 14 L 6.5 14 C 6.25 14 6 13.75 6 13.5 C 6 13.25 6.25 13 6.5 13 L 8.5 13 Z'
+    }
+};
 
-/** A rounded limb along the points, `w` wide: an outlined stroke (a border-coloured line under a surface-coloured one) */
-function stroke(points, w = 9) {
-    const line = (colour, width) => lines(points, { fill: 'transparent', stroke: colour, strokeWidth: width, cap: 'round', join: 'round' });
-    return group(0, 0, { edge: line(ROLE.border, w), core: line(ROLE.surface, w - 3) });
-}
+/** The subpaths `d` of a Pinhead icon at `s` times its size, the centre of its box [x0, y0, x1, y1] on [cx, cy] */
+const pin = (d, s, [x0, y0, x1, y1], cx, cy, look = BODY) => path(fit(d, s, cx - ((x0 + x1) / 2) * s, cy - ((y0 + y1) / 2) * s), look);
 
-/**
- * A standing figure centred on [x, y] at `s` times 36 × 80: its limbs (arms and legs, turned by `arms` and `legs`), its
- * torso and its head
- */
-function figure(x, y, s = 1, { arms = [10, -10], legs = [3, -3] } = {}) {
-    const k = (value) => value * s;
-    return {
-        limbs: group(x, y, {
-            legL: limb(k(-5.5), k(4), k(36), k(8.5), legs[0]),
-            legR: limb(k(5.5), k(4), k(36), k(8.5), legs[1]),
-            armL: limb(k(-12), k(-16), k(25), k(6.5), arms[0]),
-            armR: limb(k(12), k(-16), k(25), k(6.5), arms[1])
-        }),
-        torso: box(k(24), k(30), BODY, { cx: x, cy: y + k(-6), radius: k(8) }),
-        head: dot(k(9), BODY, { cx: x, cy: y + k(-31) })
-    };
-}
+// The boxes of the traced figures in their icons' units
+const STAND = [2.65, 0, 12.35, 15.02];
+const SIT = [2.84, -0.08, 12, 15.29];
+const WALK = [2.5, 0.5, 12.5, 14.5];
+const PRESENT = [2.45, 0, 12, 15];
+const CHEER = [1.9, -0.1, 13.1, 15.04];
+const FAMILY = [0, 2, 14.5, 13];
+const BUST = [1, 1, 14, 15];
+const BUBBLE = [0, 0, 15, 15];
+const DESK = [0, 1.4, 15, 14];
+const PROFILE = [0.5, 0, 14.68, 15];
+const BULB = [3, 0.5, 12, 14.5];
 
-/** A head and shoulders (a bust) whose shoulders' bottom is at y + 16 and head is r × s, centred across on x */
-function bust(x, y, s = 1) {
-    const k = (value) => Math.round(value * s * 10) / 10;
-    return {
-        shoulders: path(`M ${x - k(18)} ${y + k(16)} L ${x - k(18)} ${y + k(4)} Q ${x - k(18)} ${y - k(6)} ${x - k(8)} ${y - k(6)} L ${x + k(8)} ${y - k(6)} Q ${x + k(18)} ${y - k(6)} ${x + k(18)} ${y + k(4)} L ${x + k(18)} ${y + k(16)} Z`, BODY),
-        head: dot(k(10), BODY, { cx: x, cy: y - k(19) })
-    };
-}
+/** A bust (head and shoulders) at `s` times its size centred on [cx, cy] */
+const bust = (cx, cy, s) => ({ body: pin(pinhead.bust.body, s, BUST, cx, cy), head: pin(pinhead.bust.head, s, BUST, cx, cy) });
+
+/** Short rays around [cx, cy] from radius r1 to r2, at the angles in degrees (0 is right, -90 up) */
+const rays = (cx, cy, r1, r2, angles) => angles.map((angle) => {
+    const [x, y] = [Math.cos((angle * Math.PI) / 180), Math.sin((angle * Math.PI) / 180)];
+    const r = (value) => Math.round(value * 10) / 10;
+    return `M ${r(cx + x * r1)} ${r(cy + y * r1)} L ${r(cx + x * r2)} ${r(cy + y * r2)}`;
+}).join(' ');
 
 // The hands are traced from Twemoji (https://github.com/jdecked/twemoji), its graphics © Twitter, Inc and other
 // contributors under CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/): the waving hand (1f44b), backhand index
@@ -71,19 +121,10 @@ const twemoji = {
 const traced = (d, dx, dy, look = BODY) => path(fit(d, 2, dx, dy), look);
 const detail = { ...paint.solid() };
 
-const standing = figure(0, 0);
-const waving = figure(0, 0, 1, { arms: [10, -150], legs: [3, -3] });
-const walking = {
-    back: group(0, 0, { leg: stroke([[0, 4], [-6, 21], [-15, 36]]), arm: stroke([[0, -14], [-7, -2], [-11, 9]], 7.5) }),
-    front: group(0, 0, { leg: stroke([[0, 4], [8, 20], [10, 37]]), arm: stroke([[0, -14], [8, -3], [15, 4]], 7.5) }),
-    torso: stroke([[0, 4], [0, -14]], 16),
-    head: dot(9, BODY, { cx: 1, cy: -29 })
-};
-const presenter = figure(-30, 0, 1, { arms: [8, -128], legs: [3, -3] });
-const [adultA, adultB, child] = [figure(-24, 0, 1, { arms: [8, -18] }), figure(24, 0, 1, { arms: [18, -8] }), figure(0, 12, 0.7, { arms: [36, -36] })];
-const [teamL, teamR, teamM] = [bust(-22, 6, 0.85), bust(22, 6, 0.85), bust(0, 12, 1)];
-const speaker = bust(-22, 18, 1);
-const thinker = bust(-10, 20, 1.05);
+const [teamL, teamR, teamM] = [bust(-25, -2.3, 2.9), bust(25, -2.3, 2.9), bust(0, 0.2, 3.4)];
+const speaker = bust(-25, 12.2, 3.4);
+const BULB_AT = [21, -18];
+const fam = (d) => pin(d, 6, FAMILY, 0, 0);
 
 export default notation({
     key: 'people',
@@ -93,57 +134,42 @@ export default notation({
     workTypes: ['illustration', 'presentations', 'infographics'],
     uses: ['add a simple figure of a person to a slide', 'illustrate a team, a role or a gesture'],
     shapes: [
-        symbol('personStanding', 'Person standing', 'Draw a standing person for a role or a user', [36, 80], {
-            outline: standing.torso,
-            limbs: standing.limbs,
-            head: standing.head
-        }, { layers: { limbs: 1, head: 2 } }),
-        symbol('personSitting', 'Person sitting', 'Draw a person sitting on a chair', [56, 80], {
-            chair: group(0, 0, {
-                back: box(5, 38, BODY, { cx: -21, cy: -8, radius: 2 }),
-                legs: path('M -18 14 L -18 40 M 8 14 L 8 40', paint.line(3))
-            }),
-            outline: group(0, 0, {
-                shin: limb(20, 4, 34, 8.5, 0),
-                foot: box(12, 6, BODY, { cx: 24, cy: 37, radius: 3 }),
-                thigh: limb(-8, 4, 30, 9.5, -90),
-                torso: box(16, 30, BODY, { cx: -9, cy: -10, radius: 7 }),
-                arm: stroke([[-8, -17], [-6, -3], [8, -1]], 7.5)
-            }),
-            seat: box(34, 6, BODY, { cx: -5, cy: 12, radius: 2 }),
-            head: dot(9, BODY, { cx: -7, cy: -33 })
-        }, { layers: { chair: 3, seat: 3, head: 2 } }),
-        symbol('personWalking', 'Person walking', 'Draw a walking person for a journey or progress', [48, 80], {
-            back: walking.back,
-            outline: walking.torso,
-            front: walking.front,
-            head: walking.head,
-            ground: path('M -22 41 L -12 41 M -5 41 L 5 41 M 12 41 L 22 41', ink)
-        }, { layers: { back: 1, front: 1, head: 2, ground: 3 } }),
-        symbol('personPresenting', 'Person presenting', 'Draw a person presenting at a board', [100, 80], {
+        symbol('personStanding', 'Person standing', 'Draw a standing person for a role or a user', [52, 80], {
+            outline: pin(pinhead.stand.body, 5.2, STAND, 0, 0),
+            head: pin(pinhead.stand.head, 5.2, STAND, 0, 0)
+        }, { layers: { head: 2 } }),
+        symbol('personSitting', 'Person sitting', 'Draw a person sitting on a chair', [50, 80], {
+            chair: pin(pinhead.sit.chair, 5.2, SIT, 0, 0),
+            outline: pin(pinhead.sit.body, 5.2, SIT, 0, 0),
+            head: pin(pinhead.sit.head, 5.2, SIT, 0, 0)
+        }, { layers: { chair: 3, head: 2 } }),
+        symbol('personWalking', 'Person walking', 'Draw a walking person for a journey or progress', [58, 80], {
+            back: pin(pinhead.walk.leg, 5.6, WALK, 0, 0),
+            outline: pin(pinhead.walk.body, 5.6, WALK, 0, 0),
+            head: pin(pinhead.walk.head, 5.6, WALK, 0, 0)
+        }, { layers: { back: 1, head: 2 } }),
+        symbol('personPresenting', 'Person presenting', 'Draw a person presenting at a board', [104, 80], {
             board: group(0, 0, {
-                legs: path('M 26 5 L 14 40 M 26 5 L 38 40', paint.line(2.5)),
-                panel: box(54, 38, BODY, { cx: 26, cy: -14, radius: 2 })
+                legs: path('M 28 5 L 16 40 M 28 5 L 40 40', paint.line(2.5)),
+                panel: box(48, 38, BODY, { cx: 28, cy: -14, radius: 2 })
             }),
-            outline: presenter.torso,
-            limbs: presenter.limbs,
-            head: presenter.head
-        }, { layers: { board: 3, limbs: 1, head: 2 }, texts: { board: text('the board', [[1, -31], [51, 3]]) } }),
-        symbol('personWaving', 'Person waving', 'Draw a person waving hello or goodbye', [56, 80], {
-            outline: waving.torso,
-            limbs: waving.limbs,
-            head: waving.head,
-            wave: path('M 22 -50 Q 28 -44 28 -36 M 27 -55 Q 35 -46 34 -34', ink)
-        }, { layers: { limbs: 1, head: 2, wave: 3 } }),
-        symbol('teamOfThree', 'Team of three', 'Draw a small team of three people', [84, 56], {
-            back: group(0, 0, { left: teamL.shoulders, right: teamR.shoulders, headL: teamL.head, headR: teamR.head }),
-            outline: teamM.shoulders,
+            outline: pin(pinhead.present.body, 5.2, PRESENT, -26, 0),
+            head: pin(pinhead.present.head, 5.2, PRESENT, -26, 0)
+        }, { layers: { board: 3, head: 2 }, texts: { board: text('the board', [[6, -31], [50, 3]]) } }),
+        symbol('personWaving', 'Person waving', 'Draw a person waving hello or goodbye', [74, 86], {
+            outline: pin(pinhead.cheer.body, 5.2, CHEER, -6, 3),
+            head: pin(pinhead.cheer.head, 5.2, CHEER, -6, 3),
+            wave: path('M 27 -37 Q 31 -32 31 -26 M 31 -41 Q 37 -34 36 -24', ink)
+        }, { layers: { head: 2, wave: 3 } }),
+        symbol('teamOfThree', 'Team of three', 'Draw a small team of three people', [90, 50], {
+            back: group(0, 0, { left: teamL.body, right: teamR.body, headL: teamL.head, headR: teamR.head }),
+            outline: teamM.body,
             head: teamM.head
         }, { layers: { back: 3, head: 2 } }),
-        symbol('familyGroup', 'Family', 'Draw a family of two adults and a child', [84, 80], {
-            outline: group(0, 0, { limbsA: adultA.limbs, torsoA: adultA.torso, limbsB: adultB.limbs, torsoB: adultB.torso }),
-            heads: group(0, 0, { a: adultA.head, b: adultB.head }),
-            child: group(0, 0, { limbs: child.limbs, torso: child.torso, head: child.head })
+        symbol('familyGroup', 'Family', 'Draw a family of two adults and a child', [88, 68], {
+            outline: group(0, 0, { torsoA: fam(pinhead.family.bodyA), torsoB: fam(pinhead.family.bodyB) }),
+            heads: group(0, 0, { a: fam(pinhead.family.headA), b: fam(pinhead.family.headB) }),
+            child: group(0, 0, { torso: fam(pinhead.family.bodyC), head: fam(pinhead.family.headC) })
         }, { layers: { heads: 2, child: 3 } }),
         symbol('handWave', 'Waving hand', 'Draw an open waving hand for a greeting', [72, 72], {
             // The fingers' backs behind, the open hand, and the motion marks
@@ -168,40 +194,23 @@ export default notation({
             grip: traced(twemoji.shake.grip, -36, -38)
         }, { layers: { under: 2, knuckles: 3, grip: 2 } }),
         symbol('personSpeaking', 'Person speaking', 'Draw a person speaking with a speech bubble', [96, 72], {
-            outline: speaker.shoulders,
+            outline: speaker.body,
             head: speaker.head,
-            bubble: path('M 0 -36 L 44 -36 Q 48 -36 48 -32 L 48 -8 Q 48 -4 44 -4 L 12 -4 L 0 6 L 4 -4 L 0 -4 Q -4 -4 -4 -8 L -4 -32 Q -4 -36 0 -36 Z', BODY)
-        }, { layers: { head: 2, bubble: 3 }, texts: { speech: text('the speech bubble', [[-2, -34], [46, -6]]) } }),
-        symbol('personAtDesk', 'Person at a desk', 'Draw a person working at a desk with a laptop', [100, 76], {
-            chair: group(0, 0, {
-                back: box(5, 34, BODY, { cx: -44, cy: -6, radius: 2 }),
-                seat: box(30, 5, BODY, { cx: -30, cy: 12, radius: 2 }),
-                legs: path('M -40 14 L -40 38 M -20 14 L -20 38', paint.line(3))
+            bubble: pin(pinhead.bubble.bubble, 3.2, BUBBLE, 23, -12)
+        }, { layers: { head: 2, bubble: 3 }, texts: { speech: text('the speech bubble', [[3, -33], [45, -5]]) } }),
+        symbol('personAtDesk', 'Person at a desk', 'Draw a person working behind a desk', [92, 78], {
+            desk: group(0, 0, { top: pin(pinhead.desk.top, 6, DESK, 0, 0), front: pin(pinhead.desk.desk, 6, DESK, 0, 0) }),
+            outline: pin(pinhead.desk.body, 6, DESK, 0, 0),
+            head: pin(pinhead.desk.head, 6, DESK, 0, 0)
+        }, { layers: { desk: 3, head: 2 } }),
+        symbol('personWithIdea', 'Person with an idea', 'Draw a person with a lightbulb idea', [88, 90], {
+            outline: pin(pinhead.profile.head, 3.6, PROFILE, -17, 17),
+            bulb: group(0, 0, {
+                glass: pin(pinhead.bulb.glass, 2.6, BULB, ...BULB_AT),
+                filament: pin(pinhead.bulb.filament, 2.6, BULB, ...BULB_AT),
+                cap: pin(pinhead.bulb.cap, 2.6, BULB, ...BULB_AT)
             }),
-            outline: group(0, 0, {
-                shin: limb(-8, 6, 30, 8.5, 0),
-                thigh: limb(-30, 6, 24, 9, -90),
-                torso: box(16, 30, BODY, { cx: -31, cy: -8, radius: 7 }),
-                arm: stroke([[-30, -15], [-20, -4], [2, -4]], 7.5)
-            }),
-            desk: group(0, 0, {
-                top: box(50, 6, BODY, { cx: 25, cy: 7, radius: 1.5 }),
-                legs: path('M 4 10 L 4 38 M 46 10 L 46 38', paint.line(3))
-            }),
-            laptop: group(0, 0, {
-                base: box(24, 4, BODY, { cx: 16, cy: 2, radius: 1 }),
-                screen: group(28, 2, { panel: box(4, 26, BODY, { cy: -13, radius: 1.5 }) }, 18)
-            }),
-            head: dot(9, BODY, { cx: -29, cy: -30 })
-        }, { layers: { chair: 3, desk: 2, laptop: 3, head: 2 } }),
-        symbol('personWithIdea', 'Person with an idea', 'Draw a person with a lightbulb idea', [76, 80], {
-            outline: thinker.shoulders,
-            head: thinker.head,
-            bulb: group(22, -22, {
-                glass: path('M -5 8 L -5 5 C -5 2 -11 -1 -11 -7 A 11 11 0 1 1 11 -7 C 11 -1 5 2 5 5 L 5 8 Z', BODY),
-                cap: box(11, 8, BODY, { cy: 11, radius: 2 })
-            }),
-            rays: path('M 22 -46 L 22 -52 M 6 -38 L 1 -42 M 38 -38 L 43 -42 M 4 -24 L -2 -24 M 40 -24 L 46 -24', ink)
-        }, { layers: { head: 2, bulb: 2, rays: 3 } })
+            rays: path(rays(BULB_AT[0], BULB_AT[1] - 3.9, 16, 22, [-90, -135, -45, 180, 0]), ink)
+        }, { layers: { bulb: 2, rays: 3 } })
     ]
 });

@@ -12,53 +12,26 @@ const skinE = { fill: '#7a4a2a', stroke: '#4a2b17' };
 export default {
     personStanding: {
         outline: { fill: '#2563eb', stroke: '#1e3a8a' },
-        'limbs.armL': { fill: '#2563eb', stroke: '#1e3a8a' },
-        'limbs.armR': { fill: '#2563eb', stroke: '#1e3a8a' },
-        'limbs.legL': { fill: '#334155', stroke: '#1e293b' },
-        'limbs.legR': { fill: '#334155', stroke: '#1e293b' },
         head: skinC
     },
     personSitting: {
         chair: { fill: '#a16207', stroke: '#713f12' },
-        'chair.legs': { stroke: '#713f12' },
-        outline: { fill: '#475569', stroke: '#1e293b' },
-        'outline.foot': { fill: '#1e293b', stroke: '#0f172a' },
-        'outline.torso': { fill: '#16a34a', stroke: '#14532d' },
-        'outline.arm.edge': { stroke: '#14532d' },
-        'outline.arm.core': { stroke: '#16a34a' },
-        seat: { fill: '#a16207', stroke: '#713f12' },
+        outline: { fill: '#16a34a', stroke: '#14532d' },
         head: skinA
     },
     personWalking: {
-        'back.leg.edge': { stroke: '#1e293b' },
-        'back.leg.core': { stroke: '#334155' },
-        'back.arm.edge': { stroke: '#9a3412' },
-        'back.arm.core': { stroke: '#c2410c' },
-        'outline.edge': { stroke: '#9a3412' },
-        'outline.core': { stroke: '#f97316' },
-        'front.leg.edge': { stroke: '#1e293b' },
-        'front.leg.core': { stroke: '#475569' },
-        'front.arm.edge': { stroke: '#9a3412' },
-        'front.arm.core': { stroke: '#f97316' },
-        head: skinD,
-        ground: { stroke: '#94a3b8' }
+        back: { fill: '#c2410c', stroke: '#9a3412' },
+        outline: { fill: '#f97316', stroke: '#9a3412' },
+        head: skinD
     },
     personPresenting: {
         'board.legs': { stroke: '#713f12' },
         'board.panel': { fill: '#ffffff', stroke: '#64748b' },
         outline: { fill: '#7c3aed', stroke: '#4c1d95' },
-        'limbs.armL': { fill: '#7c3aed', stroke: '#4c1d95' },
-        'limbs.armR': { fill: '#7c3aed', stroke: '#4c1d95' },
-        'limbs.legL': { fill: '#1e293b', stroke: '#0f172a' },
-        'limbs.legR': { fill: '#1e293b', stroke: '#0f172a' },
         head: skinB
     },
     personWaving: {
         outline: { fill: '#dc2626', stroke: '#991b1b' },
-        'limbs.armL': { fill: '#dc2626', stroke: '#991b1b' },
-        'limbs.armR': { fill: '#dc2626', stroke: '#991b1b' },
-        'limbs.legL': { fill: '#1d4ed8', stroke: '#1e3a8a' },
-        'limbs.legR': { fill: '#1d4ed8', stroke: '#1e3a8a' },
         head: skinE,
         wave: { stroke: '#64748b' }
     },
@@ -71,19 +44,11 @@ export default {
         head: skinB
     },
     familyGroup: {
-        'outline.limbsA': { fill: '#0d9488', stroke: '#115e59' },
-        'outline.limbsA.legL': { fill: '#334155', stroke: '#1e293b' },
-        'outline.limbsA.legR': { fill: '#334155', stroke: '#1e293b' },
-        'outline.torsoA': { fill: '#0d9488', stroke: '#115e59' },
-        'outline.limbsB': { fill: '#db2777', stroke: '#9d174d' },
-        'outline.limbsB.legL': { fill: '#1d4ed8', stroke: '#1e3a8a' },
-        'outline.limbsB.legR': { fill: '#1d4ed8', stroke: '#1e3a8a' },
-        'outline.torsoB': { fill: '#db2777', stroke: '#9d174d' },
-        'heads.a': skinC,
-        'heads.b': skinB,
-        child: { fill: '#f59e0b', stroke: '#b45309' },
-        'child.limbs.legL': { fill: '#16a34a', stroke: '#14532d' },
-        'child.limbs.legR': { fill: '#16a34a', stroke: '#14532d' },
+        'outline.torsoA': { fill: '#db2777', stroke: '#9d174d' },
+        'outline.torsoB': { fill: '#0d9488', stroke: '#115e59' },
+        'heads.a': skinB,
+        'heads.b': skinC,
+        'child.torso': { fill: '#f59e0b', stroke: '#b45309' },
         'child.head': skinB
     },
     handWave: {
@@ -110,21 +75,14 @@ export default {
         bubble: { fill: '#ffffff', stroke: '#64748b' }
     },
     personAtDesk: {
-        chair: { fill: '#475569', stroke: '#1e293b' },
-        'chair.legs': { stroke: '#1e293b' },
-        outline: { fill: '#334155', stroke: '#1e293b' },
-        'outline.torso': { fill: '#ea580c', stroke: '#9a3412' },
-        'outline.arm.edge': { stroke: '#9a3412' },
-        'outline.arm.core': { stroke: '#ea580c' },
-        'desk.top': { fill: '#b45309', stroke: '#78350f' },
-        'desk.legs': { stroke: '#78350f' },
-        laptop: { fill: '#94a3b8', stroke: '#475569' },
+        desk: { fill: '#b45309', stroke: '#78350f' },
+        outline: { fill: '#ea580c', stroke: '#9a3412' },
         head: skinE
     },
     personWithIdea: {
-        outline: { fill: '#7c3aed', stroke: '#4c1d95' },
-        head: skinA,
+        outline: skinA,
         'bulb.glass': { fill: '#fde047', stroke: '#a16207' },
+        'bulb.filament': { fill: '#a16207', stroke: '#a16207' },
         'bulb.cap': { fill: '#94a3b8', stroke: '#475569' },
         rays: { stroke: '#f59e0b' }
     }
