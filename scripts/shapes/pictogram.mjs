@@ -47,6 +47,23 @@ function boxAt(r, a, w, h) {
 const person = (x) => `M ${x + 3} -10 A 3 3 0 1 0 ${x - 3} -10 A 3 3 0 1 0 ${x + 3} -10 Z M ${x - 3.5} 14 L ${x - 3.5} -1.5 Q ${x - 3.5} -4.5 ${x - 0.5} -4.5 L ${x + 0.5} -4.5 Q ${x + 3.5} -4.5 ${x + 3.5} -1.5 L ${x + 3.5} 14 Z`;
 const people = (from, to) => Array.from({ length: to - from }, (_, index) => person(r2(-47.7 + (from + index) * 10.6))).join(' ');
 
+/** A band of width w along the points, as a polygon (mitred corners), and the direction of its last leg */
+function band2(points, w) {
+    const h = w / 2;
+    const normal = (a, b) => { const [dx, dy] = [b[0] - a[0], b[1] - a[1]]; const l = Math.hypot(dx, dy); return [-dy / l, dx / l]; };
+    const side = (sign) => points.map((point, index) => {
+        const n0 = normal(points[Math.max(0, index - 1)], points[Math.max(1, index)]);
+        const n1 = normal(points[Math.min(index, points.length - 2)], points[Math.min(index + 1, points.length - 1)]);
+        const [mx, my] = [n0[0] + n1[0], n0[1] + n1[1]];
+        const k = h / ((mx * n1[0] + my * n1[1]) || 1);
+        return [r2(point[0] + sign * mx * k), r2(point[1] + sign * my * k)];
+    });
+    return [...side(1), ...side(-1).reverse()];
+}
+
+/** A small map pin with its point at [x, y], r its head's radius */
+const pinAt = (x, y, r) => `M ${x} ${y} L ${r2(x - r * 0.87)} ${r2(y - r * 1.5)} A ${r} ${r} 0 1 1 ${r2(x + r * 0.87)} ${r2(y - r * 1.5)} Z`;
+
 /** A playing card 38 × 54 standing on [0, 28], turned by `rotate` about that point */
 const card = (rotate, children = {}) => group(0, 28, { face: box(38, 54, BODY, { cy: -30, radius: 4 }), ...children }, rotate);
 
@@ -129,6 +146,40 @@ export default notation({
         symbol('percentageRing', 'Percentage ring', 'Show a percentage as a ring filled part way', [84, 84], {
             outline: path(`${band(38, 29, -90, 90)} ${band(38, 29, 90, 270)}`, BODY),
             progress: path(band(41, 26, -90, 144), BODY)
-        }, { texts: { percent: text('the percentage', [[-20, -9], [20, 9]]) } })
+        }, { texts: { percent: text('the percentage', [[-20, -9], [20, 9]]) } }),
+        symbol('calendarDay', 'Calendar day', 'Show a date, a deadline or an event as a calendar page', [80, 84], {
+            outline: box(72, 72, BODY, { cy: 6, radius: 6 }),
+            header: path('M -36 -14 L -36 -24 Q -36 -30 -30 -30 L 30 -30 Q 36 -30 36 -24 L 36 -14 Z', BODY),
+            rings: group(0, 0, { left: box(6, 14, BODY, { cx: -18, cy: -32, radius: 3 }), right: box(6, 14, BODY, { cx: 18, cy: -32, radius: 3 }) })
+        }, { layers: { header: 2, rings: 3 }, texts: { month: text('the month', [[-30, -24], [30, -15]]), day: text('the day', [[-28, -10], [28, 38]]) } }),
+        symbol('upTrendArrow', 'Rising arrow', 'Show growth or an upward trend as an arrow over bars', [96, 80], (() => {
+            const legs = [[-44, 6], [-20, -16], [-2, -4], [26, -28]];
+            const [a, b] = [legs[2], legs[3]];
+            const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+            const [ux, uy] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+            const tip = [r2(b[0] + ux * 16), r2(b[1] + uy * 16)];
+            const wing = (sign) => [r2(b[0] - sign * uy * 11), r2(b[1] + sign * ux * 11)];
+            return {
+                bars: group(0, 0, { barA: box(14, 16, BODY, { cx: -30, cy: 32, radius: 2 }), barB: box(14, 26, BODY, { cx: -8, cy: 27, radius: 2 }), barC: box(14, 36, BODY, { cx: 14, cy: 22, radius: 2 }) }),
+                axis: segment([-46, 40], [46, 40], ink),
+                outline: poly((() => { const ring = band2(legs, 9); const n = legs.length; return [...ring.slice(0, n), wing(1), tip, wing(-1), ...ring.slice(n)]; })(), BODY)
+            };
+        })(), { layers: { bars: 3, axis: 1 }, anchors: { n: [38, -40], s: [0, 40], w: [-46, 6], e: [46, -36] } }),
+        symbol('discountTag', 'Price tag', 'Show a price, a discount or a sale as a tag', [100, 64], {
+            string: path('M -27 -3 C -34 -18 -42 -24 -50 -26', ink),
+            outline: path('M -46 0 L -26 -26 L 42 -26 Q 46 -26 46 -22 L 46 22 Q 46 26 42 26 L -26 26 Z', BODY),
+            hole: dot(5, BODY, { cx: -26 })
+        }, { layers: { string: 1, hole: 3 }, texts: { price: text('the price', [[-14, -14], [40, 14]]) } }),
+        symbol('timerDial', 'Timer', 'Show time passing, a duration or a deadline on a timer', [72, 84], {
+            button: group(0, 0, { stem: box(6, 8, BODY, { cy: -29 }), cap: box(16, 6, BODY, { cy: -35, radius: 2 }) }),
+            outline: dot(32, BODY, { cy: 6 }),
+            elapsed: group(0, 6, { wedge: path(slice(26, -90, 30), BODY) }),
+            hand: group(0, 6, { line: segment([0, 0], at(24, 30).split(' ').map(Number), { ...ink, strokeWidth: 2 }), hub: dot(3, paint.solid()) })
+        }, { layers: { button: 3, elapsed: 2, hand: 3 }, anchors: { n: [0, -38], s: [0, 38], w: [-32, 6], e: [32, 6] } }),
+        symbol('worldGlobe', 'World', 'Show the world, a global reach or travel as a globe', [84, 84], {
+            outline: dot(38, BODY, { cy: 2 }),
+            grid: group(0, 2, { lines: path('M 0 -38 A 16 38 0 0 0 0 38 A 16 38 0 0 0 0 -38 M -38 0 L 38 0 M -32.9 -19 L 32.9 -19 M -32.9 19 L 32.9 19', thin) }),
+            pin: path(pinAt(18, -12, 9), BODY)
+        }, { layers: { grid: 2, pin: 3 } })
     ]
 });

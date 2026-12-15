@@ -116,7 +116,7 @@ describe('the text slots of shapes', () => {
         expect(Object.keys(texts)).toEqual(['levelA', 'levelB', 'levelC']);
         expect(texts.levelA).toMatchObject({ component: 'drawText', _text: '', place: 'center', box: [[-50, -45], [50, -17]], fill: '{diagram.step.text}' });
         expect(exposed).toEqual(['levelA', 'levelB', 'levelC'].flatMap((key) => [`children.body.children.texts.children.${key}._text`, `children.body.children.texts.children.${key}.place`]));
-        expect(withTexts.length).toBe(76);
+        expect(withTexts.length).toBe(88);
     });
 });
 

@@ -127,5 +127,31 @@ export default {
         bull: { fill: '#ef4444', stroke: '#b91c1c' },
         'arrow.shaft': { stroke: '#78350f' },
         'arrow.fletch': { fill: '#2563eb', stroke: '#1e40af' }
+    },
+    handBell: {
+        clapper: { fill: '#b45309', stroke: '#78350f' },
+        outline: { fill: '#fbbf24', stroke: '#b45309' },
+        details: { stroke: '#fef3c7' }
+    },
+    scissors: {
+        outline: { fill: '#94a3b8', stroke: '#475569' },
+        grips: { fill: '#ef4444', stroke: '#991b1b' },
+        pivot: { fill: '#1e293b' }
+    },
+    eyeglasses: {
+        outline: { fill: '#1e293b', stroke: '#0f172a' },
+        lenses: { fill: '#bae6fd', stroke: '#0f172a' },
+        glare: { stroke: '#ffffff' }
+    },
+    balloon: {
+        string: { stroke: '#64748b' },
+        outline: { fill: '#ef4444', stroke: '#b91c1c' },
+        shine: { fill: '#fecaca', stroke: '#fecaca' }
+    },
+    umbrella: {
+        handle: { fill: '#64748b', stroke: '#334155' },
+        outline: { fill: '#6d28d9', stroke: '#4c1d95' },
+        'panels.sides': { fill: '#8b5cf6', stroke: '#4c1d95' },
+        'panels.middle': { fill: '#6d28d9', stroke: '#4c1d95' }
     }
 };

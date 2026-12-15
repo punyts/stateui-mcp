@@ -41,6 +41,19 @@ export default notation({
         shape('extract', 'Extract', 'Show a split of one flow into several', [60, 50], { outline: poly([[0, -25], [30, 25], [-30, 25]]) }, { label: 'below' }),
         shape('connector', 'Connector', 'Join flowchart lines that would cross', [30, 30], { outline: dot(15) }, { text: 'A', summary: 'an on-page connector a letter names' }),
         shape('offPage', 'Off-page', 'Continue a flowchart on another page', [40, 40], { outline: poly([[-20, -20], [20, -20], [20, 8], [0, 20], [-20, 8]]) }, { text: '1' }),
+        shape('loopLimit', 'Loop limit', 'Mark where a loop starts or ends in a flowchart', [W, H], { outline: poly([[-W / 2 + 14, -H / 2], [W / 2 - 14, -H / 2], [W / 2, -H / 2 + 14], [W / 2, H / 2], [-W / 2, H / 2], [-W / 2, -H / 2 + 14]]) }, { summary: 'the start of a loop; turned over, its end', slot: 'event' }),
+        shape('internalStorage', 'Internal storage', 'Show data held in memory during a flow', [W, H], {
+            outline: box(W, H),
+            lines: path(`M ${-W / 2 + 12} ${-H / 2} L ${-W / 2 + 12} ${H / 2} M ${-W / 2} ${-H / 2 + 12} L ${W / 2} ${-H / 2 + 12}`, paint.line())
+        }, { labelAt: [6, 6], slot: 'data' }),
+        shape('punchedCard', 'Card', 'Show data on a card in a flowchart', [W, H], { outline: poly([[-W / 2 + 16, -H / 2], [W / 2, -H / 2], [W / 2, H / 2], [-W / 2, H / 2], [-W / 2, -H / 2 + 16]]) }, { summary: 'a card with its top left corner cut', slot: 'data' }),
+        shape('punchedTape', 'Paper tape', 'Show data on a paper tape in a flowchart', [W, H], {
+            outline: path(`M -60 -22 C -30 -38 -30 -6 0 -22 C 30 -38 30 -6 60 -22 L 60 22 C 30 6 30 38 0 22 C -30 6 -30 38 -60 22 Z`)
+        }, { summary: 'a tape whose top and bottom edges wave', slot: 'data' }),
+        shape('sort', 'Sort', 'Show a step that puts records in order', [80, 80], { outline: poly(diamond(80, 80)), across: segment([-40, 0], [40, 0], paint.line()) }, { label: 'below' }),
+        shape('collate', 'Collate', 'Show a step that merges and orders data sets', [60, 70], { outline: poly([[-30, -35], [30, -35], [-30, 35], [30, 35]]) }, { label: 'below' }),
+        shape('summingJunction', 'Summing junction', 'Join flowchart paths that all must arrive', [40, 40], { outline: dot(20), cross: path('M -14 -14 L 14 14 M 14 -14 L -14 14', paint.line()) }, { label: 'below', summary: 'an and junction: every path must arrive', slot: 'event' }),
+        shape('orJunction', 'Or', 'Join flowchart paths where any one may arrive', [40, 40], { outline: dot(20), cross: path('M 0 -20 L 0 20 M -20 0 L 20 0', paint.line()) }, { label: 'below', summary: 'an or junction: any one path may arrive', slot: 'event' }),
         shape('annotation', 'Comment', 'Add a note beside a flowchart step', [W, H], { outline: lines([[-W / 2 + 12, -H / 2], [-W / 2, -H / 2], [-W / 2, H / 2], [-W / 2 + 12, H / 2]]) }, { anchors: { w: [-W / 2, 0] } })
     ]
 });

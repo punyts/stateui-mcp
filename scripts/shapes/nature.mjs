@@ -1,6 +1,39 @@
 // Weather and nature: the sky, plants and landscape as flat clip art for slides, posters and infographics. Each is two to
 // four parts a duotone or tritone scheme colours apart: a cloud and its rain, a crown and its trunk and fruit.
 import { box, dot, group, notation, paint, path, poly, regular, symbol } from './kit.mjs';
+import { centre } from './trace.mjs';
+
+// The maple leaf and tulip are traced from Pinhead (https://github.com/waysidemapping/pinhead), its icons dedicated to
+// the public domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/): maple leaf and tulip; and the
+// tornado, seedling and four-leaf clover from Twemoji (https://github.com/jdecked/twemoji), its graphics © Twitter, Inc
+// and other contributors under CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/): tornado (1f32a), seedling
+// (1f331) and four leaf clover (1f340). Changed: split into parts drawn in this kit's colours with outlines; the tulip
+// is cut into its bloom and its stem and leaves; the leaves' veins, the tulip's petal lines and the seedling's soil are
+// added. Each is path data in the source's box (Pinhead's 15 × 15, Twemoji's 36 × 36), made absolute and split at its
+// moves.
+const src = {
+    mapleLeaf: 'M 1.45 15 L 4.55 10.98 L 6.91 14.94 L 8 13 L 12.65 14 L 12.27 12.94 C 12.21 12.79 12.28 12.63 12.42 12.56 L 15 11.25 L 12.76 9.8 C 12.64 9.72 12.59 9.56 12.64 9.42 L 13.13 8.23 L 10.5 8 L 15 4.82 L 12.86 4.29 L 14.46 0.54 L 10.71 2.14 L 10.18 0 L 7 4.5 L 6.78 1.87 L 5.58 2.35 C 5.44 2.4 5.29 2.35 5.2 2.23 L 3.75 0 L 2.44 2.57 C 2.36 2.71 2.2 2.78 2.05 2.72 L 0.99 2.34 L 2 7 L 0 8.05 L 4.02 10.45 L 0.08 13.63 C 0.12 13.97 0.26 14.26 0.5 14.5 C 0.74 14.74 1.06 14.91 1.45 15 Z',
+    tulip: {
+        bloom: 'M 4.5 7 C 3.67 7 3 6.33 3 5.5 L 3 2.5 C 3 2.22 3.22 2 3.5 2 C 3.66 2 3.81 2.07 3.9 2.2 L 5.43 4.2 L 7.08 1.2 C 7.23 0.97 7.54 0.9 7.77 1.05 C 7.83 1.09 7.88 1.14 7.92 1.2 L 9.57 4.2 L 11.1 2.2 C 11.27 1.98 11.58 1.93 11.8 2.1 C 11.93 2.19 12 2.34 12 2.5 L 12 5.5 C 12 6.33 11.33 7 10.5 7 Z',
+        leaves: 'M 13 8 C 13 11.31 10.81 14 7.5 14 S 2 11.31 2 8 C 4.26 8.02 6.27 9.47 7 11.61 L 7 7 L 8 7 L 8 11.61 C 8.73 9.47 10.74 8.02 13 8 Z'
+    },
+    tornado: {
+        funnel: 'M 12.13 32.67 S 15.71 26.88 14.79 21.58 C 14.08 17.48 11.41 16.65 8.75 13 C 5.63 8.71 5.31 5.54 6.25 4 C 7.38 2.17 11.58 0 21 0 C 27.04 0 29.79 1.62 30.71 3.42 C 31.83 5.63 31.17 13 28.5 18.08 C 24.11 26.45 19.25 32.04 14.75 34 C 11.2 35.55 12.13 32.67 12.13 32.67 Z',
+        swirls: 'M 17.14 8 C 22.02 7.74 25.87 6.42 26.71 4.73 C 27 4.15 26.96 3.52 26.61 3 C 25.67 1.61 22.38 1.31 16.83 1.94 C 15.15 2.13 12.98 2.45 13.04 3 C 13.1 3.55 15.46 3.31 17.02 3.2 C 17.71 3.15 18.35 3.12 18.96 3.1 C 22.74 2.96 24.73 3.35 24.79 4 C 24.86 4.72 21.6 5.76 17.03 6 C 8.07 6.49 6.43 4.99 6.15 4.52 C 6.11 4.46 6.09 4.4 6.08 4.34 C 5.8 4.97 5.71 5.79 5.85 6.8 C 7.43 7.66 10.04 8.1 13.78 8.1 C 14.82 8.1 15.93 8.06 17.14 8 Z M 22.13 14.69 C 22.66 14.54 24.54 13.79 24.42 13.25 C 24.28 12.58 21.76 13.29 21.22 13.39 C 12.41 15.09 8.92 12.71 7.85 11.67 C 8.12 12.1 8.42 12.54 8.75 13 C 9.41 13.91 10.08 14.64 10.71 15.3 C 11.94 15.62 13.44 15.83 15.28 15.83 C 17.21 15.83 19.25 15.5 22.13 14.69 Z M 30.38 5.23 C 29.42 6.73 26.88 9.17 16.08 10.2 C 15.47 10.26 13.34 10.36 13.39 10.97 C 13.46 11.91 16.17 11.64 16.19 11.64 C 23.94 11.18 28.78 9.9 31.21 7.37 C 31.26 5.91 31.15 4.66 30.88 3.84 C 30.83 4.24 30.7 4.72 30.37 5.23 Z M 14.79 21.58 C 14.84 21.85 14.87 22.13 14.89 22.4 C 15.86 22.74 17.13 22.97 18.83 22.97 C 19.63 22.97 20.52 22.92 21.52 22.81 C 22.33 22.72 23.53 22.25 23.47 21.7 C 23.41 21.15 21.87 21.35 21.31 21.36 C 16.61 21.43 14.89 20.41 14.27 19.76 C 14.49 20.29 14.67 20.89 14.79 21.58 Z M 20.64 17.08 C 20.09 17.13 18.47 17.22 18.42 17.81 C 18.35 18.7 20.67 18.59 20.69 18.59 C 24.75 18.43 27.54 17.3 29.4 16.11 C 29.84 14.98 30.2 13.79 30.48 12.6 C 29.65 13.77 27.07 16.51 20.64 17.08 Z M 18.88 29.16 C 18.84 28.77 18.38 28.7 17.17 28.61 C 15.97 28.51 15.46 28 15.02 27.53 C 14.76 27.26 14.63 26.92 14.55 26.62 C 14.35 27.48 14.1 28.3 13.83 29.04 C 14.62 29.71 15.66 30.03 17.06 30.09 C 17.59 30.12 18.94 29.97 18.88 29.16 Z M 25.93 22.58 C 24.95 23.49 22.88 24.78 18.89 25.06 C 18.35 25.1 17.06 25.15 17.03 25.7 C 17 26.26 18.21 26.6 18.76 26.62 C 19.1 26.64 19.42 26.65 19.74 26.65 C 21.22 26.65 22.46 26.45 23.51 26.15 C 24.32 25.05 25.13 23.86 25.93 22.58 Z',
+        dust: 'M 28.64 36 C 28.65 35.92 28.67 35.84 28.67 35.75 C 28.67 34.77 28.01 33.96 27.12 33.69 C 26.91 31.73 25.28 30.21 23.27 30.21 C 21.87 30.21 20.64 30.96 19.96 32.07 C 19.51 31.79 18.98 31.62 18.42 31.62 C 17.31 31.62 16.36 32.24 15.87 33.15 C 15.35 32.6 14.61 32.25 13.79 32.25 C 13.5 32.25 13.23 32.3 12.97 32.38 C 12.63 32.13 12.23 31.95 11.8 31.88 C 11.21 30.34 9.72 29.25 7.98 29.25 C 5.99 29.25 4.34 30.66 3.96 32.53 C 3.85 32.52 3.75 32.5 3.65 32.5 C 2.28 32.5 1.17 33.61 1.17 34.98 C 1.17 35.34 1.25 35.69 1.39 36 L 28.64 36 Z'
+    },
+    seedling: 'M 22.91 14.4 C 21.83 15.12 20.86 15.96 20.03 16.82 C 19.9 12.58 18.88 7.09 13.26 4.4 C 12.15 -1.66 -0.83 1.42 0.33 2.01 C 2.64 3.18 3.87 6.15 5.36 7.72 C 8.02 10.51 10.97 10.69 12.43 8.5 C 15.9 10.75 16.13 15.03 16.02 19.6 C 16.01 20.1 16 20.57 16 21 L 16 35 C 16 36.1 20 36.1 20 35 L 20 23.51 C 20.54 22.56 22.12 20.01 24.43 18.22 C 26.02 19.61 28.57 19.16 30.89 16.72 C 32.38 15.15 33.19 12.18 35.5 11.01 C 36.72 10.39 22.7 7.01 22.91 14.4 Z',
+    fourLeafClover: 'M 32.55 18.85 C 30.46 17 25.87 15.59 22.37 15.01 C 25.87 14.44 30.46 13.02 32.55 11.17 C 34.57 9.4 35.51 8.23 34.69 6.45 C 34.13 5.23 31.84 5.12 30.53 3.96 C 29.21 2.8 29.08 0.78 27.7 0.28 C 25.69 -0.44 24.36 0.4 22.35 2.17 C 20.26 4.02 18.65 8.07 18 11.15 C 17.35 8.07 15.74 4.02 13.65 2.17 C 11.63 0.4 10.31 -0.44 8.3 0.28 C 6.91 0.78 6.79 2.8 5.47 3.96 S 1.87 5.23 1.31 6.45 C 0.49 8.23 1.44 9.4 3.45 11.17 C 5.54 13.02 10.14 14.44 13.63 15.01 C 10.14 15.59 5.54 17.01 3.45 18.85 C 1.44 20.63 0.49 21.8 1.31 23.57 C 1.87 24.79 4.16 24.91 5.48 26.06 C 6.79 27.22 6.92 29.24 8.3 29.74 C 10.31 30.47 11.64 29.62 13.65 27.85 C 15.3 26.39 16.65 23.56 17.46 20.92 C 17.2 25.45 17.99 31.51 21.32 35.18 C 22.66 36.66 23.72 35.73 24.14 35.37 C 24.55 35 25.74 33.95 24.32 32.54 C 20.41 28.66 19.06 24.63 18.7 21.4 C 19.52 23.9 20.8 26.48 22.35 27.85 C 24.37 29.62 25.69 30.46 27.7 29.74 C 29.09 29.24 29.22 27.22 30.53 26.06 C 31.84 24.9 34.13 24.79 34.69 23.57 C 35.51 21.79 34.56 20.62 32.55 18.85 Z'
+};
+
+/** Draws path data of the source box `box` at `scale`, centred on the shape's origin */
+const art = (box, scale) => (d, look = { ...paint.surface(), strokeWidth: 1.5 }) => path(centre(d, scale, box), look);
+
+const maple = art([0, 0, 15, 15], 4.6);
+const tulip = art([2, 0.9, 13, 14], 5.6);
+const tornado = art([1.17, 0, 31.83, 36], 2.4);
+const seedling = art([0, 0, 36, 36], 2.2);
+const clover = art([0.5, 0, 35.5, 36], 2.1);
 
 const ink = paint.line(1.5);
 const BODY = { ...paint.surface(), strokeWidth: 1.5 };
@@ -221,6 +254,30 @@ export default notation({
         symbol('fogBank', 'Fog', 'Draw fog or mist for poor visibility', [96, 80], {
             outline: path(cloud(0, -12), BODY),
             fog: path('M -40 12 L 30 12 M -30 24 L 42 24 M -38 36 L 22 36', paint.line(4))
-        })
+        }),
+        symbol('mapleLeaf', 'Maple leaf', 'Draw a maple leaf for autumn or Canada', [70, 70], {
+            outline: maple(src.mapleLeaf),
+            veins: maple('M 2.6 13.6 L 7.4 8.4 L 13.2 1.8 M 7.4 8.4 L 13.4 10.8 M 7.4 8.4 L 2.2 2.4 M 7.4 8.4 L 10.4 1.6 M 7.4 8.4 L 1.4 7.8', paint.line(1.2))
+        }, { layers: { veins: 3 } }),
+        symbol('tulip', 'Tulip', 'Draw a tulip for spring, a garden or a gift', [62, 74], {
+            leaves: tulip(src.tulip.leaves),
+            outline: tulip(src.tulip.bloom),
+            petals: tulip('M 5.43 4.2 L 6.2 6.9 M 9.57 4.2 L 8.8 6.9', ink)
+        }, { layers: { leaves: 2, petals: 3 } }),
+        symbol('tornado', 'Tornado', 'Draw a tornado for a storm, chaos or disruption', [74, 86], {
+            dust: tornado(src.tornado.dust),
+            outline: tornado(src.tornado.funnel),
+            swirls: tornado(src.tornado.swirls)
+        }, { layers: { dust: 2, swirls: 3 } }),
+        symbol('seedling', 'Seedling', 'Draw a young sprout for growth or a new start', [80, 80], {
+            soil: seedling('M 5 36 C 7 30.5 29 30.5 31 36 Z'),
+            outline: seedling(src.seedling),
+            veins: seedling('M 2.2 2.4 Q 8 4 12.4 6.6 M 33.8 11.4 Q 28 13 23.8 16.4', ink)
+        }, { layers: { soil: 2, veins: 3 } }),
+        symbol('fourLeafClover', 'Four-leaf clover', 'Draw a four-leaf clover for luck or Saint Patrick\'s Day', [74, 76], {
+            outline: clover(src.fourLeafClover),
+            veins: clover('M 18 15 L 9.5 5.5 M 18 15 L 26.5 5.5 M 18 15 L 9.5 24.5 M 18 15 L 26.5 24.5', ink),
+            centre: clover('M 16.6 15 A 1.4 1.4 0 1 0 19.4 15 A 1.4 1.4 0 1 0 16.6 15 Z')
+        }, { layers: { veins: 3, centre: 2 } })
     ]
 });

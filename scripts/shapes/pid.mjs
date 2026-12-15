@@ -17,7 +17,12 @@ function instrument(name, words, purpose, tag, where) {
     if (where === 'panel') parts.line = segment([-18, 0], [18, 0], ink);
     if (where === 'hidden') parts.line = segment([-18, 0], [18, 0], { ...ink, dash: [4, 3] });
     if (where === 'computer') parts.frame = box(36, 36, { ...ink, fill: 'transparent' });
-    parts.tag = mark(tag, 0, where === undefined ? 0 : -7, { size: 10 });
+    if (where === 'plc' || where === 'function') {
+        // A PLC function is a diamond in a square, a computer function a hexagon: no circle
+        parts.outline = where === 'plc' ? box(36, 36, BODY) : poly([[-18, 0], [-9, -16], [9, -16], [18, 0], [9, 16], [-9, 16]], BODY);
+        if (where === 'plc') parts.diamond = poly([[0, -18], [18, 0], [0, 18], [-18, 0]], { ...ink, fill: 'transparent' });
+    }
+    parts.tag = mark(tag, 0, where === undefined || where === 'plc' || where === 'function' ? 0 : -7, { size: where === 'plc' ? 8 : 10 });
     return symbol(name, words, purpose, [36, 36], parts, { label: 'none', summary: `${purpose.charAt(0).toLowerCase()}${purpose.slice(1)}; its tag letters are the mark` });
 }
 
@@ -31,15 +36,23 @@ export default notation({
     shapes: [
         symbol('pump', 'Pump', 'Show a centrifugal pump in a process line', [44, 44], { outline: dot(20, BODY), outlet: path('M 0 -20 L 22 -20 L 22 -12', ink), base: path('M -14 14 L -20 22 L 20 22 L 14 14', ink) }, { anchors: { w: [-20, 0], n: [0, -20], e: [22, -12] } }),
         symbol('positivePump', 'Positive pump', 'Show a positive displacement pump', [44, 44], { outline: dot(20, BODY), rotor: dot(8, ink) }),
-        symbol('compressor', 'Compressor', 'Show a compressor that raises gas pressure', [48, 44], { outline: dot(20, BODY), throat: path('M -18 -9 L 18 -15 M -18 9 L 18 15', ink) }),
+        symbol('compressor', 'Compressor', 'Show a compressor that raises gas pressure', [48, 44], { outline: dot(20, BODY), throat: path('M -10 -17.3 L 18 -8.7 M -10 17.3 L 18 8.7', ink) }),
         symbol('fan', 'Fan', 'Show a fan or blower in a process', [44, 44], { outline: dot(20, BODY), blades: path('M 0 0 L 12 -10 M 0 0 L -12 10 M 0 0 L 10 12 M 0 0 L -10 -12', ink) }),
         valve('gateValve', 'Gate valve', 'Show a gate valve on a pipe'),
         valve('globeValve', 'Globe valve', 'Show a globe valve that throttles flow', { ball: dot(4, paint.solid()) }),
         valve('ballValve', 'Ball valve', 'Show a ball valve that opens a quarter turn', { ball: dot(6, BODY) }),
         valve('butterflyValve', 'Butterfly valve', 'Show a butterfly valve on a pipe', { disc: segment([0, -12], [0, 12], ink) }, { ...BODY, fill: 'transparent' }),
-        valve('checkValve', 'Check valve', 'Show a check valve that stops back flow', { flow: poly([[-14, -9], [14, 9], [14, -9], [-14, 9]], { ...paint.solid() }) }, BODY),
+        valve('checkValve', 'Check valve', 'Show a check valve that stops back flow', { flow: poly([[0, 0], [14, -9], [14, 9]], paint.solid()) }),
         valve('controlValve', 'Control valve', 'Show a valve an actuator moves', { stem: segment([0, 0], [0, -20], ink), actuator: path('M -10 -20 A 10 8 0 0 1 10 -20 Z', BODY) }),
-        valve('reliefValve', 'Relief valve', 'Show a pressure relief or safety valve', { spring: path('M 0 0 L 0 -6 L -5 -9 L 5 -13 L -5 -17 L 5 -21 L 0 -24', paint.line(1)) }),
+        // An angle valve: in from below, out to the side, its spring on top
+        symbol('reliefValve', 'Relief valve', 'Show a pressure relief or safety valve', [48, 56], {
+            leads: path('M 0 14 L 0 28 M 14 0 L 24 0', ink),
+            outline: poly([[0, 0], [-9, 14], [9, 14]], BODY),
+            outlet: poly([[0, 0], [14, -9], [14, 9]], BODY),
+            spring: path('M 0 0 L 0 -6 L -5 -9 L 5 -13 L -5 -17 L 5 -21 L 0 -24 L 0 -28', paint.line(1))
+        }, { anchors: { s: [0, 28], e: [24, 0] }, layers: { outlet: 1 } }),
+        valve('plugValve', 'Plug valve', 'Show a plug valve that opens a quarter turn', { plug: box(8, 12, BODY) }),
+        valve('needleValve', 'Needle valve', 'Show a needle valve that meters a small flow', { needle: path('M 0 0 L 0 -16 M -6 -16 L 6 -16', ink), tip: poly([[0, 0], [-3, -6], [3, -6]], paint.solid()) }),
         symbol('threeWayValve', 'Three-way valve', 'Show a valve that switches between lines', [48, 50], { leads: valveLeads, outline: bowtie(), third: poly([[0, 0], [-9, 14], [9, 14]], BODY), lead: segment([0, 14], [0, 24], ink) }, { anchors: { ...ENDS, s: [0, 24] } }),
         symbol('tank', 'Tank', 'Show an open storage tank', [70, 90], { outline: path('M -35 -45 L -35 45 L 35 45 L 35 -45', BODY), level: segment([-35, -10], [35, -10], { ...paint.line(1), dash: [5, 3] }) }),
         symbol('closedTank', 'Closed tank', 'Show a closed storage tank with a dome', [70, 100], { outline: path('M -35 -35 A 35 15 0 0 1 35 -35 L 35 50 L -35 50 Z', BODY) }),
@@ -55,6 +68,16 @@ export default notation({
         symbol('filter', 'Filter', 'Show a filter or strainer in a line', [40, 60], { outline: path('M -20 -30 L 20 -30 L 20 30 L -20 30 Z', BODY), mesh: segment([-20, 30], [20, -30], { ...paint.line(1), dash: [4, 3] }) }),
         symbol('mixer', 'Mixer', 'Show a vessel with an agitator', [70, 100], { outline: path('M -35 -35 L -35 50 L 35 50 L 35 -35 Z', BODY), shaft: path('M 0 -50 L 0 30 M -16 30 L 16 30', ink), motor: box(18, 12, BODY, { cy: -44 }) }),
         symbol('furnace', 'Furnace', 'Show a fired heater or furnace', [80, 90], { outline: path('M -40 45 L -40 -15 L -15 -45 L 15 -45 L 40 -15 L 40 45 Z', BODY), coil: path('M -25 35 L -25 -5 L -15 -5 L -15 35 L -5 35 L -5 -5 L 5 -5 L 5 35 L 15 35 L 15 -5 L 25 -5 L 25 35', paint.line(1)) }),
+        symbol('cyclone', 'Cyclone', 'Show a cyclone that separates solids from a gas', [50, 100], {
+            outline: path('M -22 -40 L 22 -40 L 22 -5 L 4 38 L -4 38 L -22 -5 Z', BODY),
+            inlet: path('M -22 -32 L -30 -32 M -22 -22 L -30 -22', ink),
+            outlet: path('M -6 -40 L -6 -50 M 6 -40 L 6 -50 M -6 -40 L -6 -20 L 6 -20 L 6 -40', paint.line(1)),
+            drop: path('M 0 38 L 0 50', ink)
+        }, { anchors: { n: [0, -50], s: [0, 50], w: [-30, -27] } }),
+        symbol('orificePlate', 'Orifice plate', 'Show an orifice plate that measures flow', [40, 30], {
+            leads: path('M -20 0 L -3 0 M 3 0 L 20 0', ink),
+            outline: path('M -3 -14 L -3 -4 M 3 -14 L 3 -4 M -3 4 L -3 14 M 3 4 L 3 14', paint.line(2))
+        }, { label: 'none', anchors: { w: [-20, 0], e: [20, 0] } }),
         symbol('reducer', 'Reducer', 'Show a pipe reducer between two sizes', [40, 30], { outline: poly([[-20, -14], [20, -7], [20, 7], [-20, 14]], BODY) }, { anchors: { w: [-20, 0], e: [20, 0] } }),
         symbol('flange', 'Flange', 'Show a flanged joint in a pipe', [12, 30], { outline: path('M -4 -14 L -4 14 M 4 -14 L 4 14', paint.line(2)) }, { label: 'none', anchors: { w: [-4, 0], e: [4, 0] } }),
         symbol('pipe', 'Pipe', 'Draw a process line between equipment', [80, 2], { outline: segment([-40, 0], [40, 0], paint.line(2)) }, { label: 'none', anchors: { w: [-40, 0], e: [40, 0] } }),
@@ -63,6 +86,8 @@ export default notation({
         instrument('panelInstrument', 'Panel instrument', 'Show an instrument on the control room panel', 'TIC', 'panel'),
         instrument('hiddenInstrument', 'Behind panel', 'Show an instrument behind the panel', 'FT', 'hidden'),
         instrument('sharedDisplay', 'Shared display', 'Show a function of a control system display', 'LIC', 'computer'),
+        instrument('plcFunction', 'PLC function', 'Show a function of a programmable logic controller', 'PLC', 'plc'),
+        instrument('computerFunction', 'Computer function', 'Show a function done in a computer', 'FY', 'function'),
         symbol('flowArrow', 'Flow', 'Show which way a process line flows', [20, 16], { outline: poly([[-10, -8], [10, 0], [-10, 8]], paint.solid()) }, { label: 'none', anchors: { w: [-10, 0], e: [10, 0] } }),
         symbol('offPage', 'Off-sheet', 'Continue a process line on another sheet', [70, 26], { outline: poly([[-35, -13], [25, -13], [35, 0], [25, 13], [-35, 13]], BODY) }, { label: 'inside', text: 'TO 102', anchors: { w: [-35, 0], e: [35, 0] } }),
         symbol('steamTrap', 'Steam trap', 'Show a steam trap that drains condensate', [30, 30], { outline: box(26, 26, BODY), letter: mark('T', 0, 1, { size: 12 }) }, { anchors: { w: [-13, 0], e: [13, 0] } })

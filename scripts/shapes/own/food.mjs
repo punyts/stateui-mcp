@@ -36,9 +36,9 @@ export default {
         lines: { stroke: '#c2410c' }
     },
     bread: {
-        outline: { fill: '#fcd34d', stroke: '#b45309' },
-        crust: { fill: '#d97706', stroke: '#92400e' },
-        cuts: { stroke: '#fde68a' }
+        outline: { fill: '#d97706', stroke: '#92400e' },
+        base: { fill: '#b45309', stroke: '#92400e' },
+        scores: { fill: '#fde68a', stroke: '#92400e' }
     },
     cheese: {
         outline: { fill: '#facc15', stroke: '#ca8a04' },
@@ -114,5 +114,31 @@ export default {
         outline: { fill: '#f8fafc', stroke: '#94a3b8' },
         pleats: { stroke: '#cbd5e1' },
         band: { fill: '#e2e8f0', stroke: '#94a3b8' }
+    },
+    banana: {
+        tip: { fill: '#65a30d', stroke: '#3f6212' },
+        outline: { fill: '#facc15', stroke: '#a16207' },
+        ridge: { stroke: '#ca8a04' }
+    },
+    grapes: {
+        'stem.leaf': { fill: '#22c55e', stroke: '#15803d' },
+        'stem.stalk': { fill: '#78350f', stroke: '#451a03' },
+        outline: { fill: '#7c3aed', stroke: '#4c1d95' },
+        shine: { fill: '#ddd6fe' }
+    },
+    donut: {
+        outline: { fill: '#d97706', stroke: '#92400e' },
+        icing: { fill: '#f472b6', stroke: '#be185d' },
+        sprinkles: { fill: '#ffffff' }
+    },
+    croissant: {
+        tips: { fill: '#d97706', stroke: '#92400e' },
+        sides: { fill: '#f59e0b', stroke: '#92400e' },
+        outline: { fill: '#fbbf24', stroke: '#92400e' }
+    },
+    strawberry: {
+        outline: { fill: '#e11d48', stroke: '#9f1239' },
+        leaves: { fill: '#22c55e', stroke: '#15803d' },
+        seeds: { fill: '#fde68a' }
     }
 };

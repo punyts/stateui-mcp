@@ -8,10 +8,11 @@ const SOLID = paint.solid();
 
 // The animals are traced from Pinhead (https://github.com/waysidemapping/pinhead), its icons dedicated to the public
 // domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/): dog, cat sitting, bird, fish, horse, bee,
-// butterfly and pawprint; and from Twemoji (https://github.com/jdecked/twemoji), its graphics © Twitter, Inc and other
-// contributors under CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/): cow (1f404) and turtle (1f422).
-// Changed: split into parts drawn in this kit's colours with outlines; the eyes, the bee's body under its stripes and
-// the butterfly's spots are added. Each is path data in the source's box (Pinhead's 15 × 15, Twemoji's 36 × 36), made
+// butterfly, pawprint, elephant, giraffe, lion, bear and duck; and from Twemoji (https://github.com/jdecked/twemoji),
+// its graphics © Twitter, Inc and other contributors under CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/):
+// cow (1f404) and turtle (1f422). Changed: split into parts drawn in this kit's colours with outlines; the eyes, the
+// bee's body under its stripes, the butterfly's and giraffe's spots, the lion's tail tuft, the bear's nose and the
+// duck's beak and wing are added. Each is path data in the source's box (Pinhead's 15 × 15, Twemoji's 36 × 36), made
 // absolute and split at its moves.
 const src = {
     dog: {
@@ -59,6 +60,25 @@ const src = {
         shell: 'M 32 27 C 32 31 26.85 31 20.5 31 S 9 31 9 27 C 9 20.37 14.15 15 20.5 15 S 32 20.37 32 27 Z',
         eye: 'M 4 18 A 1 1 0 1 0 6 18 A 1 1 0 1 0 4 18 Z',
         plates: 'M 23.67 25.1 C 23.67 28.69 22.25 29 20.5 29 S 17.33 28.69 17.33 25.1 S 18.75 17 20.5 17 S 23.67 21.51 23.67 25.1 Z M 30 24 C 30.87 27.48 29.22 28 27.47 28 C 25.72 28 24.93 28.69 24.93 25.1 S 23.82 18.6 25.57 18.6 C 27.32 18.6 29 20 30 24 Z M 16.07 25.1 C 16.07 28.69 15.28 28 13.53 28 S 10.13 27.48 11 24 C 12 20 14.25 18.6 16 18.6 C 17.75 18.6 16.07 21.51 16.07 25.1 Z'
+    },
+    elephant: {
+        body: 'M 1.19 6.81 L 1.19 4.71 C 1.09 4.42 0.92 4.84 0.82 4.89 C 0.79 4.93 0.78 4.97 0.78 5.02 L 0.78 7.42 C 0.78 7.83 0.53 8.2 0.15 8.37 L 0.15 7.88 C 0.28 7.76 0.36 7.59 0.36 7.42 L 0.36 4.92 C 0.36 4.74 0.43 4.58 0.56 4.46 L 2.16 2.96 C 2.97 2.21 4.06 1.76 5.16 1.76 L 10.36 1.76 L 8.66 3.86 C 8.59 3.95 8.53 4.05 8.47 4.15 C 8.05 4.97 8.36 5.95 9.17 6.35 L 10.87 7.24 C 11.04 7.33 11.16 7.5 11.19 7.7 L 12.1 13 C 12.11 13.11 12.14 13.22 12.02 13.24 L 10.49 13.24 C 10.39 13.24 10.3 13.17 10.28 13.07 L 9.31 8.37 C 9.29 8.27 9.2 8.2 9.09 8.2 C 7.59 8.27 6.09 8.2 4.69 7.98 L 5.27 10.78 C 5.34 11.1 5.37 11.42 5.37 11.74 L 5.37 12.94 C 5.37 13.06 5.27 13.15 5.16 13.15 L 3.66 13.15 C 3.55 13.15 3.45 13.06 3.45 12.94 L 3.45 11.74 C 3.45 10.98 3.16 10.24 2.63 9.74 Z',
+        legs: 'M 7.52 8.74 C 7.54 8.64 7.63 8.56 7.73 8.56 C 8.08 8.57 8.42 8.56 8.73 8.55 C 8.83 8.55 8.92 8.62 8.94 8.72 L 9.12 9.56 C 9.13 9.61 9.12 9.65 9.1 9.7 L 8.64 10.6 C 8.63 10.63 8.62 10.67 8.62 10.7 L 8.62 12.9 C 8.62 13.02 8.53 13.11 8.41 13.11 L 7.01 13.11 C 6.9 13.11 6.8 13.02 6.81 12.96 C 6.81 12.95 7.52 8.74 7.52 8.74 Z M 0.11 12.87 L 0.11 12.9 C 0.11 13.02 0.21 13.11 0.32 13.11 L 1.72 13.11 C 1.83 13.11 1.93 13.02 1.93 12.9 L 1.95 10.64 C 1.95 10.61 2.25 10.13 2.25 10.13 L 0.95 7.53 Z',
+        head: 'M 12.22 7.26 C 12.22 7.83 12.69 8.26 13.22 8.26 L 12.82 11.36 C 12.74 12.04 12.98 12.76 13.49 13.16 C 13.57 13.24 13.7 13.23 13.77 13.15 L 14.11 12.81 C 14.15 12.76 14.15 12.63 14.06 12.56 C 13.73 12.26 13.58 11.82 13.66 11.36 L 14.26 8.26 C 14.61 8.26 14.89 7.98 14.89 7.63 L 14.47 7.63 C 14.36 7.63 14.26 7.54 14.27 7.46 C 14.27 7.43 14.59 6.17 14.59 6.17 C 14.68 5.83 14.71 5.48 14.66 5.17 L 14.45 3.77 C 14.29 2.67 13.35 1.77 12.15 1.77 L 11.25 1.77 C 11.06 1.77 10.89 1.85 10.77 2 L 9.07 4.1 C 9.01 4.17 8.96 4.25 8.91 4.33 C 8.6 4.95 8.85 5.73 9.47 6.03 L 11.27 6.95 C 11.33 6.98 11.39 7 11.46 7 C 11.69 7 11.78 6.81 11.78 6.58 L 11.78 6.37 L 12.11 6.62 C 12.16 6.66 12.19 6.73 12.21 6.82 Z',
+        tusk: 'M 12.64 7.27 L 12.64 7.22 C 12.98 7.19 13.29 7.45 13.32 7.79 L 13.32 7.84 C 12.97 7.87 12.67 7.62 12.64 7.27 Z'
+    },
+    giraffe: {
+        outline: 'M 1.02 8.73 L 1.05 8.64 L 1.14 8.41 C 1.24 8.18 1.37 7.94 1.63 7.79 C 1.81 7.68 2.03 7.62 2.23 7.58 L 2.37 7.56 C 2.5 7.54 2.61 7.52 2.71 7.48 L 2.81 7.45 L 2.82 7.44 C 3.78 6.66 5.73 6.64 6.93 5.55 C 8.68 3.97 10.07 2.37 11.64 0 L 13.61 1.58 L 13.77 1.7 C 13.89 1.79 14 1.91 14 2.18 C 14 2.37 13.8 2.4 13.57 2.33 L 12.46 1.99 L 9.36 6.34 L 9.36 8.71 C 9.36 9.26 9.37 9.76 8.9 10.05 L 10.07 14.99 L 9.28 14.99 L 8.55 12.65 L 7.81 11.48 L 7.81 14.99 L 6.88 14.99 L 6.88 11.05 C 6.87 10.9 6.79 10.29 6.11 10.29 L 5.33 11.09 L 5.33 15 L 4.71 15 L 4.71 11.88 L 3.01 15 L 2.22 15 C 2.62 13.75 3.17 13.85 3.17 12.67 L 3.17 11.89 C 3.17 11.05 2.24 10.29 2.24 9.51 L 2.24 8.72 C 2.24 8.54 2.26 8.37 2.3 8.21 C 2.17 8.24 2.04 8.28 1.94 8.34 C 1.79 8.42 1.71 8.65 1.63 8.87 L 1.6 8.96 C 1.55 9.11 1.41 9.18 1.27 9.16 L 1.2 9.14 C 1.04 9.08 0.96 8.9 1.02 8.74 L 1.02 8.73 Z'
+    },
+    lion: {
+        outline: 'M 8.39 3.89 C 8.39 3.89 7.68 5 7 5 L 4.5 5 C 3.82 5 3.2 5.41 2.73 5.86 L 0.5 8 C 0.23 8.26 0.01 8.77 0 9 C -0.02 9.5 0 10 0 10 S 1 10 1 9 L 1 8.5 L 2 7.5 L 2.5 7.5 L 2.66 7.79 C 2.66 7.79 1.71 9.61 1.71 11.32 C 1.7 12 2.39 12 2.39 12 L 3.07 12 C 3.07 12 3.41 12 3.07 11.66 L 2.73 11.32 C 2.73 10.64 3.5 9.67 4 9 C 4 9 4.02 10.16 4 11 C 3.99 11.41 4.27 12 4.68 12 L 5.36 12 C 5.36 12 5.7 12 5.36 11.66 L 5.02 11.32 C 4.71 10.75 5.5 8.5 5.5 8.5 C 6.77 8.5 7 9 8.5 9 L 8.86 11.32 C 8.98 12.03 9.5 12 9.5 12 L 11 12 C 11.34 12 11.96 11.69 11.34 11.23 L 11 11 L 11 9 C 12.21 8.83 13 8 13 7 L 14 7 C 14.32 7 15 7 15 6.5 L 15 5.5 L 13.3 3.82 C 12.54 3.08 12 2.5 11 2.5 C 9.55 2.5 8.86 3.07 8.39 3.89 Z'
+    },
+    bear: {
+        outline: 'M 1.61 7.93 C 1.39 7.61 1.29 7.18 1.18 6.75 C 1.18 6.75 1.07 6.75 1.07 6.75 C 0.75 6.75 0.43 6.43 0.43 6.11 C 0.43 5.89 0.54 5.68 0.75 5.57 L 2.57 4.29 C 3 4.07 3.43 3.86 3.86 3.86 L 8.36 3.86 L 11.68 3.32 C 11.68 3.32 11.68 3.32 11.68 3.32 C 11.68 3 11.89 2.68 12.32 2.68 C 12.75 2.68 12.86 3 12.86 3.43 C 12.86 3.43 12.86 3.54 12.86 3.54 L 13.18 3.54 C 13.5 3.64 13.82 3.96 13.82 4.29 C 13.82 4.29 13.82 4.29 13.82 4.39 L 14.79 4.93 C 14.89 5.04 15 5.14 15 5.25 C 15 5.36 15 5.36 15 5.46 L 14.79 6 C 14.68 6.21 14.46 6.32 14.25 6.32 L 12 6.64 L 9.86 9 L 11.46 11.57 L 12.21 11.89 C 12.32 12 12.43 12.11 12.43 12.32 C 12.43 12.54 12.21 12.75 12 12.75 L 10.5 12.75 C 10.07 12.75 9.75 12.54 9.64 12.21 L 7.93 9.43 L 5.14 9.43 L 6.11 11.57 L 6.86 11.89 C 6.96 12 7.07 12.11 7.07 12.32 C 7.07 12.54 6.86 12.75 6.64 12.75 L 5.14 12.75 C 4.82 12.75 4.5 12.54 4.29 12.32 L 2.89 9.54 L 1.61 11.04 L 1.5 11.68 L 1.82 11.89 C 1.93 11.89 1.93 12 1.93 12 C 2.14 12.21 2.14 12.43 1.93 12.64 C 1.82 12.75 1.71 12.75 1.61 12.75 L 1.29 12.75 C 1.07 12.75 0.96 12.64 0.86 12.54 L 0.11 11.25 C 0 11.04 0 10.93 0 10.71 C 0 10.5 0.11 10.18 0.21 10.07 L 1.61 7.93 Z'
+    },
+    duck: {
+        head: 'M 11.37 2.5 C 11.07 2.53 10.8 2.65 10.6 2.85 L 8.2 5.25 L 9.96 7.02 L 12.25 5 L 14.22 5 C 14.88 5 15 4 15 4 L 12.76 4 C 12.84 3.62 12.72 3.23 12.44 2.94 C 12.16 2.67 11.84 2.52 11.5 2.5 L 11.37 2.5 Z',
+        body: 'M 0 3.98 L 0 7.3 C 0.08 8.19 0.89 9.85 3 10.5 L 3 14 L 6.25 14 C 6.23 13.92 6.21 13.84 6.19 13.76 C 6.08 13.31 5.68 13 5.22 13 C 4.81 13 4.41 13 4 13 L 4 10.5 C 4.2 10.53 4.29 10.72 4.5 10.75 L 4.5 12.5 L 7.75 12.5 C 7.75 12.5 7.75 12.5 7.75 12.5 C 7.75 11.95 7.3 11.5 6.75 11.5 C 6.33 11.5 5.92 11.5 5.5 11.5 L 5.5 10.75 C 7.95 10.61 8.91 9.5 9.59 7.67 L 7.56 5.64 L 2.5 5.64 L 0 3.98 Z'
     }
 };
 
@@ -79,6 +99,11 @@ const bee = art([1.43, 0.25, 13.84, 14.5], 4.5);
 const butterfly = art([-1.41, 0.27, 16.4, 14.14], 4.6);
 const paw = art([0.86, -0.21, 14.15, 15.12], 4.2);
 const turtle = art([0, 15, 36, 36], 2.7);
+const elephant = art([0.11, 1.76, 14.89, 13.24], 6.2);
+const giraffe = art([0.96, 0, 14, 15], 5.6);
+const lion = art([-0.02, 2.5, 15, 12.03], 6.4);
+const bear = art([0, 2.68, 15, 12.75], 6.4);
+const duck = art([0, 2.5, 15, 14], 5.8);
 
 export default notation({
     key: 'animals',
@@ -134,6 +159,30 @@ export default notation({
             limbs: group(0, 0, { skin: turtle(src.turtle.skin), legs: turtle(src.turtle.legs) }),
             outline: turtle(src.turtle.shell),
             pattern: group(0, 0, { plates: turtle(src.turtle.plates), eye: turtle(src.turtle.eye, SOLID) })
-        }, { layers: { limbs: 2, pattern: 3 } })
+        }, { layers: { limbs: 2, pattern: 3 } }),
+        symbol('elephant', 'Elephant', 'Show an elephant for memory, size or the wild', [92, 72], {
+            outline: group(0, 0, { body: elephant(src.elephant.body), legs: elephant(src.elephant.legs) }),
+            head: elephant(src.elephant.head),
+            face: group(0, 0, { tusk: elephant(src.elephant.tusk), eye: elephant(spot(13.6, 5.3, 0.35), SOLID) })
+        }, { layers: { head: 2, face: 3 } }),
+        symbol('giraffe', 'Giraffe', 'Show a giraffe for the wild, a zoo or reaching high', [74, 84], {
+            outline: giraffe(src.giraffe.outline),
+            spots: giraffe([spot(3.6, 8.8, 0.6), spot(5.6, 8, 0.55), spot(7.9, 7.6, 0.6), spot(8.4, 5.4, 0.5), spot(9.9, 3.5, 0.45), spot(5, 10.4, 0.45)].join(' ')),
+            face: group(0, 0, { eye: giraffe(spot(12.5, 1.4, 0.3), SOLID) })
+        }, { layers: { spots: 2, face: 3 } }),
+        symbol('lion', 'Lion', 'Show a lion for courage, a leader or the wild', [96, 62], {
+            outline: lion(src.lion.outline),
+            tuft: lion(spot(0.5, 9.6, 0.65)),
+            face: group(0, 0, { eye: lion(spot(12.9, 4.9, 0.32), SOLID) })
+        }, { layers: { tuft: 2, face: 3 } }),
+        symbol('bear', 'Bear', 'Show a bear for strength, the woods or a market falling', [96, 64], {
+            outline: bear(src.bear.outline),
+            face: group(0, 0, { eye: bear(spot(13, 4.6, 0.3), SOLID), nose: bear(spot(14.85, 5.25, 0.3), SOLID) })
+        }, { layers: { face: 3 } }),
+        symbol('duck', 'Duck', 'Show a duck for a pond, a farm or bath time', [88, 68], {
+            outline: duck(src.duck.body),
+            head: duck(src.duck.head),
+            details: group(0, 0, { beak: duck('M 12.5 4 L 15 4 C 15 4 14.88 5 14.22 5 L 12.25 5 Z'), wing: duck('M 2.2 6.6 C 3.6 8.8 6.2 9.2 8.2 7.4', paint.line(1.5)), eye: duck(spot(11.6, 3.6, 0.32), SOLID) })
+        }, { layers: { head: 2, details: 3 } })
     ]
 });

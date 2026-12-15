@@ -126,5 +126,29 @@ export default {
     fogBank: {
         outline: { fill: '#e2e8f0', stroke: '#64748b' },
         fog: { stroke: '#94a3b8' }
+    },
+    mapleLeaf: {
+        outline: { fill: '#ea580c', stroke: '#9a3412' },
+        veins: { stroke: '#fdba74' }
+    },
+    tulip: {
+        leaves: { fill: '#22c55e', stroke: '#15803d' },
+        outline: { fill: '#e11d48', stroke: '#9f1239' },
+        petals: { stroke: '#9f1239' }
+    },
+    tornado: {
+        dust: { fill: '#d6d3d1', stroke: '#78716c' },
+        outline: { fill: '#94a3b8', stroke: '#475569' },
+        swirls: { fill: '#64748b', stroke: '#475569' }
+    },
+    seedling: {
+        soil: { fill: '#92400e', stroke: '#78350f' },
+        outline: { fill: '#4ade80', stroke: '#15803d' },
+        veins: { stroke: '#15803d' }
+    },
+    fourLeafClover: {
+        outline: { fill: '#22c55e', stroke: '#15803d' },
+        veins: { stroke: '#bbf7d0' },
+        centre: { fill: '#15803d', stroke: '#14532d' }
     }
 };

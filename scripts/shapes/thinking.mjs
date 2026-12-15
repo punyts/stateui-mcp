@@ -1,5 +1,5 @@
 // Thinking and planning shapes: notes, mind maps, cause and effect, SWOT, journeys and timelines.
-import { box, dot, notation, oval, paint, path, poly, segment, shape, symbol } from './kit.mjs';
+import { box, dot, group, mark, notation, oval, paint, path, poly, segment, shape, symbol } from './kit.mjs';
 
 const note = (tone) => ({ outline: poly([[-80, -80], [80, -80], [80, 64], [64, 80], [-80, 80]], { fill: `{color.${tone}.soft}`, stroke: `{color.${tone}.base}`, strokeWidth: 1 }), fold: poly([[80, 64], [64, 64], [64, 80]], { fill: `{color.${tone}.base}`, stroke: `{color.${tone}.base}`, strokeWidth: 1 }) });
 
@@ -44,6 +44,29 @@ export default notation({
         }, { label: 'none' }),
         symbol('vote', 'Vote', 'Show a vote dot on an idea', [16, 16], { outline: dot(8, paint.toneSolid('accent')) }, { label: 'none' }),
         symbol('star', 'Star', 'Mark a favourite idea on a board', [32, 32], { outline: poly([[0, -16], [4.7, -5.6], [15.2, -4.9], [7.2, 2.4], [9.4, 12.9], [0, 7.2], [-9.4, 12.9], [-7.2, 2.4], [-15.2, -4.9], [-4.7, -5.6]], paint.toneSolid('warning')) }, { label: 'none' }),
+        symbol('ideaBulb', 'Idea', 'Mark a bright idea on a board', [30, 40], {
+            outline: path('M -7 8 C -7 2 -14 -1 -14 -8 A 14 14 0 0 1 14 -8 C 14 -1 7 2 7 8 Z', paint.tone('warning')),
+            base: path('M -6 11 L 6 11 M -5 15 L 5 15 M -3 19 L 3 19', paint.line(2))
+        }, { label: 'none', slot: 'event', summary: 'a light bulb' }),
+        symbol('questionMarker', 'Question', 'Mark an open question on a board', [32, 32], { outline: dot(16, paint.tone('info')), sign: mark('?', 0, 1, { size: 20, weight: 700 }) }, { label: 'none', slot: 'event' }),
+        shape('todoItem', 'To do', 'Show a task with a tick box on a board', [200, 36], {
+            outline: box(200, 36, paint.surface(), { radius: 6 }),
+            tick: box(16, 16, paint.surface(), { cx: -84, radius: 3 })
+        }, { labelAt: [10, 0], summary: 'a task line with a tick box' }),
+        shape('personaCard', 'Persona', 'Describe a user persona for research or design', [200, 240], {
+            outline: box(200, 240, paint.surface(), { radius: 8 }),
+            avatar: group(0, -72, { ring: dot(32, paint.tone('accent')), head: dot(11, paint.toneSolid('accent'), { cy: -7 }), shoulders: path('M -20 24 C -20 6 20 6 20 24', { ...paint.line(2), stroke: '{color.accent.base}' }) }),
+            rules: path('M -80 10 L 80 10 M -80 40 L 80 40 M -80 70 L 80 70 M -80 100 L 80 100', { ...paint.line(0.75), stroke: '{color.border.base}' })
+        }, { labelAt: [0, -22], summary: 'a card with a portrait, a name and lines for goals and needs', layers: { rules: 1 } }),
+        shape('empathyMap', 'Empathy map', 'Map what a user says, thinks, does and feels', [400, 400], {
+            outline: box(400, 400, paint.surface()),
+            axes: path('M 0 -200 L 0 200 M -200 0 L 200 0', paint.line(1)),
+            centre: dot(44, paint.tone('accent')),
+            says: mark('Says', -140, -170, { size: 12 }),
+            thinks: mark('Thinks', 140, -170, { size: 12 }),
+            does: mark('Does', -140, 175, { size: 12 }),
+            feels: mark('Feels', 140, 175, { size: 12 })
+        }, { slot: 'group', summary: 'a square in four quarters round a user in the middle', labelAt: [0, 0], text: 'User' }),
         shape('frame', 'Frame', 'Group ideas inside a titled frame', [500, 340], { outline: box(500, 340, { ...paint.line(1.5), stroke: '{color.border.strong}' }, { radius: 4 }) }, { labelAt: [-200, -184] })
     ]
 });

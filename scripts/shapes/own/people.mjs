@@ -85,5 +85,34 @@ export default {
         'bulb.filament': { fill: '#a16207', stroke: '#a16207' },
         'bulb.cap': { fill: '#94a3b8', stroke: '#475569' },
         rays: { stroke: '#f59e0b' }
+    },
+    personInWheelchair: {
+        'chair.wheel': { fill: '#374151', stroke: '#111827' },
+        'chair.frame': { fill: '#6b7280', stroke: '#374151' },
+        outline: { fill: '#0d9488', stroke: '#134e4a' },
+        head: skinB
+    },
+    personWithCane: {
+        outline: { fill: '#64748b', stroke: '#334155' },
+        head: skinA,
+        cane: { fill: '#92400e', stroke: '#78350f' }
+    },
+    personShopping: {
+        outline: { fill: '#db2777', stroke: '#831843' },
+        head: skinD,
+        'bags.left': { fill: '#facc15', stroke: '#a16207' },
+        'bags.right': { fill: '#38bdf8', stroke: '#0369a1' },
+        'bags.handles': { fill: '#78716c', stroke: '#44403c' }
+    },
+    personReading: {
+        outline: { fill: '#7c3aed', stroke: '#4c1d95' },
+        head: skinC,
+        'book.pages': { fill: '#f9fafb', stroke: '#6b7280' },
+        'book.spine': { stroke: '#6b7280' }
+    },
+    baby: {
+        outline: { fill: '#fda4af', stroke: '#be123c' },
+        head: skinA,
+        nappy: { fill: '#f9fafb', stroke: '#9ca3af' }
     }
 };

@@ -74,5 +74,44 @@ export default {
         'bulb.top': { fill: '#ef4444', stroke: '#b91c1c' },
         'bulb.collar': { fill: '#dc2626', stroke: '#991b1b' },
         liquid: { fill: '#3b82f6', stroke: '#1d4ed8' }
+    },
+    roundFlask: {
+        outline: { fill: '#e0f2fe', stroke: '#0369a1' },
+        liquid: { fill: '#f97316', stroke: '#c2410c' },
+        bubbles: { fill: '#ffedd5', stroke: '#ea580c' }
+    },
+    ringedPlanet: {
+        outline: { fill: '#ffcc4d', stroke: '#d97706' },
+        bands: { fill: '#f4900c', stroke: '#c2410c' },
+        'ring.outer': { fill: '#e85e00', stroke: '#9a3412' },
+        'ring.inner': { fill: '#f4900c', stroke: '#c2410c' }
+    },
+    satellite: {
+        'panels.arm': { fill: '#99aab5', stroke: '#475569' },
+        'panels.panels': { fill: '#55acee', stroke: '#1d4ed8' },
+        'panels.cells': { fill: '#88c9f9', stroke: '#2563eb' },
+        'outline.mount': { fill: '#99aab5', stroke: '#475569' },
+        'outline.body': { fill: '#ccd6dd', stroke: '#64748b' },
+        'outline.face': { fill: '#e2e8f0', stroke: '#64748b' },
+        'signal.dish': { fill: '#99aab5', stroke: '#475569' },
+        'signal.waves': { fill: '#ffac33', stroke: '#d97706' }
+    },
+    alembic: {
+        'outline.rod': { fill: '#67757f', stroke: '#334155' },
+        'outline.bulb': { fill: '#e1e8ed', stroke: '#64748b' },
+        'outline.neck': { fill: '#e1e8ed', stroke: '#64748b' },
+        'outline.tip': { fill: '#aab8c2', stroke: '#64748b' },
+        'liquid.liquid': { fill: '#50a5e6', stroke: '#1d4ed8' },
+        'liquid.surface': { fill: '#3b94d9', stroke: '#1d4ed8' },
+        'stand.ring': { fill: '#67757f', stroke: '#334155' },
+        'stand.legs': { fill: '#67757f', stroke: '#334155' },
+        'stand.rim': { fill: '#9aaab4', stroke: '#334155' }
+    },
+    microbe: {
+        hairs: { fill: '#5c913b', stroke: '#3e721d' },
+        'outline.rim': { fill: '#3e721d', stroke: '#365314' },
+        'outline.cell': { fill: '#77b255', stroke: '#3e721d' },
+        'details.nucleus': { fill: '#3e721d', stroke: '#365314' },
+        'details.spots': { fill: '#c6e5b3', stroke: '#5c913b' }
     }
 };

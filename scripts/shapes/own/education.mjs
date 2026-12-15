@@ -80,5 +80,40 @@ export default {
         'pencils.right.shaft': { fill: '#3b82f6', stroke: '#1e40af' },
         outline: { fill: '#14b8a6', stroke: '#0f766e' },
         rim: { fill: '#2dd4bf', stroke: '#0f766e' }
+    },
+    abacus: {
+        'outline.frame': { fill: '#d5ab88', stroke: '#8a5a3b' },
+        'outline.base': { fill: '#bf6952', stroke: '#8a3b2b' },
+        rods: { fill: '#ccd6dd', stroke: '#8899a6' },
+        'beads.a': { fill: '#3b94d9', stroke: '#1e5f99' },
+        'beads.b': { fill: '#be1931', stroke: '#7f1020' },
+        'beads.c': { fill: '#5c913b', stroke: '#3f6b26' },
+        'beads.d': { fill: '#ffac33', stroke: '#c2780f' }
+    },
+    crayon: {
+        outline: { fill: '#dd2e44', stroke: '#a0041e' },
+        wrapper: { fill: '#be1931', stroke: '#a0041e' },
+        bands: { fill: '#292f33', stroke: '#292f33' }
+    },
+    spiralNotebook: {
+        'pages.back': { fill: '#f4900c', stroke: '#b45309' },
+        'pages.sheets': { fill: '#e1e8ed', stroke: '#8899a6' },
+        'outline.front': { fill: '#ffac33', stroke: '#b45309' },
+        'outline.face': { fill: '#ffcc4d', stroke: '#b45309' },
+        'outline.spine': { fill: '#f4900c', stroke: '#b45309' },
+        'rings.holes': { fill: '#662113' },
+        'rings.loops': { fill: '#66757f', stroke: '#292f33' }
+    },
+    schoolBell: {
+        clapper: { fill: '#b45309', stroke: '#78350f' },
+        outline: { fill: '#fbbf24', stroke: '#b45309' },
+        band: { fill: '#f59e0b', stroke: '#b45309' }
+    },
+    paintPalette: {
+        outline: { fill: '#d99e82', stroke: '#8a5a3b' },
+        'paints.green': { fill: '#5c913b', stroke: '#3f6b26' },
+        'paints.blue': { fill: '#226699', stroke: '#143d5c' },
+        'paints.red': { fill: '#dd2e44', stroke: '#a0041e' },
+        'paints.yellow': { fill: '#ffcc4d', stroke: '#c2780f' }
     }
 };

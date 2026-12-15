@@ -1,11 +1,55 @@
 // Objects: everyday things as flat clip art for slides, posters and infographics. Each is two to four parts a duotone or
 // tritone scheme colours apart: the object's body, its other pieces, and the details (a filament, a flame, steam).
 import { box, dot, group, notation, oval, paint, path, poly, segment, symbol } from './kit.mjs';
+import { centre } from './trace.mjs';
+
+// The bell, scissors, eyeglasses and balloon are traced from Pinhead (https://github.com/waysidemapping/pinhead), its
+// icons dedicated to the public domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/): bell, open
+// scissors, eyeglasses and balloon; and the umbrella from Twemoji (https://github.com/jdecked/twemoji), its graphics
+// © Twitter, Inc and other contributors under CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/): umbrella (2602).
+// Changed: split into parts drawn in this kit's colours with outlines; the bell's band and shine, the glasses' glare and
+// the balloon's string are added. Each is path data in the source's box (Pinhead's 15 × 15, Twemoji's 36 × 36), made
+// absolute and split at its moves.
+const src = {
+    bell: {
+        outline: 'M 7.5 0 C 8.33 0 9 0.67 9 1.5 L 9 2.03 C 10.97 2.28 12.5 3.96 12.5 6 L 12.5 9 L 14 10 L 14 12 L 1 12 L 1 10 L 2.5 9 L 2.5 6 C 2.5 3.96 4.03 2.28 6 2.03 L 6 1.5 C 6 0.67 6.67 0 7.5 0 Z',
+        clapper: 'M 7.5 15 C 8.83 15 9.91 13.97 9.99 12.66 L 10 12.5 L 5 12.5 C 5 13.88 6.12 15 7.5 15 Z'
+    },
+    scissors: {
+        outline: 'M 15 3 C 15 3 13 2.4 11.5 3.5 L 7.2 6.5 C 6.4 5.9 5.2 5.2 4 4.8 L 4 4 C 4 2.9 3.1 2 2 2 C 0.9 2 0 2.9 0 4 L 0 5.5 C 0 6 0.5 6 0.5 6 L 2 6 L 2.5 6 C 4.5 6 6 7.5 6 7.5 S 4.5 9 2.5 9 L 2 9 L 0.5 9 C 0.5 9 0 9 0 9.5 L 0 11 C 0 12.1 0.9 13 2 13 C 3.1 13 4 12.1 4 11 L 4 10.2 C 5.2 9.8 6.4 9.1 7.2 8.5 L 11.5 11.5 C 13 12.6 15 12 15 12 L 8.5 7.5 L 15 3 Z',
+        holes: 'M 3 5 L 2 5 L 1 5 L 1 4 C 1 3.4 1.4 3 2 3 C 2.6 3 3 3.4 3 4 L 3 5 Z M 3 11 C 3 11.6 2.6 12 2 12 C 1.4 12 1 11.6 1 11 L 1 10 L 2 10 L 3 10 L 3 11 Z',
+        pivot: 'M 7.25 8 C 6.97 8 6.75 7.78 6.75 7.5 S 6.97 7 7.25 7 S 7.75 7.22 7.75 7.5 S 7.53 8 7.25 8 Z'
+    },
+    eyeglasses: {
+        outline: 'M 1.78 3.81 C 2.03 3.31 2.54 3 3.1 3 C 3.49 3 3.86 3.15 4.14 3.43 L 4.85 4.15 C 5.05 4.34 5.05 4.66 4.85 4.85 C 4.66 5.05 4.34 5.05 4.15 4.85 L 3.43 4.14 C 3.34 4.05 3.22 4 3.1 4 C 2.92 4 2.76 4.1 2.68 4.26 L 1.31 7 L 5.25 7 C 6.07 7 6.75 7.57 6.94 8.32 C 7.11 8.28 7.3 8.25 7.5 8.25 C 7.7 8.25 7.89 8.28 8.06 8.32 C 8.25 7.57 8.93 7 9.75 7 L 13.69 7 L 12.32 4.26 C 12.24 4.1 12.08 4 11.9 4 C 11.78 4 11.66 4.05 11.57 4.14 L 10.85 4.85 C 10.66 5.05 10.34 5.05 10.15 4.85 C 9.95 4.66 9.95 4.34 10.15 4.15 L 10.86 3.43 C 11.14 3.15 11.51 3 11.9 3 C 12.46 3 12.97 3.31 13.22 3.81 L 14.94 7.26 L 14.94 7.26 C 14.98 7.33 15 7.41 15 7.5 L 15 8.5 C 15 8.78 14.78 9 14.5 9 L 14 9 L 14 9.5 C 14 11.09 13 12 11.25 12 L 10.75 12 C 9 12 8 11.09 8 9.5 L 8 9.34 C 7.85 9.29 7.67 9.25 7.5 9.25 C 7.33 9.25 7.15 9.29 7 9.34 L 7 9.5 C 7 11.09 6 12 4.25 12 L 3.75 12 C 2 12 1 11.09 1 9.5 L 1 9 L 0.5 9 C 0.22 9 0 8.78 0 8.5 L 0 7.5 C 0 7.41 0.02 7.33 0.06 7.26 L 0.06 7.26 L 1.78 3.81 Z',
+        right: 'M 9.75 8 C 9.34 8 9 8.34 9 8.75 L 9 9.5 C 9 10.2 9.2 11 10.75 11 L 11.25 11 C 12.8 11 13 10.2 13 9.5 L 13 8.75 C 13 8.34 12.66 8 12.25 8 L 9.75 8 Z',
+        left: 'M 2.75 8 C 2.34 8 2 8.34 2 8.75 L 2 9.5 C 2 10.2 2.2 11 3.75 11 L 4.25 11 C 5.8 11 6 10.2 6 9.5 L 6 8.75 C 6 8.34 5.66 8 5.25 8 L 2.75 8 Z'
+    },
+    balloon: {
+        outline: 'M 7.5 0 C 10.5 0 12.5 2.5 12.5 6 C 12.5 10 8 13 8 13 C 8 13 8.5 14 8.5 14.5 C 8.5 15 6.5 15 6.5 14.5 C 6.5 14 7 13 7 13 C 7 13 2.5 10 2.5 6 C 2.5 2.5 4.5 0 7.5 0 Z',
+        shine: 'M 7.5 1 C 4.5 1 3 4.5 3.5 6.5 C 4 4.5 5.5 2 7.5 1 Z'
+    },
+    umbrella: {
+        handle: 'M 9 28.5 C 9 27.67 9.67 27 10.5 27 S 12 27.67 12 28.5 L 12 29 S 12 32 15 32 S 18 29 18 29 L 18 3.5 C 18 2.67 18.67 2 19.5 2 S 21 2.67 21 3.5 L 21 29 S 21 35 15 35 S 9 29 9 29 L 9 28.5 Z',
+        canopy: 'M 19.5 4 C 28.61 4 36 9.82 36 17 C 36 17 36 19 35 19 S 32 17 32 17 L 7 17 S 5 19 4 19 S 3 17 3 17 C 3 9.82 10.39 4 19.5 4 Z',
+        panels: 'M 19.5 4 C 26.4 4 32 9.82 32 17 C 32 17 32 19 30 19 S 25 17 25 17 L 14 17 S 11 19 9 19 S 7 17 7 17 C 7 9.82 12.6 4 19.5 4 Z',
+        middle: 'M 19.5 4 C 23.09 4 25 9.82 25 17 C 25 17 22 19 20 19 L 19 19 C 17 19 14 17 14 17 C 14 9.82 15.91 4 19.5 4 Z'
+    }
+};
+
+/** Draws path data of the source box `box` at `scale`, centred on the shape's origin */
+const art = (box, scale) => (d, look = BODY) => path(centre(d, scale, box), look);
 
 const ink = paint.line(1.5);
 const BODY = { ...paint.surface(), strokeWidth: 1.5 };
 const SOLID = paint.solid();
 const round = (value) => Math.round(value * 2) / 2;
+
+const bell = art([1, 0, 14, 15], 4.4);
+const scissors = art([0, 2, 15, 13], 5.6);
+const glasses = art([0, 3, 15, 12], 6);
+const balloon = art([2.5, 0, 12.5, 19.8], 4.2);
+const umbrella = art([3, 2, 36, 35], 2.4);
 
 /** A five-pointed star of outer radius r and inner radius `inner`, centred on [cx, cy] */
 function star(r, inner, cx = 0, cy = 0) {
@@ -191,6 +235,31 @@ export default notation({
                 shaft: segment([-6, 6], [26, -26], paint.line(2.5)),
                 fletch: path('M 18 -18 L 26 -26 L 26 -35 L 18 -27 Z M 18 -18 L 26 -26 L 35 -26 L 27 -18 Z', BODY)
             })
-        }, { layers: { bull: 3, arrow: 2 } })
+        }, { layers: { bull: 3, arrow: 2 } }),
+        symbol('handBell', 'Bell', 'Draw a bell for a notice, a reminder or a school', [60, 68], {
+            clapper: bell(src.bell.clapper),
+            outline: bell(src.bell.outline),
+            details: group(0, 0, { band: bell('M 2.5 9 L 12.5 9', ink), shine: bell('M 4.2 7.6 L 4.2 6 C 4.2 5 4.7 4.2 5.4 3.8', ink) })
+        }, { layers: { clapper: 2, details: 3 } }),
+        symbol('scissors', 'Scissors', 'Draw scissors for cutting, crafts or a haircut', [84, 62], {
+            outline: scissors(src.scissors.outline),
+            grips: scissors(src.scissors.holes),
+            pivot: scissors(src.scissors.pivot, SOLID)
+        }, { layers: { grips: 2, pivot: 3 } }),
+        symbol('eyeglasses', 'Eyeglasses', 'Draw a pair of glasses for reading, sight or an optician', [90, 54], {
+            outline: glasses(src.eyeglasses.outline),
+            lenses: group(0, 0, { left: glasses(src.eyeglasses.left), right: glasses(src.eyeglasses.right) }),
+            glare: glasses('M 2.9 10.2 L 4.3 8.8 M 9.9 10.2 L 11.3 8.8', ink)
+        }, { layers: { lenses: 2, glare: 3 } }),
+        symbol('balloon', 'Balloon', 'Draw a balloon for a party, a birthday or fun', [48, 84], {
+            string: balloon('M 7.5 15 C 6.4 16 8.6 17.2 7.5 18.2 C 6.8 18.8 7.3 19.4 7.6 19.8', ink),
+            outline: balloon(src.balloon.outline),
+            shine: balloon(src.balloon.shine)
+        }, { layers: { string: 2, shine: 3 } }),
+        symbol('umbrella', 'Umbrella', 'Draw an umbrella for rain, cover or insurance', [80, 80], {
+            handle: umbrella(src.umbrella.handle),
+            outline: umbrella(src.umbrella.canopy),
+            panels: group(0, 0, { sides: umbrella(src.umbrella.panels), middle: umbrella(src.umbrella.middle) })
+        }, { layers: { handle: 3, panels: 2 } })
     ]
 });

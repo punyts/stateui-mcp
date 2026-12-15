@@ -57,5 +57,31 @@ export default {
         outline: { fill: '#22c55e', stroke: '#15803d' },
         circuit: { stroke: '#dcfce7' },
         nodes: { fill: '#ffffff', stroke: '#15803d' }
+    },
+    coolingTower: {
+        outline: { fill: '#e2e8f0', stroke: '#64748b' },
+        band: { fill: '#ef4444', stroke: '#b91c1c' },
+        steam: { fill: '#ffffff', stroke: '#94a3b8' }
+    },
+    pumpjack: {
+        outline: { fill: '#475569', stroke: '#1e293b' },
+        'beam.head': { fill: '#f59e0b', stroke: '#b45309' },
+        'beam.arm': { fill: '#334155', stroke: '#1e293b' },
+        pivot: { fill: '#facc15', stroke: '#a16207' }
+    },
+    utilityMeter: {
+        outline: { fill: '#94a3b8', stroke: '#475569' },
+        dial: { fill: '#f8fafc', stroke: '#475569' },
+        marks: { fill: '#1e293b', stroke: '#0f172a' }
+    },
+    radiationSymbol: {
+        outline: { fill: '#facc15', stroke: '#a16207' },
+        blades: { fill: '#1f2937', stroke: '#111827' },
+        centre: { fill: '#1f2937', stroke: '#111827' }
+    },
+    recyclingSymbol: {
+        outline: { fill: '#16a34a', stroke: '#14532d' },
+        right: { fill: '#16a34a', stroke: '#14532d' },
+        left: { fill: '#16a34a', stroke: '#14532d' }
     }
 };

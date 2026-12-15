@@ -1,6 +1,7 @@
 // Buildings and places: flat clip art seen from the front, each its walls, its roof or trim and its doors and windows, so
 // a duotone or tritone theme colours them apart.
 import { box, dot, group, mark, notation, paint, path, poly, symbol } from './kit.mjs';
+import { centre } from './trace.mjs';
 
 const BODY = { ...paint.surface(), strokeWidth: 1.5 };
 
@@ -28,6 +29,63 @@ function crenels(x0, x1, top, n, depth) {
 const castleWall = [
     [-46, 36], ...crenels(-46, -26, -34, 3, 5), [-26, -12], ...crenels(-26, 26, -12, 5, 5), [26, -34], ...crenels(26, 46, -34, 3, 5).slice(1), [46, 36]
 ];
+
+// The Ferris wheel, water tower and greenhouse are traced from Pinhead (https://github.com/waysidemapping/pinhead),
+// its icons dedicated to the public domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/); the mosque
+// and circus tent from Twemoji (https://github.com/jdecked/twemoji), its graphics © Twitter, Inc and other contributors
+// under CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/): mosque (1f54c) and circus tent (1f3aa). Changed: split
+// into parts drawn in this kit's colours with outlines; the wheel's cabins and hub, the tower's band, the greenhouse's
+// frame and plants are added. Each is path data in the source's box (Pinhead's 15 × 15, Twemoji's 36 × 36), made
+// absolute and split at its moves.
+const src = {
+    mosque: {
+        dome: 'M 23 4.33 C 23 8.69 13.16 10.98 13.16 17.53 C 13.16 19.72 14.25 22 15.34 22 L 30.63 22 C 31.72 22 32.82 19.72 32.82 17.53 C 32.82 10.98 23 8.69 23 4.33 Z',
+        hall: 'M 35 33.82 C 35 35.02 34.71 36 32.82 36 L 13.15 36 C 11.26 36 11 35.02 11 33.82 L 11 22.89 C 11 21.69 11.26 21 13.16 21 L 32.82 21 C 34.71 21 35 21.69 35 22.89 L 35 33.82 Z',
+        base: 'M 23 34 C 23 35.1 22.1 36 21 36 L 3 36 C 1.9 36 1 35.1 1 34 L 1 33 C 1 31.9 1.9 31 3 31 L 21 31 C 22.1 31 23 31.9 23 33 L 23 34 Z',
+        minaret: 'M 9 34 C 9 35.1 8.1 36 7 36 L 5 36 C 3.9 36 3 35.1 3 34 L 3 8 C 3 6.9 3.9 6 5 6 L 7 6 C 8.1 6 9 6.9 9 8 L 9 34 Z',
+        cap: 'M 6 0.33 C 6 2.16 3.16 3.24 3.16 6 C 3.16 6.92 3.48 8 3.79 8 L 8.19 8 C 8.51 8 8.82 6.92 8.82 6 C 8.82 3.24 6 2.16 6 0.33 Z',
+        bands: 'M 10 12 C 10 12.55 9.55 13 9 13 L 3 13 C 2.45 13 2 12.55 2 12 S 2.45 11 3 11 L 9 11 C 9.55 11 10 11.45 10 12 Z M 10 8 C 10 8.55 9.55 9 9 9 L 3 9 C 2.45 9 2 8.55 2 8 S 2.45 7 3 7 L 9 7 C 9.55 7 10 7.45 10 8 Z',
+        doors: 'M 26 29 C 26 26 24.1 24 23 24 S 20 26 20 29 L 20 36 L 26 36 L 26 29 Z M 18 31.33 C 18 29.33 16.74 28 16 28 S 14 29.33 14 31.33 L 14 36 L 18 36 L 18 31.33 Z M 32 31.33 C 32 29.33 30.74 28 30 28 S 28 29.33 28 31.33 L 28 36 L 32 36 L 32 31.33 Z'
+    },
+    ferrisWheel: {
+        outline: 'M 13.5 7 C 13.5 9.03 12.49 10.82 10.95 11.91 L 12 14 L 3 14 L 4.05 11.91 C 2.51 10.82 1.5 9.03 1.5 7 C 1.5 3.69 4.19 1 7.5 1 C 10.81 1 13.5 3.69 13.5 7 Z M 12.3 7.13 L 8.99 7.13 C 8.97 7.45 8.84 7.74 8.65 7.97 L 10.98 10.3 C 11.77 9.47 12.27 8.36 12.3 7.13 Z M 10.8 10.48 L 8.47 8.15 C 8.33 8.26 8.17 8.35 8 8.41 L 8 11.77 C 9.08 11.66 10.06 11.19 10.8 10.48 Z M 6.01 7.13 L 2.7 7.13 C 2.73 8.36 3.23 9.47 4.02 10.3 L 6.35 7.97 C 6.16 7.74 6.03 7.45 6.01 7.13 Z M 4.2 10.48 C 4.94 11.19 5.92 11.66 7 11.77 L 7 8.41 C 6.83 8.35 6.67 8.26 6.53 8.15 L 4.2 10.48 Z M 12.3 6.88 C 12.27 5.64 11.77 4.53 10.98 3.7 L 8.65 6.03 C 8.84 6.26 8.97 6.55 8.99 6.88 L 12.3 6.88 Z M 10.8 3.52 C 9.97 2.73 8.86 2.23 7.63 2.2 L 7.63 5.51 C 7.95 5.53 8.24 5.66 8.47 5.85 L 10.8 3.52 Z M 7.38 5.51 L 7.38 2.2 C 6.14 2.23 5.03 2.73 4.2 3.52 L 6.53 5.85 C 6.76 5.66 7.05 5.53 7.38 5.51 Z M 6.35 6.03 L 4.02 3.7 C 3.23 4.53 2.73 5.64 2.7 6.88 L 6.01 6.88 C 6.03 6.55 6.16 6.26 6.35 6.03 Z'
+    },
+    waterTower: {
+        outline: 'M 11 8.92 L 12.11 13.35 C 12.19 13.68 11.99 14.02 11.65 14.11 C 11.32 14.19 10.98 13.99 10.89 13.65 L 9.9 9.66 C 9.41 9.84 8.82 9.94 8.12 9.98 C 8.12 9.99 8.13 9.99 8.13 10 L 8.13 13.5 C 8.13 13.85 7.85 14.13 7.5 14.13 C 7.15 14.13 6.88 13.85 6.88 13.5 L 6.88 10 C 6.88 9.99 6.88 9.99 6.88 9.98 C 6.18 9.94 5.59 9.84 5.1 9.66 L 4.11 13.65 C 4.02 13.99 3.68 14.19 3.35 14.11 C 3.01 14.02 2.81 13.68 2.89 13.35 L 4 8.92 L 4 4.5 L 11 4.5 L 11 8.92 Z',
+        roof: 'M 7.5 1 L 12 3 L 12 4 L 3 4 L 3 3 L 7.5 1 Z'
+    },
+    greenhouse: {
+        glass: 'M 11.03 4.9 L 8.19 4.9 L 8.19 1.05 L 11.03 2.73 L 11.03 4.9 Z M 12.34 3.55 L 14.57 4.9 L 12.35 4.9 L 12.34 3.55 Z M 6.86 4.9 L 3.97 4.9 L 3.97 2.72 L 6.86 1 L 6.86 4.9 Z M 2.65 4.9 L 0.45 4.9 L 2.65 3.65 L 2.65 4.9 L 2.65 4.9 Z M 0 6.2 L 2.65 6.2 L 2.65 11.43 L 0 6.22 L 0 6.2 Z M 3.97 6.2 L 6.86 6.2 L 6.86 14 L 3.97 14 L 3.97 6.2 L 3.97 6.2 Z M 8.19 6.2 L 11.03 6.2 L 11.03 14 L 8.19 14 L 8.19 6.2 Z M 12.35 6.2 L 15 6.2 L 15 6.22 L 12.35 11.42 L 12.35 6.2 Z M 0 8.74 L 2.65 13.94 L 2.65 14 L 0 14 L 0 8.74 Z M 12.35 14 L 12.35 13.94 L 15 8.74 L 15 14 L 12.35 14 Z'
+    },
+    circusTent: {
+        base: 'M 33 33 C 33 34.1 32.1 35 31 35 L 5 35 C 3.9 35 3 34.1 3 33 L 4 21 L 32 21 L 33 33 Z',
+        stripes: 'M 13 35 C 12.21 33.13 11.25 31.71 9.58 30.33 C 11.33 28.88 14.13 24.83 14.83 22.04 S 17.58 30.17 16.88 32.67 S 13 35 13 35 Z M 23.3 35 C 24.09 33.13 25.05 31.71 26.72 30.33 C 24.97 28.88 22.18 24.83 21.47 22.04 C 20.76 19.25 18.72 30.17 19.43 32.67 C 20.14 35.17 23.3 35 23.3 35 Z',
+        door: 'M 23 35 L 13 35 S 15 29 15 22 L 21 22 C 21 29 23 35 23 35 Z',
+        pole: 'M 17 2 L 19 2 L 19 9 L 17 9 Z',
+        pennant: 'M 18.84 0.21 C 17.67 0.04 17 0.32 17 1.42 L 17 2.42 C 17 3.52 17.86 4.17 18.92 3.87 L 24.08 2.97 C 25.79 2.63 25.63 1.38 24.16 1.08 L 18.84 0.21 Z',
+        scallops: 'M 3.73 24.26 C 4.18 24.72 4.81 25 5.5 25 C 6.88 25 8 23.88 8 22.5 C 8 21.94 7.81 21.42 7.49 21 L 4 21 L 3.73 24.26 Z M 32.27 24.26 L 32 21 L 28.51 21 C 28.2 21.42 28 21.94 28 22.5 C 28 23.88 29.12 25 30.5 25 C 31.19 25 31.82 24.72 32.27 24.26 Z M 12 23 A 2 2 0 1 0 16 23 A 2 2 0 1 0 12 23 Z M 20 23 A 2 2 0 1 0 24 23 A 2 2 0 1 0 20 23 Z M 8 23 A 2 2 0 1 0 12 23 A 2 2 0 1 0 8 23 Z M 24 23 A 2 2 0 1 0 28 23 A 2 2 0 1 0 24 23 Z',
+        canvas: 'M 18 6 L 17.92 6.12 C 10.94 16.98 3 15.02 3 19 L 3 21.5 C 3 22.88 4.12 24 5.5 24 C 6.71 24 7.72 23.14 7.95 22 L 12 22 C 12 23.1 12.9 24 14 24 S 16 23.1 16 22 L 20 22 C 20 23.1 20.9 24 22 24 S 24 23.1 24 22 L 28.05 22 C 28.28 23.14 29.29 24 30.5 24 C 31.88 24 33 22.88 33 21.5 L 33 19 C 33 15 25 17 18 6 Z',
+        bands: 'M 17.95 6.08 L 17.92 6.12 C 17.13 11.62 10.81 16.13 8 18 L 8 22 C 8 23.1 8.9 24 10 24 S 12 23.1 12 22 L 12 18 C 12.98 17.02 17.81 11.21 17.98 6.27 C 17.97 6.2 17.96 6.14 17.95 6.08 Z M 18.03 6.48 C 18.32 11.37 23.03 17.03 24 18 L 24 22 C 24 23.1 24.9 24 26 24 S 28 23.1 28 22 L 28 18 C 25.25 16.17 19.05 11.81 18.03 6.48 Z',
+        centre: 'M 17.98 6.27 C 17.92 8.35 17.61 16.39 16 18 L 16 22 C 16 23.1 16.9 24 18 24 S 20 23.1 20 22 L 20 18 C 18.44 16.44 18.1 8.76 18.02 6.44 C 18.01 6.38 17.99 6.33 17.98 6.27 Z'
+    }
+};
+
+/** Draws path data of the source box `box` at `scale`, centred on the shape's origin */
+const art = (box, scale) => (d, look = BODY) => path(centre(d, scale, box), look);
+/** A round dot of radius r at [x, y] in the source's units, as path data */
+const spot = (x, y, r) => `M ${x - r} ${y} A ${r} ${r} 0 1 0 ${x + r} ${y} A ${r} ${r} 0 1 0 ${x - r} ${y} Z`;
+/** The Ferris wheel's cabins: a rounded square on the rim between each pair of spokes */
+const cabins = Array.from({ length: 8 }, (_, index) => {
+    const a = ((22.5 + index * 45) * Math.PI) / 180;
+    const x = Math.round((7.5 + 6 * Math.sin(a)) * 100) / 100;
+    const y = Math.round((7 - 6 * Math.cos(a)) * 100) / 100;
+    return `M ${x - 0.5} ${y - 0.8} L ${x + 0.5} ${y - 0.8} A 0.3 0.3 0 0 1 ${x + 0.8} ${y - 0.5} L ${x + 0.8} ${y + 0.5} A 0.3 0.3 0 0 1 ${x + 0.5} ${y + 0.8} L ${x - 0.5} ${y + 0.8} A 0.3 0.3 0 0 1 ${x - 0.8} ${y + 0.5} L ${x - 0.8} ${y - 0.5} A 0.3 0.3 0 0 1 ${x - 0.5} ${y - 0.8} Z`;
+}).join(' ');
+const mosque = art([1, 0.33, 35, 36], 2.6);
+const wheel = art([0.6, 0.1, 14.4, 14], 6.4);
+const waterTower = art([2.81, 1, 12.19, 14.19], 6.6);
+const greenhouse = art([-0.5, 0, 15.5, 14.5], 6);
+const circus = art([3, 0.04, 33, 35.17], 2.6);
 
 export default notation({
     key: 'buildings',
@@ -168,6 +226,33 @@ export default notation({
             }, turn)]))),
             hub: dot(3.5, BODY, { cy: -20 }),
             door: path('M -6 46 L -6 36 A 6 6 0 0 1 6 36 L 6 46 Z', BODY)
-        }, { layers: { sails: 2, hub: 3, door: 3 } })
+        }, { layers: { sails: 2, hub: 3, door: 3 } }),
+        symbol('mosque', 'Mosque', 'Draw a mosque for worship or a city landmark', [88, 94], {
+            dome: mosque(src.mosque.dome),
+            outline: group(0, 0, { hall: mosque(src.mosque.hall), base: mosque(src.mosque.base), minaret: mosque(src.mosque.minaret) }),
+            trim: group(0, 0, { cap: mosque(src.mosque.cap), bands: mosque(src.mosque.bands) }),
+            doors: mosque(src.mosque.doors)
+        }, { layers: { dome: 2, trim: 2, doors: 3 } }),
+        symbol('ferrisWheel', 'Ferris wheel', 'Draw a Ferris wheel for a fair, a park or fun', [90, 90], {
+            outline: wheel(src.ferrisWheel.outline),
+            cabins: wheel(cabins),
+            hub: wheel(spot(7.5, 7, 1.1))
+        }, { layers: { cabins: 2, hub: 3 } }),
+        symbol('waterTower', 'Water tower', 'Draw a water tower for a water supply or a town', [62, 88], {
+            roof: waterTower(src.waterTower.roof),
+            outline: waterTower(src.waterTower.outline),
+            band: waterTower('M 4 6 L 11 6 L 11 7 L 4 7 Z')
+        }, { layers: { roof: 2, band: 3 } }),
+        symbol('greenhouse', 'Greenhouse', 'Draw a greenhouse for growing plants or a garden centre', [96, 88], {
+            outline: greenhouse('M -0.5 14.5 L -0.5 5 L 7.5 0 L 15.5 5 L 15.5 14.5 Z'),
+            glass: greenhouse(src.greenhouse.glass),
+            plants: greenhouse('M 5.25 14 L 5.25 12.2 C 4.2 12.3 3.9 11.2 4.1 10.5 C 4.9 10.5 5.4 11.2 5.4 12 C 5.5 11 6 10.3 6.7 10.3 C 6.9 11.2 6.6 12.3 5.55 12.2 L 5.55 14 Z M 9.45 14 L 9.45 12.2 C 8.4 12.3 8.1 11.2 8.3 10.5 C 9.100000000000001 10.5 9.600000000000001 11.2 9.600000000000001 12 C 9.7 11 10.2 10.3 10.9 10.3 C 11.100000000000001 11.2 10.8 12.3 9.75 12.2 L 9.75 14 Z')
+        }, { layers: { glass: 2, plants: 3 } }),
+        symbol('circusTent', 'Circus tent', 'Draw a circus tent for a show, a fair or a festival', [78, 92], {
+            outline: circus(src.circusTent.base),
+            panels: group(0, 0, { stripes: circus(src.circusTent.stripes), door: circus(src.circusTent.door) }),
+            flag: group(0, 0, { pole: circus(src.circusTent.pole), pennant: circus(src.circusTent.pennant) }),
+            roof: group(0, 0, { scallops: circus(src.circusTent.scallops), canvas: circus(src.circusTent.canvas), stripes: circus(src.circusTent.bands), centre: circus(src.circusTent.centre) })
+        }, { layers: { panels: 2, flag: 3, roof: 3 } })
     ]
 });

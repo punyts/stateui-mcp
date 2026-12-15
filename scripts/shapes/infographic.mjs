@@ -1,7 +1,7 @@
 // Infographic figures: the stock pictures of a slide or a report that hold a few words each, such as a pyramid of levels,
 // a funnel of stages, a gauge or a medal. Each is drawn in two to four parts (levels, rings, a dial and its needle) so a
 // duotone or tritone theme tells the parts apart.
-import { box, dot, group, lines, notation, oval, paint, path, poly, shape, symbol, text } from './kit.mjs';
+import { box, dot, group, lines, notation, oval, paint, path, poly, segment, shape, symbol, text } from './kit.mjs';
 
 const BODY = { ...paint.surface(), strokeWidth: 1.5 };
 const ink = paint.line(1.5);
@@ -259,6 +259,57 @@ export default notation({
             ...wreath(38, [24, 50, 76, 102, 128]),
             berries: group(0, 0, berries(29, [42, 94])),
             tie: group(0, 0, { tails: path('M -2 38 L -8 47 M 2 38 L 8 47', ink), knot: dot(3, BODY, { cy: 37 }) })
-        }, { layers: { stems: 1, left: 1, right: 1, berries: 2, tie: 3 } })
+        }, { layers: { stems: 1, left: 1, right: 1, berries: 2, tie: 3 } }),
+        symbol('iceberg', 'Iceberg', 'Show what is seen and the larger part hidden below', [100, 96], {
+            outline: poly([[-18, -7], [-6, -40], [2, -30], [10, -38], [24, -7]], BODY),
+            below: poly([[-26, -7], [32, -7], [44, 10], [36, 30], [12, 46], [-16, 42], [-38, 24], [-46, 6]], BODY),
+            water: path('M -50 -7 q 6.25 -4 12.5 0 t 12.5 0 t 12.5 0 t 12.5 0 t 12.5 0 t 12.5 0 t 12.5 0 t 12.5 0', ink)
+        }, {
+            layers: { below: 2, water: 3 },
+            texts: { above: text('what shows', [[-14, -26], [20, -12]]), below: text('what lies beneath', [[-34, 6], [34, 32]]) },
+            purposes: ['draw an iceberg of visible and hidden causes']
+        }),
+        symbol('mountainGoal', 'Mountain goal', 'Show a goal at the top of a climb as a peak with a flag', [104, 88], {
+            back: poly([[-52, 40], [-22, -4], [8, 40]], BODY),
+            outline: poly([[-30, 40], [14, -26], [52, 40]], BODY),
+            snow: poly([[14, -26], [3, -9.5], [8, -13], [13, -8], [18, -13], [25, -9.5]], BODY),
+            flag: group(0, 0, { pole: segment([14, -26], [14, -44], ink), pennant: poly([[14, -44], [27, -39.5], [14, -35]], BODY) })
+        }, {
+            layers: { back: 2, snow: 3, flag: 3 },
+            texts: { goal: text('the goal', [[29, -46], [52, -34]]), base: text('the start', [[-30, 26], [30, 38]]) },
+            anchors: { n: [14, -44], s: [0, 40], w: [-52, 40], e: [52, 40] }
+        }),
+        symbol('trafficLight', 'Traffic light', 'Show a status of stop, wait or go as a traffic light', [48, 100], {
+            outline: box(36, 90, BODY, { radius: 8 }),
+            lights: group(0, 0, { top: dot(10.5, BODY, { cy: -28 }), middle: dot(10.5, BODY, { cy: 0 }) }),
+            go: dot(10.5, BODY, { cy: 28 })
+        }, {
+            layers: { lights: 2, go: 3 },
+            texts: Object.fromEntries([['top', 'the top light', -28], ['middle', 'the middle light', 0], ['bottom', 'the bottom light', 28]].map(([key, title, y]) => [key, text(title, [[20, y - 6], [24, y + 6]], 'right')]))
+        }),
+        symbol('strategyHouse', 'Strategy house', 'Show a vision held up by three pillars on a foundation', [104, 96], {
+            roof: poly([[-50, -22], [0, -47], [50, -22]], BODY),
+            outline: group(0, 0, { pillarA: box(20, 46, BODY, { cx: -31, cy: 4 }), pillarB: box(20, 46, BODY, { cx: 0, cy: 4 }), pillarC: box(20, 46, BODY, { cx: 31, cy: 4 }) }),
+            base: group(0, 0, { floor: box(100, 9, BODY, { cy: 32 }), step: box(104, 9, BODY, { cy: 41 }) })
+        }, {
+            layers: { roof: 2, base: 3 },
+            texts: {
+                vision: text('the vision', [[-24, -36], [24, -24]]),
+                pillarA: text('the first pillar', [[-40, -14], [-22, 22]]),
+                pillarB: text('the second pillar', [[-9, -14], [9, 22]]),
+                pillarC: text('the third pillar', [[22, -14], [40, 22]]),
+                foundation: text('the foundation', [[-46, 28], [46, 36]])
+            },
+            purposes: ['draw a strategy house of vision, pillars and foundation']
+        }),
+        symbol('targetHit', 'Target hit', 'Show a goal reached as an arrow in a target', [92, 92], {
+            outline: dot(38, BODY, { cx: -6, cy: 6 }),
+            ringB: dot(25, BODY, { cx: -6, cy: 6 }),
+            centre: dot(12, BODY, { cx: -6, cy: 6 }),
+            arrow: group(-6, 6, {
+                shaft: segment([0, 0], [40, -40], { ...ink, strokeWidth: 2.5 }),
+                fletching: poly([[34, -34], [36, -46], [42, -40], [52, -42], [46, -36], [40, -34]], BODY)
+            })
+        }, { layers: { ringB: 2, centre: 3, arrow: 3 }, texts: { target: text('the target', [[-16, 0], [4, 12]]) } })
     ]
 });

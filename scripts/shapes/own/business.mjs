@@ -87,5 +87,35 @@ export default {
         outline: { fill: '#fb923c', stroke: '#c2410c' },
         hole: { fill: '#ffffff', stroke: '#c2410c' },
         string: { stroke: '#78716c' }
+    },
+    shoppingCart: {
+        outline: { fill: '#94a3b8', stroke: '#334155' },
+        slats: { stroke: '#475569' },
+        wheels: { fill: '#334155', stroke: '#1e293b' }
+    },
+    calculator: {
+        outline: { fill: '#475569', stroke: '#1e293b' },
+        screen: { fill: '#bbf7d0', stroke: '#166534' },
+        keys: { fill: '#f1f5f9', stroke: '#94a3b8' }
+    },
+    banknoteStack: {
+        below: { fill: '#4ade80', stroke: '#15803d' },
+        outline: { fill: '#86efac', stroke: '#15803d' },
+        panel: { fill: '#bbf7d0', stroke: '#16a34a' },
+        seal: { fill: '#22c55e', stroke: '#15803d' }
+    },
+    currencyExchange: {
+        outline: { fill: '#16a34a', stroke: '#14532d' },
+        euro: { fill: '#2563eb', stroke: '#1e3a8a' },
+        arrows: { fill: '#f59e0b', stroke: '#b45309' }
+    },
+    moneyWithWings: {
+        'outline.back': { fill: '#5c913b', stroke: '#3f6b26' },
+        'outline.face': { fill: '#a7d28b', stroke: '#3f6b26' },
+        'outline.frame': { fill: '#5c913b', stroke: '#3f6b26' },
+        'seal.disc': { fill: '#77b255', stroke: '#3f6b26' },
+        'seal.sign': { fill: '#3f6b26', stroke: '#3f6b26' },
+        wings: { fill: '#e1e8ed', stroke: '#8899a6' },
+        'wings.feathers': { fill: '#ccd6dd', stroke: '#8899a6' }
     }
 };

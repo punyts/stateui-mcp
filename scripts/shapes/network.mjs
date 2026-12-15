@@ -40,6 +40,21 @@ export default notation({
             outline: box(56, 28, paint.surface(), { radius: 3 }),
             arrows: path('M -18 -5 L 18 -5 M 13 -9 L 18 -5 L 13 -1 M 18 5 L -18 5 M -13 1 L -18 5 L -13 9', thin)
         }),
+        symbol('hub', 'Hub', 'Show a network hub that repeats to every port', [56, 28], {
+            outline: box(56, 28, paint.surface(), { radius: 3 }),
+            ports: path('M -18 4 L -18 -6 M -6 4 L -6 -6 M 6 4 L 6 -6 M 18 4 L 18 -6 M -18 4 L 18 4', thin)
+        }),
+        symbol('modem', 'Modem', 'Show a modem that links a site to its provider', [52, 36], {
+            outline: box(52, 22, paint.surface(), { radius: 4, cy: 6 }),
+            antenna: path('M 16 -5 L 20 -18', thin),
+            lights: path('M -16 6 L -14 6 M -8 6 L -6 6 M 0 6 L 2 6', paint.line(3))
+        }, { layers: { lights: 3 }, slot: 'fixture' }),
+        symbol('vpnGateway', 'VPN gateway', 'Show a VPN gateway that tunnels between networks', [52, 40], {
+            outline: box(52, 40, paint.surface(), { radius: 6 }),
+            tunnel: path('M -20 -6 L 20 -6 M -20 6 L 20 6', thin),
+            shackle: path('M -5 -1 L -5 -10 A 5 5 0 0 1 5 -10 L 5 -1', thin),
+            body: box(14, 10, paint.surface(), { cy: 3, radius: 1 })
+        }, { layers: { body: 3, shackle: 3 } }),
         symbol('firewall', 'Firewall', 'Show a firewall that guards a network', [S, 40], {
             outline: box(S, 40, paint.tone('danger'), { radius: 2 }),
             bricks: path('M -24 -7 L 24 -7 M -24 6 L 24 6 M -8 -20 L -8 -7 M 10 -7 L 10 6 M -8 6 L -8 20', { ...paint.line(1.2), stroke: '{color.danger.base}' })
@@ -104,6 +119,16 @@ export default notation({
             outline: path('M -24 20 C -24 6 8 6 8 20 Z'),
             head: dot(8, paint.surface(), { cx: -8, cy: -6 })
         }),
+        symbol('ipCamera', 'IP camera', 'Show a network security camera', [52, 36], {
+            outline: path('M -22 -16 L 14 -16 L 18 -2 L -18 -2 Z'),
+            lens: dot(3, thin, { cx: 12, cy: -9 }),
+            mount: path('M -4 -2 L -4 10 L -22 10 M -22 4 L -22 16', thin)
+        }, { layers: { lens: 3 }, slot: 'fixture' }),
+        symbol('ipPhone', 'IP phone', 'Show a desk phone on the network', [52, 40], {
+            outline: path('M -24 18 L -20 -6 L 20 -6 L 24 18 Z'),
+            handset: path('M -24 -12 C -24 -20 24 -20 24 -12 L 16 -10 L 12 -14 C 6 -16 -6 -16 -12 -14 L -16 -10 Z'),
+            keys: path('M -8 2 L -4 2 M 2 2 L 6 2 M -10 9 L -6 9 M 0 9 L 4 9 M 10 9 L 14 9', paint.line(2))
+        }, { layers: { keys: 3 }, slot: 'fixture' }),
         symbol('iotDevice', 'Device', 'Show a sensor or connected device', [36, 36], {
             outline: box(28, 28, paint.surface(), { radius: 4 }),
             pins: path('M -8 -14 L -8 -18 M 0 -14 L 0 -18 M 8 -14 L 8 -18 M -8 14 L -8 18 M 0 14 L 0 18 M 8 14 L 8 18', thin)

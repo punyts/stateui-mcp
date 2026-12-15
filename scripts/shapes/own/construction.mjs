@@ -62,5 +62,40 @@ export default {
         'outline.box': { fill: '#dc2626', stroke: '#991b1b' },
         'outline.lid': { fill: '#ef4444', stroke: '#991b1b' },
         latches: { fill: '#9ca3af', stroke: '#4b5563' }
+    },
+    bulldozer: {
+        track: { fill: '#334155', stroke: '#0f172a' },
+        'outline.body': { fill: '#facc15', stroke: '#a16207' },
+        'outline.blade': { fill: '#94a3b8', stroke: '#334155' },
+        window: { fill: '#bae6fd', stroke: '#0369a1' },
+        wheels: { fill: '#64748b', stroke: '#0f172a' }
+    },
+    paintRoller: {
+        outline: { fill: '#64748b', stroke: '#334155' },
+        cover: { fill: '#3b82f6', stroke: '#1e40af' },
+        grip: { fill: '#ef4444', stroke: '#991b1b' }
+    },
+    shovel: {
+        shaft: { fill: '#e59438', stroke: '#9a5b1c' },
+        'outline.blade': { fill: '#8a97a4', stroke: '#475569' },
+        'outline.socket': { fill: '#69757e', stroke: '#334155' },
+        'outline.collar': { fill: '#69757e', stroke: '#334155' },
+        grip: { fill: '#69757e', stroke: '#334155' }
+    },
+    axe: {
+        handle: { fill: '#b45309', stroke: '#78350f' },
+        outline: { fill: '#94a3b8', stroke: '#334155' },
+        edge: { fill: '#e2e8f0', stroke: '#334155' }
+    },
+    brickTrowel: {
+        outline: { fill: '#64748b', stroke: '#334155' },
+        blade: { fill: '#cbd5e1', stroke: '#475569' },
+        grip: { fill: '#b45309', stroke: '#78350f' }
+    },
+    screwdriver: {
+        'shaft.rod': { fill: '#99aab5', stroke: '#475569' },
+        'shaft.tip': { fill: '#66757f', stroke: '#334155' },
+        outline: { fill: '#dd2e44', stroke: '#a0041e' },
+        grooves: { fill: '#a0041e', stroke: '#7f1020' }
     }
 };

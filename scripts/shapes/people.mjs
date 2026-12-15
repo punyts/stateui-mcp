@@ -10,9 +10,11 @@ const BODY = { ...paint.surface(), strokeWidth: 1.5 };
 // domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/): person standing, person sitting in seat,
 // person walking, person standing holding branches (the person, without the branches), person standing reaching up, the
 // family (person standing wearing dress beside child standing beside broadshouldered person standing), person, speech
-// bubble, person behind desk (its torso and desk top split along the desk's edge), human head and lightbulb. Changed:
-// split into parts (a head, a body, a prop) drawn in this kit's colours with outlines. Each is path data in the icon's
-// 15 × 15 box, made absolute and split at its moves.
+// bubble, person behind desk (its torso and desk top split along the desk's edge), human head, lightbulb, person in
+// wheelchair, person standing holding cane, person carrying shopping bags, person holding open book and baby. Changed:
+// split into parts (a head, a body, a prop) drawn in this kit's colours with outlines; the shopping bags, the book's
+// spine and the baby's nappy are drawn over them. Each is path data in the icon's 15 × 15 box, made absolute and split
+// at its moves.
 const pinhead = {
     stand: {
         head: 'M 7.5 0 C 8.47 0 9.25 0.78 9.25 1.75 C 9.25 2.72 8.47 3.5 7.5 3.5 C 6.52 3.5 5.75 2.72 5.75 1.75 C 5.75 0.78 6.52 0 7.5 0 Z',
@@ -64,6 +66,32 @@ const pinhead = {
         glass: 'M 7.5 0.5 C 5.5 0.5 3 1.5 3 4 C 3 6 4 7.5 5 8.5 C 6 9.5 6 11.5 6.5 11.5 C 6.5 11.5 8.5 11.5 8.5 11.5 C 9 11.5 9 9.5 10 8.5 C 11 7.5 12 6 12 4 C 12 1.5 9.5 0.5 7.5 0.5 Z',
         filament: 'M 7.5 4 C 8.25 5.25 8.75 5.25 9.75 4.25 C 9.75 4.25 8.75 8.5 8.75 8.5 C 8.75 8.75 8.25 8.75 8.25 8.5 C 8.25 8.5 9 5.25 9 5.25 C 8.5 5.5 8.25 5.5 7.5 4.75 C 6.75 5.5 6.5 5.5 6 5.25 L 6.75 8.5 C 6.75 8.75 6.25 8.75 6.25 8.5 C 6.25 8.5 5.25 4.25 5.25 4.25 C 6.25 5.25 6.75 5.25 7.5 4 Z',
         cap: 'M 8.5 11.75 L 6.5 11.75 C 6.25 11.75 6 12 6 12.25 C 6 12.5 6.25 12.75 6.5 12.75 L 8.5 12.75 C 8.75 12.75 9 12.5 9 12.25 C 9 12 8.75 11.75 8.5 11.75 Z M 8.5 13 C 8.75 13 9 13.25 9 13.5 C 9 13.75 8.75 14 8.5 14 L 8.25 14 C 8.25 14 8 14.5 7.5 14.5 C 7 14.5 6.75 14 6.75 14 L 6.5 14 C 6.25 14 6 13.75 6 13.5 C 6 13.25 6.25 13 6.5 13 L 8.5 13 Z'
+    },
+    wheelchair: {
+        head: 'M 12 1.5 C 12 2.33 11.33 3 10.5 3 S 9 2.33 9 1.5 S 9.67 0 10.5 0 S 12 0.67 12 1.5 Z',
+        body: 'M 2.82 4.87 L 4.56 3.16 L 6.41 4.45 L 5.67 5.7 C 6.74 6.03 7.69 6.69 8.38 7.58 L 9.26 6.08 C 9.49 5.66 9.34 5.14 8.92 4.91 C 8.92 4.91 8.92 4.91 8.92 4.91 L 8.3 4.54 L 4.79 2.1 C 4.59 1.96 4.32 1.98 4.15 2.15 L 2.15 4.15 C 1.99 4.37 2.03 4.68 2.25 4.85 C 2.42 4.97 2.65 4.98 2.82 4.87 Z',
+        wheel: 'M 8.13 10.94 C 8.12 12.17 7.55 13.33 6.59 14.1 C 5.88 14.68 4.99 15 4.07 15 C 1.83 15 0.01 13.18 0 10.94 C 0 10.02 0.32 9.12 0.91 8.41 C 1.1 8.18 1.31 7.97 1.54 7.78 C 2.25 7.19 3.15 6.87 4.07 6.87 C 6.31 6.88 8.13 8.7 8.13 10.94 Z M 6 12.21 C 6.77 11.21 6.58 9.77 5.57 9 C 4.75 8.37 3.61 8.37 2.79 9 C 2.53 9.15 2.31 9.37 2.16 9.63 C 1.47 10.69 1.76 12.11 2.82 12.8 C 3.58 13.3 4.57 13.3 5.33 12.8 C 5.58 12.64 5.81 12.44 6 12.21 Z',
+        frame: 'M 14.2 13.21 L 11.71 8.21 C 11.59 7.93 11.31 7.74 11 7.75 L 8.51 7.75 C 8.84 8.21 9.1 8.71 9.27 9.25 L 10.53 9.25 L 12.82 13.83 C 13.01 14.2 13.46 14.36 13.83 14.17 C 14.2 13.99 14.36 13.53 14.17 13.16 L 14.2 13.21 Z'
+    },
+    cane: {
+        head: 'M 8.25 1.88 C 8.25 2.91 7.41 3.75 6.38 3.75 C 5.34 3.75 4.5 2.91 4.5 1.88 C 4.5 0.84 5.34 0 6.38 0 C 7.41 0 8.25 0.84 8.25 1.88 Z',
+        body: 'M 7.5 4.5 C 8.03 4.51 8.71 4.55 9.35 4.78 C 10.21 5.09 10.99 5.74 11.24 6.98 C 11.32 7.38 11.05 7.78 10.65 7.86 C 10.24 7.94 9.85 7.68 9.76 7.27 C 9.64 6.63 9.29 6.35 8.84 6.19 C 8.77 6.17 8.7 6.14 8.63 6.12 L 8.63 14.2 C 8.63 14.64 8.27 15 7.82 15 C 7.42 15 7.08 14.71 7.03 14.31 L 6.48 10.5 L 6.27 10.5 L 5.72 14.31 C 5.67 14.71 5.33 15 4.93 15 C 4.48 15 4.13 14.64 4.13 14.2 L 4.13 9.75 C 2.68 9.75 1.5 8.57 1.5 7.13 C 1.5 5.68 2.68 4.5 4.13 4.5 L 7.5 4.5 Z M 4.13 6 C 3.5 6 3 6.5 3 7.13 C 3 7.75 3.5 8.25 4.13 8.25 L 4.13 6 Z',
+        cane: 'M 11.81 7.69 C 12.19 7.69 12.6 7.81 12.92 8.07 C 13.26 8.35 13.5 8.77 13.5 9.3 L 13.5 14.25 C 13.5 14.56 13.25 14.81 12.94 14.81 C 12.63 14.81 12.38 14.56 12.38 14.25 L 12.38 9.3 C 12.38 9.13 12.31 9.03 12.21 8.95 C 12.11 8.86 11.95 8.81 11.81 8.81 C 11.67 8.81 11.52 8.86 11.41 8.95 C 11.33 9.01 11.28 9.09 11.26 9.21 L 11.25 9.3 C 11.25 9.61 11 9.86 10.69 9.86 C 10.38 9.86 10.13 9.61 10.13 9.3 C 10.13 8.77 10.36 8.35 10.7 8.07 C 11.03 7.81 11.44 7.69 11.81 7.69 Z'
+    },
+    shopping: {
+        head: 'M 7.67 2.68 C 8.36 2.73 8.97 2.24 9.02 1.59 C 9.07 0.93 8.56 0.35 7.87 0.3 C 7.18 0.25 6.58 0.74 6.53 1.4 C 6.47 2.06 6.99 2.63 7.67 2.68 L 7.67 2.68 Z',
+        body: 'M 12.84 12.3 L 12.42 8.7 L 11.75 8.7 C 11.75 8.4 11.75 8.37 11.73 8.18 C 11.71 8 11.65 7.86 11.56 7.82 C 11.63 7.73 11.69 7.63 11.7 7.51 C 11.71 7.32 11.63 7.14 11.48 7.04 L 9.76 5.9 L 8.49 3.52 C 8.28 3.21 7.93 2.96 7.5 2.92 C 7.17 2.9 6.86 3.01 6.62 3.17 L 4.11 5.11 C 4.03 5.18 3.97 5.27 3.94 5.37 L 3.35 7.73 L 3.31 7.8 L 3.31 7.8 L 3.3 7.8 C 3.2 7.8 3.11 7.89 3.08 8.02 C 3.05 8.14 3.01 8.3 3.01 8.43 L 3.01 8.7 L 2.36 8.7 L 1.94 12.3 L 3.62 12.3 L 2.88 13.48 C 2.84 13.57 2.78 13.7 2.77 13.82 C 2.73 14.27 3.08 14.66 3.55 14.69 C 3.88 14.72 4.17 14.56 4.34 14.3 L 5.59 12.3 L 5.75 12.3 L 5.72 12.08 L 6.07 11.52 C 6.11 11.45 6.23 11.27 6.24 11.18 L 6.66 9.35 L 8.46 11.23 L 9.03 14.06 C 9.12 14.39 9.4 14.67 9.79 14.69 C 10.26 14.73 10.67 14.4 10.7 13.95 L 10.7 13.79 L 10.4 12.3 L 12.84 12.3 L 12.84 12.3 Z M 5.01 8.7 L 4.65 8.7 C 4.66 8.4 4.66 8.37 4.64 8.18 C 4.62 8.03 4.58 7.91 4.51 7.85 L 4.95 5.91 L 5.83 5.24 L 5.01 8.7 Z M 7.77 8.02 L 8.33 5.63 L 8.81 6.53 C 8.85 6.59 8.89 6.64 8.95 6.69 L 10.64 7.8 L 10.39 7.8 C 10.29 7.8 10.25 7.89 10.22 8.02 C 10.19 8.14 10.2 8.3 10.2 8.43 L 10.2 8.7 L 9.44 8.7 L 9.32 9.76 L 7.77 8.01 L 7.77 8.02 Z',
+        handles: 'M 3.29 8.4 C 3.31 8.26 3.36 8.18 3.45 8.18 L 3.49 8.18 C 3.59 8.29 3.72 8.37 3.89 8.38 C 4.07 8.4 4.24 8.32 4.35 8.19 C 4.37 8.21 4.39 8.25 4.41 8.29 C 4.43 8.38 4.45 8.48 4.45 8.56 C 4.45 8.61 4.45 8.71 4.44 8.71 L 3.28 8.71 C 3.28 8.71 3.28 8.51 3.29 8.4 L 3.29 8.4 Z M 11.54 8.7 L 10.37 8.7 C 10.37 8.7 10.37 8.51 10.38 8.4 C 10.4 8.26 10.45 8.18 10.55 8.18 C 10.68 8.18 10.8 8.17 10.91 8.17 C 11.02 8.17 11.17 8.16 11.36 8.16 C 11.43 8.16 11.48 8.2 11.5 8.29 C 11.53 8.38 11.54 8.48 11.54 8.56 L 11.54 8.7 L 11.54 8.7 Z'
+    },
+    reading: {
+        head: 'M 7.55 5.21 C 8.73 5.21 9.69 4.24 9.69 3.05 C 9.69 1.86 8.73 0.9 7.55 0.9 C 6.36 0.9 5.4 1.87 5.4 3.05 C 5.4 4.24 6.36 5.21 7.55 5.21 Z',
+        body: 'M 9.63 5.7 C 10.61 5.7 11.02 6.54 11.02 6.54 L 14.19 10.9 C 14.32 11.1 14.4 11.33 14.4 11.59 C 14.4 12.27 13.85 12.82 13.17 12.82 C 13.01 12.82 12.86 12.79 12.72 12.74 L 10.8 12.2 L 10.8 14.1 L 4.2 14.1 L 4.2 12.2 L 2.28 12.74 C 2.14 12.79 1.99 12.83 1.82 12.83 C 1.15 12.83 0.6 12.28 0.6 11.6 C 0.6 11.34 0.67 11.11 0.81 10.91 L 3.98 6.54 C 3.98 6.54 4.39 5.71 5.36 5.71 L 9.63 5.71 L 9.63 5.7 Z',
+        book: 'M 7.5 12.78 L 9.98 11.96 L 9.92 11.94 C 8.21 11.44 8.87 9.17 10.57 9.68 L 10.8 9.76 L 10.8 7.2 L 7.5 8.29 L 4.2 7.2 L 4.2 9.76 L 4.42 9.68 C 6.13 9.17 6.79 11.44 5.08 11.94 L 5.02 11.96 L 7.5 12.78 Z'
+    },
+    baby: {
+        head: 'M 5.36 2.14 A 2.14 2.14 0 1 0 9.65 2.14 A 2.14 2.14 0 1 0 5.36 2.14 Z',
+        body: 'M 5.36 8.57 L 5.36 7.07 L 4.93 7.5 L 4.29 8.04 L 3.54 8.79 C 2.79 9.54 1.71 8.57 2.46 7.82 L 5.36 4.93 C 5.57 4.71 5.89 4.61 6.21 4.61 L 7.5 4.61 L 7.5 4.61 L 8.79 4.61 C 9.21 4.61 9.43 4.71 9.75 4.93 L 12.64 7.82 C 13.39 8.57 12.32 9.54 11.57 8.79 L 10.71 8.04 L 10.18 7.5 L 9.64 6.96 L 9.64 8.57 L 5.36 8.57 Z',
+        legs: 'M 9.75 9.54 L 8.04 11.25 L 9.32 12.54 L 8.04 13.82 C 7.29 14.57 8.36 15.64 9.11 14.89 L 11.14 12.86 C 11.57 12.43 11.68 11.57 11.25 11.14 C 11.14 10.93 9.75 9.54 9.75 9.54 Z M 5.25 9.54 L 6.96 11.25 L 5.68 12.54 L 6.96 13.82 C 7.71 14.57 6.64 15.64 5.89 14.89 L 3.86 12.86 C 3.43 12.43 3.32 11.57 3.75 11.14 L 5.25 9.54 Z'
     }
 };
 
@@ -82,6 +110,11 @@ const BUBBLE = [0, 0, 15, 15];
 const DESK = [0, 1.4, 15, 14];
 const PROFILE = [0.5, 0, 14.68, 15];
 const BULB = [3, 0.5, 12, 14.5];
+const CHAIR = [0, 0, 14.36, 15];
+const CANE = [1.5, 0, 13.5, 15];
+const SHOP = [1.94, 0.25, 12.84, 14.73];
+const READ = [0.6, 0.9, 14.4, 14.1];
+const BABY = [1.71, 0, 13.39, 15.64];
 
 /** A bust (head and shoulders) at `s` times its size centred on [cx, cy] */
 const bust = (cx, cy, s) => ({ body: pin(pinhead.bust.body, s, BUST, cx, cy), head: pin(pinhead.bust.head, s, BUST, cx, cy) });
@@ -211,6 +244,38 @@ export default notation({
                 cap: pin(pinhead.bulb.cap, 2.6, BULB, ...BULB_AT)
             }),
             rays: path(rays(BULB_AT[0], BULB_AT[1] - 3.9, 16, 22, [-90, -135, -45, 180, 0]), ink)
-        }, { layers: { bulb: 2, rays: 3 } })
+        }, { layers: { bulb: 2, rays: 3 } }),
+        symbol('personInWheelchair', 'Person in a wheelchair', 'Draw a person in a wheelchair for access or care', [78, 81], {
+            chair: group(0, 0, { wheel: pin(pinhead.wheelchair.wheel, 5.4, CHAIR, 0, 0), frame: pin(pinhead.wheelchair.frame, 5.4, CHAIR, 0, 0) }),
+            outline: pin(pinhead.wheelchair.body, 5.4, CHAIR, 0, 0),
+            head: pin(pinhead.wheelchair.head, 5.4, CHAIR, 0, 0)
+        }, { layers: { chair: 3, head: 2 } }),
+        symbol('personWithCane', 'Person with a cane', 'Draw an older person walking with a cane', [64, 80], {
+            outline: pin(pinhead.cane.body, 5.3, CANE, 0, 0),
+            head: pin(pinhead.cane.head, 5.3, CANE, 0, 0),
+            cane: pin(pinhead.cane.cane, 5.3, CANE, 0, 0)
+        }, { layers: { head: 2, cane: 3 } }),
+        symbol('personShopping', 'Person shopping', 'Draw a person carrying shopping bags for a sale or a store', [60, 78], {
+            outline: pin(pinhead.shopping.body, 5.4, SHOP, 0, 0),
+            head: pin(pinhead.shopping.head, 5.4, SHOP, 0, 0),
+            bags: group(0, 0, {
+                left: pin('M 2.36 8.7 L 5.01 8.7 L 5.75 12.3 L 1.94 12.3 Z', 5.4, SHOP, 0, 0),
+                right: pin('M 9.44 8.7 L 12.42 8.7 L 12.84 12.3 L 9.1 12.3 Z', 5.4, SHOP, 0, 0),
+                handles: pin(pinhead.shopping.handles, 5.4, SHOP, 0, 0)
+            })
+        }, { layers: { head: 2, bags: 3 } }),
+        symbol('personReading', 'Person reading', 'Draw a person reading a book for study or a library', [80, 77], {
+            outline: pin(pinhead.reading.body, 5.8, READ, 0, 0),
+            head: pin(pinhead.reading.head, 5.8, READ, 0, 0),
+            book: group(0, 0, {
+                pages: pin(pinhead.reading.book, 5.8, READ, 0, 0),
+                spine: pin('M 7.5 8.29 L 7.5 12.78', 5.8, READ, 0, 0, ink)
+            })
+        }, { layers: { head: 2, book: 3 } }),
+        symbol('baby', 'Baby', 'Draw a baby for a birth, a nursery or childcare', [60, 80], {
+            outline: group(0, 0, { body: pin(pinhead.baby.body, 5.1, BABY, 0, 0), legs: pin(pinhead.baby.legs, 5.1, BABY, 0, 0) }),
+            head: pin(pinhead.baby.head, 5.1, BABY, 0, 0),
+            nappy: pin('M 5.36 7.55 L 9.64 7.55 L 9.64 8.57 L 5.36 8.57 Z', 5.1, BABY, 0, 0)
+        }, { layers: { head: 2, nappy: 3 } })
     ]
 });

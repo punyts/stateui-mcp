@@ -20,7 +20,8 @@ function part(name, words, purpose, inner, body, more = {}) {
 function fet(name, words, purpose, { arrowIn, junction = false }) {
     const channel = junction ? path('M 0 -14 L 0 14', paint.line(2)) : path('M 4 -14 L 4 -6 M 4 -4 L 4 4 M 4 6 L 4 14', paint.line(2));
     const x = junction ? 0 : 4;
-    const arrow = arrowIn ? [[x + 1, 0], [x + 8, -4], [x + 8, 4]] : [[x + 13, 0], [x + 6, -4], [x + 6, 4]];
+    // A JFET's arrow is on its gate lead, pointing in for an N channel; a MOSFET's on its body connection
+    const arrow = junction ? [[-1, 0], [-9, -4], [-9, 4]] : arrowIn ? [[x + 1, 0], [x + 8, -4], [x + 8, 4]] : [[x + 13, 0], [x + 6, -4], [x + 6, 4]];
     return symbol(name, words, purpose, [44, 56], {
         outline: dot(20, { ...BODY, fill: 'transparent' }, { cx: 2 }),
         gate: path(junction ? 'M -22 0 L 0 0' : 'M -22 8 L -2 8 L -2 -10', ink),
@@ -58,7 +59,7 @@ export default notation({
         amplifier('opAmp', 'Operational amplifier', 'Show an op-amp that amplifies a difference'),
         amplifier('comparator', 'Comparator', 'Show a comparator that switches at a threshold', { step: path('M -10 4 L -4 4 L -4 -4 L 2 -4', thin) }),
         part('schottky', 'Schottky diode', 'Show a fast Schottky diode', 8, { outline: poly(DIODE, BODY), bar: path('M 4 -10 L 4 -8 L 8 -8 L 8 8 L 12 8 L 12 6', paint.line(2)) }),
-        part('photodiode', 'Photodiode', 'Show a photodiode that senses light', 8, { outline: poly(DIODE, BODY), bar: segment([8, -8], [8, 8], paint.line(2)), light: rays(-14, -18) }),
+        part('photodiode', 'Photodiode', 'Show a photodiode that senses light', 8, { outline: poly(DIODE, BODY), bar: segment([8, -8], [8, 8], paint.line(2)), light: rays(-14, -18) }, { labelAt: [0, -30] }),
         symbol('phototransistor', 'Phototransistor', 'Show a phototransistor switched by light', [44, 56], {
             outline: dot(18, { ...BODY, fill: 'transparent' }),
             base: path('M -6 -10 L -6 10', paint.line(2)),
@@ -66,6 +67,21 @@ export default notation({
             arrow: poly([[8, 14], [1, 13], [5, 8]], paint.solid()),
             light: rays(-26, -22)
         }, { label: 'none', anchors: { c: [8, -28], e: [8, 28] } }),
+        part('thyristor', 'Thyristor', 'Show a thyristor (SCR) switched on at its gate', 8, { outline: poly(DIODE, BODY), bar: segment([8, -8], [8, 8], paint.line(2)), gate: path('M 8 6 L 16 14 L 16 20', ink) }, { anchors: { ...ENDS, g: [16, 20] } }),
+        part('triac', 'Triac', 'Show a triac that switches AC both ways', 8, {
+            outline: poly([[-8, -10], [8, -2], [-8, 6]], BODY),
+            back: poly([[8, -6], [-8, 2], [8, 10]], BODY),
+            plates: path('M -8 -12 L -8 12 M 8 -12 L 8 12', paint.line(2)),
+            gate: path('M 8 8 L 16 16 L 16 22', ink)
+        }, { anchors: { ...ENDS, g: [16, 22] }, layers: { back: 1, plates: 1 } }),
+        symbol('igbt', 'IGBT', 'Show an insulated-gate bipolar transistor', [44, 56], {
+            outline: dot(20, { ...BODY, fill: 'transparent' }, { cx: 2 }),
+            gate: path('M -22 6 L -10 6 L -10 -10', ink),
+            channel: segment([-4, -12], [-4, 12], paint.line(2)),
+            legs: path('M -4 -5 L 12 -16 L 12 -28 M -4 5 L 12 16 L 12 28', ink),
+            arrow: poly([[12, 16], [4, 15], [8, 9]], paint.solid())
+        }, { label: 'none', anchors: { g: [-22, 6], c: [12, -28], e: [12, 28] }, layers: { arrow: 3 } }),
+        part('photoresistor', 'Photoresistor', 'Show a light-dependent resistor', 14, { outline: box(28, 10, BODY), light: rays(-16, -18) }, { labelAt: [0, -30], layers: { light: 3 } }),
         part('thermistor', 'Thermistor', 'Show a thermistor that changes with temperature', 14, { outline: box(28, 10, BODY), slope: path('M -16 10 L -10 10 L 12 -10', thin), letter: mark('t°', 14, 12, { size: 8, weight: 500 }) }),
         part('varistor', 'Varistor', 'Show a varistor that clamps a voltage surge', 14, { outline: box(28, 10, BODY), slope: path('M -16 10 L -10 10 L 12 -10', thin), letter: mark('U', 14, 12, { size: 8, weight: 500 }) }),
         part('potentiometer', 'Potentiometer', 'Show a potentiometer with a wiper', 14, { outline: box(28, 10, BODY), wiper: path('M 0 -18 L 0 -6 M -3 -10 L 0 -6 L 3 -10', ink) }, { anchors: { ...ENDS, wiper: [0, -18] } }),
@@ -77,6 +93,14 @@ export default notation({
             core: path('M -3 -26 L -3 26 M 3 -26 L 3 26', paint.line(2)),
             leads: path('M -30 -24 L -14 -24 M -30 24 L -14 24 M 14 -24 L 30 -24 M 14 24 L 30 24', ink)
         }, { label: 'below', anchors: { a: [-30, -24], b: [-30, 24], c: [30, -24], d: [30, 24] } }),
+        symbol('optocoupler', 'Optocoupler', 'Show an optocoupler that links two circuits by light', [72, 56], {
+            outline: box(64, 48, { ...BODY, dash: [4, 3] }, { radius: 3 }),
+            led: poly([[-24, -8], [-8, -8], [-16, 6]], BODY),
+            ledBar: segment([-24, 6], [-8, 6], paint.line(2)),
+            leads: path('M -36 -18 L -16 -18 L -16 -8 M -36 18 L -16 18 L -16 6 M 16 -10 L 16 10 M 16 -4 L 28 -14 L 28 -18 L 36 -18 M 16 4 L 28 14 L 28 18 L 36 18', ink),
+            light: path('M -4 -4 L 6 -4 M 3 -7 L 6 -4 L 3 -1 M -4 4 L 6 4 M 3 1 L 6 4 L 3 7', thin),
+            arrowHead: poly([[28, 14], [21, 13], [24, 8]], paint.solid())
+        }, { label: 'below', anchors: { a: [-36, -18], k: [-36, 18], c: [36, -18], e: [36, 18] }, layers: { light: 3, arrowHead: 3, ledBar: 2 } }),
         symbol('integratedCircuit', 'Integrated circuit', 'Show a chip with its pins', [64, 84], {
             outline: box(40, 72, BODY, { radius: 2 }),
             notch: path('M -6 -36 A 6 6 0 0 0 6 -36', thin),

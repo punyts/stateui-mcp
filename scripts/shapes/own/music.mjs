@@ -73,5 +73,49 @@ export default {
         'woofer.surround': { stroke: '#9ca3af' },
         tweeter: { fill: '#6b7280', stroke: '#1f2937' },
         caps: { fill: '#1f2937', stroke: '#1f2937' }
+    },
+    trumpet: {
+        'outline.bell': { fill: '#fcab40', stroke: '#b45309' },
+        'outline.loops': { fill: '#fcab40', stroke: '#b45309' },
+        valves: { fill: '#fcab40', stroke: '#b45309' },
+        'details.mouthpiece': { fill: '#ccd6dd', stroke: '#64748b' },
+        'details.caps': { fill: '#ccd6dd', stroke: '#64748b' }
+    },
+    saxophone: {
+        'outline.body': { fill: '#fcab40', stroke: '#b45309' },
+        'outline.guard': { fill: '#fcab40', stroke: '#b45309' },
+        'bell.bell': { fill: '#fdcb58', stroke: '#b45309' },
+        'bell.neck': { fill: '#9aaab4', stroke: '#475569' },
+        keys: { fill: '#ccd6dd', stroke: '#64748b' }
+    },
+    violin: {
+        'outline.body': { fill: '#f18f26', stroke: '#9a3412' },
+        'outline.scroll': { fill: '#f18f26', stroke: '#9a3412' },
+        'board.board': { fill: '#292f33', stroke: '#0f172a' },
+        'board.chin': { fill: '#292f33', stroke: '#0f172a' },
+        'board.bridge': { fill: '#642116', stroke: '#3b0d08' },
+        'strings.strings': { fill: '#ccd6dd', stroke: '#94a3b8' },
+        'strings.pegs': { fill: '#642116', stroke: '#3b0d08' }
+    },
+    banjo: {
+        neck: { fill: '#292f33', stroke: '#0f172a' },
+        'outline.hooks': { fill: '#67757f', stroke: '#334155' },
+        'outline.rim': { fill: '#f18f26', stroke: '#9a3412' },
+        'outline.head': { fill: '#f5f8fa', stroke: '#94a3b8' },
+        'strings.strings': { fill: '#ccd6dd', stroke: '#94a3b8' },
+        'strings.tail': { fill: '#292f33', stroke: '#0f172a' },
+        'strings.bridge': { fill: '#67757f', stroke: '#334155' },
+        'strings.peghead': { fill: '#f18f26', stroke: '#9a3412' },
+        'strings.pegs': { fill: '#642116', stroke: '#3b0d08' }
+    },
+    accordion: {
+        'bellows.light': { fill: '#ffe8b6', stroke: '#b45309' },
+        'bellows.dark': { fill: '#d99e82', stroke: '#92400e' },
+        'outline.right': { fill: '#be1931', stroke: '#7f1d1d' },
+        'outline.left': { fill: '#be1931', stroke: '#7f1d1d' },
+        'keys.buttons': { fill: '#f5f8fa', stroke: '#e2e8f0' },
+        'keys.white': { fill: '#f5f8fa', stroke: '#94a3b8' },
+        'keys.black': { fill: '#292f33', stroke: '#0f172a' },
+        'keys.slats': { fill: '#a0041e', stroke: '#7f1d1d' }
     }
 };

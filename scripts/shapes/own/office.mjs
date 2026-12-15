@@ -65,5 +65,38 @@ export default {
         'hands.hour': { stroke: '#1e293b' },
         'hands.minute': { stroke: '#1e293b' },
         'hands.hub': { fill: '#dc2626' }
+    },
+    paperClip: {
+        paper: { fill: '#ffffff', stroke: '#94a3b8' },
+        lines: { stroke: '#cbd5e1' },
+        outline: { fill: '#94a3b8', stroke: '#475569' }
+    },
+    thumbtack: {
+        needle: { fill: '#cbd5e1', stroke: '#64748b' },
+        outline: { fill: '#ef4444', stroke: '#991b1b' },
+        rim: { fill: '#b91c1c', stroke: '#991b1b' }
+    },
+    postageStamp: {
+        outline: { fill: '#ffffff', stroke: '#94a3b8' },
+        frame: { fill: '#fecaca', stroke: '#dc2626' },
+        'picture.field': { fill: '#bae6fd', stroke: '#0369a1' },
+        'picture.hills': { fill: '#22c55e', stroke: '#15803d' },
+        'picture.sun': { fill: '#fbbf24', stroke: '#d97706' }
+    },
+    wastebasket: {
+        outline: { fill: '#64748b', stroke: '#334155' },
+        ribs: { stroke: '#94a3b8' },
+        lid: { fill: '#475569', stroke: '#1e293b' }
+    },
+    deskLamp: {
+        outline: { fill: '#334155', stroke: '#0f172a' },
+        shade: { fill: '#fde68a', stroke: '#b45309' },
+        'cord.string': { stroke: '#64748b' },
+        'cord.pull': { fill: '#f59e0b' }
+    },
+    idBadge: {
+        outline: { fill: '#e0f2fe', stroke: '#0369a1' },
+        photo: { fill: '#0ea5e9', stroke: '#0369a1' },
+        lines: { fill: '#7dd3fc', stroke: '#0369a1' }
     }
 };

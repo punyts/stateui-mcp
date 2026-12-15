@@ -34,7 +34,7 @@ export default notation({
         }),
         part('fuse', 'Fuse', 'Show a fuse that protects a circuit', 14, { outline: box(28, 10, { ...ink, fill: '{color.surface.raised}' }), wire: segment([-14, 0], [14, 0], paint.line(1)) }),
         part('switch', 'Switch', 'Show a switch that opens or closes a circuit', 12, { outline: path('M -12 0 L 10 -10', ink), contact: dot(2, ink, { cx: 12 }) }),
-        part('pushButton', 'Push button', 'Show a push button that closes when pressed', 12, { outline: path('M -12 4 L 12 4 M 0 4 L 0 -10 M -5 -10 L 5 -10', ink) }),
+        part('pushButton', 'Push button', 'Show a push button that closes when pressed', 12, { outline: path('M -14 -5 L 14 -5 M 0 -5 L 0 -16 M -5 -16 L 5 -16', ink), contacts: path('M -12 0 L -12 -2 M 12 0 L 12 -2', ink) }, { layers: { contacts: 1 } }),
         part('breaker', 'Circuit breaker', 'Show a circuit breaker in a power diagram', 12, { outline: path('M -12 0 L 10 -10', ink), cross: path('M 9 -3 L 15 3 M 15 -3 L 9 3', ink) }),
         part('lamp', 'Lamp', 'Show a lamp or light in a circuit', 10, { outline: dot(10, { ...ink, fill: '{color.surface.raised}' }), cross: path('M -7 -7 L 7 7 M 7 -7 L -7 7', ink) }),
         part('motor', 'Motor', 'Show an electric motor in a circuit', 12, { outline: dot(12, { ...ink, fill: '{color.surface.raised}' }), letter: mark('M', 0, 1, { size: 12 }) }),
@@ -42,8 +42,11 @@ export default notation({
         part('ammeter', 'Ammeter', 'Show a meter that measures current', 12, { outline: dot(12, { ...ink, fill: '{color.surface.raised}' }), letter: mark('A', 0, 1, { size: 12 }) }),
         part('voltmeter', 'Voltmeter', 'Show a meter that measures voltage', 12, { outline: dot(12, { ...ink, fill: '{color.surface.raised}' }), letter: mark('V', 0, 1, { size: 12 }) }),
         part('dcSource', 'DC source', 'Show a direct current voltage source', 12, { outline: dot(12, { ...ink, fill: '{color.surface.raised}' }), signs: path('M -7 0 L -3 0 M -5 -2 L -5 2 M 3 0 L 7 0', paint.line(1.2)) }),
+        part('currentSource', 'Current source', 'Show an ideal current source', 12, { outline: dot(12, { ...ink, fill: '{color.surface.raised}' }), arrow: path('M -7 0 L 6 0 M 2 -4 L 7 0 L 2 4', paint.line(1.2)) }),
         part('acSource', 'AC source', 'Show an alternating current source', 12, { outline: dot(12, { ...ink, fill: '{color.surface.raised}' }), wave: path('M -7 0 C -5 -7 -2 -7 0 0 C 2 7 5 7 7 0', paint.line(1.2)) }),
-        part('battery', 'Battery', 'Show a battery of cells in a circuit', 7, { outline: path('M -7 -10 L -7 10 M 1 -10 L 1 10', paint.line(1.5)), short: path('M -3 -5 L -3 5 M 5 -5 L 5 5', paint.line(3)) }),
+        part('battery', 'Battery', 'Show a battery of cells in a circuit', 7, { leads: path(`M ${-L} 0 L -7 0 M 5 0 L ${L} 0`, ink), outline: path('M -7 -10 L -7 10 M 1 -10 L 1 10', paint.line(1.5)), short: path('M -3 -5 L -3 5 M 5 -5 L 5 5', paint.line(3)) }),
+        part('cell', 'Cell', 'Show a single cell, its long plate positive', 3, { outline: path('M -3 -10 L -3 10', paint.line(1.5)), short: path('M 3 -5 L 3 5', paint.line(3)), plus: path('M -10 -9 L -6 -9 M -8 -11 L -8 -7', paint.line(1)) }, { layers: { plus: 3 } }),
+        part('variableCapacitor', 'Variable capacitor', 'Show a capacitor whose value can be set', 3, { outline: path('M -3 -10 L -3 10 M 3 -10 L 3 10', paint.line(2)), arrow: path('M -12 10 L 12 -10 M 6 -10 L 12 -10 L 11 -4', ink) }),
         symbol('ground', 'Ground', 'Show an earth or ground connection', [24, 30], { outline: path('M 0 -15 L 0 0 M -12 0 L 12 0 M -8 5 L 8 5 M -4 10 L 4 10', ink) }, { label: 'none', anchors: { n: [0, -15] } }),
         symbol('chassis', 'Chassis', 'Show a chassis or frame connection', [24, 24], { outline: path('M 0 -12 L 0 2 M -10 2 L 10 2 M -10 2 L -14 10 M 0 2 L -4 10 M 10 2 L 6 10', ink) }, { label: 'none', anchors: { n: [0, -12] } }),
         symbol('junction', 'Junction', 'Show where wires join', [8, 8], { outline: dot(3, paint.solid()) }, { label: 'none', anchors: { c: [0, 0] } }),
@@ -69,6 +72,14 @@ export default notation({
         symbol('busbar', 'Busbar', 'Show a busbar in a single-line diagram', [200, 8], { outline: box(200, 6, paint.solid()) }, { label: 'above', anchors: { w: [-100, 0], e: [100, 0], n: [0, -3], s: [0, 3] } }),
         symbol('antenna', 'Antenna', 'Show an antenna in a circuit', [24, 34], { outline: path('M 0 17 L 0 -6 M -10 -17 L 0 -6 L 10 -17 M 0 -6 L 0 -17', ink) }, { label: 'none', anchors: { s: [0, 17] } }),
         symbol('speaker', 'Speaker', 'Show a loudspeaker in a circuit', [30, 30], { outline: box(8, 12, { ...ink, fill: '{color.surface.raised}' }, { cx: -6 }), cone: poly([[-2, -6], [10, -14], [10, 14], [-2, 6]], { ...ink, fill: '{color.surface.raised}' }) }, { label: 'below', anchors: { w: [-10, 0] } }),
+        symbol('bell', 'Bell', 'Show an electric bell or sounder', [44, 34], {
+            leads: path('M -12 14 L -12 6 M 12 14 L 12 6', ink),
+            outline: path('M -14 6 A 14 14 0 0 1 14 6 Z', { ...ink, fill: '{color.surface.raised}' })
+        }, { label: 'above', anchors: { a: [-12, 14], b: [12, 14] } }),
+        symbol('socketOutlet', 'Socket outlet', 'Show a power socket outlet on an installation plan', [32, 32], {
+            outline: path('M -12 8 A 12 12 0 0 1 12 8 M -12 8 L 12 8', ink),
+            lead: path('M 0 -4 L 0 -16', ink)
+        }, { label: 'below', anchors: { n: [0, -16] }, layers: { lead: 1 } }),
         symbol('wire', 'Wire', 'Draw a straight wire between two parts', [60, 2], { outline: segment([-30, 0], [30, 0], ink) }, { label: 'none', anchors: ENDS }),
         symbol('crossing', 'Crossing', 'Show wires that cross without joining', [30, 30], { outline: path('M -15 0 L -5 0 A 5 5 0 0 1 5 0 L 15 0 M 0 -15 L 0 15', ink) }, { label: 'none', anchors: { w: [-15, 0], e: [15, 0], n: [0, -15], s: [0, 15] } })
     ]

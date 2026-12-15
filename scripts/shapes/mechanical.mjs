@@ -2,6 +2,7 @@
 // axis. Rotating parts are seen end on, fasteners from the side; marks such as the weld and surface-finish symbols sit
 // on a drawing beside a part.
 import { box, dot, lines, mark, notation, paint, path, poly, regular, segment, symbol } from './kit.mjs';
+import { fit } from './trace.mjs';
 
 const ink = paint.line(1.5);
 const thin = paint.line(1);
@@ -56,11 +57,12 @@ export default notation({
             outline: path('M -48 14 L -48 0 ' + Array.from({ length: 8 }, (_, i) => `L ${-46 + i * 12} 0 L ${-43 + i * 12} -12 L ${-37 + i * 12} -12 L ${-34 + i * 12} 0`).join(' ') + ' L 48 0 L 48 14 Z', BODY)
         }),
         symbol('bevelGear', 'Bevel gear', 'Show a bevel gear that turns the drive a right angle', [80, 68], {
-            // Two cones on shafts at a right angle, narrowing to one apex; they mesh along their shared slant
-            outline: poly([[-12, -28], [0, -16], [0, 4], [-12, 16]], BODY),
-            other: poly([[0, 4], [20, 4], [32, 16], [-12, 16]], BODY),
-            shafts: path('M -12 -6 L -32 -6 M 10 16 L 10 30', ink)
-        }),
+            // Two mitre cones on shafts at a right angle whose pitch cones share one apex; they mesh along their shared slant
+            outline: poly([[-10, -12], [-22, -24], [-22, 32], [-10, 20]], BODY),
+            other: poly([[-10, -12], [22, -12], [34, -24], [-22, -24]], BODY),
+            shafts: path('M -22 4 L -38 4 M 6 -24 L 6 -34', ink),
+            axes: path('M -38 4 L 6 4 L 6 -34', { ...thin, dash: [6, 2, 1, 2] })
+        }, { anchors: { w: [-38, 4], n: [6, -34] }, layers: { axes: 3 } }),
         symbol('wormGear', 'Worm gear', 'Show a worm driving a gear at a right angle', [80, 64], {
             outline: dot(20, BODY, { cy: -10 }),
             worm: box(64, 14, BODY, { cy: 18, radius: 3 }),
@@ -95,6 +97,28 @@ export default notation({
             hubs: path('M -34 0 L -30 0 M -32 -2 L -32 2 M 36 0 L 40 0 M 38 -2 L 38 2', ink)
         }, { anchors: { w: [-58, 0], e: [53, 0], n: [-32, -26], s: [-32, 26] } }),
         symbol('sprocket', 'Chain sprocket', 'Show a chain sprocket seen end on', [60, 60], { outline: path(gearPath(12, 24, 29), BODY), chain: dot(26, { ...thin, fill: 'transparent', dash: [3, 3] }), hub: dot(7, BODY) }),
+        symbol('chainDrive', 'Chain drive', 'Show two sprockets joined by a chain', [110, 56], {
+            chain: path('M -32 -26 L 38 -16 M -32 26 L 38 16', { ...ink, dash: [4, 2] }),
+            outline: path(fit(gearPath(14, 22, 26), 1, -32, 0), BODY),
+            driven: path(fit(gearPath(9, 13, 16), 1, 38, 0), BODY),
+            hubs: path('M -34 0 L -30 0 M -32 -2 L -32 2 M 36 0 L 40 0 M 38 -2 L 38 2', ink)
+        }, { anchors: { w: [-58, 0], e: [54, 0], n: [-32, -26], s: [-32, 26] } }),
+        symbol('flywheel', 'Flywheel', 'Show a flywheel that stores rotating energy', [64, 64], {
+            outline: dot(30, BODY),
+            rim: dot(23, { ...thin, fill: 'transparent' }),
+            spokes: path('M 0 -23 L 0 23 M -23 0 L 23 0 M -16.3 -16.3 L 16.3 16.3 M 16.3 -16.3 L -16.3 16.3', thin),
+            hub: dot(6, BODY)
+        }),
+        symbol('ratchet', 'Ratchet and pawl', 'Show a ratchet wheel held by a pawl so it turns one way', [72, 64], {
+            outline: path(`${Array.from({ length: 12 }, (_, i) => {
+                const a0 = (i * 30 - 90) * Math.PI / 180;
+                const a1 = ((i + 1) * 30 - 90) * Math.PI / 180;
+                return `${i === 0 ? 'M' : 'L'} ${round(18 * Math.cos(a0))} ${round(18 * Math.sin(a0))} L ${round(26 * Math.cos(a1))} ${round(26 * Math.sin(a1))}`;
+            }).join(' ')} Z`, BODY),
+            pawl: path('M 34 -30 L 13 -22 L 10 -19 L 15 -19 L 34 -26 Z', BODY),
+            pivot: dot(2.5, paint.solid(), { cx: 32, cy: -28 }),
+            hub: dot(5, BODY)
+        }, { layers: { pivot: 3 } }),
         symbol('cam', 'Cam and follower', 'Show a cam that drives a follower up and down', [56, 84], {
             outline: path('M 0 -10 C 18 -10 22 14 10 26 C 2 34 -14 32 -20 22 C -26 10 -18 -10 0 -10 Z', BODY),
             follower: path('M 0 -10 L 0 -40 M -6 -40 L 6 -40', ink),
@@ -156,6 +180,18 @@ export default notation({
             links: path('M -26 10 L 0 0 L 26 10', paint.line(3)),
             outline: dot(6, BODY)
         }, { anchors: { w: [-26, 10], e: [26, 10], n: [0, -6] } }),
+        symbol('sliderJoint', 'Slider', 'Show a sliding (prismatic) pair on a guide', [80, 36], {
+            guide: path('M -40 10 L 40 10', paint.line(2)),
+            hatch: path('M -34 10 L -40 18 M -20 10 L -26 18 M -6 10 L -12 18 M 8 10 L 2 18 M 22 10 L 16 18 M 36 10 L 30 18', thin),
+            outline: box(28, 16, BODY, { cy: 0 }),
+            link: path('M 0 -8 L 0 -18', ink)
+        }, { anchors: { w: [-40, 10], e: [40, 10], n: [0, -18] }, layers: { hatch: 3 } }),
+        symbol('universalJoint', 'Universal joint', 'Show a universal joint between shafts at an angle', [96, 44], {
+            shafts: path('M -48 0 L -14 0 M 14 0 L 44 -14', paint.line(3)),
+            outline: path('M -14 -12 L -6 -12 A 8 12 0 0 1 -6 12 L -14 12', ink),
+            other: path('M 14 -12 L 6 -12 A 8 12 0 0 0 6 12 L 14 12', ink),
+            cross: dot(3, paint.solid())
+        }, { anchors: { w: [-48, 0], e: [44, -14] }, layers: { cross: 3, other: 1 } }),
         symbol('weldSymbol', 'Weld symbol', 'Mark a fillet weld on a drawing', [88, 48], {
             outline: path('M -40 16 L -20 -12 L 40 -12', ink),
             head: poly([[-40, 16], [-33, 4], [-29, 9]], paint.solid()),

@@ -104,5 +104,41 @@ export default {
         outline: { fill: '#334155', stroke: '#1e293b' },
         screen: { fill: '#1e3a8a', stroke: '#3b82f6' },
         light: { fill: '#ef4444' }
+    },
+    floppyDisk: {
+        outline: { fill: '#2563eb', stroke: '#1e3a8a' },
+        shutter: { fill: '#cbd5e1', stroke: '#475569' },
+        label: { fill: '#ffffff', stroke: '#94a3b8' }
+    },
+    keypadPhone: {
+        outline: { fill: '#334155', stroke: '#1e293b' },
+        'screen.screen': { fill: '#a3e635', stroke: '#1e293b' },
+        'screen.speaker': { fill: '#64748b', stroke: '#1e293b' },
+        keys: { fill: '#e2e8f0', stroke: '#64748b' }
+    },
+    portableRadio: {
+        outline: { fill: '#b91c1c', stroke: '#7f1d1d' },
+        'dial.tuner': { fill: '#fef3c7', stroke: '#7f1d1d' },
+        'dial.needle': { fill: '#1e293b', stroke: '#0f172a' },
+        'dial.dial': { fill: '#e2e8f0', stroke: '#475569' },
+        grille: { fill: '#1e293b', stroke: '#0f172a' }
+    },
+    videoCamera: {
+        outline: { fill: '#31373d', stroke: '#0f172a' },
+        lens: { fill: '#66757f', stroke: '#1e293b' },
+        grip: { fill: '#66757f', stroke: '#1e293b' }
+    },
+    electricPlug: {
+        prongs: { fill: '#9aaab4', stroke: '#475569' },
+        outline: { fill: '#31373d', stroke: '#0f172a' }
+    },
+    battery: {
+        'outline.base': { fill: '#5c913b', stroke: '#365314' },
+        'outline.body': { fill: '#77b255', stroke: '#365314' },
+        'cap.top': { fill: '#5c913b', stroke: '#365314' },
+        'cap.rim': { fill: '#ccd6dd', stroke: '#64748b' },
+        'cap.terminal': { fill: '#99aab5', stroke: '#475569' },
+        'cap.cap': { fill: '#ccd6dd', stroke: '#64748b' },
+        signs: { fill: '#ffffff', stroke: '#e2e8f0' }
     }
 };

@@ -33,12 +33,21 @@ export default notation({
             outline: box(120, 12, FIXTURE),
             glass: segment([-60, 0], [60, 0], thin)
         }, { anchors: { w: [-60, 0], e: [60, 0] } }),
+        item('bifoldDoor', 'Bifold door', 'Show a folding door on a floor plan', [90, 30], {
+            outline: path('M -45 0 L -34 -22 L -23 0 M 45 0 L 34 -22 L 23 0', paint.line(2.5)),
+            jambs: path('M -45 -6 L -45 6 M 45 -6 L 45 6', paint.line(2))
+        }, { anchors: { w: [-45, 0], e: [45, 0] } }),
         item('opening', 'Opening', 'Show a doorway with no door', [90, 12], { outline: path('M -45 -6 L -45 6 M 45 -6 L 45 6', paint.line(2)) }, { anchors: { w: [-45, 0], e: [45, 0] } }),
         item('stairs', 'Stairs', 'Show a flight of stairs on a floor plan', [100, 240], {
             outline: box(100, 240, FIXTURE),
             treads: path(Array.from({ length: 11 }, (_, step) => `M -50 ${-120 + (step + 1) * 20} L 50 ${-120 + (step + 1) * 20}`).join(' '), thin),
             arrow: path('M 0 100 L 0 -100 M -8 -88 L 0 -100 L 8 -88', thin)
         }),
+        item('liftShaft', 'Lift', 'Show a lift shaft on a floor plan', [160, 160], {
+            outline: box(160, 160, FIXTURE),
+            cross: path('M -80 -80 L 80 80 M 80 -80 L -80 80', thin),
+            doors: segment([-40, 80], [40, 80], paint.line(4))
+        }, { layers: { doors: 3 } }),
         item('column', 'Column', 'Show a structural column on a floor plan', [30, 30], { outline: box(30, 30, paint.solid()) }),
         item('desk', 'Desk', 'Show a desk on a floor plan', [140, 70], { outline: box(140, 70, FIXTURE, { radius: 2 }) }),
         item('chair', 'Chair', 'Show a chair on a floor plan', [46, 46], { outline: box(42, 36, FIXTURE, { radius: 6, cy: 3 }), back: box(46, 8, FIXTURE, { radius: 3, cy: -19 }) }),
@@ -47,8 +56,8 @@ export default notation({
         item('roundTable', 'Round table', 'Show a round table on a floor plan', [100, 100], { outline: dot(50, FIXTURE) }),
         item('sofa', 'Sofa', 'Show a sofa on a floor plan', [200, 90], {
             outline: box(200, 90, FIXTURE, { radius: 10 }),
-            back: box(184, 18, FIXTURE, { radius: 6, cy: -28 }),
-            seats: path('M -30 -19 L -30 37 M 30 -19 L 30 37', thin)
+            back: path('M -100 -28 L -100 -45 L 100 -45 L 100 -28 Z M -100 -28 L -100 45 L -82 45 L -82 -28 M 100 -28 L 100 45 L 82 45 L 82 -28', FIXTURE),
+            seats: path('M -27 -28 L -27 45 M 27 -28 L 27 45', thin)
         }),
         item('armchair', 'Armchair', 'Show an armchair on a floor plan', [90, 90], { outline: box(90, 90, FIXTURE, { radius: 12 }), seat: box(60, 60, FIXTURE, { radius: 6, cy: 8 }) }),
         item('bed', 'Bed', 'Show a double bed on a floor plan', [160, 200], {
@@ -66,6 +75,20 @@ export default notation({
         item('bath', 'Bath', 'Show a bathtub on a floor plan', [170, 75], { outline: box(170, 75, FIXTURE, { radius: 6 }), tub: box(150, 55, FIXTURE, { radius: 26 }), drain: dot(3, thin, { cx: 60 }) }),
         item('shower', 'Shower', 'Show a shower tray on a floor plan', [90, 90], { outline: box(90, 90, FIXTURE), cross: path('M -45 -45 L 45 45 M 45 -45 L -45 45', thin), drain: dot(4, FIXTURE) }),
         item('counter', 'Counter', 'Show a kitchen counter on a floor plan', [240, 60], { outline: box(240, 60, FIXTURE), edge: segment([-120, 22], [120, 22], thin) }),
+        item('kitchenSink', 'Kitchen sink', 'Show a double-bowl kitchen sink on a floor plan', [100, 56], {
+            outline: box(100, 56, FIXTURE, { radius: 3 }),
+            bowls: path('M -44 -16 L -4 -16 L -4 24 L -44 24 Z M 4 -16 L 44 -16 L 44 24 L 4 24 Z', FIXTURE),
+            tap: dot(3, paint.solid(), { cy: -22 })
+        }, { layers: { tap: 3 } }),
+        item('washingMachine', 'Washing machine', 'Show a washing machine on a floor plan', [60, 60], {
+            outline: box(60, 60, FIXTURE),
+            drum: dot(20, FIXTURE, { cy: 4 }),
+            panel: segment([-30, -20], [30, -20], thin)
+        }, { layers: { panel: 3 } }),
+        item('dishwasher', 'Dishwasher', 'Show a dishwasher under a counter on a floor plan', [60, 60], {
+            outline: box(60, 60, FIXTURE),
+            door: segment([-30, 24], [30, 24], thin)
+        }, { label: 'inside', text: 'DW', layers: { door: 1 } }),
         item('stove', 'Hob', 'Show a cooking hob on a floor plan', [60, 60], {
             outline: box(60, 60, FIXTURE),
             rings: group(0, 0, { a: dot(9, thin, { cx: -14, cy: -14 }), b: dot(9, thin, { cx: 14, cy: -14 }), c: dot(9, thin, { cx: -14, cy: 14 }), d: dot(9, thin, { cx: 14, cy: 14 }) })

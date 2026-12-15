@@ -10,11 +10,13 @@ const SOLID = paint.solid();
 
 // Traced from Pinhead (https://github.com/waysidemapping/pinhead), its icons dedicated to the public domain under CC0
 // 1.0 (https://creativecommons.org/publicdomain/zero/1.0/): person running, dumbbell, bicycle, person swimming in
-// water, whistle, racket and tennis ball; and from Twemoji (https://github.com/jdecked/twemoji), its graphics ©
-// Twitter, Inc and other contributors under CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/): stopwatch (23f1),
-// goal net (1f945) and person in lotus position (1f9d8, without its face and shading). Changed: split into parts drawn
-// in this kit's colours with outlines; the dumbbell turned level, the bike's hubs and the yoga mat added. Each is path
-// data in the source's box (Pinhead's 15 × 15, Twemoji's 36 × 36), made absolute and split at its moves.
+// water, whistle, racket, tennis ball, soccer ball, person skiing downhill, person swinging golf club, boxing glove up
+// and baseball bat and baseball; and from Twemoji (https://github.com/jdecked/twemoji), its graphics © Twitter, Inc and
+// other contributors under CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/): stopwatch (23f1), goal net (1f945)
+// and person in lotus position (1f9d8, without its face and shading). Changed: split into parts drawn in this kit's
+// colours with outlines; the dumbbell turned level, the bike's hubs, the yoga mat, the skier's snow, the golf ball, the
+// glove's cuff band and the baseball's seams added. Each is path data in the source's box (Pinhead's 15 × 15, Twemoji's
+// 36 × 36), made absolute and split at its moves.
 const src = {
     runner: {
         head: 'M 10.48 2.31 C 11.12 2.31 11.63 1.79 11.63 1.15 C 11.63 0.52 11.12 0 10.48 0 C 9.85 0 9.33 0.52 9.33 1.15 C 9.33 1.79 9.85 2.31 10.48 2.31 Z',
@@ -64,6 +66,25 @@ const src = {
         hair: 'M 20.22 0.2 C 19.08 -0.17 16.39 -0.07 15.72 0.81 C 13.98 0.84 11.93 2.42 11.66 4.5 C 11.4 6.56 11.99 7.51 12.2 9.06 C 12.44 10.82 13.42 11.38 14.21 11.61 C 15.35 13.11 16.55 13.05 18.58 13.05 C 22.53 13.05 24.41 10.4 24.58 5.91 C 24.68 3.19 23.09 1.13 20.22 0.2 Z',
         neck: 'M 16.32 11.92 L 16.32 15.31 C 16.32 16.24 17.08 17 18.01 17 S 19.71 16.24 19.71 15.31 L 19.71 11.92 L 16.32 11.92 Z',
         face: 'M 22.48 6.1 C 22.1 5.57 21.61 5.14 20.53 4.99 C 20.94 5.18 21.32 5.81 21.37 6.17 C 21.42 6.52 21.47 6.8 21.15 6.45 C 19.88 5.04 18.49 5.6 17.11 4.73 C 16.14 4.13 15.85 3.46 15.85 3.46 S 15.73 4.35 14.27 5.26 C 13.85 5.52 13.35 6.11 13.07 6.97 C 12.87 7.59 12.93 8.15 12.93 9.09 C 12.93 11.85 15.2 14.18 18.01 14.18 S 23.1 11.83 23.1 9.09 C 23.09 7.37 22.91 6.7 22.48 6.1 Z'
+    },
+    soccer: {
+        outline: 'M 7.5 0.75 C 11.56 0.75 14.25 4.14 14.25 7.5 C 14.25 11.15 11.36 14.12 7.74 14.25 L 7.5 14.25 C 3.77 14.25 0.75 11.23 0.75 7.5 C 0.75 3.5 4.08 0.75 7.5 0.75 Z',
+        panels: 'M 8.87 9.74 L 6.14 9.74 L 5.06 11.15 L 5.82 12.96 C 6.35 13.12 6.92 13.21 7.5 13.21 C 8.09 13.21 8.65 13.12 9.19 12.96 L 9.95 11.15 L 8.87 9.74 Z M 11.76 6.4 L 10.01 6.98 L 9.26 9.31 L 10.39 10.79 L 12.35 10.51 C 12.86 9.7 13.17 8.75 13.21 7.73 L 11.76 6.4 Z M 3.25 6.4 L 1.79 7.75 C 1.84 8.75 2.14 9.69 2.64 10.5 L 4.62 10.79 L 5.75 9.31 L 5 6.98 L 3.25 6.4 Z M 9.5 2.15 L 7.79 3.12 L 7.79 5.02 L 9.78 6.46 L 11.58 5.86 L 11.96 3.95 C 11.33 3.15 10.48 2.52 9.5 2.15 Z M 3.05 3.93 L 3.42 5.85 L 5.22 6.45 L 7.21 5.01 L 7.21 3.12 L 5.5 2.16 C 4.54 2.52 3.69 3.13 3.05 3.93 Z'
+    },
+    skier: {
+        head: 'M 15 4.5 C 15 5.33 14.33 6 13.5 6 S 12 5.33 12 4.5 S 12.67 3 13.5 3 S 15 3.67 15 4.5 Z',
+        body: 'M 13.72 11.89 C 13.66 11.77 13.51 11.72 13.39 11.78 C 12.71 12.2 11.87 12.29 11.11 12.03 L 4.78 8.86 L 7.5 7.5 L 7.5 4.5 L 9 5.25 L 9 8.25 L 10.5 9 L 12 8.25 L 10.5 7.5 L 10.5 3 L 7.5 1.5 L 6 2.25 L 6 6.75 L 3.28 8.11 L 0.61 6.78 C 0.49 6.72 0.34 6.77 0.28 6.9 C 0.21 7.02 0.27 7.17 0.39 7.23 L 10.89 12.48 C 11.21 12.62 11.55 12.68 11.89 12.67 C 12.49 12.66 13.08 12.51 13.61 12.23 C 13.73 12.17 13.78 12.02 13.72 11.89 C 13.72 11.89 13.72 11.89 13.72 11.89 Z'
+    },
+    golfer: {
+        body: 'M 3.4 1.1 C 3.4 1.2 3.4 1.3 3.4 1.3 C 3.4 1.7 3.7 2 4.1 2 C 4.4 2 4.6 1.8 4.7 1.5 L 4.7 1.5 L 4.9 1 L 10.5 3.3 L 6.6 6 C 6.2 6.3 6.2 6.7 6.3 7.1 L 7.2 9.2 L 5.9 13.1 C 5.7 13.6 6.1 14 6.5 14 C 6.8 14 7 13.9 7.1 13.5 L 8.5 9.5 L 8.6 9.8 L 8.6 13.3 C 8.6 13.3 8.6 14 9.3 14 S 10 13.3 10 13.3 L 10 10 C 10 9.8 10 9.7 9.9 9.5 L 8.5 6.1 L 11.2 4.2 C 11.4 4 11.6 3.9 11.6 3.6 S 11.4 3.1 11.2 3 L 4 0.1 C 3.91 0.1 3.88 0.12 3.8 0.2 L 3.4 1.1 Z',
+        head: 'M 5.5 3 C 4.7 3 4 3.7 4 4.5 S 4.7 6 5.5 6 S 7 5.3 7 4.5 S 6.3 3 5.5 3 Z'
+    },
+    glove: {
+        outline: 'M 5.63 0.01 C 4.37 0.1 3.36 1.31 3.46 2.56 C 3.47 3.03 3.44 3.5 3.48 3.96 C 3.69 4.42 4.35 4.06 4.72 4.3 C 5.69 4.56 6.15 5.64 6.08 6.57 C 6.05 6.84 6.18 7.23 5.83 7.34 C 5.37 7.46 5.34 6.93 5.38 6.62 C 5.41 6.03 5.33 5.37 4.78 5.04 C 4 4.51 2.76 4.92 2.56 5.87 C 2.47 6.6 2.53 7.34 2.52 8.07 C 2.47 9.38 3.66 10.56 4.97 10.49 C 6.75 10.48 8.53 10.51 10.31 10.48 C 11.59 10.39 12.6 9.16 12.48 7.89 C 12.48 6 12.5 4.1 12.47 2.21 C 12.39 1 11.27 0 9.92 0.01 C 8.57 0.01 7.1 -0.02 5.63 0.01 Z',
+        cuff: 'M 4.04 11.61 L 4.04 15 L 10.81 15 L 10.81 11.61 Z'
+    },
+    bat: {
+        outline: 'M 13.71 0 C 13.34 0.03 11.57 1.75 8.53 4.9 C 7.2 6.55 5.89 8.22 4.54 9.86 L 1.05 13.36 C 0.67 13.36 0.11 13.27 0.01 13.77 C -0.04 14.26 0.48 14.5 0.75 14.84 C 1.22 15.28 1.78 14.68 1.63 14.16 C 1.55 13.84 5.22 10.38 5.35 10.25 C 6.99 8.93 8.66 7.63 10.28 6.29 C 11.8 4.75 13.36 3.24 14.87 1.68 C 15.41 0.95 13.88 -0.03 13.71 0 Z'
     }
 };
 
@@ -89,6 +110,11 @@ const whistle = art([0, 4, 15, 12.08], 4.8);
 const goal = art([0.75, 4.75, 35.25, 34.25], 2.6);
 const racket = art([1.24, 0.33, 14.58, 13.76], 5.2, -6, -6);
 const ball = art([1, 1, 14, 14], 1.5, 26, 26);
+const soccer = art([0.75, 0.75, 14.25, 14.25], 5.4);
+const skier = art([0.21, 1.5, 15, 12.68], 6.2);
+const golfer = art([3.4, 0.1, 11.6, 14], 5.8);
+const glove = art([2.47, -0.02, 12.6, 15], 5.4);
+const bat = art([-0.04, -0.03, 15.41, 15.28], 5.4);
 const yoga = art([5.47, -0.17, 30.56, 35.91], 2.1, 0, -3);
 
 export default notation({
@@ -147,6 +173,30 @@ export default notation({
             shirt: yoga(src.yoga.shirt),
             hair: yoga(src.yoga.hair),
             head: group(0, 0, { neck: yoga(src.yoga.neck), face: yoga(src.yoga.face) })
-        }, { layers: { mat: 3, shorts: 2, shirt: 2, hair: 3 } })
+        }, { layers: { mat: 3, shorts: 2, shirt: 2, hair: 3 } }),
+        symbol('soccerBall', 'Soccer ball', 'Draw a soccer ball for football or a match', [74, 74], {
+            outline: soccer(src.soccer.outline),
+            panels: soccer(src.soccer.panels)
+        }, { layers: { panels: 2 } }),
+        symbol('skier', 'Skier', 'Draw a skier for winter sport or a descent', [86, 70], {
+            snow: skier('M 0.6 8.4 L 10.9 13.55 M 2.6 10.6 L 7.4 13', ink),
+            outline: skier(src.skier.body),
+            head: skier(src.skier.head)
+        }, { layers: { snow: 3, head: 2 } }),
+        symbol('golfer', 'Golfer', 'Draw a golfer swinging a club for golf or a tee time', [56, 82], {
+            outline: golfer(src.golfer.body),
+            head: golfer(src.golfer.head),
+            ball: golfer(spot(11.6, 13.4, 0.55))
+        }, { layers: { head: 2, ball: 3 } }),
+        symbol('boxingGlove', 'Boxing glove', 'Draw a boxing glove for a fight, a challenge or strength', [56, 82], {
+            outline: glove(src.glove.outline),
+            cuff: glove(src.glove.cuff),
+            band: glove('M 4.04 12.75 L 10.81 12.75 L 10.81 13.85 L 4.04 13.85 Z')
+        }, { layers: { cuff: 2, band: 3 } }),
+        symbol('baseballBat', 'Bat and ball', 'Draw a baseball bat and ball for baseball or a game', [84, 84], {
+            outline: bat(src.bat.outline),
+            ball: bat(spot(12.55, 12.5, 2.5)),
+            seams: bat('M 10.1 12.75 C 11.55 12.75 12.8 11.45 12.9 10.02 M 12.25 14.95 C 12.3 13.55 13.6 12.3 14.97 12.2', ink)
+        }, { layers: { ball: 2, seams: 3 } })
     ]
 });

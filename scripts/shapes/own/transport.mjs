@@ -55,11 +55,9 @@ export default {
         wing: { fill: '#3b82f6', stroke: '#1e40af' }
     },
     helicopter: {
-        tail: { fill: '#dc2626', stroke: '#991b1b' },
         outline: { fill: '#ef4444', stroke: '#b91c1c' },
         window: GLASS,
-        rotor: { stroke: '#334155' },
-        skids: { stroke: '#334155' }
+        rotor: { fill: '#334155', stroke: '#1e293b' }
     },
     ship: {
         funnel: { fill: '#ef4444', stroke: '#b91c1c' },
@@ -99,11 +97,8 @@ export default {
         ...wheels('wheels', 2, { fill: '#facc15', stroke: '#a16207' })
     },
     motorbike: {
-        frame: { stroke: '#334155' },
         outline: { fill: '#dc2626', stroke: '#991b1b' },
         seat: { fill: '#334155', stroke: '#1e293b' },
-        'engine.block': { fill: '#94a3b8', stroke: '#475569' },
-        'engine.lamp': { fill: '#fde047', stroke: '#ca8a04' },
         ...wheels('wheels', 2)
     },
     taxi: {
@@ -148,5 +143,30 @@ export default {
         doors: { fill: '#3b82f6', stroke: '#1d4ed8' },
         ...wheels('wheels', 4),
         rail: { stroke: '#64748b' }
+    },
+    tram: {
+        windows: GLASS,
+        outline: { fill: '#16a34a', stroke: '#14532d' },
+        ...wheels('wheels', 4)
+    },
+    kickScooter: {
+        outline: { fill: '#64748b', stroke: '#334155' },
+        deck: { fill: '#f97316', stroke: '#c2410c' },
+        ...wheels('wheels', 2)
+    },
+    canoe: {
+        paddle: { fill: '#b45309', stroke: '#78350f' },
+        outline: { fill: '#dc2626', stroke: '#991b1b' },
+        band: { fill: '#fde68a', stroke: '#b45309' }
+    },
+    pickupTruck: {
+        outline: { fill: '#2563eb', stroke: '#1e40af' },
+        window: GLASS,
+        ...wheels('wheels', 2)
+    },
+    towTruck: {
+        outline: { fill: '#f59e0b', stroke: '#b45309' },
+        window: GLASS,
+        ...wheels('wheels', 2)
     }
 };

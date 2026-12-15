@@ -49,6 +49,15 @@ function branch(r, angles, mirror) {
     return group(0, 0, Object.fromEntries([['stem', stem], ...pairs, ['tip', leaf(angles[angles.length - 1] + 16, 0, 0)]]));
 }
 
+/** A pennant of bunting hung at x from the string's curve, from [-62, -18] bowing down to [62, -18] */
+function pennant(x) {
+    const y = (px) => -18 + 48 * ((px + 62) / 124) * (1 - (px + 62) / 124);
+    return poly([[x - 9, half(y(x - 9))], [x + 9, half(y(x + 9))], [x, half(y(x) + 24)]], BODY);
+}
+
+/** A ray of a sunburst: a thin wedge from radius r0 to r1 at `angle` degrees, `spread` degrees wide at its base */
+const ray = (angle, r0, r1, spread) => poly([at(0, 0, r0, angle - spread), at(0, 0, r1, angle), at(0, 0, r0, angle + spread)], BODY);
+
 /** A strip of confetti w × h at [x, y] turned by `rotate` */
 const piece = (x, y, rotate, w = 9, h = 4) => group(x, y, { bit: box(w, h, BODY, { radius: 1 }) }, rotate);
 
@@ -160,6 +169,42 @@ export default notation({
                 tails: path('M -2 2 L -7 10 M 2 2 L 7 10', ink),
                 knot: dot(2.5, BODY)
             })
-        }, { layers: { left: 2, right: 2, bow: 3 }, labelAt: [0, -2], anchors: { n: [0, -40], s: [0, 51], w: [-50, 0], e: [50, 0] } })
+        }, { layers: { left: 2, right: 2, bow: 3 }, labelAt: [0, -2], anchors: { n: [0, -40], s: [0, 51], w: [-50, 0], e: [50, 0] } }),
+        symbol('bunting', 'Bunting', 'Hang a string of flags over a party, a fair or an opening', [130, 44], {
+            string: path('M -62 -18 Q 0 6 62 -18', ink),
+            outline: group(0, 0, { flagA: pennant(-48), flagD: pennant(24) }),
+            flags: group(0, 0, { flagB: pennant(-24), flagE: pennant(48) }),
+            more: group(0, 0, { flagC: pennant(0) })
+        }, { layers: { string: 1, flags: 2, more: 3 }, anchors: { w: [-62, -18], e: [62, -18] } }),
+        symbol('giftBow', 'Gift bow', 'Decorate a gift, a present or a reward with a bow', [88, 72], {
+            tails: group(0, 0, {
+                left: poly([[-2, 0], [-22, 30], [-14, 28], [-10, 36], [6, 2]], BODY),
+                right: poly([[2, 0], [22, 30], [14, 28], [10, 36], [-6, 2]], BODY)
+            }),
+            outline: group(0, 0, {
+                left: path('M 0 -6 C -12 -32 -44 -32 -42 -12 C -40 4 -14 2 0 -6 Z', BODY),
+                right: path('M 0 -6 C 12 -32 44 -32 42 -12 C 40 4 14 2 0 -6 Z', BODY)
+            }),
+            folds: path('M -8 -9 C -18 -16 -28 -18 -34 -14 M 8 -9 C 18 -16 28 -18 34 -14', paint.line(1)),
+            knot: box(14, 14, BODY, { cy: -5, radius: 4 })
+        }, { layers: { tails: 2, folds: 1, knot: 3 } }),
+        shape('starburst', 'Starburst', 'Shout an offer, a launch or news from a burst', [100, 100], {
+            outline: poly(star(12, 50, 37), BODY),
+            core: dot(31, BODY),
+            ring: dot(27, { ...thin, dash: [3, 2] })
+        }, { layers: { core: 2, ring: 3 } }),
+        shape('cartouche', 'Cartouche', 'Frame a name or a title in an oval with scrolled ends', [124, 66], {
+            ends: group(0, 0, {
+                left: path('M -50 -12 C -64 -14 -64 4 -56 4 C -50 4 -51 -4 -55 -4 M -50 12 C -64 14 -64 -4 -56 -4', ink),
+                right: path('M 50 -12 C 64 -14 64 4 56 4 C 50 4 51 -4 55 -4 M 50 12 C 64 14 64 -4 56 -4', ink)
+            }),
+            outline: oval(104, 62, BODY),
+            inner: oval(92, 50, { ...thin, dash: [3, 2] })
+        }, { layers: { ends: 2, inner: 3 } }),
+        symbol('sunburst', 'Sunburst', 'Draw rays round a centre for a highlight or a new idea', [100, 100], {
+            long: group(0, 0, Object.fromEntries(Array.from({ length: 8 }, (_, index) => [`ray${LETTERS[index]}`, ray(90 - index * 45, 27, 49, 7)]))),
+            short: group(0, 0, Object.fromEntries(Array.from({ length: 8 }, (_, index) => [`ray${LETTERS[index]}`, ray(67.5 - index * 45, 27, 41, 6)]))),
+            outline: dot(23, BODY)
+        }, { layers: { long: 2, short: 3 } })
     ]
 });

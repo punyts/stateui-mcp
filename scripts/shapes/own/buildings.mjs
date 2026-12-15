@@ -139,5 +139,38 @@ export default {
         sails: { fill: '#f8fafc', stroke: '#78350f' },
         hub: { fill: '#78350f', stroke: '#451a03' },
         door: WOOD_DOOR
+    },
+    mosque: {
+        dome: { fill: '#f59e0b', stroke: '#b45309' },
+        outline: { fill: '#fde68a', stroke: '#b45309' },
+        'trim.cap': { fill: '#f59e0b', stroke: '#b45309' },
+        'trim.bands': { fill: '#fbbf24', stroke: '#b45309' },
+        doors: WOOD_DOOR
+    },
+    ferrisWheel: {
+        outline: { fill: '#2563eb', stroke: '#1e3a8a' },
+        cabins: { fill: '#f43f5e', stroke: '#9f1239' },
+        hub: { fill: '#facc15', stroke: '#a16207' }
+    },
+    waterTower: {
+        roof: { fill: '#991b1b', stroke: '#7f1d1d' },
+        outline: { fill: '#94a3b8', stroke: '#475569' },
+        band: { fill: '#e2e8f0', stroke: '#475569' }
+    },
+    greenhouse: {
+        outline: { fill: '#f8fafc', stroke: '#64748b' },
+        glass: { fill: '#bbf7d0', stroke: '#15803d' },
+        plants: { fill: '#16a34a', stroke: '#14532d' }
+    },
+    circusTent: {
+        outline: { fill: '#dc2626', stroke: '#991b1b' },
+        'panels.stripes': { fill: '#f43f5e', stroke: '#be123c' },
+        'panels.door': { fill: '#1f2937', stroke: '#111827' },
+        'flag.pole': { fill: '#1f2937', stroke: '#111827' },
+        'flag.pennant': { fill: '#38bdf8', stroke: '#0369a1' },
+        'roof.scallops': { fill: '#b91c1c', stroke: '#7f1d1d' },
+        'roof.canvas': { fill: '#e2e8f0', stroke: '#64748b' },
+        'roof.stripes': { fill: '#ffffff', stroke: '#94a3b8' },
+        'roof.centre': { fill: '#e2e8f0', stroke: '#64748b' }
     }
 };

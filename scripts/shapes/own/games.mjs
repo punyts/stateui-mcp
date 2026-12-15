@@ -59,5 +59,41 @@ export default {
         'numbers.second': { fill: '#334155' },
         'numbers.third': { fill: '#78350f' },
         star: { fill: '#facc15', stroke: '#a16207' }
+    },
+    dartboard: {
+        outline: { fill: '#dc2626', stroke: '#991b1b' },
+        'rings.outer': { fill: '#ffffff', stroke: '#991b1b' },
+        'rings.middle': { fill: '#dc2626', stroke: '#991b1b' },
+        'rings.inner': { fill: '#ffffff', stroke: '#991b1b' },
+        'rings.bull': { fill: '#dc2626', stroke: '#991b1b' },
+        'dart.shaft': { fill: '#1d4ed8', stroke: '#1e3a8a' },
+        'dart.tip': { fill: '#f59e0b', stroke: '#b45309' },
+        'dart.flights': { fill: '#38bdf8', stroke: '#0369a1' }
+    },
+    billiardBall: {
+        outline: { fill: '#1f2937', stroke: '#111827' },
+        spot: { fill: '#f8fafc', stroke: '#cbd5e1' },
+        number: { fill: '#1f2937', stroke: '#111827' }
+    },
+    kite: {
+        outline: { fill: '#38bdf8', stroke: '#0369a1' },
+        spars: { fill: '#1e40af', stroke: '#1e3a8a' },
+        'tail.string': { fill: '#2563eb', stroke: '#1e40af' },
+        'tail.bows': { fill: '#a855f7', stroke: '#7e22ce' }
+    },
+    joystick: {
+        'stick.shaft': { fill: '#94a3b8', stroke: '#475569' },
+        'stick.fire': { fill: '#dc2626', stroke: '#991b1b' },
+        outline: { fill: '#334155', stroke: '#1e293b' },
+        'knob.stripe': { fill: '#64748b', stroke: '#475569' },
+        'knob.ball': { fill: '#dc2626', stroke: '#991b1b' }
+    },
+    slotMachine: {
+        outline: { fill: '#334155', stroke: '#1e293b' },
+        'reels.drums': { fill: '#cbd5e1', stroke: '#64748b' },
+        'reels.band': { fill: '#f1f5f9', stroke: '#94a3b8' },
+        'symbols.sevens': { fill: '#be123c', stroke: '#9f1239' },
+        'symbols.tops': { fill: '#a855f7', stroke: '#7e22ce' },
+        'symbols.bottoms': { fill: '#f59e0b', stroke: '#b45309' }
     }
 };

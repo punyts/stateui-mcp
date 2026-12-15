@@ -39,14 +39,18 @@ function tripleOverlap(circles) {
     return `M ${ab[0]} ${ab[1]} A ${rb} ${rb} 0 0 0 ${bc[0]} ${bc[1]} A ${rc} ${rc} 0 0 0 ${ca[0]} ${ca[1]} A ${ra} ${ra} 0 0 0 ${ab[0]} ${ab[1]} Z`;
 }
 
-/** A curved chevron of a ring between radii r0 and r1, from angle s down to e (clockwise), notched at s and pointed past e */
-function ringArrow(r0, r1, s, e, tip) {
+/**
+ * A curved arrow of a ring between radii r0 and r1, from angle s down to e (clockwise): its tail notched at s, and past e
+ * a head `flare` wider than the band each side, pointed `tip` degrees on
+ */
+function ringArrow(r0, r1, s, e, tip, flare = 4) {
     const mid = (r0 + r1) / 2;
     const large = s - e > 180 ? 1 : 0;
     const [o0, o1, i1, i0] = [at(0, 0, r1, s), at(0, 0, r1, e), at(0, 0, r0, e), at(0, 0, r0, s)];
+    const [wingOut, wingIn] = [at(0, 0, r1 + flare, e), at(0, 0, r0 - flare, e)];
     const head = at(0, 0, mid, e - tip);
-    const notch = at(0, 0, mid, s - tip);
-    return `M ${o0[0]} ${o0[1]} A ${r1} ${r1} 0 ${large} 1 ${o1[0]} ${o1[1]} L ${head[0]} ${head[1]} L ${i1[0]} ${i1[1]} A ${r0} ${r0} 0 ${large} 0 ${i0[0]} ${i0[1]} L ${notch[0]} ${notch[1]} Z`;
+    const notch = at(0, 0, mid, s - tip * 0.45);
+    return `M ${o0[0]} ${o0[1]} A ${r1} ${r1} 0 ${large} 1 ${o1[0]} ${o1[1]} L ${wingOut[0]} ${wingOut[1]} L ${head[0]} ${head[1]} L ${wingIn[0]} ${wingIn[1]} L ${i1[0]} ${i1[1]} A ${r0} ${r0} 0 ${large} 0 ${i0[0]} ${i0[1]} L ${notch[0]} ${notch[1]} Z`;
 }
 
 /**
@@ -59,10 +63,10 @@ function cycle(count, r0, r1, w, h) {
     const tip = Math.min(22, span / 3.5);
     const arrows = Array.from({ length: count }, (_, index) => {
         const s = 90 + span / 2 - index * span;
-        const e = s - span + gap;
+        const e = s - span + gap + tip;
         return path(ringArrow(r0, r1, s, e, tip), BODY);
     });
-    const centres = Array.from({ length: count }, (_, index) => at(0, 0, (r0 + r1) / 2, 90 - index * span - tip / 2 + gap / 2));
+    const centres = Array.from({ length: count }, (_, index) => at(0, 0, (r0 + r1) / 2, 90 - index * span + tip / 2 + gap / 2));
     const texts = Object.fromEntries(centres.map((centre, index) => [`step${LETTERS[index]}`, text(`the ${ORDINAL[index]} step`, around(centre, w, h))]));
     if (count <= 4) {
         const parts = Object.fromEntries(arrows.map((arrow, index) => [`step${LETTERS[index]}`, arrow]));
@@ -115,6 +119,23 @@ const STOPS = [[-40, 32], [20, 0], [-20, 0], [40, -32]];
 // The mind map: a centre and four child nodes at the corners
 const CHILD = [46, 30];
 
+// The petal diagram: five petals round a core, the first at the top, clockwise
+const PETALS = [90, 18, -54, -126, 162];
+/** A petal at `angle` degrees round the core, its long axis pointing out */
+const petal = (angle) => { const [x, y] = at(0, 0, 25, angle); return group(x, y, { petal: path('M 0 -21 C 16 -21 16 21 0 21 C -16 21 -16 -21 0 -21 Z', BODY) }, 90 - angle); };
+
+// The chain of steps: four rings joined by links
+const CHAIN = [-48, -16, 16, 48];
+
+// The hexagon cluster: a centre and six round it, pointy topped, circumradius 17 and 32.4 apart
+const HEX_R = 17;
+// A point rounded to -0 is stored as 0, so each corner adds 0
+const hexagon = ([cx, cy]) => poly(Array.from({ length: 6 }, (_, index) => at(cx, cy, HEX_R, 90 + index * 60).map((value) => value + 0)), BODY);
+const HEXES = [[0, 0], ...[60, 0, -60, -120, 180, 120].map((angle) => at(0, 0, 32.4, angle))];
+
+// The breakdown tree: a root, three branches and a leaf under each
+const BRANCH_X = [-44, 0, 44];
+
 export default notation({
     key: 'layouts',
     short: 'Layouts',
@@ -127,7 +148,7 @@ export default notation({
         const lens = crossings(venn2[0], venn2[1]).map((point) => point.map(r2)).sort((a, b) => a[1] - b[1]);
         const venn3 = [[0, -14, 28], [-16, 13, 28], [16, 13, 28]];
         const cycles = [3, 4, 5, 6].map((count) => {
-            const [r0, r1] = count <= 4 ? [24, 46] : [26, 46];
+            const [r0, r1] = count <= 4 ? [22, 41] : [24, 41];
             const [w, h] = { 3: [32, 18], 4: [24, 18], 5: [22, 16], 6: [20, 16] }[count];
             return { count, ...cycle(count, r0, r1, w, h) };
         });
@@ -247,6 +268,67 @@ export default notation({
                     ...Object.fromEntries(QUADRANTS.map(([sx, sy], index) => [`topic${LETTERS[index]}`, text(`the ${ORDINAL[index]} topic`, around([sx * CHILD[0], sy * CHILD[1]], 30, 16))]))
                 },
                 purposes: ['draw a mind map of a topic']
+            }),
+            symbol('petalDiagram', 'Petal diagram', 'Show five areas round a shared core as petals', [96, 96], {
+                outline: group(0, 0, { petalA: petal(PETALS[0]), petalD: petal(PETALS[3]) }),
+                petals: group(0, 0, { petalB: petal(PETALS[1]), petalE: petal(PETALS[4]) }),
+                more: group(0, 0, { petalC: petal(PETALS[2]) }),
+                core: dot(15, BODY)
+            }, {
+                layers: { petals: 2, more: 3, core: 1 },
+                texts: {
+                    core: text('the core', around([0, 0], 24, 12)),
+                    ...Object.fromEntries(PETALS.map((angle, index) => [`petal${LETTERS[index]}`, text(`the ${ORDINAL[index]} petal`, around(at(0, 0, 31, angle), 20, 12))]))
+                },
+                purposes: ['draw a petal diagram of areas round a core']
+            }),
+            symbol('versusColumns', 'Versus columns', 'Compare two options side by side in two columns', [112, 86], {
+                outline: group(0, 0, { left: box(50, 58, BODY, { cx: -29, cy: 13, radius: 4 }), right: box(50, 58, BODY, { cx: 29, cy: 13, radius: 4 }) }),
+                headers: group(0, 0, { left: box(50, 20, BODY, { cx: -29, cy: -31, radius: 4 }), right: box(50, 20, BODY, { cx: 29, cy: -31, radius: 4 }) }),
+                badge: group(0, 0, { disc: dot(11, BODY, { cy: 13 }), letters: mark('VS', 0, 13, { size: 9, weight: 700 }) })
+            }, {
+                layers: { headers: 2, badge: 3 },
+                texts: {
+                    leftTitle: text('the left option', [[-50, -38], [-8, -24]]),
+                    rightTitle: text('the right option', [[8, -38], [50, -24]]),
+                    left: text('the left points', [[-50, -12], [-14, 38]]),
+                    right: text('the right points', [[14, -12], [50, 38]])
+                },
+                purposes: ['draw a comparison of two options side by side']
+            }),
+            symbol('chainSteps', 'Chain of steps', 'Show four linked steps as rings in a chain', [130, 36], {
+                links: group(0, 0, Object.fromEntries(CHAIN.slice(1).map((x, index) => [`link${LETTERS[index]}`, box(10, 5, BODY, { cx: x - 16, radius: 2.5 })]))),
+                ...Object.fromEntries(CHAIN.map((cx, index) => [`step${LETTERS[index]}`, dot(14, BODY, { cx })]))
+            }, {
+                layers: { links: 1, stepB: 2, stepC: 3, stepD: 2 },
+                texts: Object.fromEntries(CHAIN.map((cx, index) => [`step${LETTERS[index]}`, text(`the ${ORDINAL[index]} step`, around([cx, 0], 22, 14))])),
+                purposes: ['draw a chain of linked steps']
+            }),
+            symbol('hexCluster', 'Hexagon cluster', 'Show a centre and six related ideas as a honeycomb', [96, 92], {
+                outline: hexagon(HEXES[0]),
+                ring: group(0, 0, Object.fromEntries([1, 3, 5].map((index) => [`hex${LETTERS[index - 1]}`, hexagon(HEXES[index])]))),
+                more: group(0, 0, Object.fromEntries([2, 4, 6].map((index) => [`hex${LETTERS[index - 1]}`, hexagon(HEXES[index])])))
+            }, {
+                layers: { ring: 2, more: 3 },
+                texts: {
+                    centre: text('the centre', around(HEXES[0], 24, 14)),
+                    ...Object.fromEntries(HEXES.slice(1).map((point, index) => [`hex${LETTERS[index]}`, text(`the ${ORDINAL[index]} cell`, around(point, 22, 14))]))
+                },
+                purposes: ['draw a honeycomb of hexagons']
+            }),
+            symbol('treeBreakdown', 'Breakdown tree', 'Break one item into three parts and a detail under each', [130, 86], {
+                connectors: path(['M 0 -25 L 0 -16', `M ${BRANCH_X[0]} -8 L ${BRANCH_X[0]} -16 L ${BRANCH_X[2]} -16 L ${BRANCH_X[2]} -8 M 0 -16 L 0 -8`, ...BRANCH_X.map((x) => `M ${x} 10 L ${x} 21`)].join(' '), ink),
+                outline: box(48, 18, BODY, { cy: -34, radius: 4 }),
+                branches: group(0, 0, Object.fromEntries(BRANCH_X.map((x, index) => [`branch${LETTERS[index]}`, box(40, 18, BODY, { cx: x, cy: 1, radius: 4 })]))),
+                leaves: group(0, 0, Object.fromEntries(BRANCH_X.map((x, index) => [`leaf${LETTERS[index]}`, box(40, 18, BODY, { cx: x, cy: 30, radius: 9 })])))
+            }, {
+                layers: { connectors: 1, branches: 2, leaves: 3 },
+                texts: {
+                    root: text('the whole', around([0, -34], 44, 14)),
+                    ...Object.fromEntries(BRANCH_X.map((x, index) => [`branch${LETTERS[index]}`, text(`the ${ORDINAL[index]} part`, around([x, 1], 36, 14))])),
+                    ...Object.fromEntries(BRANCH_X.map((x, index) => [`leaf${LETTERS[index]}`, text(`the ${ORDINAL[index]} detail`, around([x, 30], 36, 14))]))
+                },
+                purposes: ['draw a breakdown tree of parts']
             })
         ];
     })()

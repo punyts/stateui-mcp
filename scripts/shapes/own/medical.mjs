@@ -29,10 +29,14 @@ export default {
         earTips: { fill: '#334155' }
     },
     heartOrgan: {
-        outline: { fill: '#ef4444', stroke: '#b91c1c' },
-        aorta: { fill: '#dc2626', stroke: '#991b1b' },
-        'vessels.pulmonary': { fill: '#3b82f6', stroke: '#1d4ed8' },
-        'vessels.coronary': { stroke: '#991b1b' }
+        'outline.vena': { fill: '#f4abba', stroke: '#be1931' },
+        'outline.body': { fill: '#be1931', stroke: '#7f1d1d' },
+        'outline.shade': { fill: '#a0041e', stroke: '#7f1d1d' },
+        'vessels.aorta': { fill: '#ea596e', stroke: '#9f1239' },
+        'vessels.pulmonary': { fill: '#f4abba', stroke: '#be1931' },
+        'details.light': { fill: '#f7dae2', stroke: '#e11d48' },
+        'details.veins': { fill: '#d84864' },
+        'details.branches': { fill: '#d84864' }
     },
     tooth: {
         outline: { fill: '#ffffff', stroke: '#94a3b8' },
@@ -118,5 +122,29 @@ export default {
         outline: { fill: '#7dd3fc', stroke: '#0284c7' },
         pleats: { stroke: '#0284c7' },
         wire: { stroke: '#64748b' }
+    },
+    lungs: {
+        outline: { fill: '#f9a8b8', stroke: '#be123c' },
+        airways: { stroke: '#be123c' }
+    },
+    bone: {
+        outline: { fill: '#fefce8', stroke: '#a8a29e' },
+        shine: { stroke: '#ffffff' }
+    },
+    toothbrush: {
+        outline: { fill: '#38bdf8', stroke: '#0369a1' },
+        bristles: { fill: '#ffffff', stroke: '#94a3b8' },
+        grip: { stroke: '#0369a1' }
+    },
+    mortarAndPestle: {
+        pestle: { fill: '#d6d3d1', stroke: '#57534e' },
+        outline: { fill: '#a8a29e', stroke: '#57534e' },
+        cross: { fill: '#16a34a', stroke: '#15803d' }
+    },
+    brain: {
+        stem: { fill: '#ea596e', stroke: '#be123c' },
+        outline: { fill: '#f4abba', stroke: '#be123c' },
+        'folds.folds': { fill: '#ea596e' },
+        'folds.creases': { fill: '#ea596e' }
     }
 };

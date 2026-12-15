@@ -72,18 +72,47 @@ export default notation({
         valve('valve32', '3/2 valve', 'Show a three-port two-position directional valve', [CROSS, STRAIGHT]),
         valve('valve42', '4/2 valve', 'Show a four-port two-position directional valve', [CROSS, PASS]),
         valve('valve43', '4/3 valve', 'Show a four-port three-position valve, centre closed', [CROSS, CLOSED, PASS]),
+        symbol('valve52', '5/2 valve', 'Show a five-port two-position directional valve', [56, 44], {
+            outline: box(56, 20, BODY),
+            div: segment([0, -10], [0, 10], ink),
+            cella: path('M -14 8 L -21 -8 M -23 -4 L -21 -8 L -18 -5 M -7 -8 L -4 8 M -7 4 L -4 8 L -2 4', thin),
+            cellb: path('M 14 8 L 21 -8 M 18 -5 L 21 -8 L 22 -4 M 7 -8 L 4 8 M 3 4 L 4 8 L 7 5', thin),
+            ports: path('M 4 10 L 4 18 M 14 10 L 14 18 M 24 10 L 24 18 M 7 -10 L 7 -18 M 21 -10 L 21 -18', ink)
+        }, { slot: 'decision', anchors: { p: [14, 18], r: [4, 18], s: [24, 18], a: [7, -18], b: [21, -18], w: [-28, 0], e: [28, 0] } }),
         symbol('checkValve', 'Check valve', 'Show a check valve that lets flow pass one way', [32, 48], {
             lines: path('M 0 -24 L 0 -8 M 0 6 L 0 24', ink),
             outline: dot(6, BODY, { cy: -2 }),
             seat: path('M -10 -10 L 0 6 L 10 -10', ink)
         }, { anchors: PORTS }),
         symbol('reliefValve', 'Relief valve', 'Show a pressure relief valve', [48, 48], {
+            // Normally closed: the arrow lies beside the ports, the inlet pressure pilots it against the spring
             outline: box(28, 28, BODY),
-            arrow: path('M -4 10 L -4 -10 M -7 -5 L -4 -10 L -1 -5', thin),
+            arrow: path('M 6 10 L 6 -10 M 3 -5 L 6 -10 L 9 -5', thin),
             spring: path('M 14 0 L 18 -6 L 22 6 L 26 -6 L 30 0', thin),
-            ports: path('M -4 14 L -4 22 M -4 -14 L -4 -22', ink),
-            pilot: path('M -14 8 L -24 8 L -24 -8 L -14 -8', { ...thin, dash: [3, 2] })
-        }, { anchors: { n: [-4, -22], s: [-4, 22] } }),
+            ports: path('M 0 14 L 0 22 M 0 -14 L 0 -22', ink),
+            pilot: path('M 0 18 L -22 18 L -22 0 L -14 0', { ...thin, dash: [3, 2] })
+        }, { anchors: { n: [0, -22], s: [0, 22] } }),
+        symbol('reducingValve', 'Pressure-reducing valve', 'Show a valve that holds a lower outlet pressure', [48, 48], {
+            // Normally open: the arrow joins the ports, the outlet pressure pilots it against the spring
+            outline: box(28, 28, BODY),
+            arrow: path('M 0 10 L 0 -10 M -3 -5 L 0 -10 L 3 -5', thin),
+            spring: path('M 14 0 L 18 -6 L 22 6 L 26 -6 L 30 0', thin),
+            ports: path('M 0 14 L 0 22 M 0 -14 L 0 -22', ink),
+            pilot: path('M 0 -18 L -22 -18 L -22 0 L -14 0', { ...thin, dash: [3, 2] })
+        }, { anchors: { n: [0, -22], s: [0, 22] } }),
+        symbol('shuttleValve', 'Shuttle valve', 'Show a shuttle valve that passes the higher of two inputs', [64, 40], {
+            lines: path('M -32 6 L -18 6 M 18 6 L 32 6 M 0 0 L 0 -18', ink),
+            outline: box(36, 12, BODY, { cy: 6 }),
+            ball: dot(4, BODY, { cx: -8, cy: 6 }),
+            seats: path('M -16 0 L -12 6 L -16 12 M 16 0 L 12 6 L 16 12', thin)
+        }, { anchors: { w: [-32, 6], e: [32, 6], n: [0, -18] }, layers: { seats: 3 } }),
+        symbol('throttleCheck', 'One-way flow control', 'Show a throttle with a check valve that bypasses it one way', [56, 56], {
+            lines: path('M 0 -28 L 0 28 M 0 -16 L 18 -16 L 18 16 L 0 16', ink),
+            outline: path('M -6 -12 C -1 -5 -1 5 -6 12 M 6 -12 C 1 -5 1 5 6 12', ink),
+            arrow: path('M -12 12 L 12 -12 M 5 -12 L 12 -12 L 12 -5', thin),
+            ball: dot(4, BODY, { cx: 18, cy: 2 }),
+            seat: path('M 12 6 L 18 -2 L 24 6', thin)
+        }, { anchors: { n: [0, -28], s: [0, 28] }, layers: { ball: 3, seat: 3 } }),
         symbol('flowControl', 'Flow control valve', 'Show a throttle that limits flow', [32, 56], {
             lines: path('M 0 -28 L 0 28', ink),
             outline: path('M -8 -14 C -2 -6 -2 6 -8 14 M 8 -14 C 2 -6 2 6 8 14', ink),
@@ -123,6 +152,11 @@ export default notation({
             outline: path('M -14 -10 L -2 0 L -14 10 M 14 -10 L 2 0 L 14 10', ink),
             balls: path('M -8 0 m -3 0 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 M 8 0 m -3 0 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0', BODY)
         }, { anchors: { w: [-32, 0], e: [32, 0] } }),
+        symbol('silencer', 'Silencer', 'Show a silencer on an exhaust port', [32, 40], {
+            lines: path('M 0 20 L 0 6', ink),
+            outline: box(24, 12, BODY),
+            baffles: path('M -6 -6 L -6 6 M 0 -6 L 0 6 M 6 -6 L 6 6', thin)
+        }, { anchors: { s: [0, 20] } }),
         symbol('workingLine', 'Working line', 'Draw a pressure or return line', [80, 4], { outline: segment([-40, 0], [40, 0], ink) }, { label: 'none', anchors: { w: [-40, 0], e: [40, 0] } }),
         symbol('pilotLine', 'Pilot line', 'Draw a pilot line that signals a valve', [80, 4], { outline: segment([-40, 0], [40, 0], { ...thin, dash: [8, 4] }) }, { label: 'none', anchors: { w: [-40, 0], e: [40, 0] } }),
         symbol('drainLine', 'Drain line', 'Draw a drain or leakage line', [80, 4], { outline: segment([-40, 0], [40, 0], { ...thin, dash: [3, 3] }) }, { label: 'none', anchors: { w: [-40, 0], e: [40, 0] } }),

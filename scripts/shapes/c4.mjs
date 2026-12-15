@@ -1,5 +1,5 @@
 // C4 model shapes: people, systems, containers and components, and the boundaries that hold them.
-import { box, dot, group, notation, paint, path, shape } from './kit.mjs';
+import { box, dot, group, mark, notation, paint, path, shape } from './kit.mjs';
 
 const W = 160;
 const H = 100;
@@ -41,6 +41,24 @@ export default notation({
             outline: box(90, 140, paint.tone('info'), { radius: 14 }),
             speaker: path('M -10 -60 L 10 -60', { ...paint.tone('info'), strokeWidth: 3, cap: 'round' })
         }),
+        shape('externalContainer', 'External container', 'Show a container of a system the team does not own', [W, H], { outline: box(W, H, paint.tone('neutral'), { radius: 8 }), tag: mark('«external»', 0, -36, { size: 9, weight: 400 }) }, { slot: 'system' }),
+        shape('externalComponent', 'External component', 'Show a component the team does not own', [W, H], { outline: box(W, H, { ...paint.tone('neutral'), dash: [6, 4] }, { radius: 8 }) }, { summary: 'a grey component drawn dashed' }),
+        shape('externalDatabase', 'External database', 'Show a database the team does not own', [W, H], {
+            outline: path('M -80 -38 A 80 12 0 0 1 80 -38 L 80 38 A 80 12 0 0 1 -80 38 Z', paint.tone('neutral')),
+            rim: path('M -80 -38 A 80 12 0 0 0 80 -38', { ...paint.tone('neutral'), fill: 'transparent' })
+        }, { slot: 'data' }),
+        shape('externalQueue', 'External queue', 'Show a message queue the team does not own', [W, 70], {
+            outline: path('M -68 -35 L 68 -35 A 12 35 0 0 1 68 35 L -68 35 A 12 35 0 0 1 -68 -35 Z', paint.tone('neutral')),
+            end: path('M 68 -35 A 12 35 0 0 0 68 35', { ...paint.tone('neutral'), fill: 'transparent' })
+        }, { slot: 'data' }),
+        shape('deploymentNode', 'Deployment node', 'Show a server, cluster or runtime that hosts containers', [300, 200], {
+            outline: box(300, 200, { ...paint.surface(), fill: 'transparent' }, { radius: 6 }),
+            tag: mark('«node»', -120, -86, { size: 9, weight: 400 })
+        }, { labelAt: [-80, -70], slot: 'group', summary: 'a plain box with a node tag that holds containers' }),
+        shape('infrastructureNode', 'Infrastructure node', 'Show a load balancer, firewall or DNS in a deployment', [W, 80], {
+            outline: box(W, 80, paint.surface(), { radius: 4 }),
+            tag: mark('«infrastructure»', 0, -26, { size: 9, weight: 400 })
+        }, { labelAt: [0, 6] }),
         shape('boundary', 'Boundary', 'Show the edge of a system or enterprise in C4', [400, 260], {
             outline: box(400, 260, { ...paint.line(), dash: [8, 5] }, { radius: 6 })
         }, { labelAt: [-150, 115] })

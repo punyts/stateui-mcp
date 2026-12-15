@@ -53,5 +53,29 @@ export default {
         shirt: { fill: '#14b8a6', stroke: '#0f766e' },
         hair: { fill: '#f59e0b', stroke: '#b45309' },
         head: { fill: '#fdba74', stroke: '#c2410c' }
+    },
+    soccerBall: {
+        outline: { fill: '#1f2937', stroke: '#111827' },
+        panels: { fill: '#f9fafb', stroke: '#111827' }
+    },
+    skier: {
+        snow: { stroke: '#7dd3fc' },
+        outline: { fill: '#0ea5e9', stroke: '#0c4a6e' },
+        head: { fill: '#fdba74', stroke: '#c2410c' }
+    },
+    golfer: {
+        outline: { fill: '#16a34a', stroke: '#14532d' },
+        head: { fill: '#fdba74', stroke: '#c2410c' },
+        ball: { fill: '#f9fafb', stroke: '#6b7280' }
+    },
+    boxingGlove: {
+        outline: { fill: '#dc2626', stroke: '#7f1d1d' },
+        cuff: { fill: '#f9fafb', stroke: '#6b7280' },
+        band: { fill: '#dc2626', stroke: '#7f1d1d' }
+    },
+    baseballBat: {
+        outline: { fill: '#d97706', stroke: '#78350f' },
+        ball: { fill: '#f9fafb', stroke: '#6b7280' },
+        seams: { stroke: '#dc2626' }
     }
 };

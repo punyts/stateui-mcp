@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **A pass over every notation: 250 more shapes and redrawn ones.** The clip art notations in `scripts/shapes/` gain
+  five or more shapes each, traced from Pinhead and Twemoji as path data placed by `centre`, with their own colours;
+  the diagram notations gain the standard symbols they lacked and fix the drawings that broke their standard. Each
+  file's header credits its sources. Five purposes are shortened to the 60-character limit; the genogram's obligate
+  carriers drop "in a family tree" when it would go over. The seed holds 1091 shapes; the showcase board fits under
+  stateui-app's raised node limit. Covered by `test/shapes.test.ts`, which now counts 88 shapes with text slots.
 - **The animals and sports are traced from Pinhead and Twemoji.** `scripts/shapes/animals.mjs` and `sports.mjs` draw
   Pinhead's map icons (CC0 1.0) and Twemoji's emoji (CC-BY 4.0: the cow, turtle, stopwatch, goal and yoga pose) as path
   data in the source's box, placed by `centre` in `scripts/shapes/trace.mjs`; the goal's net is two paths, as one is

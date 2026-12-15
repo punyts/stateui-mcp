@@ -63,5 +63,32 @@ export default {
         area: { fill: '#4ade80', stroke: '#15803d' },
         'marks.route': { stroke: '#2563eb' },
         'marks.place': { fill: '#dc2626', stroke: '#991b1b' }
+    },
+    treasureMap: {
+        outline: { fill: '#d6a35c', stroke: '#7c4a1e' },
+        sheet: { fill: '#fdf0d0', stroke: '#a16207' },
+        'marks.star': { fill: '#78350f', stroke: '#78350f' },
+        'marks.route': { fill: '#78350f', stroke: '#78350f' },
+        'marks.cross': { fill: '#dc2626', stroke: '#991b1b' }
+    },
+    binoculars: {
+        outline: { fill: '#334155', stroke: '#0f172a' },
+        lenses: { fill: '#38bdf8', stroke: '#0369a1' },
+        eyepieces: { fill: '#64748b', stroke: '#1e293b' }
+    },
+    magneticCompass: {
+        outline: { fill: '#f4900c', stroke: '#b45309' },
+        'face.disc': { fill: '#f5f8fa', stroke: '#b45309' },
+        'face.ticks': { fill: '#64748b', stroke: '#475569' },
+        'needle.needle': { fill: '#e2e8f0', stroke: '#334155' },
+        'needle.north': { fill: '#dc2626' }
+    },
+    anchor: {
+        outline: { fill: '#475569', stroke: '#1e293b' },
+        stock: { fill: '#64748b', stroke: '#1e293b' }
+    },
+    footprints: {
+        outline: { fill: '#7c4a1e', stroke: '#4a2a10' },
+        toes: { fill: '#9a5b2a', stroke: '#4a2a10' }
     }
 };
