@@ -1,0 +1,148 @@
+{
+    "component": "panel",
+    "summary": "A bubble tea shop's tapioca pearl batches: when each was cooked, its hold time left and when it must be tossed",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "track tapioca pearl batches and their hold time",
+        "toss tapioca pearls past their hold time",
+        "plan the next tapioca pearl cook"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Pearl batches · Tapioca Moon"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Pearls hold 4 hours from cooking"
+                }
+            }
+        },
+        "alert": {
+            "component": "alert",
+            "tone": "warning",
+            "_title": "Batch 3 ends at 14:30",
+            "_text": "Cook the next batch by 14:00 so the counter is not left without pearls."
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "batch": {
+                    "_title": "Batch",
+                    "field": "batch"
+                },
+                "kind": {
+                    "_title": "Kind",
+                    "field": "kind",
+                    "width": "2fr"
+                },
+                "cooked": {
+                    "_title": "Cooked",
+                    "field": "cooked"
+                },
+                "toss": {
+                    "_title": "Toss at",
+                    "field": "toss"
+                },
+                "left": {
+                    "_title": "Cups left",
+                    "field": "left",
+                    "format": "number",
+                    "align": "end"
+                },
+                "state": {
+                    "_title": "Status",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "batch": "B1",
+                    "kind": "Black sugar pearls",
+                    "cooked": "08:30",
+                    "toss": "12:30",
+                    "left": 0,
+                    "status": "Tossed",
+                    "tone": "neutral"
+                },
+                {
+                    "id": "r2",
+                    "batch": "B2",
+                    "kind": "Honey pearls",
+                    "cooked": "09:45",
+                    "toss": "13:45",
+                    "left": 6,
+                    "status": "Hold ending",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r3",
+                    "batch": "B3",
+                    "kind": "Black sugar pearls",
+                    "cooked": "10:30",
+                    "toss": "14:30",
+                    "left": 22,
+                    "status": "Holding",
+                    "tone": "success"
+                },
+                {
+                    "id": "r4",
+                    "batch": "B4",
+                    "kind": "Mango popping pearls",
+                    "cooked": "Opened 11:00",
+                    "toss": "19:00",
+                    "left": 30,
+                    "status": "Holding",
+                    "tone": "success"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Toss a batch"
+                },
+                "a2": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Log a cook",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.alert": "A notice shown when it applies",
+        "children.list.items": "Batches: records { id, batch, kind, cooked, toss, left, status, tone }",
+        "children.actions.children.a2.on.press": "Log a cook"
+    }
+}

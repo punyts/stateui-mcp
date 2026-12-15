@@ -1,0 +1,117 @@
+{
+    "component": "panel",
+    "summary": "Recipient cow synchronization: device in and out, prostaglandin, heat check and transfer days for each group",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "schedule recipient cow sync for embryo transfer",
+        "see CIDR and prostaglandin days by recipient group",
+        "line up transfer day with donor flushes"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "tools": {
+            "component": "toolbar",
+            "align": "between",
+            "overflow": "wrap",
+            "children": {
+                "month": {
+                    "component": "text",
+                    "textRole": "label",
+                    "_text": "December · 2 groups · 42 recipients"
+                },
+                "add": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Start a group",
+                    "icon": "calendar"
+                }
+            }
+        },
+        "calendar": {
+            "component": "calendar",
+            "view": "month",
+            "date": "2026-12-01",
+            "key": "id",
+            "categoryField": "kind",
+            "records": [
+                {
+                    "id": "s1",
+                    "title": "Group A · 24 recips · CIDR in",
+                    "kind": "cidr",
+                    "start": "2026-12-01",
+                    "end": "2026-12-01"
+                },
+                {
+                    "id": "s2",
+                    "title": "Group A · PGF",
+                    "kind": "pgf",
+                    "start": "2026-12-07",
+                    "end": "2026-12-07"
+                },
+                {
+                    "id": "s3",
+                    "title": "Group A · CIDR out",
+                    "kind": "cidr",
+                    "start": "2026-12-08",
+                    "end": "2026-12-08"
+                },
+                {
+                    "id": "s4",
+                    "title": "Group A · heat check",
+                    "kind": "heat",
+                    "start": "2026-12-10",
+                    "end": "2026-12-10"
+                },
+                {
+                    "id": "s5",
+                    "title": "Group A · transfer",
+                    "kind": "transfer",
+                    "start": "2026-12-17",
+                    "end": "2026-12-17"
+                },
+                {
+                    "id": "s6",
+                    "title": "Group B · 18 recips · CIDR in",
+                    "kind": "cidr",
+                    "start": "2026-12-09",
+                    "end": "2026-12-09"
+                },
+                {
+                    "id": "s7",
+                    "title": "Group B · PGF",
+                    "kind": "pgf",
+                    "start": "2026-12-15",
+                    "end": "2026-12-15"
+                },
+                {
+                    "id": "s8",
+                    "title": "Group B · CIDR out",
+                    "kind": "cidr",
+                    "start": "2026-12-16",
+                    "end": "2026-12-16"
+                },
+                {
+                    "id": "s9",
+                    "title": "Group B · transfer",
+                    "kind": "transfer",
+                    "start": "2026-12-25",
+                    "end": "2026-12-25"
+                }
+            ]
+        },
+        "note": {
+            "component": "text",
+            "textRole": "body",
+            "_text": "Transfer 7 days after standing heat. Recipients score 2.5 to 3.5 body condition."
+        }
+    },
+    "exposes": {
+        "children.calendar.records": "Sync steps: records { id, title, kind, start, end }",
+        "children.calendar.date": "The month shown",
+        "children.tools.children.add.on.press": "Start a group"
+    }
+}

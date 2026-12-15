@@ -1,0 +1,108 @@
+{
+    "component": "panel",
+    "summary": "Furniture bank client appointments by guide: each family's time to choose furniture, with the referring agency",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "book furniture bank shopping appointments",
+        "see which agency referred each furniture client",
+        "balance furniture bank guides across the day"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "tools": {
+            "component": "toolbar",
+            "align": "between",
+            "overflow": "wrap",
+            "children": {
+                "day": {
+                    "component": "text",
+                    "textRole": "label",
+                    "_text": "Thursday 17 Dec · 2 guides · 6 families"
+                },
+                "add": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Book a family",
+                    "icon": "plus"
+                }
+            }
+        },
+        "calendar": {
+            "component": "calendar",
+            "view": "timeline",
+            "scale": "hour",
+            "date": "2026-12-17",
+            "key": "id",
+            "resourceField": "res",
+            "categoryField": "kind",
+            "_resource": "Guide",
+            "resources": {
+                "g1": {
+                    "_label": "Guide · M. Ferro"
+                },
+                "g2": {
+                    "_label": "Guide · S. Ibarra"
+                }
+            },
+            "records": [
+                {
+                    "id": "a1",
+                    "res": "g1",
+                    "title": "Family of 4 · Housing Now",
+                    "kind": "housing",
+                    "start": "2026-12-17T09:00",
+                    "end": "2026-12-17T10:00"
+                },
+                {
+                    "id": "a2",
+                    "res": "g1",
+                    "title": "Family of 2 · Veterans center",
+                    "kind": "veterans",
+                    "start": "2026-12-17T10:30",
+                    "end": "2026-12-17T11:30"
+                },
+                {
+                    "id": "a3",
+                    "res": "g1",
+                    "title": "Family of 5 · Refugee office",
+                    "kind": "refugee",
+                    "start": "2026-12-17T13:00",
+                    "end": "2026-12-17T14:30"
+                },
+                {
+                    "id": "a4",
+                    "res": "g2",
+                    "title": "Single adult · Shelter",
+                    "kind": "housing",
+                    "start": "2026-12-17T09:30",
+                    "end": "2026-12-17T10:15"
+                },
+                {
+                    "id": "a5",
+                    "res": "g2",
+                    "title": "Family of 3 · Safe home",
+                    "kind": "safety",
+                    "start": "2026-12-17T11:00",
+                    "end": "2026-12-17T12:00"
+                },
+                {
+                    "id": "a6",
+                    "res": "g2",
+                    "title": "Family of 6 · Housing Now",
+                    "kind": "housing",
+                    "start": "2026-12-17T14:00",
+                    "end": "2026-12-17T15:30"
+                }
+            ]
+        }
+    },
+    "exposes": {
+        "children.calendar.records": "Appointments: records { id, res, title, kind, start, end }",
+        "children.calendar.resources": "The guides",
+        "children.tools.children.add.on.press": "Book a family"
+    }
+}

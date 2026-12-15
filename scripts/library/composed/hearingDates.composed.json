@@ -1,0 +1,111 @@
+{
+    "component": "panel",
+    "summary": "Court dates for an advocate program's cases in a month: review hearings, permanency hearings and reports due",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "see court dates on advocates' cases by month",
+        "know when advocate court reports are due",
+        "plan advocate attendance at hearings"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "tools": {
+            "component": "toolbar",
+            "align": "between",
+            "overflow": "wrap",
+            "children": {
+                "month": {
+                    "component": "text",
+                    "textRole": "label",
+                    "_text": "January 2027 · 9 dates"
+                },
+                "add": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Add a date",
+                    "icon": "plus"
+                }
+            }
+        },
+        "calendar": {
+            "component": "calendar",
+            "view": "month",
+            "date": "2027-01-01",
+            "key": "id",
+            "categoryField": "kind",
+            "records": [
+                {
+                    "id": "d1",
+                    "title": "J. R. · report due",
+                    "kind": "report",
+                    "start": "2027-01-04",
+                    "end": "2027-01-04"
+                },
+                {
+                    "id": "d2",
+                    "title": "J. R. · review hearing",
+                    "kind": "hearing",
+                    "start": "2027-01-06",
+                    "end": "2027-01-06"
+                },
+                {
+                    "id": "d3",
+                    "title": "A. M. · report due",
+                    "kind": "report",
+                    "start": "2027-01-11",
+                    "end": "2027-01-11"
+                },
+                {
+                    "id": "d4",
+                    "title": "A. M. · review hearing",
+                    "kind": "hearing",
+                    "start": "2027-01-13",
+                    "end": "2027-01-13"
+                },
+                {
+                    "id": "d5",
+                    "title": "S. P. and D. P. · report due",
+                    "kind": "report",
+                    "start": "2027-01-18",
+                    "end": "2027-01-18"
+                },
+                {
+                    "id": "d6",
+                    "title": "S. P. and D. P. · permanency hearing",
+                    "kind": "hearing",
+                    "start": "2027-01-20",
+                    "end": "2027-01-20"
+                },
+                {
+                    "id": "d7",
+                    "title": "T. L. · report due",
+                    "kind": "report",
+                    "start": "2027-01-25",
+                    "end": "2027-01-25"
+                },
+                {
+                    "id": "d8",
+                    "title": "T. L. · review hearing",
+                    "kind": "hearing",
+                    "start": "2027-01-27",
+                    "end": "2027-01-27"
+                },
+                {
+                    "id": "d9",
+                    "title": "Advocate training night",
+                    "kind": "training",
+                    "start": "2027-01-28",
+                    "end": "2027-01-28"
+                }
+            ]
+        }
+    },
+    "exposes": {
+        "children.calendar.records": "Dates: records { id, title, kind, start, end }",
+        "children.tools.children.add.on.press": "Add a date"
+    }
+}

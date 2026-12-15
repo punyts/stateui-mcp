@@ -1,0 +1,145 @@
+{
+    "component": "panel",
+    "summary": "An outboard motor winterizing checklist: fogging, fuel stabilizer, lower unit oil, water pump and storage",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "winterize an outboard motor step by step",
+        "record the winterizing done on a customer's motor",
+        "bill an outboard winterizing package"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Winterizing · 115 hp four-stroke"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Owner L. Fontaine · ticket W-3318"
+                }
+            }
+        },
+        "steps": {
+            "component": "card",
+            "_title": "Steps",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "s1": {
+                    "component": "checkField",
+                    "_label": "Fuel stabilizer added and run through",
+                    "checked": true
+                },
+                "s2": {
+                    "component": "checkField",
+                    "_label": "Engine fogged",
+                    "checked": true
+                },
+                "s3": {
+                    "component": "checkField",
+                    "_label": "Lower unit oil changed, no water in it",
+                    "checked": true
+                },
+                "s4": {
+                    "component": "checkField",
+                    "_label": "Water separating fuel filter replaced",
+                    "checked": false
+                },
+                "s5": {
+                    "component": "checkField",
+                    "_label": "Spark plugs pulled and cylinders oiled",
+                    "checked": false
+                },
+                "s6": {
+                    "component": "checkField",
+                    "_label": "Propeller off, shaft greased",
+                    "checked": false
+                },
+                "s7": {
+                    "component": "checkField",
+                    "_label": "Battery off and on the charger",
+                    "checked": false
+                },
+                "s8": {
+                    "component": "checkField",
+                    "_label": "Motor stored trimmed down",
+                    "checked": false
+                }
+            }
+        },
+        "notes": {
+            "component": "textareaField",
+            "_label": "Found",
+            "rows": 3,
+            "value": "Trim cylinder seeping; quote sent for a reseal in spring."
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "done": {
+                    "component": "stat",
+                    "_label": "Steps done",
+                    "value": 3
+                },
+                "left": {
+                    "component": "stat",
+                    "_label": "Steps left",
+                    "value": 5
+                },
+                "price": {
+                    "component": "stat",
+                    "_label": "Package",
+                    "value": 289,
+                    "format": "currency",
+                    "currency": "USD"
+                }
+            }
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "save": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Save progress"
+                },
+                "done": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Mark winterized",
+                    "icon": "check"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.steps.children": "The winterizing steps",
+        "children.notes.value": "What was found",
+        "children.totals.children": "Steps done, left and price",
+        "children.actions.children.done.on.press": "Mark winterized"
+    }
+}

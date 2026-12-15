@@ -1,0 +1,187 @@
+{
+    "component": "panel",
+    "summary": "Candy kitchen cook batches: kettle, target and pulled temperature, pounds and the state of each batch",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "log candy batches with target and pull temperature",
+        "catch a candy batch pulled short of temperature",
+        "see kettles in use in a candy kitchen"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Cook batches · 15 Dec"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Sugarhouse Candy Co. · 3 kettles"
+                }
+            }
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "t1": {
+                    "component": "stat",
+                    "_label": "Batches",
+                    "value": 5
+                },
+                "t2": {
+                    "component": "stat",
+                    "_label": "Pounds",
+                    "value": 108,
+                    "_unit": "lb"
+                },
+                "t3": {
+                    "component": "stat",
+                    "_label": "Recooks",
+                    "value": 1
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "batch": {
+                    "_title": "Batch",
+                    "field": "batch"
+                },
+                "candy": {
+                    "_title": "Candy",
+                    "field": "candy",
+                    "width": "2fr"
+                },
+                "kettle": {
+                    "_title": "Kettle",
+                    "field": "kettle"
+                },
+                "target": {
+                    "_title": "Target, °F",
+                    "field": "target",
+                    "format": "number",
+                    "align": "end"
+                },
+                "pulled": {
+                    "_title": "Pulled, °F",
+                    "field": "pulled",
+                    "format": "number",
+                    "align": "end"
+                },
+                "lbs": {
+                    "_title": "lb",
+                    "field": "lbs",
+                    "format": "number",
+                    "align": "end"
+                },
+                "state": {
+                    "_title": "Status",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "batch": "B-1201",
+                    "candy": "Peppermint ribbon",
+                    "kettle": "Kettle 1",
+                    "target": 300,
+                    "pulled": 301,
+                    "lbs": 18,
+                    "status": "Pulled",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "batch": "B-1202",
+                    "candy": "Butter toffee",
+                    "kettle": "Kettle 2",
+                    "target": 290,
+                    "pulled": 292,
+                    "lbs": 22,
+                    "status": "Cooling",
+                    "tone": "info"
+                },
+                {
+                    "id": "r3",
+                    "batch": "B-1203",
+                    "candy": "Sea salt caramels",
+                    "kettle": "Kettle 2",
+                    "target": 248,
+                    "pulled": 246,
+                    "lbs": 30,
+                    "status": "Short · recook",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r4",
+                    "batch": "B-1204",
+                    "candy": "Cinnamon hard tack",
+                    "kettle": "Kettle 1",
+                    "target": 300,
+                    "pulled": 300,
+                    "lbs": 18,
+                    "status": "Pulled",
+                    "tone": "success"
+                },
+                {
+                    "id": "r5",
+                    "batch": "B-1205",
+                    "candy": "Peanut brittle",
+                    "kettle": "Kettle 3",
+                    "target": 305,
+                    "pulled": 0,
+                    "lbs": 20,
+                    "status": "Cooking",
+                    "tone": "info"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Start a batch",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.totals.children": "Batches, Pounds, Recooks",
+        "children.list.items": "Batches: records { id, batch, candy, kettle, target, pulled, lbs, status, tone }",
+        "children.actions.children.a1.on.press": "Start a batch"
+    }
+}

@@ -1,0 +1,194 @@
+{
+    "component": "panel",
+    "summary": "A chamber of commerce's event sponsors: each event's sponsors by level, the amount pledged and what is paid",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "track sponsors for chamber of commerce events",
+        "see sponsorship pledged and paid by event",
+        "list sponsor logos due for an event program"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Event sponsors · 2027"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Maple Falls Chamber of Commerce"
+                }
+            }
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "t1": {
+                    "component": "stat",
+                    "_label": "Sponsors",
+                    "value": 6
+                },
+                "t2": {
+                    "component": "stat",
+                    "_label": "Pledged",
+                    "value": 9500,
+                    "format": "currency",
+                    "currency": "USD"
+                },
+                "t3": {
+                    "component": "stat",
+                    "_label": "Paid",
+                    "value": 6500,
+                    "format": "currency",
+                    "currency": "USD"
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "event": {
+                    "_title": "Event",
+                    "field": "event"
+                },
+                "sponsor": {
+                    "_title": "Sponsor",
+                    "field": "sponsor",
+                    "width": "2fr"
+                },
+                "level": {
+                    "_title": "Level",
+                    "field": "level"
+                },
+                "amount": {
+                    "_title": "Pledged",
+                    "field": "amount",
+                    "format": "currency",
+                    "currency": "USD",
+                    "align": "end"
+                },
+                "logo": {
+                    "_title": "Logo",
+                    "field": "logo"
+                },
+                "state": {
+                    "_title": "Payment",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "event": "Annual dinner",
+                    "sponsor": "Maple Falls Credit Union",
+                    "level": "Presenting",
+                    "amount": 3000,
+                    "logo": "Received",
+                    "status": "Paid",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "event": "Annual dinner",
+                    "sponsor": "Calder and Wren CPAs",
+                    "level": "Table",
+                    "amount": 1000,
+                    "logo": "Received",
+                    "status": "Paid",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "event": "Golf outing",
+                    "sponsor": "Ridgeview Auto Care",
+                    "level": "Hole",
+                    "amount": 500,
+                    "logo": "Due",
+                    "status": "Invoiced",
+                    "tone": "warning"
+                },
+                {
+                    "id": "r4",
+                    "event": "Golf outing",
+                    "sponsor": "Northwind Outfitters",
+                    "level": "Cart",
+                    "amount": 1500,
+                    "logo": "Received",
+                    "status": "Paid",
+                    "tone": "success"
+                },
+                {
+                    "id": "r5",
+                    "event": "Summer street fair",
+                    "sponsor": "Harbor Light Bakery",
+                    "level": "Booth",
+                    "amount": 1000,
+                    "logo": "Received",
+                    "status": "Paid",
+                    "tone": "success"
+                },
+                {
+                    "id": "r6",
+                    "event": "Summer street fair",
+                    "sponsor": "Granite State Insurance Group",
+                    "level": "Stage",
+                    "amount": 2500,
+                    "logo": "Due",
+                    "status": "Pledged",
+                    "tone": "neutral"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "outline",
+                    "_title": "Send logo requests",
+                    "icon": "send"
+                },
+                "a2": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Add a sponsor",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.totals.children": "Sponsors, Pledged, Paid",
+        "children.list.items": "Sponsors: records { id, event, sponsor, level, amount, logo, status, tone }",
+        "children.actions.children.a2.on.press": "Add a sponsor"
+    }
+}

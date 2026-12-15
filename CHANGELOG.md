@@ -1,6 +1,28 @@
 # Changelog
 
 ## Unreleased
+- **A hundred and eighty-five composed parts for a ninth hundred businesses.** `universal.composed.bundle` adds the
+  screens of the ninth hundred businesses in the catalog: forms and entries (`leafGrades`, `slabMoistureTest`,
+  `poleBarnQuote`, `headFitting`, `climbChecklist`, `runnerFitSession`, `refillSales`, `skateSetupBuilder`,
+  `inflatableSetup`, `bikeReturnCheck`, `benefitsChecklist`, `wetlandPlotForm`, `vetVisitRecord`, `pumpOutManifest`,
+  `barrierTreatment`, `groomSkillSignoffs`, `qualificationScores`, `naturopathIntake`, `catchWeighOut`,
+  `tableStampCards`, `winterizingChecklist`, `intermentRecord`), documents (`lightingQuote`, `jewelryLineSheet`,
+  `oysterMenuBoard`), charts (`firingCurve`, `smokeTemperatures`, `moromiReadings`, `flowAndOutput`, `horseWorkHours`,
+  `speciesTally`, `eggGradeResults`, `sortStations`, `scanPageCounts`, `lienRedemptions`, `reserveFundingPlan`,
+  `recoveryClassSplit`, `analyteResults`, `mattressMaterials`, `commoditySales`, `barberStudentHours`,
+  `readingLevelGains`, `tubingSessions`, `aquariumReadings`), lists, boards and calendars (`kindlingDates`,
+  `logHomeStages`, `bootBench`, `gamePrintRun`, `scanBatches`, `treatmentTimeline`, `robotBuilds`, `advocateCaseload`,
+  `drinkQueue`, `dollRepairWard`, `summerWeeks`, `certificateRequests`) and drawings and maps (`hutchRows`,
+  `shadeBeds`, `tobaccoBarnTiers`, `spawnShelves`, `logCourses`, `postLayout`, `stairSection`, `boreProfile`,
+  `towerAntennaStack`, `kilnCarSetting`, `smokerRacks`, `toyCutList`, `guideSpacing`, `footTracing`,
+  `penstockProfile`, `hairColorWall`, `footPressureScan`, `beadWall`, `homeSalesLot`, `modelFloorPlan`,
+  `dispenserLevels`, `lakeHops`, `weightAndBalance`, `launchSites`, `carriageRoute`, `sightingChart`, `fuelingRoute`,
+  `eggPalletPack`, `baleYard`, `gameComponentSheet`, `rvSpaceMap`, `huntingTractMap`, `modelSiteBase`,
+  `failureSiteSketch`, `delineationMap`, `testPitGrid`, `houseCallRoute`, `teardownStations`, `yardSprayRoute`,
+  `clinicFloorChairs`, `hvacLabStations`, `droneCourseField`, `primaryToothChart`, `loungeChairs`, `graftZones`,
+  `furnitureFloor`, `tubingLanes`, `emergenceCase`, `payPondMap`, `dimSumCarts`, `cottageMap`, `meadowPlots`,
+  `unitStatusMap`, `wardenZones`, `infestationMap`).
+  Test: `test/library.test.ts`, `test/libraryTake.test.ts`.
 - **A hundred and twenty-nine composed parts for an eighth hundred businesses.** `universal.composed.bundle` adds the
   screens of the eighth hundred businesses in the catalog: forms and entries (`uPickTally`, `fleeceGrades`,
   `peanutGrades`, `pipeVoicing`, `hoseAssembly`, `moveSurvey`, `refurbGrades`, `crateReturns`, `poolWaterTest`,
