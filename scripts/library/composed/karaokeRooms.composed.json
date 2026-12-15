@@ -1,0 +1,127 @@
+{
+    "component": "panel",
+    "summary": "Karaoke bar private rooms by hour for one night: each party's booking, its size and the cleaning between them",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "book parties into private karaoke rooms by hour",
+        "leave cleaning time between karaoke room bookings",
+        "see which karaoke room is free tonight"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "tools": {
+            "component": "toolbar",
+            "align": "between",
+            "overflow": "wrap",
+            "children": {
+                "day": {
+                    "component": "text",
+                    "textRole": "label",
+                    "_text": "Friday 18 Dec · 3 rooms · 5 bookings"
+                },
+                "add": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Book a room",
+                    "icon": "plus"
+                }
+            }
+        },
+        "calendar": {
+            "component": "calendar",
+            "view": "timeline",
+            "scale": "hour",
+            "date": "2026-12-18",
+            "key": "id",
+            "resourceField": "res",
+            "categoryField": "kind",
+            "resources": {
+                "small": {
+                    "_label": "Room S · 6 guests"
+                },
+                "medium": {
+                    "_label": "Room M · 12 guests"
+                },
+                "large": {
+                    "_label": "Room L · 20 guests"
+                }
+            },
+            "records": [
+                {
+                    "id": "k1",
+                    "res": "small",
+                    "title": "Tran · 5 guests",
+                    "kind": "booking",
+                    "start": "2026-12-18T19:00",
+                    "end": "2026-12-18T21:00"
+                },
+                {
+                    "id": "k2",
+                    "res": "small",
+                    "title": "Cleaning",
+                    "kind": "cleaning",
+                    "start": "2026-12-18T21:00",
+                    "end": "2026-12-18T21:15"
+                },
+                {
+                    "id": "k3",
+                    "res": "small",
+                    "title": "Delgado · 4 guests",
+                    "kind": "booking",
+                    "start": "2026-12-18T21:15",
+                    "end": "2026-12-18T23:15"
+                },
+                {
+                    "id": "k4",
+                    "res": "medium",
+                    "title": "Office party · 11 guests",
+                    "kind": "booking",
+                    "start": "2026-12-18T18:00",
+                    "end": "2026-12-18T21:00"
+                },
+                {
+                    "id": "k5",
+                    "res": "medium",
+                    "title": "Cleaning",
+                    "kind": "cleaning",
+                    "start": "2026-12-18T21:00",
+                    "end": "2026-12-18T21:15"
+                },
+                {
+                    "id": "k6",
+                    "res": "medium",
+                    "title": "Birthday · Kowal · 9 guests",
+                    "kind": "booking",
+                    "start": "2026-12-18T21:30",
+                    "end": "2026-12-18T23:45"
+                },
+                {
+                    "id": "k7",
+                    "res": "large",
+                    "title": "Team night · 18 guests",
+                    "kind": "booking",
+                    "start": "2026-12-18T20:00",
+                    "end": "2026-12-18T23:00"
+                },
+                {
+                    "id": "k8",
+                    "res": "large",
+                    "title": "Cleaning",
+                    "kind": "cleaning",
+                    "start": "2026-12-18T23:00",
+                    "end": "2026-12-18T23:15"
+                }
+            ]
+        }
+    },
+    "exposes": {
+        "children.calendar.records": "Bookings and cleanings: records { id, res, title, kind, start, end }",
+        "children.calendar.resources": "The rows of the calendar",
+        "children.calendar.date": "The day shown",
+        "children.tools.children.add.on.press": "Book a room"
+    }
+}

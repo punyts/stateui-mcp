@@ -1,0 +1,175 @@
+{
+    "component": "panel",
+    "summary": "Deer velvet antler harvest: each stag's cut date, set weight and grade, the vet present and the tag number",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "record velvet antler cut from each stag",
+        "grade and weigh velvet antler sets",
+        "keep the vet sign-off for each velvet cut"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Velvet harvest · season 2026"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Kettle Hill Deer · 24 stags · vet E. Marsh"
+                }
+            }
+        },
+        "totals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md"
+            },
+            "children": {
+                "t1": {
+                    "component": "stat",
+                    "_label": "Stags cut",
+                    "value": 5
+                },
+                "t2": {
+                    "component": "stat",
+                    "_label": "Velvet",
+                    "value": 17.6,
+                    "_unit": "kg"
+                },
+                "t3": {
+                    "component": "stat",
+                    "_label": "Super A",
+                    "value": 2
+                }
+            }
+        },
+        "list": {
+            "component": "table",
+            "key": "id",
+            "stackBelow": "sm",
+            "columns": {
+                "tag": {
+                    "_title": "Tag",
+                    "field": "tag"
+                },
+                "cut": {
+                    "_title": "Cut",
+                    "field": "cut"
+                },
+                "days": {
+                    "_title": "Days",
+                    "field": "days",
+                    "format": "number",
+                    "align": "end"
+                },
+                "kg": {
+                    "_title": "Set, kg",
+                    "field": "kg",
+                    "format": "number",
+                    "align": "end"
+                },
+                "grade": {
+                    "_title": "Grade",
+                    "field": "grade"
+                },
+                "state": {
+                    "_title": "Status",
+                    "field": "status",
+                    "cell": {
+                        "component": "badge",
+                        "<-_text": "$row.status",
+                        "<-tone": "$row.tone"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "id": "r1",
+                    "tag": "K-104",
+                    "cut": "28 Nov",
+                    "days": 58,
+                    "kg": 4.2,
+                    "grade": "Super A",
+                    "status": "Frozen",
+                    "tone": "success"
+                },
+                {
+                    "id": "r2",
+                    "tag": "K-117",
+                    "cut": "28 Nov",
+                    "days": 60,
+                    "kg": 3.9,
+                    "grade": "Super A",
+                    "status": "Frozen",
+                    "tone": "success"
+                },
+                {
+                    "id": "r3",
+                    "tag": "K-122",
+                    "cut": "2 Dec",
+                    "days": 61,
+                    "kg": 3.4,
+                    "grade": "A",
+                    "status": "Frozen",
+                    "tone": "success"
+                },
+                {
+                    "id": "r4",
+                    "tag": "K-131",
+                    "cut": "2 Dec",
+                    "days": 63,
+                    "kg": 3.1,
+                    "grade": "B",
+                    "status": "Frozen",
+                    "tone": "success"
+                },
+                {
+                    "id": "r5",
+                    "tag": "K-140",
+                    "cut": "5 Dec",
+                    "days": 66,
+                    "kg": 3,
+                    "grade": "Over-mature",
+                    "status": "Downgraded",
+                    "tone": "warning"
+                }
+            ]
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "a1": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Record a cut",
+                    "icon": "plus"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.head.children.name._text": "The title",
+        "children.totals.children": "Stags cut, Velvet, Super A",
+        "children.list.items": "Cuts: records { id, tag, cut, days, kg, grade, status, tone }",
+        "children.actions.children.a1.on.press": "Record a cut"
+    }
+}

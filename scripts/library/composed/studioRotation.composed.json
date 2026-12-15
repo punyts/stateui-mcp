@@ -1,0 +1,122 @@
+{
+    "component": "panel",
+    "summary": "An art school's studio rotation for a day: which class has the clay, print, paint and drawing studios each hour",
+    "category": "data",
+    "package": "extended",
+    "purposes": [
+        "rotate art classes through the school studios",
+        "see which art studio is free each hour",
+        "book a studio for an extra art class"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "tools": {
+            "component": "toolbar",
+            "align": "between",
+            "overflow": "wrap",
+            "children": {
+                "day": {
+                    "component": "text",
+                    "textRole": "label",
+                    "_text": "Wednesday 16 Dec · 4 studios · 7 classes"
+                },
+                "add": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Book a studio",
+                    "icon": "plus"
+                }
+            }
+        },
+        "calendar": {
+            "component": "calendar",
+            "view": "timeline",
+            "scale": "hour",
+            "date": "2026-12-16",
+            "key": "id",
+            "resourceField": "studio",
+            "categoryField": "kind",
+            "_resource": "Studio",
+            "resources": {
+                "clay": {
+                    "_label": "Clay studio"
+                },
+                "print": {
+                    "_label": "Print shop"
+                },
+                "paint": {
+                    "_label": "Paint studio"
+                },
+                "draw": {
+                    "_label": "Drawing room"
+                }
+            },
+            "records": [
+                {
+                    "id": "s1",
+                    "studio": "clay",
+                    "title": "Wheel throwing I · R. Vance",
+                    "kind": "adult",
+                    "start": "2026-12-16T09:00",
+                    "end": "2026-12-16T11:30"
+                },
+                {
+                    "id": "s2",
+                    "studio": "clay",
+                    "title": "Teen handbuilding · L. Ng",
+                    "kind": "teen",
+                    "start": "2026-12-16T15:30",
+                    "end": "2026-12-16T17:00"
+                },
+                {
+                    "id": "s3",
+                    "studio": "print",
+                    "title": "Linocut · M. Hale",
+                    "kind": "adult",
+                    "start": "2026-12-16T10:00",
+                    "end": "2026-12-16T12:00"
+                },
+                {
+                    "id": "s4",
+                    "studio": "paint",
+                    "title": "Oils, open studio",
+                    "kind": "open",
+                    "start": "2026-12-16T09:00",
+                    "end": "2026-12-16T12:00"
+                },
+                {
+                    "id": "s5",
+                    "studio": "paint",
+                    "title": "Kids watercolor · L. Ng",
+                    "kind": "kids",
+                    "start": "2026-12-16T13:00",
+                    "end": "2026-12-16T14:30"
+                },
+                {
+                    "id": "s6",
+                    "studio": "draw",
+                    "title": "Figure drawing · A. Costa",
+                    "kind": "adult",
+                    "start": "2026-12-16T18:00",
+                    "end": "2026-12-16T21:00"
+                },
+                {
+                    "id": "s7",
+                    "studio": "draw",
+                    "title": "Portfolio review",
+                    "kind": "teen",
+                    "start": "2026-12-16T16:00",
+                    "end": "2026-12-16T17:30"
+                }
+            ]
+        }
+    },
+    "exposes": {
+        "children.calendar.records": "Classes: records { id, studio, title, kind, start, end }",
+        "children.calendar.resources": "The studios",
+        "children.tools.children.add.on.press": "Book a studio"
+    }
+}

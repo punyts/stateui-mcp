@@ -1,0 +1,200 @@
+{
+    "component": "panel",
+    "summary": "A preschool child's daily sheet for the parents: meals eaten, nap, diapers or potty, mood, activities and what to bring",
+    "category": "forms",
+    "package": "extended",
+    "purposes": [
+        "fill in a preschooler's daily sheet for parents",
+        "record a preschool child's nap and meals",
+        "ask parents to send supplies for their child"
+    ],
+    "layout": {
+        "type": "column",
+        "gap": "md"
+    },
+    "children": {
+        "head": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "column",
+                "gap": "none"
+            },
+            "children": {
+                "name": {
+                    "component": "text",
+                    "textRole": "title",
+                    "_text": "Daily sheet · Nora Ibarra"
+                },
+                "sub": {
+                    "component": "text",
+                    "textRole": "caption",
+                    "_text": "Bluebird room · Tuesday 15 Dec · teacher K. Shaw"
+                }
+            }
+        },
+        "meals": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "breakfast": {
+                    "component": "selectField",
+                    "_label": "Breakfast",
+                    "options": {
+                        "all": {
+                            "_label": "Ate all"
+                        },
+                        "some": {
+                            "_label": "Ate some"
+                        },
+                        "none": {
+                            "_label": "Did not eat"
+                        }
+                    },
+                    "value": "all"
+                },
+                "lunch": {
+                    "component": "selectField",
+                    "_label": "Lunch",
+                    "options": {
+                        "all": {
+                            "_label": "Ate all"
+                        },
+                        "some": {
+                            "_label": "Ate some"
+                        },
+                        "none": {
+                            "_label": "Did not eat"
+                        }
+                    },
+                    "value": "some"
+                },
+                "snack": {
+                    "component": "selectField",
+                    "_label": "Snack",
+                    "options": {
+                        "all": {
+                            "_label": "Ate all"
+                        },
+                        "some": {
+                            "_label": "Ate some"
+                        },
+                        "none": {
+                            "_label": "Did not eat"
+                        }
+                    },
+                    "value": "all"
+                }
+            }
+        },
+        "nap": {
+            "component": "panel",
+            "padding": "none",
+            "layout": {
+                "type": "grid",
+                "cols": 3,
+                "gap": "md",
+                "collapseBelow": "md"
+            },
+            "children": {
+                "from": {
+                    "component": "textField",
+                    "_label": "Nap from",
+                    "value": "12:45"
+                },
+                "to": {
+                    "component": "textField",
+                    "_label": "Nap to",
+                    "value": "14:10"
+                },
+                "potty": {
+                    "component": "numberField",
+                    "_label": "Potty trips",
+                    "value": 4
+                }
+            }
+        },
+        "mood": {
+            "component": "selectField",
+            "_label": "Mood",
+            "options": {
+                "happy": {
+                    "_label": "Happy"
+                },
+                "calm": {
+                    "_label": "Calm"
+                },
+                "tired": {
+                    "_label": "Tired"
+                },
+                "fussy": {
+                    "_label": "Fussy"
+                }
+            },
+            "value": "happy"
+        },
+        "did": {
+            "component": "textareaField",
+            "_label": "What we did",
+            "rows": 3,
+            "value": "Painted snowflakes, played in the sand table and read two stories at circle time."
+        },
+        "bring": {
+            "component": "card",
+            "_title": "Please bring",
+            "layout": {
+                "type": "column",
+                "gap": "sm"
+            },
+            "children": {
+                "b1": {
+                    "component": "checkField",
+                    "_label": "Spare clothes",
+                    "checked": false
+                },
+                "b2": {
+                    "component": "checkField",
+                    "_label": "Wipes",
+                    "checked": true
+                },
+                "b3": {
+                    "component": "checkField",
+                    "_label": "Sunscreen",
+                    "checked": false
+                },
+                "b4": {
+                    "component": "checkField",
+                    "_label": "Comfort item",
+                    "checked": false
+                }
+            }
+        },
+        "actions": {
+            "component": "toolbar",
+            "align": "end",
+            "overflow": "wrap",
+            "children": {
+                "send": {
+                    "component": "button",
+                    "variant": "solid",
+                    "_title": "Send to the parents",
+                    "icon": "send"
+                }
+            }
+        }
+    },
+    "exposes": {
+        "children.meals.children": "Meals",
+        "children.nap.children": "Nap and potty",
+        "children.mood.value": "The mood",
+        "children.did.value": "What we did",
+        "children.bring.children": "What to bring",
+        "children.actions.children.send.on.press": "Send to the parents"
+    }
+}
