@@ -1,12 +1,12 @@
 {
     "component": "panel",
-    "summary": "An assessor's parcel map of a block: lots drawn with parcel numbers and acres along the road, and the values of each",
+    "summary": "A parcel map of a block: lots drawn with parcel numbers and acres along the road, and the values or status of each",
     "category": "graphics",
     "package": "extended",
     "purposes": [
         "draw parcels on a block with their numbers",
-        "see assessed land and building values by parcel",
-        "find a parcel on the assessor's map"
+        "see values or status by parcel",
+        "find a parcel on a map"
     ],
     "layout": {
         "type": "column",

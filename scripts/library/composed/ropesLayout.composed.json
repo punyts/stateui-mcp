@@ -1,12 +1,12 @@
 {
     "component": "panel",
-    "summary": "A high ropes course from above: platforms, each element between them, the zip line and which are open today",
+    "summary": "A ropes or zipline course from above: platforms, each element or line between them with its length, and which are open",
     "category": "graphics",
     "package": "extended",
     "purposes": [
-        "draw the elements of a high ropes course",
-        "close a ropes course element on the layout",
-        "brief climbers on the ropes course route"
+        "draw the elements of a ropes or zipline course",
+        "close a course element on the layout",
+        "brief climbers on the course route"
     ],
     "layout": {
         "type": "column",

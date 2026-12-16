@@ -1,12 +1,12 @@
 {
     "component": "panel",
-    "summary": "A map of bookable spots such as cabanas, beach chairs or slips, coloured free or taken for a day, with the spot chosen",
+    "summary": "A site map of rentable spots (cabins, slips, spaces, cabanas), each coloured open, booked or held, with the one chosen",
     "category": "graphics",
     "package": "extended",
     "purposes": [
-        "book a cabana or beach chair on a map",
-        "see which spots are free on a day",
-        "assign a numbered spot to a guest"
+        "book a rentable spot on a site map",
+        "see which spots on a site are open on a date",
+        "assign a numbered spot or unit to a guest"
     ],
     "layout": {
         "type": "column",
