@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **The theme org's duplicate facets are merged.** Shape, spacing and elevation facets with the same values are one
+  facet each (`scripts/themes/facets.mjs`, `themeParts.mjs`). Test: `test/libraryTake.test.ts`.
 - **Two composed parts for a twelfth hundred businesses.** `universal.composed.bundle` adds the drawings the twelfth hundred
   businesses' screens needed that no part already served: `lightningProtectionPlan` (air terminals, the conductor loop,
   down conductors and ground rods on a roof) and `courtLayout` (a court's lines, net posts, fence and drainage slope).
