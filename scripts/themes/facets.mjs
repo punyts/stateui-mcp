@@ -181,3 +181,23 @@ export const HANDMADE_FACETS = [
         })
     }
 ];
+
+/**
+ * The facets several theme sources give the same values: each is one facet under a name of its own, and the themes in
+ * `from` (by their short name) name it instead of a copy of their own. themeParts fails when two facets of a kind hold
+ * the same values, so a source that repeats another's facet is listed here
+ */
+export const SHARED_FACETS = [
+    { kind: 'spacing', name: 'relaxed', summary: 'Relaxed: a tenth more room than comfortable', from: ['catppuccin', 'rosePine', 'everforest'] },
+    { kind: 'shape', name: 'subtle', summary: 'Subtle: small corners, 3, 5 and 8 pixels', from: ['nord', 'solarized', 'one'] },
+    { kind: 'shape', name: 'crisp', summary: 'Crisp: tight corners, 4, 6 and 8 pixels', from: ['shadcn', 'ayu'] },
+    { kind: 'shape', name: 'gentle', summary: 'Gentle: tight small corners over rounder cards, 4, 6 and 10 pixels', from: ['dracula', 'nightOwl'] },
+    { kind: 'shape', name: 'rounded', summary: 'Rounded: medium corners, 6, 10 and 14 pixels', from: ['catppuccin', 'everforest'] },
+    { kind: 'elevation', name: 'airy', summary: 'Airy: faint, wide shadows in light mode and firm ones in dark mode', from: ['cupertino', 'everforest', 'ayu', 'one'] },
+    {
+        kind: 'elevation',
+        name: 'dusk',
+        summary: 'Dusk: the default shadows in light mode and firm, dark ones in dark mode',
+        from: ['catppuccin', 'nord', 'rosePine', 'gruvbox', 'solarized', 'tokyoNight', 'dracula', 'kanagawa', 'nightOwl']
+    }
+];

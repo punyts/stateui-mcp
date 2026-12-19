@@ -1,5 +1,5 @@
 import { FACET_KINDS, facetOfPath } from '@punyts/stateui-app/core';
-import { HANDMADE_FACETS } from './facets.mjs';
+import { HANDMADE_FACETS, SHARED_FACETS } from './facets.mjs';
 import { THEMES } from './sources.mjs';
 
 /** Text needs 4.5:1, chart colours 3:1; each target carries a small margin so rounding never drops a pair below */
@@ -202,7 +202,8 @@ function splitTree(tree, prefix = [], into = {}) {
 /**
  * A theme source as facets and a theme that names them (docs/design/theme-facets.md): each kind of facet takes its
  * groups from the base tokens and the mode overlays, and the theme keeps only what no facet holds. A facet is named
- * after its theme (`universal.palette.nord`); shadcn/ui's themes share every facet but their palette
+ * after its theme (`universal.palette.nord`); shadcn/ui's themes share every facet but their palette, and a facet several
+ * sources give the same values is the shared one SHARED_FACETS names
  */
 function splitTheme(theme) {
     const flat = themePartOf(theme);
@@ -219,9 +220,10 @@ function splitTheme(theme) {
         if (base[kind] === undefined && Object.keys(facetOverlays).length === 0) continue;
         const own = subject === 'shadcn' && kind !== 'palette' ? 'shadcn' : short;
         const owner = subject === 'shadcn' && kind === 'palette' ? `${theme.summary.split(':')[0]} (shadcn/ui)` : title;
-        const name = `universal.${kind}.${own}`;
+        const shared = SHARED_FACETS.find((candidate) => candidate.kind === kind && candidate.from.includes(own));
+        const name = `universal.${kind}.${shared?.name ?? own}`;
         const body = {
-            summary: `${owner} ${KIND_WORDS[kind]}`,
+            summary: shared?.summary ?? `${owner} ${KIND_WORDS[kind]}`,
             facet: kind,
             tokens: base[kind] ?? {},
             ...(Object.keys(facetOverlays).length > 0 && { overlays: facetOverlays })
@@ -236,7 +238,8 @@ function splitTheme(theme) {
 
 /**
  * Every part of the theme org: the facets first (hand-made, then each theme's, once each), then the themes, each
- * naming its facets. Two themes that give a facet the same name must give it the same body
+ * naming its facets. Two themes that give a facet the same name must give it the same body, and no two facets of a kind
+ * hold the same values
  */
 export function themeParts() {
     const facets = new Map(HANDMADE_FACETS.map(({ name, kind, summary, tokens }) => [name, { kind: 'themes', name, body: { summary, facet: kind, tokens } }]));
@@ -249,6 +252,13 @@ export function themeParts() {
             else if (JSON.stringify({ ...existing.body, summary: '' }) !== JSON.stringify({ ...facet.body, summary: '' })) throw new Error(`The facet ${facet.name} differs between themes`);
         }
         themes.push(split.theme);
+    }
+    const seen = new Map();
+    for (const facet of facets.values()) {
+        const values = JSON.stringify({ kind: facet.body.facet, tokens: facet.body.tokens, overlays: facet.body.overlays });
+        const same = seen.get(values);
+        if (same !== undefined) throw new Error(`The facets ${same} and ${facet.name} hold the same values: share them in SHARED_FACETS`);
+        seen.set(values, facet.name);
     }
     return [...facets.values(), ...themes];
 }

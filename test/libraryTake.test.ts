@@ -285,12 +285,12 @@ describe('the theme org', () => {
             ['themes', 'universal.editor.nord', 'link'],
             ['themes', 'universal.palette.nord', 'link'],
             ['themes', 'universal.typography.nord', 'link'],
-            ['themes', 'universal.shape.nord', 'link'],
-            ['themes', 'universal.elevation.nord', 'link']
+            ['themes', 'universal.shape.subtle', 'link'],
+            ['themes', 'universal.elevation.dusk', 'link']
         ]);
         expect((copied['parts'] as Array<Record<string, unknown>>).map((part) => part['take'])).toEqual(['copy', 'link', 'link', 'link', 'link', 'link', 'link']);
         expect(hits.map((hit) => hit['from'])).toContain('themes.theme.universal.platform.fluent@2.0.0');
-        expect((nord['value'] as { facets: Record<string, unknown> }).facets).toMatchObject({ palette: 'universal.palette.nord', shape: 'universal.shape.nord' });
+        expect((nord['value'] as { facets: Record<string, unknown> }).facets).toMatchObject({ palette: 'universal.palette.nord', shape: 'universal.shape.subtle' });
         expect(app.isError, JSON.stringify(app.body)).toBe(false);
     });
 
