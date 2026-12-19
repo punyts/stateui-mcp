@@ -96,26 +96,6 @@ const account_ = bundle('account', {
             { path: '_subtitle', description: 'The institution and the masked number, never the full number' },
             { path: 'children.balance.value', description: 'The balance' }] }],
     patterns: [
-        { name: n('account', 'account-list'), summary: 'Every account with its kind, institution, balance and status',
-            purposes: ['list of accounts', 'accounts by institution', 'closed accounts'],
-            ...tableScreen({ phone: 2, id: 'financialAccounts', title: 'Accounts', records: '$.data.financialAccounts',
-                add: 'New account', cols: { name: 'Account', balance: usd('Balance', 'balance'),
-                    kind: coded('Kind', 'kind', ACCOUNT_KIND), maskedNumber: 'Number', institution: 'Institution',
-                    status: coded('Status', 'status', ACCOUNT_STATUS) } }) },
-        { name: n('account', 'account-overview'), summary: 'Accounts as cards with their balance, and headline totals',
-            purposes: ['accounts at a glance', 'total balance across accounts', 'account cards'],
-            tree: { component: 'panel', _title: 'Accounts', children: {
-                totals: stats({ cash: stat('Cash and savings', 16442.17, { format: 'currency', currency: 'USD' }),
-                    invested: stat('Investments', 48210.5, { format: 'currency', currency: 'USD' }),
-                    owed: stat('Owed on cards', 612.4, { format: 'currency', currency: 'USD' }) }),
-                cards: cardGrid('$.data.financialAccounts', { component: 'card', '<-_title': '$row.name',
-                    '<-_subtitle': '$row.institution', children: {
-                        terms: terms('$row', { balance: cash('Balance'), maskedNumber: 'Number',
-                            status: codedTerm('Status', ACCOUNT_STATUS) }) } })
-            } },
-            params: { title: str('Accounts', ['_title'], 'The heading'),
-                accounts: path('$.data.financialAccounts', ['children.cards.<-records'], 'The accounts') },
-            slots: {} },
         { name: n('account', 'account-detail'), summary: 'One account: its details beside its holders and transactions',
             purposes: ['account detail', 'holders of an account', 'recent transactions of an account'],
             tree: { component: 'panel', '<-_title': '$.data.financialAccounts.everyday.name', layout: grid(3), children: {
@@ -218,24 +198,6 @@ const position_ = bundle('position', {
             do: [{ command: 'reject', reason: 'positions.asOf: a position is recorded as of today or earlier' }] }
     }) }],
     patterns: [
-        { name: n('position', 'holdings'), summary: 'The positions of an account with quantity, cost basis and value',
-            purposes: ['holdings list', 'positions of an account', 'cost and value of holdings'],
-            ...tableScreen({ phone: 2, id: 'positions', title: 'Holdings', records: '$.data.positions', add: false,
-                cols: { instrumentName: 'Instrument', marketValue: usd('Value', 'marketValue'),
-                    kind: coded('Kind', 'kind', INSTRUMENT_KIND), quantity: ['Quantity', 'quantity', { align: 'end' }],
-                    costBasis: usd('Cost basis', 'costBasis'), asOf: 'As of' } }) },
-        { name: n('position', 'allocation'), summary: 'What an account holds by instrument, as bars, with headline totals',
-            purposes: ['portfolio allocation record', 'value by holding', 'cost against value'],
-            tree: { component: 'panel', _title: 'Allocation', children: {
-                totals: stats({ value: stat('Market value', 48210.5, { format: 'currency', currency: 'USD' }),
-                    cost: stat('Cost basis', 42230, { format: 'currency', currency: 'USD' }),
-                    count: stat('Holdings', 4) }),
-                chart: section('By holding', { chart: chart('bar', '$.data.positions', 'instrumentName',
-                    { costBasis: 'Cost basis', marketValue: 'Market value' }, { format: 'currency', currency: 'USD' }) })
-            } },
-            params: { title: str('Allocation', ['_title'], 'The heading'),
-                positions: path('$.data.positions', ['children.chart.children.chart.<-records'], 'The positions') },
-            slots: {} },
         { name: n('position', 'valuation-history'), summary: 'One position’s value at each valuation date, as a line and a table',
             purposes: ['valuation history chart', 'month-end values of a holding', 'price over time'],
             tree: { component: 'panel', '<-_title': '$.data.positions.pWorld.instrumentName', layout: grid(3), children: {
@@ -361,13 +323,6 @@ const transaction_ = bundle('transaction', {
         ...sideInto('debits', 'debit')
     }) }],
     patterns: [
-        { name: n('transaction', 'transaction-list'), summary: 'Every transaction with its date, counterparty, amount and status',
-            purposes: ['list of transactions', 'search transactions', 'pending entries'],
-            ...tableScreen({ phone: 2, id: 'transactions', title: 'Transactions', records: '$.data.transactions',
-                add: false, cols: { description: 'Description', amount: usd('Amount', 'amount'), bookedOn: 'Booked',
-                    creditDebit: coded('Credit or debit', 'creditDebit', CREDIT_DEBIT),
-                    kind: coded('Kind', 'kind', TRANSACTION_KIND), counterpartyName: 'Counterparty',
-                    status: coded('Status', 'status', ENTRY_STATUS) } }) },
         { name: n('transaction', 'statement-view'), summary: 'A statement: its period and balances beside the entries in it',
             purposes: ['account statement page', 'opening and closing balances', 'entries of a month'],
             tree: { component: 'panel', '<-_title': '$.data.statements.evNov.accountName', layout: grid(3), children: {
@@ -382,17 +337,6 @@ const transaction_ = bundle('transaction', {
             params: { statement: path('$.data.statements.evNov', ['children.balances.children.terms.<-record'],
                 'The statement shown'),
                 entries: path('$.data.transactions', ['children.entries.children.table.<-items'], 'Its entries') },
-            slots: {} },
-        { name: n('transaction', 'statement-trend'), summary: 'Credits and debits per statement as bars, with the closing balances',
-            purposes: ['money in and out per month', 'statement history chart', 'closing balance trend'],
-            tree: { component: 'panel', _title: 'Statements', children: {
-                chart: section('In and out', { chart: chart('bar', '$.data.statements', 'periodEnd',
-                    { credits: 'Credits', debits: 'Debits' }, { format: 'currency', currency: 'USD' }) }),
-                table: section('Statements', { table: miniTable('$.data.statements', { accountName: 'Account',
-                    periodEnd: 'Period end', closingBalance: ['Closing', { align: 'end', format: 'currency', currency: 'USD' }] }) })
-            } },
-            params: { title: str('Statements', ['_title'], 'The heading'),
-                statements: path('$.data.statements', ['children.chart.children.chart.<-records'], 'The statements') },
             slots: {} }
     ]
 });

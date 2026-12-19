@@ -84,21 +84,6 @@ const room_ = bundle('room', {
             do: [{ command: 'reject', reason: 'rooms: a room out of order cannot be let' }] }
     }) }],
     patterns: [
-        { name: n('room', 'room-list'), summary: 'Every room with its type, floor, housekeeping and occupancy',
-            purposes: ['list of rooms', 'rooms by floor', 'room status list'],
-            ...tableScreen({ phone: 2, id: 'rooms', title: 'Rooms', records: '$.data.rooms', add: 'New room',
-                cols: { number: 'Room', housekeeping: coded('Housekeeping', 'housekeeping', HOUSEKEEPING),
-                    occupancy: coded('Occupancy', 'occupancy', OCCUPANCY), floor: ['Floor', 'floor', { align: 'end' }],
-                    attendant: 'Attendant' } }) },
-        { name: n('room', 'housekeeping-board'), summary: 'Rooms in a column per housekeeping status, for attendants',
-            purposes: ['housekeeping board', 'rooms to clean today', 'ready rooms'],
-            tree: { component: 'panel', _title: 'Housekeeping', children: {
-                totals: stats({ dirty: stat('To clean', 2), ready: stat('Ready', 2), ooo: stat('Out of order', 1) }),
-                board: board('$.data.rooms', 'housekeeping', HOUSEKEEPING, { '<-_title': '$row.name',
-                    '<-_subtitle': '$row.attendant' }, { labelField: 'name' }) } },
-            params: { title: str('Housekeeping', ['_title'], 'The heading'),
-                rooms: path('$.data.rooms', ['children.board.<-records'], 'The rooms') },
-            slots: {} },
         { name: n('room', 'room-detail'), summary: 'One room: its type and status beside its housekeeping tasks',
             purposes: ['room detail', 'history of a room', 'set a room clean'],
             tree: { component: 'panel', '<-_title': '$.data.rooms.r302.name', layout: grid(3), children: {
@@ -113,17 +98,6 @@ const room_ = bundle('room', {
                     { placement: { span: 2 } })
             } },
             params: { room: path('$.data.rooms.r302', ['children.about.children.terms.<-record'], 'The room shown') },
-            slots: {} },
-        { name: n('room', 'room-types'), summary: 'The room types as cards with beds, sleeps and rack rate',
-            purposes: ['room types overview', 'compare rooms', 'rates by room type'],
-            tree: { component: 'panel', _title: 'Room types', children: {
-                cards: cardGrid('$.data.roomTypes', { component: 'card', '<-_title': '$row.name', '<-_subtitle': '$row.code',
-                    children: { text: { component: 'text', '<-_text': '$row.description', truncate: 2 },
-                        terms: terms('$row', { bed: codedTerm('Bed', BED), sleeps: 'Sleeps',
-                            rackRate: ['Rack rate', { format: 'currency', currency: 'USD' }] }) } })
-            } },
-            params: { title: str('Room types', ['_title'], 'The heading'),
-                types: path('$.data.roomTypes', ['children.cards.<-records'], 'The room types') },
             slots: {} }
     ]
 });
@@ -228,11 +202,6 @@ const stay_ = bundle('stay', {
             { path: 'children.dates._text', description: 'The dates and guests of the stay' },
             { path: 'children.balance.value', description: 'The folio balance' }] }],
     patterns: [
-        { name: n('stay', 'stay-list'), summary: 'Every stay with its guest, room, dates and status',
-            purposes: ['list of stays', 'arrivals today', 'guests in house'],
-            ...tableScreen({ phone: 2, id: 'stays', title: 'Stays', records: '$.data.stays', add: 'New stay',
-                cols: { guestName: 'Guest', status: coded('Status', 'status', STAY_STATUS), roomNumber: 'Room',
-                    arrival: 'Arrival', departure: 'Departure', guests: ['Guests', 'guests', { align: 'end' }] } }) },
         { name: n('stay', 'folio'), summary: 'A stay’s guest and dates beside the charges on its folio',
             purposes: ['guest folio', 'charges of a stay', 'settle the bill at check-out'],
             tree: { component: 'panel', '<-_title': '$.data.stays.hx4410.guestName', layout: grid(3), children: {
@@ -336,11 +305,6 @@ const dining_ = bundle('dining', {
             do: [{ command: 'reject', reason: 'menuItems: a price cannot be below zero' }] }
     }) }],
     patterns: [
-        { name: n('dining', 'menu-list'), summary: 'Every dish with its course, price and whether it is available',
-            purposes: ['list of dishes', 'edit menu prices', 'sold out dishes'],
-            ...tableScreen({ phone: 2, id: 'menuItems', title: 'Menu items', records: '$.data.menuItems', add: 'New dish',
-                cols: { name: 'Dish', price: ['Price', 'price', { format: 'currency', currency: 'USD', align: 'end' }],
-                    course: coded('Course', 'course', COURSE), available: 'Available', vegetarian: 'Vegetarian' } }) },
         { name: n('dining', 'menu-card'), summary: 'A menu as cards of dishes with description, price and allergens',
             purposes: ['restaurant menu', 'what is on the menu tonight', 'menu for guests'],
             tree: { component: 'panel', _title: 'Dinner', children: {
@@ -353,15 +317,6 @@ const dining_ = bundle('dining', {
             } },
             params: { title: str('Dinner', ['_title'], 'The heading'),
                 items: path('$.data.menuItems', ['children.dishes.<-records'], 'The dishes') },
-            slots: {} },
-        { name: n('dining', 'floor-board'), summary: 'Tables in a column per status, for the host stand',
-            purposes: ['host stand', 'table status board', 'seat a party'],
-            tree: { component: 'panel', _title: 'Floor', children: {
-                totals: stats({ free: stat('Free', 1), seated: stat('Seated', 1), covers: stat('Seats in use', 2) }),
-                board: board('$.data.diningTables', 'status', TABLE_STATUS, { '<-_title': '$row.number',
-                    '<-_subtitle': '$row.area' }, { labelField: 'number' }) } },
-            params: { title: str('Floor', ['_title'], 'The heading'),
-                tables: path('$.data.diningTables', ['children.board.<-records'], 'The tables') },
             slots: {} }
     ]
 });
@@ -426,20 +381,6 @@ const reservation_ = bundle('reservation', {
         ...datesOrdered('reservations')
     }) }],
     patterns: [
-        { name: n('reservation', 'reservation-list'), summary: 'Every reservation with its guest, kind, date and status',
-            purposes: ['list of reservations', 'bookings to confirm', 'reservations by source'],
-            ...tableScreen({ phone: 2, id: 'reservations', title: 'Reservations', records: '$.data.reservations',
-                add: 'New reservation', cols: { guestName: 'Guest', status: coded('Status', 'status', RES_STATUS),
-                    kind: coded('Kind', 'kind', RES_KIND), fromDate: 'Date', party: ['Party', 'party', { align: 'end' }],
-                    source: coded('Source', 'source', SOURCE) } }) },
-        { name: n('reservation', 'reservation-calendar'), summary: 'Reservations on a month calendar by their date',
-            purposes: ['reservation calendar', 'bookings this month', 'busy nights'],
-            tree: { component: 'panel', _title: 'Bookings', children: {
-                calendar: calendar('$.data.reservations', 'fromDate', 'guestName', '2026-12-01', { endField: 'thruDate' })
-            } },
-            params: { title: str('Bookings', ['_title'], 'The heading'),
-                reservations: path('$.data.reservations', ['children.calendar.<-records'], 'The reservations') },
-            slots: {} },
         { name: n('reservation', 'reservation-detail'), summary: 'One reservation: its guest and dates beside its history',
             purposes: ['reservation detail', 'confirm a booking', 'what happened to a booking'],
             tree: { component: 'panel', '<-_title': '$.data.reservations.rv501.guestName', layout: grid(3), children: {

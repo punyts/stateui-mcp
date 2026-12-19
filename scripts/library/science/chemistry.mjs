@@ -80,12 +80,6 @@ const compound_ = bundle('compound', {
         inchiKeyUnique: unique('compounds', 'inchiKey', 'compounds: the InChIKey is registered already')
     }) }],
     patterns: [
-        { name: n('compound', 'compound-list'), summary: 'Every compound with its formula, molar mass, CAS number and hazard',
-            purposes: ['compound list', 'search compounds by name or CAS', 'registered chemicals'],
-            ...tableScreen({ phone: 2, id: 'compoundList', title: 'Compounds', records: '$.data.compounds',
-                add: 'Register compound', cols: { name: 'Name', formula: 'Formula',
-                    molarMass: ['Molar mass', 'molarMass', { align: 'end' }], casNumber: 'CAS number',
-                    mainHazard: coded('Main hazard', 'mainHazard', HAZARD) } }) },
         { name: n('compound', 'compound-detail'), summary: 'One compound: its identifiers beside its names and hazards',
             purposes: ['compound detail', 'identifiers of a chemical', 'synonyms of a compound'],
             tree: { component: 'panel', '<-_title': '$.data.compounds.benzaldehyde.name', layout: grid(3), children: {
@@ -103,18 +97,7 @@ const compound_ = bundle('compound', {
             } },
             params: { compound: path('$.data.compounds.benzaldehyde', ['children.about.children.terms.<-record'],
                 'The compound shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: spectra, containers' } } },
-        { name: n('compound', 'compound-cards'), summary: 'Compounds as cards with their formula, class and molar mass',
-            purposes: ['browse compounds as cards', 'compound library', 'chemicals by class'],
-            tree: { component: 'panel', _title: 'Compound library', children: {
-                cards: cardGrid('$.data.compounds', { component: 'card', '<-_title': '$row.name',
-                    '<-_subtitle': '$row.formula', children: {
-                        terms: terms('$row', { compoundClass: codedTerm('Class', COMPOUND_CLASS),
-                            molarMass: ['Molar mass', { format: 'number' }], casNumber: 'CAS' }) } })
-            } },
-            params: { title: str('Compound library', ['_title'], 'The heading'),
-                compounds: path('$.data.compounds', ['children.cards.<-records'], 'The compounds') },
-            slots: {} }
+            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: spectra, containers' } } }
     ]
 });
 
@@ -196,12 +179,6 @@ const reaction_ = bundle('reaction', {
             'reactions: the actual yield is above the theoretical yield')
     }) }],
     patterns: [
-        { name: n('reaction', 'reaction-list'), summary: 'Every reaction with its chemist, status, dates and yield',
-            purposes: ['reaction list', 'notebook entries', 'yields of reactions'],
-            ...tableScreen({ phone: 2, id: 'reactionList', title: 'Reactions', records: '$.data.reactions',
-                add: 'New reaction', cols: { title: 'Reaction', status: coded('Status', 'status', REACTION_STATUS),
-                    chemistName: 'Chemist', notebookPage: 'Page', startedOn: 'Started',
-                    yieldPercent: ['Yield %', 'yieldPercent', { align: 'end' }] } }) },
         { name: n('reaction', 'reaction-detail'), summary: 'A reaction: its conditions and yield beside its components',
             purposes: ['reaction detail with components', 'stoichiometry of a reaction', 'conditions and yield'],
             tree: { component: 'panel', '<-_title': '$.data.reactions.rx101.title', layout: grid(3), children: {
@@ -218,15 +195,7 @@ const reaction_ = bundle('reaction', {
                 'The reaction shown'),
                 components: path('$.data.reactionComponents', ['children.components.children.table.<-items'],
                     'The components of the reaction') },
-            slots: { components: { path: 'children.components.children', description: 'More views of the components' } } },
-        { name: n('reaction', 'reaction-board'), summary: 'Reactions in a column per status, from planned to completed',
-            purposes: ['reaction board', 'what is running in the lab', 'reactions by stage'],
-            tree: { component: 'panel', _title: 'Bench', children: {
-                board: board('$.data.reactions', 'status', REACTION_STATUS,
-                    { '<-_title': '$row.title', '<-_subtitle': '$row.chemistName' }, { labelField: 'title' }) } },
-            params: { title: str('Bench', ['_title'], 'The heading'),
-                reactions: path('$.data.reactions', ['children.board.<-records'], 'The reactions') },
-            slots: {} }
+            slots: { components: { path: 'children.components.children', description: 'More views of the components' } } }
     ]
 });
 
@@ -285,11 +254,6 @@ const spectrum_ = bundle('spectrum', {
             do: [{ command: 'reject', reason: 'spectra: an NMR spectrum names its solvent before it is assigned' }] }
     }) }],
     patterns: [
-        { name: n('spectrum', 'spectrum-list'), summary: 'Every spectrum with its technique, compound, status and date',
-            purposes: ['list of spectra', 'spectra by technique', 'spectra waiting for assignment'],
-            ...tableScreen({ phone: 2, id: 'spectrumList', title: 'Spectra', records: '$.data.spectra', add: 'Upload spectrum',
-                cols: { title: 'Spectrum', technique: coded('Technique', 'technique', TECHNIQUE),
-                    status: coded('Status', 'status', SPECTRUM_STATUS), operator: 'Operator', acquiredAt: 'Acquired' } }) },
         { name: n('spectrum', 'peak-chart'), summary: 'A spectrum’s peaks as a chart of intensity by position, with totals',
             purposes: ['spectrum chart of peaks', 'plot a peak list', 'intensities by chemical shift'],
             tree: { component: 'panel', _title: 'Benzyl alcohol, 1H NMR', children: {
@@ -442,11 +406,6 @@ const chemicalInventory_ = bundle('chemicalInventory', {
                 add: 'Receive container', cols: { name: 'Chemical', hazard: coded('Hazard', 'hazard', HAZARD),
                     barcode: 'Barcode', status: coded('Status', 'status', CONTAINER_STATUS), location: 'Location',
                     expiresOn: 'Expires' }, extra: { groupBy: 'hazard' } }) },
-        { name: n('chemical-inventory', 'expiry-list'), summary: 'Containers by expiry date with when they were opened',
-            purposes: ['chemicals expiring soon', 'expired containers to dispose of', 'opened and expiry dates'],
-            ...tableScreen({ phone: 2, id: 'containerExpiry', title: 'Expiry', records: '$.data.chemicalContainers',
-                add: false, cols: { name: 'Chemical', expiresOn: 'Expires', openedOn: 'Opened', barcode: 'Barcode',
-                    location: 'Location', keeper: 'Keeper' }, extra: { sortBy: 'expiresOn' } }) },
         { name: n('chemical-inventory', 'cabinets'), summary: 'Storage cabinets as cards with their hazard and how full they are',
             purposes: ['storage cabinets', 'how full is the flammables cabinet', 'cabinets by hazard class'],
             tree: { component: 'panel', _title: 'Storage cabinets', children: {

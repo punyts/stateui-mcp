@@ -148,13 +148,6 @@ const engagement_ = bundle('engagement', {
             { path: 'children.dates._text', description: 'The dates' },
             { path: 'children.value.value', description: 'The value' }] }],
     patterns: [
-        { name: n('engagement', 'engagement-list'), summary: 'Every engagement with client, partner, billing and value',
-            purposes: ['list of engagements', 'engagements by partner', 'active client work'],
-            ...tableScreen({ phone: 2, id: 'engagements', title: 'Engagements', records: '$.data.engagements',
-                add: 'New engagement', cols: { title: 'Engagement', status: coded('Status', 'status', AGREEMENT_STATUS),
-                    counterparty: 'Client', partnerName: 'Partner',
-                    billingModel: coded('Billing', 'billingModel', BILLING),
-                    amount: ['Value', 'amount', { format: 'currency', align: 'end' }], thruDate: 'Ends' } }) },
         { name: n('engagement', 'engagement-detail'), summary: 'One engagement: its terms beside its SOWs and deliverables',
             purposes: ['engagement page', 'statements of work of a client', 'deliverables of an engagement'],
             tree: { component: 'panel', '<-_title': '$.data.engagements.globexPortal.title', layout: grid(3), children: {
@@ -176,22 +169,7 @@ const engagement_ = bundle('engagement', {
             } },
             params: { engagement: path('$.data.engagements.globexPortal', ['children.about.children.terms.<-record'],
                 'The engagement shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: staffing, invoices, risks' } } },
-        { name: n('engagement', 'deliverable-board'), summary: 'Deliverables in a column per status up to acceptance',
-            purposes: ['deliverables board', 'what waits for client review', 'accepted deliverables'],
-            tree: { component: 'panel', _title: 'Deliverables', children: {
-                board: board('$.data.deliverables', 'status', DELIVERABLE_STATUS,
-                    { '<-_title': '$row.title', '<-_subtitle': '$row.dueOn' }, { labelField: 'title' }) } },
-            params: { title: str('Deliverables', ['_title'], 'The heading'),
-                deliverables: path('$.data.deliverables', ['children.board.<-records'], 'The deliverables') },
-            slots: {} },
-        { name: n('engagement', 'deliverable-calendar'), summary: 'Deliverables on a month calendar by due date',
-            purposes: ['deliverable due dates', 'client delivery calendar', 'what is due this month'],
-            tree: { component: 'panel', _title: 'Due dates', children: {
-                calendar: calendar('$.data.deliverables', 'dueOn', 'title', '2026-12-01') } },
-            params: { title: str('Due dates', ['_title'], 'The heading'),
-                deliverables: path('$.data.deliverables', ['children.calendar.<-records'], 'The deliverables shown') },
-            slots: {} }
+            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: staffing, invoices, risks' } } }
     ]
 });
 
@@ -257,12 +235,6 @@ const rateCard_ = bundle('rateCard', {
         ...datesOrdered('rateCards')
     }) }],
     patterns: [
-        { name: n('rate-card', 'rate-card-list'), summary: 'Rate cards with their client, dates, discount and status',
-            purposes: ['list of rate cards', 'client rate agreements', 'which rates are active'],
-            ...tableScreen({ phone: 2, id: 'rateCards', title: 'Rate cards', records: '$.data.rateCards',
-                add: 'New rate card', cols: { name: 'Rate card', status: coded('Status', 'status', CARD_STATUS),
-                    clientName: 'Client', fromDate: 'From', thruDate: 'Thru',
-                    discount: ['Discount', 'discount', { align: 'end' }] } }) },
         { name: n('rate-card', 'rate-card-editor'), summary: 'A rate card’s terms beside its role rates, edited in place',
             purposes: ['edit rates', 'set the rate of a role', 'rates and margins of a card'],
             tree: { component: 'panel', '<-_title': '$.data.rateCards.standard2026.name', layout: grid(3), children: {
@@ -383,26 +355,6 @@ const utilization_ = bundle('utilization', {
                     engagementTitle: 'Engagement', role: 'Role',
                     allocation: ['Allocation', 'allocation', { align: 'end' }], fromDate: 'From', thruDate: 'Thru' },
                 extra: { groupBy: 'personName' } }) },
-        { name: n('utilization', 'staffing-timeline'), summary: 'Each person’s assignments on a timeline by engagement',
-            purposes: ['resource plan', 'staffing timeline', 'who is free next month'],
-            tree: { component: 'panel', _title: 'Resource plan', children: {
-                timeline: calendar('$.data.staffing', 'fromDate', 'engagementTitle', '2026-11-01', { view: 'timeline',
-                    scale: 'month', endField: 'thruDate', resourceField: 'personName', _resource: 'Person' }) } },
-            params: { title: str('Resource plan', ['_title'], 'The heading'),
-                staffing: path('$.data.staffing', ['children.timeline.<-records'], 'The assignments shown') },
-            slots: {} },
-        { name: n('utilization', 'utilization-chart'),
-            summary: 'Billable and other hours per person this period, with stats',
-            purposes: ['utilization chart', 'billable hours by person', 'team utilization against target'],
-            tree: { component: 'panel', _title: 'Utilization', children: {
-                totals: stats({ team: stat('Team utilization', 65.8, { format: 'percent' }),
-                    billable: stat('Billable hours', 484), under: stat('Under target', 3) }),
-                chart: chart('bar', '$.data.utilization', 'personName',
-                    { billableHours: 'Billable', otherHours: 'Other' }, { _title: 'Hours in November', stacked: true })
-            } },
-            params: { title: str('Utilization', ['_title'], 'The heading'),
-                utilization: path('$.data.utilization', ['children.chart.<-records'], 'Hours per person') },
-            slots: {} },
         { name: n('utilization', 'utilization-table'), summary: 'Utilization by person and period against target',
             purposes: ['utilization report', 'utilization by period', 'people under target'],
             ...tableScreen({ phone: 2, id: 'utilization', title: 'Utilization', records: '$.data.utilization', add: false,

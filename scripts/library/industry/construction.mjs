@@ -81,23 +81,6 @@ const site_ = bundle('site', {
         ...datesOrdered('jobSites', 'startDate', 'endDate')
     }) }],
     patterns: [
-        { name: n('site', 'site-list'), summary: 'Every job site with its superintendent, status and contract value',
-            purposes: ['list of job sites', 'active construction jobs', 'sites by superintendent'],
-            ...tableScreen({ phone: 2, id: 'jobSites', title: 'Job sites', records: '$.data.jobSites', add: 'New site',
-                cols: { name: 'Site', status: coded('Status', 'status', SITE_STATUS), number: 'Job', superintendent:
-                    'Superintendent', contractValue: ['Contract', 'contractValue', { format: 'currency', align: 'end' }],
-                    endDate: 'Ends' } }) },
-        { name: n('site', 'site-map'), summary: 'Job sites as pins on a map beside a list of them',
-            purposes: ['job sites on a map', 'where our crews are', 'sites near me'],
-            tree: { component: 'panel', _title: 'Sites', layout: grid(3), children: {
-                map: map('$.data.jobSites', 'Job sites', 43.6, -71.8, 7, { placement: { span: 2 } }),
-                list: { component: 'list', divided: true, '<-items': '$.data.jobSites',
-                    row: { component: 'text', '<-_text': '$row.name', truncate: 1 } }
-            } },
-            params: { title: str('Sites', ['_title'], 'The heading'),
-                sites: path('$.data.jobSites', ['children.map.<-markers', 'children.list.<-items'],
-                    'The sites with lat and lng') },
-            slots: {} },
         { name: n('site', 'site-detail'), summary: 'One job site: its details beside its daily logs',
             purposes: ['job site detail', 'daily logs of a site', 'site superintendent and dates'],
             tree: { component: 'panel', '<-_title': '$.data.jobSites.harbor.name', layout: grid(3), children: {
@@ -232,14 +215,6 @@ const bid_ = bundle('bid', {
             params: { package: path('$.data.bidPackages.bp09', ['children.about.children.terms.<-record'],
                 'The bid package shown') },
             slots: {} },
-        { name: n('bid', 'bid-board'), summary: 'Bid packages in a column per status, from draft to awarded',
-            purposes: ['bid board', 'bids by status', 'what is out to bid'],
-            tree: { component: 'panel', _title: 'Bidding', children: {
-                board: board('$.data.bidPackages', 'status', { draft: 'Draft', invited: 'Invited', submitted: 'Submitted',
-                    awarded: 'Awarded' }, { '<-_title': '$row.name', '<-_subtitle': '$row.bidder' }, { labelField: 'name' }) } },
-            params: { title: str('Bidding', ['_title'], 'The heading'),
-                packages: path('$.data.bidPackages', ['children.board.<-records'], 'The bid packages') },
-            slots: {} },
         { name: n('bid', 'bid-breakdown'), summary: 'A bid’s lines as bars by amount, with the package totals',
             purposes: ['bid cost breakdown', 'biggest lines of a bid', 'cost by division chart'],
             tree: { component: 'panel', _title: 'Bid breakdown', children: {
@@ -354,25 +329,6 @@ const changeOrder_ = bundle('changeOrder', {
             } },
             params: { changeOrder: path('$.data.changeOrders.co15', ['children.impact.children.terms.<-record'],
                 'The change order shown') },
-            slots: {} },
-        { name: n('change-order', 'change-order-board'), summary: 'Change orders in a column per status',
-            purposes: ['change order board', 'changes waiting for approval', 'change orders by status'],
-            tree: { component: 'panel', _title: 'Changes', children: {
-                board: board('$.data.changeOrders', 'status', { draft: 'Draft', submitted: 'Submitted', review: 'In review',
-                    approved: 'Approved' }, { '<-_title': '$row.number', '<-_subtitle': '$row.title' }, { labelField: 'number' }) } },
-            params: { title: str('Changes', ['_title'], 'The heading'),
-                changeOrders: path('$.data.changeOrders', ['children.board.<-records'], 'The change orders') },
-            slots: {} },
-        { name: n('change-order', 'change-impact'), summary: 'The cost of each change order as bars, with the totals',
-            purposes: ['change order cost chart', 'contract growth from changes', 'days added by changes'],
-            tree: { component: 'panel', _title: 'Change impact', children: {
-                totals: stats({ cost: stat('Net cost', 61400, { format: 'currency', currency: 'USD' }),
-                    days: stat('Days added', 12), open: stat('Awaiting approval', 2) }),
-                chart: chart('bar', '$.data.changeOrders', 'number', { costImpact: 'Cost impact' },
-                    { _title: 'Cost by change order', legend: 'none', format: 'currency', currency: 'USD' })
-            } },
-            params: { title: str('Change impact', ['_title'], 'The heading'),
-                changeOrders: path('$.data.changeOrders', ['children.chart.<-records'], 'The change orders') },
             slots: {} }
     ]
 });
@@ -463,19 +419,6 @@ const inspection_ = bundle('inspection', {
             do: [{ command: 'reject', reason: 'siteInspections: a reinspection comes after the inspection' }] }
     }) }],
     patterns: [
-        { name: n('inspection', 'inspection-calendar'), summary: 'Site inspections on a month calendar',
-            purposes: ['inspection calendar', 'inspections this month', 'when the inspector comes'],
-            tree: { component: 'panel', _title: 'Inspections', children: {
-                calendar: calendar('$.data.siteInspections', 'scheduledOn', 'siteName', '2026-12-01') } },
-            params: { title: str('Inspections', ['_title'], 'The heading'),
-                inspections: path('$.data.siteInspections', ['children.calendar.<-records'], 'The inspections') },
-            slots: {} },
-        { name: n('inspection', 'inspection-list'), summary: 'Every inspection with its site, kind, date and outcome',
-            purposes: ['list of inspections', 'failed inspections to redo', 'inspections by site'],
-            ...tableScreen({ phone: 2, id: 'siteInspections', title: 'Inspections', records: '$.data.siteInspections',
-                add: 'Schedule inspection', cols: { siteName: 'Site', status: coded('Status', 'status', INSPECTION_STATUS),
-                    kind: coded('Kind', 'kind', INSPECTION_KIND), scheduledOn: 'Date', inspector: 'Inspector',
-                    area: 'Area' } }) },
         { name: n('inspection', 'punch-list'), summary: 'Punch list items with their location, trade and due date, checked off in place',
             purposes: ['punch list', 'close out items', 'what is left before handover'],
             ...tableScreen({ phone: 2, id: 'punchItems', title: 'Punch list', records: '$.data.punchItems',

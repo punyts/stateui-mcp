@@ -131,24 +131,6 @@ const strain_ = bundle('strain', {
             thawedOn: stampOn('stockVials', 'thawed', 'thawedOn')
         }) }],
     patterns: [
-        { name: n('strain', 'strain-list'), summary: 'Every strain with its organism, genotype, biosafety level and status',
-            purposes: ['strain collection list', 'strains by organism', 'BSL-2 strains we keep'],
-            ...tableScreen({ phone: 2, id: 'strains', title: 'Strains', records: '$.data.strains', add: 'New strain',
-                cols: { designation: 'Designation', name: 'Name', organismName: 'Organism',
-                    biosafetyLevel: coded('BSL', 'biosafetyLevel', BSL), genotype: 'Genotype',
-                    status: coded('Status', 'status', STRAIN_STATUS) } }) },
-        { name: n('strain', 'stock-box'), summary: 'A freezer box of strain stocks as a grid of positions with each vial',
-            purposes: ['freezer box of glycerol stocks', 'where a strain vial is', 'free places in a strain box'],
-            tree: { component: 'panel', _title: 'Strain box 1', _description: 'Freezer 1, rack B, −80 °C', children: {
-                totals: stats({ stocked: stat('Stocked', 5), thawed: stat('Thawed', 1), free: stat('Free places', 75) }),
-                grid: { component: 'recordGrid', '<-records': '$.data.stockVials',
-                    theme: { recordgrid: { itemmin: 'calc({size.control.md} * 3.5)',
-                        itemheight: 'calc({size.control.md} * 2.5)' } },
-                    row: { component: 'card', padding: 'sm', '<-_title': '$row.position', '<-_subtitle': '$row.code' } }
-            } },
-            params: { title: str('Strain box 1', ['_title'], 'The heading'),
-                vials: path('$.data.stockVials', ['children.grid.<-records'], 'The vials of the box') },
-            slots: {} },
         { name: n('strain', 'strain-detail'), summary: 'One strain: its organism and genotype beside its stock vials',
             purposes: ['strain record', 'stocks of a strain', 'genotype and lineage of a strain'],
             tree: { component: 'panel', '<-_title': '$.data.strains.mgGfp.name', layout: grid(3), children: {
@@ -253,12 +235,6 @@ const plasmid_ = bundle('plasmid', {
                 ['start', 'end'])
         }) }],
     patterns: [
-        { name: n('plasmid', 'plasmid-list'), summary: 'Every plasmid with its backbone, resistance, size and status',
-            purposes: ['plasmid collection list', 'plasmids by resistance', 'constructs to verify'],
-            ...tableScreen({ phone: 2, id: 'plasmids', title: 'Plasmids', records: '$.data.plasmids', add: 'New plasmid',
-                cols: { name: 'Plasmid', status: coded('Status', 'status', PLASMID_STATUS), backbone: 'Backbone',
-                    resistance: coded('Resistance', 'resistance', RESISTANCE),
-                    sizeBp: ['Size (bp)', 'sizeBp', { align: 'end', format: 'number' }], hostName: 'Host' } }) },
         { name: n('plasmid', 'plasmid-map'), summary: 'A plasmid’s facts beside its feature table and feature lengths',
             purposes: ['plasmid map and features', 'feature table of a plasmid', 'where each part sits on a construct'],
             tree: { component: 'panel', '<-_title': '$.data.plasmids.pGfp.name', layout: grid(3), children: {
@@ -280,14 +256,6 @@ const plasmid_ = bundle('plasmid', {
             params: { plasmid: path('$.data.plasmids.pGfp', ['children.about.children.terms.<-record'], 'The plasmid'),
                 features: path('$.data.plasmidFeatures', ['children.features.children.table.<-items',
                     'children.features.children.chart.<-records'], 'The features of the plasmid') },
-            slots: {} },
-        { name: n('plasmid', 'cloning-board'), summary: 'Plasmids in a column per status from design to verified',
-            purposes: ['cloning progress board', 'constructs in progress', 'which plasmids are verified'],
-            tree: { component: 'panel', _title: 'Cloning', children: {
-                board: board('$.data.plasmids', 'status', PLASMID_STATUS, { '<-_title': '$row.name',
-                    '<-_subtitle': '$row.insert' }, { labelField: 'name' }) } },
-            params: { title: str('Cloning', ['_title'], 'The heading'),
-                plasmids: path('$.data.plasmids', ['children.board.<-records'], 'The plasmids') },
             slots: {} }
     ]
 });
@@ -366,12 +334,6 @@ const cellLine_ = bundle('cellLine', {
                     value: '{{ $trigger !== undefined && $trigger < 80 }}' }] }
         }) }],
     patterns: [
-        { name: n('cell-line', 'cell-line-list'), summary: 'Every cell line with its species, tissue, authentication and status',
-            purposes: ['cell line inventory', 'lines awaiting authentication', 'cell lines by species'],
-            ...tableScreen({ phone: 2, id: 'cellLines', title: 'Cell lines', records: '$.data.cellLines',
-                add: 'New cell line', cols: { name: 'Cell line', status: coded('Status', 'status', LINE_STATUS),
-                    speciesName: 'Species', tissue: 'Tissue', authentication: coded('Authentication', 'authentication',
-                        AUTHENTICATION), mycoplasmaTestedOn: 'Mycoplasma tested' } }) },
         { name: n('cell-line', 'passage-chart'), summary: 'Viability and cell count of a line over its passages',
             purposes: ['viability over passages', 'growth of a culture', 'passage chart of a cell line'],
             tree: { component: 'panel', _title: 'HEK293 passages', children: {
@@ -507,19 +469,7 @@ const sequence_ = bundle('sequence', {
             } },
             params: { sequence: path('$.data.sequences.pGfpSeq', ['children.about.children.terms.<-record'],
                 'The sequence shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: references, submissions' } } },
-        { name: n('sequence', 'sequence-cards'), summary: 'Sequences as cards with their alphabet, length and GC content',
-            purposes: ['browse sequences', 'sequence overview', 'lengths of our sequences'],
-            tree: { component: 'panel', _title: 'Sequences', children: {
-                totals: stats({ all: stat('Sequences', 4), released: stat('Released', 1), submitted: stat('Submitted', 1) }),
-                cards: cardGrid('$.data.sequences', { component: 'card', '<-_title': '$row.name',
-                    '<-_subtitle': '$row.organismName', children: { terms: terms('$row', {
-                        alphabet: codedTerm('Alphabet', ALPHABET), length: ['Length', { format: 'number' }],
-                        gcContent: 'GC %', status: codedTerm('Status', SEQUENCE_STATUS) }) } })
-            } },
-            params: { title: str('Sequences', ['_title'], 'The heading'),
-                sequences: path('$.data.sequences', ['children.cards.<-records'], 'The sequences') },
-            slots: {} }
+            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: references, submissions' } } }
     ]
 });
 

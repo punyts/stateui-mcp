@@ -70,34 +70,6 @@ const carrier_ = bundle('carrier', {
         registrationUnique: unique('vehicles', 'registration', 'vehicles: the registration is taken')
     }) }],
     patterns: [
-        { name: n('carrier', 'fleet-list'), summary: 'Every vehicle or aircraft with its carrier, type, seats and status',
-            purposes: ['fleet list', 'aircraft by status', 'seats per vehicle'],
-            ...tableScreen({ phone: 2, id: 'vehicles', title: 'Fleet', records: '$.data.vehicles', add: 'Add vehicle',
-                cols: { registration: 'Registration', status: coded('Status', 'status', VEHICLE_STATUS), type: 'Type',
-                    seats: ['Seats', 'seats', { align: 'end' }], inServiceSince: 'In service since' } }) },
-        { name: n('carrier', 'fleet-board'), summary: 'The fleet in a column per status, from in service to retired',
-            purposes: ['fleet status board', 'aircraft in maintenance', 'what can fly today'],
-            tree: { component: 'panel', _title: 'Fleet status', children: {
-                totals: stats({ inService: stat('In service', 3), maintenance: stat('In maintenance', 1),
-                    seats: stat('Seats', 685, { format: 'number' }) }),
-                board: board('$.data.vehicles', 'status', VEHICLE_STATUS, { '<-_title': '$row.registration',
-                    '<-_subtitle': '$row.type' }, { labelField: 'registration' }) } },
-            params: { title: str('Fleet status', ['_title'], 'The heading'),
-                vehicles: path('$.data.vehicles', ['children.board.<-records'], 'The vehicles') },
-            slots: {} },
-        { name: n('carrier', 'carrier-detail'), summary: 'One carrier: its designator and mode beside its fleet',
-            purposes: ['carrier detail', 'fleet of an airline', 'operator profile'],
-            tree: { component: 'panel', '<-_title': '$.data.carriers.northAir.name', layout: grid(3), children: {
-                about: section('Carrier', { terms: terms('$.data.carriers.northAir', { code: 'Designator',
-                    mode: codedTerm('Mode', MODE), country: 'Country', alliance: 'Alliance' }) }),
-                fleet: section('Fleet', { table: miniTable('$.data.vehicles', { registration: 'Registration',
-                    type: 'Type', seats: ['Seats', { align: 'end' }],
-                    status: ['Status', { options: options(VEHICLE_STATUS), hideBelow: 'sm' }] }) },
-                    { placement: { span: 2 } })
-            } },
-            params: { carrier: path('$.data.carriers.northAir', ['children.about.children.terms.<-record'],
-                'The carrier shown') },
-            slots: {} }
     ]
 });
 
@@ -161,33 +133,6 @@ const route_ = bundle('route', {
         soldWithinSeats: notAbove('departures', 'seatsSold', 'seats', 'departures: more seats sold than there are')
     }) }],
     patterns: [
-        { name: n('route', 'departures-board'), summary: 'Today’s departures with their times, gate and status',
-            purposes: ['departures board', 'flights today', 'delays and gates'],
-            ...tableScreen({ phone: 2, id: 'departures', title: 'Departures', records: '$.data.departures', add: false,
-                cols: { number: 'Number', status: coded('Status', 'status', DEPARTURE_STATUS), departsAt: 'Departs',
-                    gate: 'Gate', arrivesAt: 'Arrives', delayMinutes: ['Delay (min)', 'delayMinutes', { align: 'end' }] } }) },
-        { name: n('route', 'route-map'), summary: 'Routes as pins on a map beside a list of their city pairs',
-            purposes: ['route map', 'where we fly', 'network of routes'],
-            tree: { component: 'panel', _title: 'Network', layout: grid(3), children: {
-                map: map('$.data.routes', 'Routes', 43, -88, 3, { placement: { span: 2 } }),
-                list: { component: 'list', divided: true, '<-items': '$.data.routes',
-                    row: { component: 'card', padding: 'sm', '<-_title': '$row.code', '<-_subtitle': '$row.distanceKm' } }
-            } },
-            params: { title: str('Network', ['_title'], 'The heading'),
-                routes: path('$.data.routes', ['children.map.<-markers', 'children.list.<-items'],
-                    'The routes with lat and lng') },
-            slots: {} },
-        { name: n('route', 'load-factor'), summary: 'Seats sold against seats per departure, as totals and a chart',
-            purposes: ['load factor', 'how full are the flights', 'seats sold by departure'],
-            tree: { component: 'panel', _title: 'Load factor', children: {
-                totals: stats({ sold: stat('Seats sold', 643, { format: 'number' }), offered: stat('Seats offered', 766,
-                    { format: 'number' }), load: stat('Load factor', 84, { format: 'percent' }) }),
-                chart: chart('bar', '$.data.departures', 'number', { seatsSold: 'Sold', seats: 'Seats' },
-                    { _title: 'Seats by departure' })
-            } },
-            params: { title: str('Load factor', ['_title'], 'The heading'),
-                departures: path('$.data.departures', ['children.chart.<-records'], 'The departures') },
-            slots: {} }
     ]
 });
 
@@ -432,15 +377,7 @@ const reservation_ = bundle('reservation', {
                 }, actions: ok('Continue') }
             } },
             params: { title: str('Book a trip', ['_title'], 'The heading') },
-            slots: { fields: { path: 'children.form.children', description: 'The fields of the current step' } } },
-        { name: n('reservation', 'booking-board'), summary: 'Bookings in a column per status, from held to travelled',
-            purposes: ['booking board', 'bookings to ticket', 'check-in status of bookings'],
-            tree: { component: 'panel', _title: 'Bookings', children: {
-                board: board('$.data.bookings', 'status', BOOKING_STATUS, { '<-_title': '$row.locator',
-                    '<-_subtitle': '$row.contactName' }, { labelField: 'locator' }) } },
-            params: { title: str('Bookings', ['_title'], 'The heading'),
-                bookings: path('$.data.bookings', ['children.board.<-records'], 'The bookings') },
-            slots: {} }
+            slots: { fields: { path: 'children.form.children', description: 'The fields of the current step' } } }
     ]
 });
 

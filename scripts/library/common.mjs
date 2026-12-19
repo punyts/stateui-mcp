@@ -256,43 +256,6 @@ const place_ = bundle('place', {
             { path: 'children.facts.children.capacity._text', description: 'How many people it holds' }] }
     ],
     patterns: [
-        { name: n('place', 'place-map'), summary: 'Places as pins on a map beside a list of them',
-            purposes: ['show sites on a map', 'where our offices are', 'pick a place on a map'],
-            tree: { component: 'panel', _title: 'Places', layout: grid(3), children: {
-                map: { component: 'map', placement: { span: 2 }, _label: 'Places', lat: 46, lng: -30, zoom: 2,
-                    '<-markers': '$.data.places' },
-                list: { component: 'list', placement: { span: 1 }, divided: true, '<-items': '$.data.places',
-                    row: { component: 'text', '<-_text': '$row.name' } }
-            } },
-            params: { title: str('Places', ['_title'], 'The heading'),
-                places: path('$.data.places', ['children.map.<-markers', 'children.list.<-items'],
-                    'The places with lat and lng') },
-            slots: {} },
-        { name: n('place', 'place-tree'), summary: 'Places inside places as an expandable tree',
-            purposes: ['sites, buildings, floors and rooms', 'browse places by containment', 'where a room is'],
-            tree: { component: 'panel', _title: 'Places', layout: grid(3), children: {
-                tree: { component: 'tree', placement: { span: 1 }, '<-records': '$.data.places', parentField: 'parent',
-                    labelField: 'name', selectable: 'single', expanded: ['hq', 'tower', 'floor2'],
-                    row: { component: 'text', truncate: 1, '<-_text': '$row.name' } },
-                detail: section('Place',
-                    { terms: terms('$.data.places.roomA', { name: 'Name', placeType: 'Kind', capacity: 'Capacity' }) },
-                    { placement: { span: 2 } })
-            } },
-            params: { title: str('Places', ['_title'], 'The heading'),
-                places: path('$.data.places', ['children.tree.<-records'],
-                    'The places, each naming the one it is inside'),
-                place: path('$.data.places.roomA', ['children.detail.children.terms.<-record'],
-                    'The place described') },
-            slots: {} },
-        { name: n('place', 'floor-plan'), summary: 'The rooms of a floor as tiles with their capacity',
-            purposes: ['rooms of a floor', 'book a meeting room', 'capacity of each room'],
-            tree: { component: 'panel', _title: 'Second floor',
-                children: { rooms: { component: 'recordGrid', '<-records': '$.data.places',
-                    row: { component: 'card', '<-_title': '$row.name', '<-_subtitle': '$row.placeType',
-                        children: { cap: { component: 'stat', _label: 'Seats', '<-value': '$row.capacity' } } } } } },
-            params: { title: str('Second floor', ['_title'], 'The heading'),
-                rooms: path('$.data.places', ['children.rooms.<-records'], 'The rooms') },
-            slots: {} }
     ]
 });
 
@@ -359,22 +322,6 @@ const event_ = bundle('event', {
             { path: 'children.facts.children.going.value', description: 'How many said they are going' }] }
     ],
     patterns: [
-        { name: n('event', 'event-calendar'), summary: 'Events on a month calendar',
-            purposes: ['see events by month', 'calendar of meetings', 'when is the next event'],
-            tree: { component: 'panel', _title: 'Calendar',
-                children: { calendar: { component: 'calendar', view: 'month', date: '2026-12-01', startField: 'start',
-                    endField: 'end', titleField: 'title', '<-records': '$.data.events' } } },
-            params: { title: str('Calendar', ['_title'], 'The heading'),
-                events: path('$.data.events', ['children.calendar.<-records'], 'The events') },
-            slots: {} },
-        { name: n('event', 'agenda'), summary: 'The coming events as an agenda, day by day',
-            purposes: ['what is coming up', 'agenda of the week', 'list of upcoming events'],
-            tree: { component: 'panel', _title: 'Agenda',
-                children: { calendar: { component: 'calendar', view: 'agenda', date: '2026-12-01', startField: 'start',
-                    endField: 'end', titleField: 'title', '<-records': '$.data.events' } } },
-            params: { title: str('Agenda', ['_title'], 'The heading'),
-                events: path('$.data.events', ['children.calendar.<-records'], 'The events') },
-            slots: {} },
         { name: n('event', 'invite'), summary: 'Invite people to an event: its title, time, place and guests',
             purposes: ['invite people to a meeting', 'plan an event', 'send an invitation'],
             tree: { component: 'panel', _title: 'Invite',
@@ -496,32 +443,6 @@ const document_ = bundle('document', {
                 body: { component: 'richTextField', _label: 'Body', '<-value': '$.data.documents.d3.body' }
             }, actions: ok('Save') } } },
             params: { title: str('Edit document', ['_title'], 'The heading') }, slots: {} },
-        { name: n('document', 'outline'), summary: 'A document’s sections as a tree beside the section picked',
-            purposes: ['outline of a document', 'navigate the chapters', 'reorder sections'],
-            tree: { component: 'panel', _title: 'Outline', layout: grid(3), children: {
-                tree: { component: 'tree', placement: { span: 1 }, '<-records': '$.data.sections',
-                    parentField: 'parent', labelField: 'title', selectable: 'single', expanded: ['s2', 's5'],
-                    row: { component: 'text', truncate: 1, '<-_text': '$row.title' } },
-                body: section('Section', { terms: terms('$.data.sections.s3', { title: 'Title', text: 'Text' }) },
-                    { placement: { span: 2 } })
-            } },
-            params: { title: str('Outline', ['_title'], 'The heading'),
-                sections: path('$.data.sections', ['children.tree.<-records'], 'The sections') },
-            slots: {} },
-        { name: n('document', 'compare'), summary: 'Two versions of a document side by side',
-            purposes: ['compare two versions', 'what changed in a document', 'review a revision'],
-            tree: { component: 'panel', _title: 'Compare versions', layout: grid(2), children: {
-                left: section('Version 3',
-                    { terms: terms('$.data.documents.d1',
-                        { title: 'Title', summary: 'Summary', status: 'Status', updated: 'Updated' }) }),
-                right: section('Version 4',
-                    { terms: terms('$.data.documents.d2',
-                        { title: 'Title', summary: 'Summary', status: 'Status', updated: 'Updated' }) })
-            } },
-            params: { title: str('Compare versions', ['_title'], 'The heading'),
-                older: path('$.data.documents.d1', ['children.left.children.terms.<-record'], 'The older version'),
-                newer: path('$.data.documents.d2', ['children.right.children.terms.<-record'], 'The newer version') },
-            slots: {} },
         { name: n('document', 'reader'), summary: 'Read a document: its title, status and text in a narrow column',
             purposes: ['read a published document', 'policy reader', 'view a report'],
             tree: { component: 'panel', _title: 'Travel policy', children: {
@@ -531,13 +452,7 @@ const document_ = bundle('document', {
                 text: { component: 'text', '<-_text': '$.data.documents.d1.summary' }
             } },
             params: { title: str('Travel policy', ['_title'], 'The heading') },
-            slots: { body: { path: 'children', description: 'The body of the document' } } },
-        { name: n('document', 'library'), summary: 'Every document with its kind, status and version',
-            purposes: ['list of documents', 'find a policy', 'documents by status'],
-            ...tableScreen({ id: 'documentLibrary', title: 'Documents', records: '$.data.documents',
-                add: 'New document',
-                cols: { title: 'Title', documentType: 'Kind', status: 'Status',
-                    version: ['Version', 'version', { align: 'end' }], updated: 'Updated' } }) }
+            slots: { body: { path: 'children', description: 'The body of the document' } } }
     ]
 });
 
@@ -577,15 +492,6 @@ const media_ = bundle('media', {
         } }
     ],
     patterns: [
-        { name: n('media', 'gallery'), summary: 'Media items as a grid of cards with their kind and caption',
-            purposes: ['photo gallery', 'browse media', 'grid of images'],
-            tree: { component: 'panel', _title: 'Gallery',
-                children: { grid: { component: 'recordGrid', '<-records': '$.data.mediaItems',
-                    row: { component: 'card', '<-_title': '$row.title', '<-_subtitle': '$row.takenAt',
-                        children: { kind: { component: 'badge', variant: 'soft', '<-_text': '$row.kind' } } } } } },
-            params: { title: str('Gallery', ['_title'], 'The heading'),
-                items: path('$.data.mediaItems', ['children.grid.<-records'], 'The media items') },
-            slots: {} },
         { name: n('media', 'player'), summary: 'Play a video or recording, with its details beside it',
             purposes: ['play a video', 'listen to a recording', 'watch a talk'],
             tree: { component: 'panel', _title: 'Keynote', layout: grid(3), children: {
@@ -604,19 +510,7 @@ const media_ = bundle('media', {
                 files: { component: 'fileField', _label: 'Files', accept: ['image/*', 'video/*', 'audio/*'],
                     maxFiles: 50 }
             }, actions: ok('Upload') } } },
-            params: { title: str('Upload', ['_title'], 'The heading') }, slots: {} },
-        { name: n('media', 'album-board'), summary: 'Media items in a column per album, moved between albums by drag',
-            purposes: ['sort photos into albums', 'organize media by album', 'move items between albums'],
-            tree: { component: 'panel', _title: 'Albums',
-                children: { board: { component: 'board', '<-records': '$.data.mediaItems', columnField: 'album',
-                    labelField: 'title', movable: true,
-                    columns: { launch: { _title: 'Launch' }, office: { _title: 'Office' },
-                        team: { _title: 'Team day' } },
-                    card: { component: 'card', padding: 'sm', '<-_title': '$row.title',
-                        '<-_subtitle': '$row.kind' } } } },
-            params: { title: str('Albums', ['_title'], 'The heading'),
-                items: path('$.data.mediaItems', ['children.board.<-records'], 'The media items') },
-            slots: {} }
+            params: { title: str('Upload', ['_title'], 'The heading') }, slots: {} }
     ]
 });
 
@@ -731,11 +625,6 @@ const citation_ = bundle('citation', {
                 value: "{{ $.data.citations.{id}.authors + ' (' + $.data.citations.{id}.year + '). ' + $trigger + '. ' + coalesce($.data.citations.{id}.venue, '') + '.' }}" }] }
     }) }],
     patterns: [
-        { name: n('citation', 'bibliography'), summary: 'The works cited, sorted by author, with their year and DOI',
-            purposes: ['bibliography of a report', 'list of references', 'manage citations'],
-            ...tableScreen({ id: 'bibliography', title: 'References', records: '$.data.citations', add: 'Add reference',
-                cols: { authors: 'Authors', year: ['Year', 'year', { align: 'end' }], title: 'Title', venue: 'Venue',
-                    doi: 'DOI' } }) },
         { name: n('citation', 'formatter'), summary: 'A citation’s fields beside it as printed',
             purposes: ['format a citation', 'see a reference as printed', 'copy a citation'],
             tree: { component: 'panel', _title: 'Citation', layout: grid(2), children: {
@@ -814,11 +703,6 @@ const communication_ = bundle('communication', {
         } }
     ],
     patterns: [
-        { name: n('communication', 'inbox'),
-            summary: 'Messages newest first with who sent them, the subject and the channel',
-            purposes: ['inbox of messages', 'unread email', 'messages from customers'],
-            ...tableScreen({ id: 'inbox', title: 'Inbox', records: '$.data.messages', add: 'New message',
-                cols: { from: 'From', subject: 'Subject', channel: 'Channel', sentAt: 'Sent' } }) },
         { name: n('communication', 'thread-view'), summary: 'The messages of one conversation as cards, oldest first',
             purposes: ['read a conversation', 'email thread', 'history with a customer'],
             tree: { component: 'panel', _title: 'Renewal terms',
@@ -839,15 +723,7 @@ const communication_ = bundle('communication', {
                 subject: { component: 'textField', placement: { span: 2 }, _label: 'Subject' },
                 body: { component: 'textareaField', placement: { span: 2 }, _label: 'Message', rows: 6 }
             }, actions: ok('Send') } } },
-            params: { title: str('New message', ['_title'], 'The heading') }, slots: {} },
-        { name: n('communication', 'contact-timeline'), summary: 'Every message with someone, day by day, as an agenda',
-            purposes: ['history of contact with a customer', 'when did we last talk', 'communication log'],
-            tree: { component: 'panel', _title: 'Contact history',
-                children: { calendar: { component: 'calendar', view: 'agenda', date: '2026-11-20', startField: 'sentAt',
-                    titleField: 'subject', '<-records': '$.data.messages' } } },
-            params: { title: str('Contact history', ['_title'], 'The heading'),
-                messages: path('$.data.messages', ['children.calendar.<-records'], 'The messages') },
-            slots: {} }
+            params: { title: str('New message', ['_title'], 'The heading') }, slots: {} }
     ]
 });
 
@@ -921,13 +797,6 @@ const agreement_ = bundle('agreement', {
     logic: [{ name: n('agreement', 'logic'), needs: { agreements: { model: n('agreement', 'agreement') } },
         units: rules({ agreementFlow: statusFlow('agreements', agreementFlow), ...datesOrdered('agreements') }) }],
     patterns: [
-        { name: n('agreement', 'agreements-list'),
-            summary: 'Every agreement with its kind, status, value and renewal date',
-            purposes: ['list of contracts', 'contracts by status', 'what renews soon'],
-            ...tableScreen({ id: 'agreementsList', title: 'Agreements', records: '$.data.agreements',
-                add: 'New agreement',
-                cols: { title: 'Agreement', counterparty: 'With', agreementType: 'Kind', status: 'Status',
-                    amount: ['Value', 'amount', { align: 'end', format: 'number' }], renewsOn: 'Renews' } }) },
         { name: n('agreement', 'term-table'), summary: 'The terms of an agreement, edited in place',
             purposes: ['terms of a contract', 'edit price and notice terms', 'contract clauses as a table'],
             ...tableScreen({ id: 'termTable', title: 'Terms', records: '$.data.terms', add: 'Add term', filter: false,
@@ -943,14 +812,6 @@ const agreement_ = bundle('agreement', {
                         children: { terms: terms('$row', { signedOn: 'Signed on' }) } } } } },
             params: { title: str('Signatures', ['_title'], 'The heading'),
                 signatories: path('$.data.signatories', ['children.cards.<-records'], 'The parties to the agreement') },
-            slots: {} },
-        { name: n('agreement', 'renewal-calendar'), summary: 'Agreements on a month calendar by the day they renew',
-            purposes: ['when contracts renew', 'renewal dates by month', 'notice deadlines'],
-            tree: { component: 'panel', _title: 'Renewals',
-                children: { calendar: { component: 'calendar', view: 'month', date: '2026-12-01',
-                    startField: 'renewsOn', titleField: 'title', '<-records': '$.data.agreements' } } },
-            params: { title: str('Renewals', ['_title'], 'The heading'),
-                agreements: path('$.data.agreements', ['children.calendar.<-records'], 'The agreements') },
             slots: {} }
     ]
 });
@@ -1011,27 +872,6 @@ const asset_ = bundle('asset', {
                 { inService: ['inRepair', 'lost'], inRepair: ['inService', 'retired'], lost: ['inService'] })) })
     } }],
     patterns: [
-        { name: n('asset', 'register'), summary: 'Every asset with its tag, kind, status and who looks after it',
-            purposes: ['asset register', 'list of equipment', 'find an asset by tag'],
-            ...tableScreen({ id: 'assetRegister', title: 'Assets', records: '$.data.assets', add: 'Add asset',
-                cols: { tag: 'Tag', name: 'Name', kind: 'Kind', status: 'Status', custodian: 'Looked after by',
-                    amount: ['Value', 'amount', { align: 'end', format: 'number' }] } }) },
-        { name: n('asset', 'asset-history'), summary: 'What happened to an asset, oldest first',
-            purposes: ['history of an asset', 'service log of a vehicle', 'when was it repaired'],
-            ...tableScreen({ id: 'assetHistory', title: 'History', records: '$.data.assetEvents', add: 'Log event',
-                cols: { at: 'On', kind: 'What', note: 'Note', by: 'By' } }) },
-        { name: n('asset', 'asset-map'), summary: 'Assets as pins on a map beside the list of them',
-            purposes: ['where assets are', 'map of equipment', 'fleet on a map'],
-            tree: { component: 'panel', _title: 'Where assets are', layout: grid(3), children: {
-                map: { component: 'map', placement: { span: 2 }, _label: 'Assets', lat: 46, lng: -30, zoom: 2,
-                    '<-markers': '$.data.assets' },
-                list: { component: 'list', placement: { span: 1 }, divided: true, '<-items': '$.data.assets',
-                    row: { component: 'text', '<-_text': '$row.name' } }
-            } },
-            params: { title: str('Where assets are', ['_title'], 'The heading'),
-                assets: path('$.data.assets', ['children.map.<-markers', 'children.list.<-items'],
-                    'The assets with lat and lng') },
-            slots: {} },
         { name: n('asset', 'label-print'), summary: 'Asset labels with a QR code of the tag, ready to print',
             purposes: ['print asset labels', 'QR codes for equipment', 'tag new assets'],
             tree: { component: 'panel', _title: 'Labels',
@@ -1154,17 +994,7 @@ const identity_ = bundle('identity', {
                 summary: { component: 'switchField', _label: 'Weekly summary',
                     '<-checked': '$.data.preferences.me.weeklySummary' }
             } } } },
-            params: { title: str('Preferences', ['_title'], 'The heading') }, slots: {} },
-        { name: n('identity', 'sessions'), summary: 'The devices signed in to an account, with sign out',
-            purposes: ['devices signed in', 'sign out of other devices', 'recent sign-ins'],
-            ...tableScreen({ id: 'sessions', title: 'Signed-in devices', records: '$.data.sessions', add: false,
-                filter: false,
-                cols: { device: 'Device', startedAt: 'Signed in', lastSeen: 'Last seen', current: 'This device' } }) },
-        { name: n('identity', 'providers'), summary: 'The ways an account signs in, with a way to add another',
-            purposes: ['passkeys and providers', 'add a passkey', 'connect a Google account'],
-            ...tableScreen({ id: 'providers', title: 'Ways to sign in', records: '$.data.signInMethods',
-                add: 'Add a way', filter: false,
-                cols: { label: 'Name', kind: 'Kind', addedOn: 'Added', lastUsed: 'Last used' } }) }
+            params: { title: str('Preferences', ['_title'], 'The heading') }, slots: {} }
     ]
 });
 
@@ -1237,39 +1067,11 @@ const access_ = bundle('access', {
             params: { title: str('Share', ['_title'], 'The heading'),
                 grants: path('$.data.grants', ['children.who.<-items'], 'The grants on the record') },
             slots: {} },
-        { name: n('access', 'shared-with-me'), summary: 'What others have shared with a person, and what it allows',
-            purposes: ['shared with me', 'records others gave me access to', 'what can I see'],
-            ...tableScreen({ id: 'sharedWithMe', title: 'Shared with me', records: '$.data.grants', add: false,
-                cols: { subjectName: 'What', permission: 'Allows', grantedBy: 'Shared by', fromDate: 'Since' } }) },
-        { name: n('access', 'requests-queue'),
-            summary: 'Requests for access waiting for an answer, each with approve and deny',
-            purposes: ['approve access requests', 'queue of requests', 'who asked for access'],
-            tree: { component: 'panel', _title: 'Access requests',
-                children: { cards: { component: 'recordGrid', '<-records': '$.data.accessRequests',
-                    theme: { recordgrid: { itemmin: 'calc({size.control.md} * 9)' } },
-                    row: { component: 'card', '<-_title': '$row.requesterName', '<-_subtitle': '$row.subjectName',
-                        children: {
-                terms: terms('$row', { permission: 'Asks for', reason: 'Why', at: 'Asked on' }),
-                decide: { component: 'toolbar', align: 'end',
-                    children: { deny: { component: 'button', size: 'sm', variant: 'ghost', tone: 'danger',
-                        _title: 'Deny' },
-                        approve: { component: 'button', size: 'sm', variant: 'soft', tone: 'success',
-                            _title: 'Approve' } } }
-            } } } } },
-            params: { title: str('Access requests', ['_title'], 'The heading'),
-                requests: path('$.data.accessRequests', ['children.cards.<-records'], 'The requests') },
-            slots: {} },
         { name: n('access', 'who-has-access'), summary: 'Every grant on an owner’s records, grouped by record',
             purposes: ['who has access to what', 'audit access', 'review permissions'],
             ...tableScreen({ id: 'whoHasAccess', title: 'Who has access', records: '$.data.grants', add: false,
                 cols: { granteeName: 'Who', permission: 'Allows', fromDate: 'From', thruDate: 'Until' },
-                extra: { groupBy: 'subjectName' } }) },
-        { name: n('access', 'leftovers'), summary: 'Grants that ended or belong to people who left, to clean up',
-            purposes: ['access left behind', 'clean up old permissions', 'expired grants'],
-            ...tableScreen({ id: 'leftovers', title: 'Access to clean up',
-                description: 'Grants that ended, or whose holder is no longer a member', records: '$.data.grants',
-                add: false,
-                cols: { subjectName: 'What', granteeName: 'Who', permission: 'Allows', thruDate: 'Ended' } }) }
+                extra: { groupBy: 'subjectName' } }) }
     ]
 });
 
@@ -1341,11 +1143,6 @@ const membership_ = bundle('membership', {
             ['organization', 'member', 'status'], 'memberships: one open membership per member and organization')
     } }],
     patterns: [
-        { name: n('membership', 'members'), summary: 'The members of an organization with their type and status',
-            purposes: ['members of a team', 'manage users of an organization', 'who is an admin'],
-            ...tableScreen({ id: 'members', title: 'Members', records: '$.data.memberships', add: 'Invite',
-                cols: { memberName: 'Name', email: 'Email', membershipType: 'Type', status: 'Status',
-                    fromDate: 'Since' } }) },
         { name: n('membership', 'invite-form'),
             summary: 'Invite someone to an organization by email, as a type of member',
             purposes: ['invite a member', 'add someone to a team', 'send an invitation to join'],
@@ -1370,18 +1167,7 @@ const membership_ = bundle('membership', {
                 invites: { component: 'switchField', _label: 'Members may invite',
                     '<-checked': '$.data.organizations.acme.allowInvites' }
             }, actions: ok('Save') } } },
-            params: { title: str('Organization', ['_title'], 'The heading') }, slots: {} },
-        { name: n('membership', 'org-switcher'), summary: 'The organizations a person belongs to, to switch between',
-            purposes: ['switch organization', 'pick a workspace', 'organizations I belong to'],
-            tree: { component: 'panel', _title: 'Your organizations',
-                children: { orgs: { component: 'recordGrid', '<-records': '$.data.organizations',
-                    row: { component: 'card', '<-_title': '$row.name', '<-_subtitle': '$row.domain',
-                        children: { open: { component: 'toolbar', align: 'end',
-                            children: { go: { component: 'button', size: 'sm', variant: 'soft',
-                                _title: 'Switch' } } } } } } } },
-            params: { title: str('Your organizations', ['_title'], 'The heading'),
-                organizations: path('$.data.organizations', ['children.orgs.<-records'], 'The organizations') },
-            slots: {} }
+            params: { title: str('Organization', ['_title'], 'The heading') }, slots: {} }
     ]
 });
 

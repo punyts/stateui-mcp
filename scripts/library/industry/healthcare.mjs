@@ -98,11 +98,6 @@ const patient_ = bundle('patient', {
             { path: 'children.head.children.who.children.name._text', description: 'The patient’s name' },
             { path: 'children.head.children.who.children.care._text', description: 'Gender and primary care' }] }],
     patterns: [
-        { name: n('patient', 'patient-list'), summary: 'Every patient with their record number, birth date and status',
-            purposes: ['list of patients', 'search patients', 'patient register table'],
-            ...tableScreen({ phone: 2, id: 'patients', title: 'Patients', records: '$.data.patients',
-                add: 'New patient', cols: { familyName: 'Family name', givenName: 'Given name',
-                    gender: coded('Gender', 'gender', GENDER), registeredOn: 'Registered', active: 'Active' } }) },
         { name: n('patient', 'patient-chart'), summary: 'One patient: details beside their encounters and related people',
             purposes: ['patient chart', 'patient detail with visits', 'next of kin of a patient'],
             tree: { component: 'panel', '<-_title': '$.data.patients.maria.familyName', layout: grid(3), children: {
@@ -233,13 +228,6 @@ const encounter_ = bundle('encounter', {
             do: [{ command: 'reject' }] }
     }) }],
     patterns: [
-        { name: n('encounter', 'clinic-calendar'), summary: 'The encounters of a clinic on a month calendar',
-            purposes: ['clinic appointment calendar', 'visits this month', 'schedule of a practitioner'],
-            tree: { component: 'panel', _title: 'Appointments', children: {
-                calendar: calendar('$.data.encounters', 'start', 'patientName', '2026-12-01') } },
-            params: { title: str('Appointments', ['_title'], 'The heading'),
-                encounters: path('$.data.encounters', ['children.calendar.<-records'], 'The encounters') },
-            slots: {} },
         { name: n('encounter', 'encounter-detail'), summary: 'One encounter: its setting and times beside a form to record vital signs',
             purposes: ['visit detail', 'record vital signs', 'take blood pressure and pulse'],
             tree: { component: 'panel', '<-_title': '$.data.encounters.e3.patientName', layout: grid(3), children: {
@@ -261,17 +249,7 @@ const encounter_ = bundle('encounter', {
             params: { encounter: path('$.data.encounters.e3', ['children.about.children.terms.<-record'],
                 'The encounter shown'),
                 vitals: path('$.data.vitalSigns', ['children.vitals.children.taken.<-items'], 'The vital sign entries') },
-            slots: {} },
-        { name: n('encounter', 'encounter-list'), summary: 'Every encounter with its patient, setting, start and status',
-            purposes: ['list of visits', 'encounters by status', 'cancelled appointments'],
-            ...tableScreen({ phone: 2, id: 'encounters', title: 'Encounters', records: '$.data.encounters',
-                add: 'New encounter', cols: { patientName: 'Patient', status: coded('Status', 'status', ENCOUNTER_STATUS),
-                    start: 'Start', encounterClass: coded('Setting', 'encounterClass', ENCOUNTER_CLASS), end: 'End' } }) },
-        { name: n('encounter', 'practitioner-list'), summary: 'The practitioners of an organization by specialty',
-            purposes: ['practitioner directory', 'doctors accepting patients', 'staff by specialty'],
-            ...tableScreen({ phone: 2, id: 'practitioners', title: 'Practitioners', records: '$.data.practitionerRoles',
-                add: 'New practitioner', cols: { name: 'Name', specialty: coded('Specialty', 'specialty', SPECIALTY),
-                    organizationName: 'Organization', acceptingPatients: 'Accepting', fromDate: 'Since' } }) }
+            slots: {} }
     ]
 });
 
@@ -368,20 +346,7 @@ const carePlan_ = bundle('carePlan', {
                 } }
             } },
             params: { plan: path('$.data.carePlans.mariaBp', ['children.about.children.terms.<-record'], 'The care plan shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: team, notes' } } },
-        { name: n('care-plan', 'activity-board'), summary: 'The activities of care plans in a column per status',
-            purposes: ['care tasks board', 'what is scheduled for a patient', 'track care activities'],
-            tree: { component: 'panel', _title: 'Care activities', children: {
-                board: board('$.data.careActivities', 'status', ACTIVITY_STATUS,
-                    { '<-_title': '$row.title', '<-_subtitle': '$row.performer' }, { labelField: 'title' }) } },
-            params: { title: str('Care activities', ['_title'], 'The heading'),
-                activities: path('$.data.careActivities', ['children.board.<-records'], 'The activities') },
-            slots: {} },
-        { name: n('care-plan', 'care-plan-list'), summary: 'Every care plan with its patient, author, period and status',
-            purposes: ['list of care plans', 'active care plans', 'plans on hold'],
-            ...tableScreen({ phone: 2, id: 'carePlans', title: 'Care plans', records: '$.data.carePlans',
-                add: 'New care plan', cols: { title: 'Plan', status: coded('Status', 'status', PLAN_STATUS),
-                    patientName: 'Patient', authorName: 'Author', start: 'Start', end: 'End' } }) }
+            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: team, notes' } } }
     ]
 });
 

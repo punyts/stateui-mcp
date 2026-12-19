@@ -108,13 +108,6 @@ const trial_ = bundle('trial', {
             ...datesOrdered('clinicalTrials', 'startDate', 'endDate')
         }) }],
     patterns: [
-        { name: n('trial', 'trial-list'), summary: 'Every trial with its registry id, phase, status and enrolment',
-            purposes: ['list of clinical trials', 'trials by phase', 'trials recruiting now'],
-            ...tableScreen({ phone: 2, id: 'clinicalTrials', title: 'Trials', records: '$.data.clinicalTrials',
-                add: 'New trial', cols: { shortTitle: 'Trial', status: coded('Status', 'status', TRIAL_STATUS),
-                    registryId: 'Registry id', phase: coded('Phase', 'phase', PHASE), sponsorName: 'Sponsor',
-                    enrolled: ['Enrolled', 'enrolled', { align: 'end' }],
-                    targetEnrolment: ['Target', 'targetEnrolment', { align: 'end' }] } }) },
         { name: n('trial', 'trial-detail'), summary: 'One trial: its registration beside tabs of its arms and sites',
             purposes: ['trial detail', 'arms of a trial', 'trial record with sites'],
             tree: { component: 'panel', '<-_title': '$.data.clinicalTrials.heartwise.title', layout: grid(3), children: {
@@ -133,29 +126,7 @@ const trial_ = bundle('trial', {
             params: { trial: path('$.data.clinicalTrials.heartwise', ['children.about.children.terms.<-record'],
                 'The trial shown'),
                 arms: path('$.data.trialArms', ['children.tabs.children.arms.<-items'], 'The arms of the trial') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: participants, adverse events' } } },
-        { name: n('trial', 'enrolment-chart'), summary: 'Enrolment of each site against its target as bars, with the totals',
-            purposes: ['enrolment against target', 'recruitment progress by site', 'how many participants enrolled'],
-            tree: { component: 'panel', _title: 'Enrolment', children: {
-                totals: stats({ enrolled: stat('Enrolled', 157), target: stat('Target', 240),
-                    progress: stat('Of target', 65, { format: 'percent' }), sites: stat('Sites open', 3) }),
-                chart: chart('bar', '$.data.trialSites', 'name', { enrolled: 'Enrolled', targetEnrolment: 'Target' },
-                    { _title: 'Participants by site' })
-            } },
-            params: { title: str('Enrolment', ['_title'], 'The heading'),
-                sites: path('$.data.trialSites', ['children.chart.<-records'], 'The sites with enrolled and target') },
-            slots: {} },
-        { name: n('trial', 'site-map'), summary: 'Trial sites as pins on a map beside their status and enrolment',
-            purposes: ['map of trial sites', 'where a trial runs', 'sites near a participant'],
-            tree: { component: 'panel', _title: 'Sites', layout: grid(3), children: {
-                map: map('$.data.trialSites', 'Sites', 53.4, -2.4, 6, { placement: { span: 2 } }),
-                table: miniTable('$.data.trialSites', { name: 'Site', status: ['Status', { options: options(SITE_STATUS) }],
-                    enrolled: ['Enrolled', { align: 'end' }] })
-            } },
-            params: { title: str('Sites', ['_title'], 'The heading'),
-                sites: path('$.data.trialSites', ['children.map.<-markers', 'children.table.<-items'],
-                    'The sites with lat and lng') },
-            slots: {} }
+            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: participants, adverse events' } } }
     ]
 });
 
@@ -225,16 +196,6 @@ const arm_ = bundle('arm', {
                 cols: { label: 'Arm', type: coded('Type', 'type', ARM_TYPE),
                     plannedSize: ['Planned', 'plannedSize', { align: 'end', total: 'sum' }],
                     allocationRatio: ['Ratio', 'allocationRatio', { align: 'end' }], description: 'Description' } }) },
-        { name: n('arm', 'arm-cards'), summary: 'A trial’s arms as cards with their type, size and description',
-            purposes: ['arms overview', 'compare arms of a trial', 'treatment groups'],
-            tree: { component: 'panel', _title: 'Arms', children: {
-                cards: cardGrid('$.data.trialArms', { component: 'card', '<-_title': '$row.label',
-                    '<-_subtitle': '$row.description', children: { terms: terms('$row', { type: codedTerm('Type', ARM_TYPE),
-                        plannedSize: 'Planned size', allocationRatio: 'Allocation ratio' }) } })
-            } },
-            params: { title: str('Arms', ['_title'], 'The heading'),
-                arms: path('$.data.trialArms', ['children.cards.<-records'], 'The arms') },
-            slots: {} },
         { name: n('arm', 'dosing-schedule'), summary: 'The interventions of each arm with dose, route and schedule',
             purposes: ['dosing schedule', 'what each arm receives', 'study drug regimen table'],
             tree: { component: 'panel', _title: 'Dosing', layout: grid(3), children: {
@@ -407,23 +368,7 @@ const enrolment_ = bundle('enrolment', {
             } },
             params: { participant: path('$.data.participants.hw0102', ['children.about.children.terms.<-record'],
                 'The participant shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: adverse events, samples' } } },
-        { name: n('enrolment', 'visit-calendar'), summary: 'Study visits on a month calendar by planned day',
-            purposes: ['visit calendar', 'visits due this month', 'clinic schedule of a trial'],
-            tree: { component: 'panel', _title: 'Visits', children: {
-                totals: stats({ due: stat('Due this month', 2), late: stat('Out of window', 1), missed: stat('Missed', 1) }),
-                calendar: calendar('$.data.studyVisits', 'plannedOn', 'studyId', '2026-12-01') } },
-            params: { title: str('Visits', ['_title'], 'The heading'),
-                visits: path('$.data.studyVisits', ['children.calendar.<-records'], 'The study visits') },
-            slots: {} },
-        { name: n('enrolment', 'visit-board'), summary: 'Study visits in a column per status',
-            purposes: ['visit tracker', 'visits to chase', 'completed and missed visits'],
-            tree: { component: 'panel', _title: 'Visit tracker', children: {
-                board: board('$.data.studyVisits', 'status', VISIT_STATUS, { '<-_title': '$row.studyId',
-                    '<-_subtitle': '$row.visit' }, { labelField: 'studyId' }) } },
-            params: { title: str('Visit tracker', ['_title'], 'The heading'),
-                visits: path('$.data.studyVisits', ['children.board.<-records'], 'The study visits') },
-            slots: {} }
+            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: adverse events, samples' } } }
     ]
 });
 
@@ -512,22 +457,6 @@ const adverseEvent_ = bundle('adverseEvent', {
             `$.data.${aeReports}.{id}.submittedOn && $.data.${aeReports}.{id}.dueOn`)
     }) }],
     patterns: [
-        { name: n('adverse-event', 'event-list'), summary: 'Every adverse event with study id, term, severity and status',
-            purposes: ['adverse event log', 'serious adverse events', 'events by participant'],
-            ...tableScreen({ phone: 2, id: 'adverseEvents', title: 'Adverse events', records: '$.data.adverseEvents',
-                add: 'Report event', cols: { term: 'Term', status: coded('Status', 'status', AE_STATUS),
-                    studyId: 'Study id', severity: coded('Severity', 'severity', SEVERITY),
-                    seriousness: coded('Seriousness', 'seriousness', SERIOUSNESS),
-                    relatedness: coded('Relatedness', 'relatedness', RELATEDNESS), onsetOn: 'Onset' } }) },
-        { name: n('adverse-event', 'event-board'), summary: 'Adverse events in a column per review status',
-            purposes: ['safety review board', 'events awaiting review', 'adverse events by status'],
-            tree: { component: 'panel', _title: 'Safety review', children: {
-                totals: stats({ open: stat('Open', 3), serious: stat('Serious', 1), related: stat('Possibly related', 3) }),
-                board: board('$.data.adverseEvents', 'status', AE_STATUS, { '<-_title': '$row.term',
-                    '<-_subtitle': '$row.studyId' }, { labelField: 'term' }) } },
-            params: { title: str('Safety review', ['_title'], 'The heading'),
-                events: path('$.data.adverseEvents', ['children.board.<-records'], 'The adverse events') },
-            slots: {} },
         { name: n('adverse-event', 'event-detail'), summary: 'One adverse event: its assessment beside the reports it owes',
             purposes: ['adverse event detail', 'reports of a serious event', 'safety case'],
             tree: { component: 'panel', '<-_title': '$.data.adverseEvents.ae2.term', layout: grid(3), children: {
@@ -541,14 +470,6 @@ const adverseEvent_ = bundle('adverseEvent', {
             } },
             params: { event: path('$.data.adverseEvents.ae2', ['children.about.children.terms.<-record'], 'The event shown'),
                 reports: path(`$.data.${aeReports}`, ['children.reports.children.table.<-items'], 'Its reports') },
-            slots: {} },
-        { name: n('adverse-event', 'report-deadlines'), summary: 'Safety reports by due date with the ones still to send',
-            purposes: ['reporting deadlines', 'safety reports due this week', 'overdue expedited reports'],
-            tree: { component: 'panel', _title: 'Reports due', children: {
-                totals: stats({ due: stat('To send', 2), sent: stat('Sent', 1), late: stat('Late', 0) }),
-                calendar: calendar(`$.data.${aeReports}`, 'dueOn', 'recipient', '2026-12-01') } },
-            params: { title: str('Reports due', ['_title'], 'The heading'),
-                reports: path(`$.data.${aeReports}`, ['children.calendar.<-records'], 'The event reports') },
             slots: {} }
     ]
 });

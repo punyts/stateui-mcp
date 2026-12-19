@@ -109,12 +109,6 @@ const workCenter_ = bundle('workCenter', {
             { path: 'children.figures.children.rate.value', description: 'The units per hour' },
             { path: 'children.figures.children.efficiency.value', description: 'The efficiency' }] }],
     patterns: [
-        { name: n('work-center', 'work-center-list'), summary: 'Every work center with its area, status and efficiency',
-            purposes: ['list of machines', 'work centers by area', 'which lines are running'],
-            ...tableScreen({ phone: 2, id: 'workCenters', title: 'Work centers', records: '$.data.workCenters',
-                add: 'New work center', cols: { name: 'Work center', status: coded('Status', 'status', WC_STATUS),
-                    code: 'Code', kind: coded('Kind', 'kind', WC_KIND), area: 'Area',
-                    efficiency: ['Efficiency %', 'efficiency', { align: 'end' }] } }) },
         { name: n('work-center', 'work-center-detail'), summary: 'One work center: its rate and hours beside its capacity and stops',
             purposes: ['work center detail', 'downtime of a machine', 'capacity of a line'],
             tree: { component: 'panel', '<-_title': '$.data.workCenters.cnc2.name', layout: grid(3), children: {
@@ -133,26 +127,7 @@ const workCenter_ = bundle('workCenter', {
             } },
             params: { workCenter: path('$.data.workCenters.cnc2', ['children.about.children.terms.<-record'],
                 'The work center shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: operations, maintenance' } } },
-        { name: n('work-center', 'capacity-load'), summary: 'Planned against available hours per work center, with the load',
-            purposes: ['capacity load chart', 'which machine is overloaded', 'hours planned per line'],
-            tree: { component: 'panel', _title: 'Capacity', children: {
-                totals: stats({ available: stat('Available hours', 48), planned: stat('Planned hours', 41.5),
-                    down: stat('Down now', 1) }),
-                chart: chart('bar', '$.data.workCenterCapacity', 'workCenterName',
-                    { availableHours: 'Available', plannedHours: 'Planned' }, { _title: 'Hours on Dec 7' })
-            } },
-            params: { title: str('Capacity', ['_title'], 'The heading'),
-                capacity: path('$.data.workCenterCapacity', ['children.chart.<-records'], 'The capacity per work center') },
-            slots: {} },
-        { name: n('work-center', 'floor-status'), summary: 'Work centers in a column per status: idle, running, down',
-            purposes: ['shop floor status board', 'machines running now', 'andon board'],
-            tree: { component: 'panel', _title: 'Shop floor', children: {
-                board: board('$.data.workCenters', 'status', WC_STATUS, { '<-_title': '$row.name', '<-_subtitle': '$row.area' },
-                    { labelField: 'name' }) } },
-            params: { title: str('Shop floor', ['_title'], 'The heading'),
-                workCenters: path('$.data.workCenters', ['children.board.<-records'], 'The work centers') },
-            slots: {} }
+            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: operations, maintenance' } } }
     ]
 });
 
@@ -221,12 +196,6 @@ const routing_ = bundle('routing', {
         ...sumInto('routings', 'totalMinutes', 'operationSteps', 'runMinutes', 'routing')
     }) }],
     patterns: [
-        { name: n('routing', 'routing-list'), summary: 'Every routing with its product, revision and status',
-            purposes: ['list of routings', 'routings by product', 'released and draft routings'],
-            ...tableScreen({ phone: 2, id: 'routings', title: 'Routings', records: '$.data.routings', add: 'New routing',
-                cols: { name: 'Routing', status: coded('Status', 'status', ROUTING_STATUS), code: 'Code',
-                    revision: 'Revision', effectiveFrom: 'Effective', totalMinutes: ['Min per unit', 'totalMinutes',
-                        { align: 'end' }] } }) },
         { name: n('routing', 'routing-detail'), summary: 'One routing: its revision beside its steps in order',
             purposes: ['routing detail', 'steps of a routing', 'edit operation times'],
             tree: { component: 'panel', '<-_title': '$.data.routings.oakChairR.name', layout: grid(3), children: {
@@ -367,12 +336,6 @@ const productionRun_ = bundle('productionRun', {
         ...datesOrdered('productionRuns', 'plannedStart', 'plannedEnd')
     }) }],
     patterns: [
-        { name: n('production-run', 'run-list'), summary: 'Every production run with its product, quantities and status',
-            purposes: ['list of production orders', 'runs this week', 'planned against produced'],
-            ...tableScreen({ phone: 2, id: 'productionRuns', title: 'Production runs', records: '$.data.productionRuns',
-                add: 'New run', cols: { number: 'Run', status: coded('Status', 'status', RUN_STATUS), productName: 'Product',
-                    plannedQuantity: ['Planned', 'plannedQuantity', { align: 'end' }],
-                    producedQuantity: ['Produced', 'producedQuantity', { align: 'end' }], plannedEnd: 'Due' } }) },
         { name: n('production-run', 'run-detail'), summary: 'One run: its progress and details beside material used and output',
             purposes: ['production order detail', 'material used by a run', 'output booked by a run'],
             tree: { component: 'panel', '<-_title': '$.data.productionRuns.mo3102.number', layout: grid(3), children: {
@@ -392,25 +355,7 @@ const productionRun_ = bundle('productionRun', {
                 } }
             } },
             params: { run: path('$.data.productionRuns.mo3102', ['children.about.children.terms.<-record'], 'The run shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: inspections, labor' } } },
-        { name: n('production-run', 'run-board'), summary: 'Production runs in a column per status, from planned to completed',
-            purposes: ['production board', 'runs by status', 'release runs to the floor'],
-            tree: { component: 'panel', _title: 'Production', children: {
-                board: board('$.data.productionRuns', 'status', { planned: 'Planned', released: 'Released',
-                    running: 'Running', completed: 'Completed' }, { '<-_title': '$row.number', '<-_subtitle': '$row.productName' },
-                { labelField: 'number' }) } },
-            params: { title: str('Production', ['_title'], 'The heading'),
-                runs: path('$.data.productionRuns', ['children.board.<-records'], 'The runs') },
-            slots: {} },
-        { name: n('production-run', 'run-schedule'), summary: 'Production runs on a timeline by work center',
-            purposes: ['production schedule', 'runs on a Gantt chart', 'which line makes what when'],
-            tree: { component: 'panel', _title: 'Schedule', children: {
-                timeline: { component: 'calendar', view: 'timeline', scale: 'day', date: '2026-11-23',
-                    startField: 'plannedStart', endField: 'plannedEnd', titleField: 'number', resourceField: 'workCenterName',
-                    _resource: 'Work center', '<-records': '$.data.productionRuns' } } },
-            params: { title: str('Schedule', ['_title'], 'The heading'),
-                runs: path('$.data.productionRuns', ['children.timeline.<-records'], 'The runs on the timeline') },
-            slots: {} }
+            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: inspections, labor' } } }
     ]
 });
 
@@ -496,31 +441,6 @@ const qualityInspection_ = bundle('qualityInspection', {
         ...datesOrdered('nonconformances', 'raisedOn', 'closedOn')
     }) }],
     patterns: [
-        { name: n('quality-inspection', 'result-list'), summary: 'Every inspection result with its run, measure and outcome',
-            purposes: ['list of inspection results', 'failed inspections', 'measurements by run'],
-            ...tableScreen({ phone: 2, id: 'inspectionResults', title: 'Inspection results',
-                records: '$.data.inspectionResults', add: 'Record result', cols: { runNumber: 'Run',
-                    outcome: coded('Outcome', 'outcome', RESULT), measured: ['Measured', 'measured', { align: 'end' }],
-                    inspectedAt: 'Inspected', inspector: 'Inspector', note: 'Note' } }) },
-        { name: n('quality-inspection', 'control-chart'), summary: 'Measurements over time against their limits, with the pass rate',
-            purposes: ['control chart', 'measurements against tolerance', 'process drift'],
-            tree: { component: 'panel', _title: 'Leg length', children: {
-                totals: stats({ samples: stat('Samples', 4), passRate: stat('Pass rate', 75, { format: 'percent' }),
-                    open: stat('Open NCRs', 2) }),
-                chart: chart('line', '$.data.inspectionResults', 'inspectedAt', { measured: 'Measured',
-                    lowerLimit: 'Lower limit', upperLimit: 'Upper limit' }, { _title: 'Leg length (mm)' })
-            } },
-            params: { title: str('Leg length', ['_title'], 'The heading'),
-                results: path('$.data.inspectionResults', ['children.chart.<-records'], 'The results charted') },
-            slots: {} },
-        { name: n('quality-inspection', 'nonconformance-board'), summary: 'Nonconformances in a column per status',
-            purposes: ['NCR board', 'open defects by status', 'corrective actions in progress'],
-            tree: { component: 'panel', _title: 'Nonconformances', children: {
-                board: board('$.data.nonconformances', 'status', NCR_STATUS, { '<-_title': '$row.number',
-                    '<-_subtitle': '$row.title' }, { labelField: 'number' }) } },
-            params: { title: str('Nonconformances', ['_title'], 'The heading'),
-                nonconformances: path('$.data.nonconformances', ['children.board.<-records'], 'The nonconformances') },
-            slots: {} },
         { name: n('quality-inspection', 'nonconformance-detail'), summary: 'One nonconformance: what, how bad and what was done',
             purposes: ['nonconformance report', 'disposition of a defect', 'close an NCR'],
             tree: { component: 'panel', '<-_title': '$.data.nonconformances.ncr88.number', layout: grid(3), children: {
@@ -536,16 +456,6 @@ const qualityInspection_ = bundle('qualityInspection', {
             } },
             params: { nonconformance: path('$.data.nonconformances.ncr88', ['children.about.children.terms.<-record'],
                 'The nonconformance shown') },
-            slots: {} },
-        { name: n('quality-inspection', 'plan-cards'), summary: 'Inspection plans as cards with their limits and method',
-            purposes: ['inspection plans', 'tolerances to check', 'sampling per characteristic'],
-            tree: { component: 'panel', _title: 'Inspection plans', children: {
-                cards: cardGrid('$.data.inspectionPlans', { component: 'card', '<-_title': '$row.name',
-                    '<-_subtitle': '$row.method', children: { terms: terms('$row', { nominal: 'Nominal',
-                        lowerLimit: 'Lower', upperLimit: 'Upper', unit: 'Unit', sampleSize: 'Sample size' }) } })
-            } },
-            params: { title: str('Inspection plans', ['_title'], 'The heading'),
-                plans: path('$.data.inspectionPlans', ['children.cards.<-records'], 'The plans') },
             slots: {} }
     ]
 });

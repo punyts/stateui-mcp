@@ -123,14 +123,6 @@ const contacts_ = bundle('contacts', {
             } },
             params: { contact: path('$.data.contacts.maya', ['children.details.children.terms.<-record'],
                 'The contact described') },
-            slots: {} },
-        { name: n('contacts', 'birthday-calendar'), summary: 'Contacts’ birthdays on a month calendar',
-            purposes: ['birthdays this month', 'never forget a birthday', 'calendar of birthdays'],
-            tree: { component: 'panel', _title: 'Birthdays', children: { calendar: { component: 'calendar',
-                view: 'month', date: '2026-12-01', startField: 'nextBirthday', titleField: 'name',
-                '<-records': '$.data.contacts' } } },
-            params: { title: str('Birthdays', ['_title'], 'The heading'),
-                contacts: path('$.data.contacts', ['children.calendar.<-records'], 'The contacts') },
             slots: {} }
     ]
 });
@@ -188,22 +180,6 @@ const calendar_ = bundle('calendar', {
         hoursOrdered: { when: { path: '$.data.availability.{id}.to', if: '$trigger <= $.data.availability.{id}.from' },
             do: [{ command: 'reject', reason: 'availability: the hours end after they start' }] } }) }],
     patterns: [
-        { name: n('calendar', 'week-view'), summary: 'Appointments on a week calendar, hour by hour',
-            purposes: ['my week at a glance', 'appointments this week', 'week view of a calendar'],
-            tree: { component: 'panel', _title: 'This week', children: { calendar: { component: 'calendar',
-                view: 'week', date: '2026-12-02', startField: 'start', endField: 'end', titleField: 'title',
-                '<-records': '$.data.appointments' } } },
-            params: { title: str('This week', ['_title'], 'The heading'),
-                appointments: path('$.data.appointments', ['children.calendar.<-records'], 'The appointments') },
-            slots: {} },
-        { name: n('calendar', 'month-view'), summary: 'Appointments on a month calendar',
-            purposes: ['my month', 'appointments by month', 'plan the month'],
-            tree: { component: 'panel', _title: 'December', children: { calendar: { component: 'calendar',
-                view: 'month', date: '2026-12-01', startField: 'start', endField: 'end', titleField: 'title',
-                '<-records': '$.data.appointments' } } },
-            params: { title: str('December', ['_title'], 'The heading'),
-                appointments: path('$.data.appointments', ['children.calendar.<-records'], 'The appointments') },
-            slots: {} },
         { name: n('calendar', 'agenda'), summary: 'The coming appointments, day by day, beside the open reminders',
             purposes: ['what is next', 'agenda and reminders', 'my day ahead'],
             tree: { component: 'panel', _title: 'Agenda', layout: grid(3), children: {
@@ -213,12 +189,7 @@ const calendar_ = bundle('calendar', {
             } },
             params: { title: str('Agenda', ['_title'], 'The heading'),
                 appointments: path('$.data.appointments', ['children.agenda.<-records'], 'The appointments') },
-            slots: {} },
-        { name: n('calendar', 'reminders'), summary: 'Every reminder with when it is due and whether it repeats',
-            purposes: ['list of reminders', 'repeating reminders', 'what I must not forget'],
-            ...tableScreen({ phone: 2, id: 'reminders', title: 'Reminders', records: '$.data.reminders', add: 'Add reminder',
-                cols: { about: 'About', date: 'Day', time: 'Time', repeat: ['Repeats', 'repeat', { options: FREQ }],
-                    done: ['Done', 'done', { edit: 'check' }] } }) }
+            slots: {} }
     ]
 });
 
@@ -283,32 +254,6 @@ const tasks_ = bundle('tasks', {
             status: 'open', done: false } }] }
     }) }],
     patterns: [
-        { name: n('tasks', 'today'), summary: 'Today’s open tasks as a checklist, with how many are left',
-            purposes: ['what to do today', 'today view of tasks', 'tick off tasks'],
-            tree: { component: 'panel', _title: 'Today', layout: grid(3), children: {
-                list: section('To do', { list: checklist('$.data.tasks', 'title', 'Task', 'done') }, { placement: { span: 2 } }),
-                stats: section('Progress', {
-                    left: { component: 'stat', _label: 'Open', value: 4 },
-                    done: { component: 'stat', _label: 'Done this week', value: 1 } })
-            } },
-            params: { title: str('Today', ['_title'], 'The heading'),
-                tasks: path('$.data.tasks', ['children.list.children.list.<-items'], 'The tasks') },
-            slots: {} },
-        { name: n('tasks', 'task-list'), summary: 'Every task with its list, due date and priority',
-            purposes: ['all my tasks', 'tasks by due date', 'find a task'],
-            ...tableScreen({ phone: 2, id: 'tasks', title: 'Tasks', records: '$.data.tasks', add: 'Add task',
-                cols: { title: 'Task', due: 'Due', listName: 'List',
-                    priority: coded('Priority', 'priority', { low: 'Low', normal: 'Normal', high: 'High' }),
-                    status: coded('Status', 'status', { open: 'Open', done: 'Done' }) } }) },
-        { name: n('tasks', 'task-board'), summary: 'Tasks in a column per list, moved between lists by drag',
-            purposes: ['board of tasks', 'move tasks between lists', 'kanban of chores'],
-            tree: { component: 'panel', _title: 'Board', children: { board: { component: 'board',
-                '<-records': '$.data.tasks', columnField: 'list', labelField: 'title', movable: true,
-                columns: { home: { _title: 'Home' }, errands: { _title: 'Errands' }, work: { _title: 'Work' } },
-                card: { component: 'card', padding: 'sm', '<-_title': '$row.title', '<-_subtitle': '$row.due' } } } },
-            params: { title: str('Board', ['_title'], 'The heading'),
-                tasks: path('$.data.tasks', ['children.board.<-records'], 'The tasks') },
-            slots: {} }
     ]
 });
 
@@ -347,16 +292,6 @@ const journal_ = bundle('journal', {
             rows: [{ mood: 'great', score: 5 }, { mood: 'good', score: 4 }, { mood: 'okay', score: 3 },
                 { mood: 'low', score: 2 }, { mood: 'bad', score: 1 }] } } }],
     patterns: [
-        { name: n('journal', 'timeline'), summary: 'Journal entries newest first, each with its date and mood',
-            purposes: ['read my journal', 'diary timeline', 'entries by date'],
-            tree: { component: 'panel', _title: 'Journal', children: { cards: cardGrid('$.data.journalEntries',
-                { component: 'card', '<-_title': '$row.title', '<-_subtitle': '$row.date', children: {
-                    text: { component: 'text', '<-_text': '$row.text' },
-                    mood: terms('$row', { mood: codedTerm('Mood', { great: 'Great', good: 'Good', okay: 'Okay',
-                        low: 'Low', bad: 'Bad' }) }) } }) } },
-            params: { title: str('Journal', ['_title'], 'The heading'),
-                entries: path('$.data.journalEntries', ['children.cards.<-records'], 'The entries') },
-            slots: {} },
         { name: n('journal', 'mood-calendar'), summary: 'Entries on a month calendar with a chart of mood over the days',
             purposes: ['mood over the month', 'calendar of journal entries', 'how my days felt'],
             tree: { component: 'panel', _title: 'Mood', layout: grid(2), children: {
@@ -541,27 +476,6 @@ const budget_ = bundle('budget', {
             params: { title: str('November budget', ['_title'], 'The heading'),
                 envelopes: path('$.data.envelopes', ['children.cards.<-records'], 'The envelopes of the month') },
             slots: {} },
-        { name: n('budget', 'register'), summary: 'The transactions of every account: date, payee, category and amount',
-            purposes: ['transaction register', 'search my spending', 'categorize transactions'],
-            ...tableScreen({ id: 'register', title: 'Transactions', records: '$.data.transactions',
-                add: 'Add transaction', phone: 2,
-                cols: { payee: 'Payee', amount: ['Amount', 'amount', { align: 'end', format: 'number' }],
-                    date: 'Date', category: coded('Category', 'category', { rent: 'Rent', utilities: 'Utilities',
-                        groceries: 'Groceries', eatingOut: 'Eating out', transport: 'Transport', health: 'Health',
-                        leisure: 'Leisure', income: 'Income' }),
-                    account: coded('Account', 'account', { everyday: 'Everyday', rainy: 'Rainy day', visa: 'Visa' }) } }) },
-        { name: n('budget', 'monthly-chart'), summary: 'Budgeted against spent per category for the month, as bars',
-            purposes: ['where my money went', 'spending by category chart', 'budget against actual'],
-            tree: { component: 'panel', _title: 'Spending', layout: grid(3), children: {
-                chart: chartSection('By category', chart('bar', '$.data.envelopes', 'name',
-                    { amount: 'Budgeted', spent: 'Spent' }, { format: 'currency', currency: 'USD' }), { placement: { span: 2 } }),
-                totals: section('November', {
-                    income: { component: 'stat', _label: 'Income', value: 3800, format: 'currency', currency: 'USD' },
-                    spent: { component: 'stat', _label: 'Spent', value: 1989, format: 'currency', currency: 'USD' } })
-            } },
-            params: { title: str('Spending', ['_title'], 'The heading'),
-                envelopes: path('$.data.envelopes', ['children.chart.children.chart.<-records'], 'The envelopes') },
-            slots: {} },
         { name: n('budget', 'goals'), summary: 'Savings goals with how far each has come',
             purposes: ['savings goals progress', 'how close am I to my target', 'saving for something'],
             tree: { component: 'panel', _title: 'Goals', children: { cards: cardGrid('$.data.savingsGoals',
@@ -572,12 +486,7 @@ const budget_ = bundle('budget', {
                         target: ['Target', { format: 'number' }] }) } }) } },
             params: { title: str('Goals', ['_title'], 'The heading'),
                 goals: path('$.data.savingsGoals', ['children.cards.<-records'], 'The goals') },
-            slots: {} },
-        { name: n('budget', 'bills'), summary: 'Bills with their amount, how often they come and when they are due',
-            purposes: ['upcoming bills', 'what is due this month', 'repeating payments'],
-            ...tableScreen({ phone: 2, id: 'bills', title: 'Bills', records: '$.data.bills', add: 'Add bill',
-                cols: { payee: 'Payee', due: 'Due', amount: ['Amount', 'amount', { align: 'end', format: 'number' }],
-                    recurrence: ['Repeats', 'recurrence', { options: FREQ }], paid: ['Paid', 'paid', { edit: 'check' }] } }) }
+            slots: {} }
     ]
 });
 
@@ -751,48 +660,6 @@ const health_ = bundle('health', {
             { path: 'children.figures.children.heart.value', description: 'The heart rate' }] }
     ],
     patterns: [
-        { name: n('health', 'dashboard'), summary: 'Latest vitals, medications due and active conditions on one page',
-            purposes: ['my health at a glance', 'health dashboard', 'latest weight and blood pressure'],
-            tree: { component: 'panel', _title: 'Health', children: {
-                stats: { component: 'panel', padding: 'none', layout: grid(3), children: {
-                    weight: { component: 'stat', _label: 'Weight', '<-value': '$.data.vitals.v4.value', _unit: 'kg' },
-                    pressure: { component: 'stat', _label: 'Blood pressure', '<-value': '$.data.vitals.v5.value', _unit: '/ 79 mmHg' },
-                    pulse: { component: 'stat', _label: 'Resting heart rate', '<-value': '$.data.vitals.v6.value',
-                        _unit: 'bpm' } } },
-                lists: { component: 'panel', padding: 'none', layout: grid(2), children: {
-                    meds: section('Medications', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.medications',
-                        columns: { name: { _title: 'Medication', field: 'name', minWidth: '8.75rem' },
-                            schedule: { _title: 'When', field: 'schedule' } } } }),
-                    conditions: section('Conditions', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.conditions',
-                        columns: { name: { _title: 'Condition', field: 'name', minWidth: '8.75rem' },
-                            status: { _title: 'Status', field: 'status', options: options({ active: 'Active',
-                                remission: 'In remission', resolved: 'Resolved' }) } } } }) } }
-            } },
-            params: { title: str('Health', ['_title'], 'The heading') }, slots: {} },
-        { name: n('health', 'vitals-chart'), summary: 'Weight over time as a line, with the readings in a table',
-            purposes: ['weight trend', 'chart of my vitals', 'is my weight going down'],
-            tree: { component: 'panel', _title: 'Weight', layout: grid(3), children: {
-                chart: chartSection('Trend', chart('line', '$.data.weightTrend', 'at', { value: 'kg' }), { placement: { span: 2 } }),
-                readings: section('Readings', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.weightTrend',
-                    columns: { at: { _title: 'On', field: 'at', minWidth: '6.5rem' },
-                        value: { _title: 'kg', field: 'value', align: 'end' },
-                        bmi: { _title: 'BMI', field: 'bmi', align: 'end' } } } })
-            } },
-            params: { title: str('Weight', ['_title'], 'The heading'),
-                vitals: path('$.data.weightTrend', ['children.chart.children.chart.<-records',
-                    'children.readings.children.table.<-items'], 'The weight readings charted') },
-            slots: {} },
-        { name: n('health', 'medication-schedule'), summary: 'Medications with their dose, route and next dose',
-            purposes: ['when to take my medication', 'medication schedule', 'pills for today'],
-            ...tableScreen({ phone: 2, id: 'medications', title: 'Medications', records: '$.data.medications',
-                add: 'Add medication',
-                cols: { name: 'Medication', schedule: 'When', route: coded('Route', 'route', { oral: 'By mouth',
-                    inhaled: 'Inhaled', topical: 'On the skin', injection: 'Injection', drops: 'Drops' }) } }) },
-        { name: n('health', 'lab-results'), summary: 'Lab results with their reference range',
-            purposes: ['blood test results', 'lab history', 'results out of range'],
-            ...tableScreen({ phone: 2, id: 'labs', title: 'Lab results', records: '$.data.labResults', add: 'Add result',
-                cols: { test: 'Test', value: ['Value', 'value', { align: 'end' }], unit: 'Unit', date: 'On',
-                    low: ['Low', 'low', { align: 'end' }], high: ['High', 'high', { align: 'end' }] } }) }
     ]
 });
 
@@ -862,13 +729,6 @@ const fitness_ = bundle('fitness', {
             do: [{ command: 'set', target: '$.data.fitnessGoals.{id}.progress',
                 value: '{{ round($trigger / $.data.fitnessGoals.{id}.target * 100) }}' }] } }) }],
     patterns: [
-        { name: n('fitness', 'workout-log'), summary: 'Workouts with their kind, date, time and distance',
-            purposes: ['workout log', 'my runs and rides', 'training history'],
-            ...tableScreen({ phone: 2, id: 'workouts', title: 'Workouts', records: '$.data.workouts', add: 'Log workout',
-                cols: { start: 'Date', kind: coded('Kind', 'kind', { run: 'Run', ride: 'Ride', swim: 'Swim', walk: 'Walk',
-                    strength: 'Strength', yoga: 'Yoga' }), minutes: ['Minutes', 'minutes', { align: 'end' }],
-                    distanceKm: ['km', 'distanceKm', { align: 'end' }],
-                    avgHeartRate: ['Heart rate', 'avgHeartRate', { align: 'end' }] } }) },
         { name: n('fitness', 'progress'), summary: 'Distance and minutes per workout as a chart, beside the goals',
             purposes: ['training progress chart', 'am I getting fitter', 'progress toward my goals'],
             tree: { component: 'panel', _title: 'Progress', layout: grid(3), children: {
@@ -881,14 +741,6 @@ const fitness_ = bundle('fitness', {
             } },
             params: { title: str('Progress', ['_title'], 'The heading'),
                 workouts: path('$.data.workouts', ['children.chart.children.chart.<-records'], 'The workouts') },
-            slots: {} },
-        { name: n('fitness', 'plan-calendar'), summary: 'A training plan’s sessions on a month calendar',
-            purposes: ['training plan calendar', 'sessions this month', 'when is my long run'],
-            tree: { component: 'panel', _title: 'Training plan', children: { calendar: { component: 'calendar',
-                view: 'month', date: '2026-12-01', startField: 'date', titleField: 'session',
-                '<-records': '$.data.trainingPlan' } } },
-            params: { title: str('Training plan', ['_title'], 'The heading'),
-                sessions: path('$.data.trainingPlan', ['children.calendar.<-records'], 'The planned sessions') },
             slots: {} }
     ]
 });
@@ -991,24 +843,7 @@ const recipes_ = bundle('recipes', {
                     back: { component: 'button', variant: 'ghost', _title: 'Back' },
                     next: { component: 'button', _title: 'Next step' } } }
             } },
-            params: { title: str('Tomato soup', ['_title'], 'The heading') }, slots: {} },
-        { name: n('recipes', 'meal-plan-week'), summary: 'The week’s meals on a calendar',
-            purposes: ['meal plan for the week', 'what we eat this week', 'plan dinners'],
-            tree: { component: 'panel', _title: 'Meal plan', children: { calendar: { component: 'calendar',
-                view: 'agenda', date: '2026-12-01', startField: 'date', titleField: 'title',
-                '<-records': '$.data.mealPlan' } } },
-            params: { title: str('Meal plan', ['_title'], 'The heading'),
-                plan: path('$.data.mealPlan', ['children.calendar.<-records'], 'The planned meals') },
-            slots: {} },
-        { name: n('recipes', 'shopping-list'), summary: 'A shopping list to tick off in the shop',
-            purposes: ['shopping list', 'groceries to buy', 'tick off items'],
-            tree: { component: 'panel', _title: 'Shopping list', children: {
-                tools: { component: 'toolbar', align: 'end', children: {
-                    add: { component: 'button', icon: 'plus', _title: 'Add item' } } },
-                list: checklist('$.data.shoppingItems', 'name', 'Item') } },
-            params: { title: str('Shopping list', ['_title'], 'The heading'),
-                items: path('$.data.shoppingItems', ['children.list.<-items'], 'The items') },
-            slots: {} }
+            params: { title: str('Tomato soup', ['_title'], 'The heading') }, slots: {} }
     ]
 });
 
@@ -1101,37 +936,6 @@ const home_ = bundle('home', {
             } },
             params: { title: str('Rooms', ['_title'], 'The heading'),
                 rooms: path('$.data.rooms', ['children.tree.children.tree.<-records'], 'The rooms') },
-            slots: {} },
-        { name: n('home', 'inventory'), summary: 'Everything in a home as cards with value and warranty, for insurance',
-            purposes: ['home inventory with photos', 'list of valuables for insurance', 'warranties of my things'],
-            tree: { component: 'panel', _title: 'Inventory', children: { cards: cardGrid('$.data.homeAssets',
-                { component: 'card', '<-_title': '$row.name', '<-_subtitle': '$row.tag', children: {
-                    terms: terms('$row', { subtype: codedTerm('Kind', { appliance: 'Appliance', vehicle: 'Vehicle',
-                        furniture: 'Furniture', electronics: 'Electronics' }),
-                    room: codedTerm('Room', { kitchen: 'Kitchen', living: 'Living room', bedroom: 'Bedroom', hall: 'Hall' }),
-                    amount: ['Value', { format: 'number' }],
-                        warrantyUntil: 'Warranty until' }) } }) } },
-            params: { title: str('Inventory', ['_title'], 'The heading'),
-                things: path('$.data.homeAssets', ['children.cards.<-records'], 'The things') },
-            slots: {} },
-        { name: n('home', 'maintenance-calendar'), summary: 'Home maintenance jobs on a month calendar by due date',
-            purposes: ['home maintenance calendar', 'chores due this month', 'when to service things'],
-            tree: { component: 'panel', _title: 'Maintenance', children: { calendar: { component: 'calendar',
-                view: 'month', date: '2026-12-01', startField: 'nextDue', titleField: 'title',
-                '<-records': '$.data.maintenanceTasks' } } },
-            params: { title: str('Maintenance', ['_title'], 'The heading'),
-                jobs: path('$.data.maintenanceTasks', ['children.calendar.<-records'], 'The jobs') },
-            slots: {} },
-        { name: n('home', 'meter-chart'), summary: 'Electricity used per month as bars, with the readings',
-            purposes: ['energy use per month', 'meter readings chart', 'is our power use going up'],
-            tree: { component: 'panel', _title: 'Electricity', layout: grid(3), children: {
-                chart: chartSection('kWh a month', chart('bar', '$.data.meterReadings', 'date', { usage: 'kWh' }), { placement: { span: 2 } }),
-                readings: section('Readings', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.meterReadings',
-                    columns: { date: { _title: 'On', field: 'date', minWidth: '6.5rem' },
-                        reading: { _title: 'Reading', field: 'reading', align: 'end' } } } })
-            } },
-            params: { title: str('Electricity', ['_title'], 'The heading'),
-                readings: path('$.data.meterReadings', ['children.chart.children.chart.<-records'], 'The readings') },
             slots: {} }
     ]
 });
@@ -1214,21 +1018,6 @@ const learning_ = bundle('learning', {
             params: { title: str('Courses', ['_title'], 'The heading'),
                 courses: path('$.data.courses', ['children.cards.<-records'], 'The courses') },
             slots: {} },
-        { name: n('learning', 'review-queue'), summary: 'Review a flash card: its front, the answer and a grade',
-            purposes: ['review flash cards', 'spaced repetition queue', 'practise vocabulary'],
-            tree: { component: 'panel', _title: 'Review', layout: grid(3), children: {
-                card: { component: 'card', placement: { span: 2 }, '<-_title': '$.data.flashCards.fc1.front',
-                    _subtitle: 'Spanish · 4 due today', children: {
-                        answer: { component: 'text', muted: true, '<-_text': '$.data.flashCards.fc1.back' },
-                        grade: { component: 'toolbar', align: 'end', overflow: 'wrap', children: {
-                            again: { component: 'button', variant: 'soft', tone: 'danger', _title: 'Again' },
-                            hard: { component: 'button', variant: 'soft', _title: 'Hard' },
-                            good: { component: 'button', variant: 'soft', tone: 'success', _title: 'Good' } } } } },
-                due: section('Due', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.flashCards',
-                    columns: { front: { _title: 'Card', field: 'front', minWidth: '7.5rem' },
-                        due: { _title: 'Due', field: 'due' } } } })
-            } },
-            params: { title: str('Review', ['_title'], 'The heading') }, slots: {} },
         { name: n('learning', 'progress-chart'), summary: 'Minutes studied per session as a chart',
             purposes: ['study time chart', 'how much I studied this week', 'learning progress'],
             tree: { component: 'panel', _title: 'Study time', layout: grid(3), children: {
@@ -1307,37 +1096,6 @@ const collections_ = bundle('collections', {
             do: [{ command: 'set', target: '$.data.loans.{id}.overdue',
                 value: '{{ !$.data.loans.{id}.returned && $trigger < today() }}' }] } }) }],
     patterns: [
-        { name: n('collections', 'gallery'), summary: 'A collection’s items as a grid of cards with their condition',
-            purposes: ['browse my collection', 'gallery of records', 'books on my shelf'],
-            tree: { component: 'panel', _title: 'Collection', children: { cards: cardGrid('$.data.collectionItems',
-                { component: 'card', '<-_title': '$row.title', '<-_subtitle': '$row.creator', children: {
-                    terms: terms('$row', { condition: codedTerm('Condition', { mint: 'Mint', fine: 'Fine', good: 'Good', fair: 'Fair', poor: 'Poor' }), acquiredOn: 'Got on' }) } }) } },
-            params: { title: str('Collection', ['_title'], 'The heading'),
-                items: path('$.data.collectionItems', ['children.cards.<-records'], 'The items') },
-            slots: {} },
-        { name: n('collections', 'item-detail'), summary: 'One item’s details and its value',
-            purposes: ['details of an item', 'what an item is worth', 'item record'],
-            tree: { component: 'panel', '<-_title': '$.data.collectionItems.i3.title', layout: grid(2), children: {
-                details: section('Details', { terms: terms('$.data.collectionItems.i3',
-                    { creator: 'By', format: 'Format', condition: codedTerm('Condition', { mint: 'Mint', fine: 'Fine', good: 'Good', fair: 'Fair', poor: 'Poor' }), acquiredOn: 'Got on' }) }),
-                value: section('Value', {
-                    estimate: { component: 'stat', _label: 'Estimate', '<-value': '$.data.collectionItems.i3.estimate',
-                        format: 'currency', currency: 'USD' },
-                    cost: { component: 'stat', _label: 'Paid', '<-value': '$.data.collectionItems.i3.cost',
-                        format: 'currency', currency: 'USD' } })
-            } },
-            params: { item: path('$.data.collectionItems.i3', ['children.details.children.terms.<-record'],
-                'The item described') },
-            slots: {} },
-        { name: n('collections', 'wishlist'), summary: 'Items wanted, by priority, with their price',
-            purposes: ['wishlist', 'gift ideas', 'what to buy next'],
-            ...tableScreen({ phone: 2, id: 'wishes', title: 'Wishlist', records: '$.data.wishes', add: 'Add wish',
-                cols: { title: 'Title', price: ['Price', 'price', { align: 'end', format: 'number' }], creator: 'By',
-                    priority: ['Priority', 'priority', { align: 'end' }] } }) },
-        { name: n('collections', 'loans'), summary: 'Items lent out, to whom and when they are due back',
-            purposes: ['who borrowed my things', 'overdue loans', 'lent items'],
-            ...tableScreen({ phone: 2, id: 'loans', title: 'Loans', records: '$.data.loans', add: 'Lend an item',
-                cols: { title: 'Item', due: 'Due back', borrower: 'Borrower', fromDate: 'Lent on' } }) }
     ]
 });
 
@@ -1478,12 +1236,7 @@ const travel_ = bundle('travel', {
             } },
             params: { title: str('Packing', ['_title'], 'The heading'),
                 items: path('$.data.packingItems', ['children.list.children.list.<-items'], 'The items to pack') },
-            slots: {} },
-        { name: n('travel', 'bookings'), summary: 'Bookings of a trip with their confirmation and cost',
-            purposes: ['booking confirmations', 'trip costs', 'hotel and flight bookings'],
-            ...tableScreen({ phone: 2, id: 'bookings', title: 'Bookings', records: '$.data.bookings', add: 'Add booking',
-                cols: { provider: 'Provider', cost: ['Cost', 'cost', { align: 'end', format: 'number' }],
-                    confirmation: 'Confirmation' } }) }
+            slots: {} }
     ]
 });
 
@@ -1535,25 +1288,6 @@ const habits_ = bundle('habits', {
                 value: '{{ round($trigger / $.data.habitGoals.{id}.target * 100) }}' }] }
     }) }],
     patterns: [
-        { name: n('habits', 'habit-grid'), summary: 'Habits with their streak, best streak and a button to tick today',
-            purposes: ['habit tracker', 'tick off today’s habits', 'my streaks'],
-            tree: { component: 'panel', _title: 'Habits', children: { cards: cardGrid('$.data.habits',
-                { component: 'card', '<-_title': '$row.name', children: {
-                    terms: terms('$row', { schedule: ['How often', { options: FREQ }], streak: 'Streak', best: 'Best',
-                        lastDone: 'Last done' }),
-                    done: { component: 'toolbar', align: 'end', children: { tick: { component: 'button', size: 'sm',
-                        variant: 'soft', tone: 'success', icon: 'check', _title: 'Done today' } } } } }) } },
-            params: { title: str('Habits', ['_title'], 'The heading'),
-                habits: path('$.data.habits', ['children.cards.<-records'], 'The habits') },
-            slots: {} },
-        { name: n('habits', 'streak-calendar'), summary: 'The days habits were done, on a month calendar',
-            purposes: ['streak calendar', 'which days I kept my habits', 'habit history by month'],
-            tree: { component: 'panel', _title: 'November', children: { calendar: { component: 'calendar',
-                view: 'month', date: '2026-11-01', startField: 'date', titleField: 'title',
-                '<-records': '$.data.checkIns' } } },
-            params: { title: str('November', ['_title'], 'The heading'),
-                checkIns: path('$.data.checkIns', ['children.calendar.<-records'], 'The check-ins') },
-            slots: {} },
         { name: n('habits', 'goal-progress'), summary: 'Goals with a progress bar toward each target',
             purposes: ['goal progress', 'yearly goals', 'how close am I'],
             tree: { component: 'panel', _title: 'Goals', children: { cards: cardGrid('$.data.habitGoals',
@@ -1637,13 +1371,7 @@ const pets_ = bundle('pets', {
             } },
             params: { title: str('Pet care', ['_title'], 'The heading'),
                 care: path('$.data.petCare', ['children.calendar.<-records'], 'The care events') },
-            slots: {} },
-        { name: n('pets', 'care-log'), summary: 'Every care event of the pets with its kind and next due date',
-            purposes: ['pet care history', 'vaccination record', 'medication log of a pet'],
-            ...tableScreen({ phone: 2, id: 'petCare', title: 'Care log', records: '$.data.petCare', add: 'Add care',
-                cols: { title: 'What', date: 'On', petName: 'Pet',
-                    kind: coded('Kind', 'kind', { vaccination: 'Vaccination', medication: 'Medication', vetVisit: 'Vet visit',
-                        grooming: 'Grooming', worming: 'Worming' }), nextDue: 'Next due' } }) }
+            slots: {} }
     ]
 });
 

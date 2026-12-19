@@ -252,15 +252,7 @@ const course_ = bundle('course', {
             purposes: ['weekly timetable', 'class schedule by day', 'when a class meets'],
             ...tableScreen({ phone: 2, id: 'classMeetings', title: 'Schedule', records: '$.data.classMeetings',
                 add: 'Add meeting', cols: { sectionCode: 'Section', startTime: 'Starts', endTime: 'Ends',
-                    room: 'Room', weekday: coded('Day', 'weekday', WEEKDAY) }, extra: { groupBy: 'weekday' } }) },
-        { name: n('course', 'term-calendar'), summary: 'Class sections on a calendar from their first to last day',
-            purposes: ['term calendar', 'when sections start and end', 'school year at a glance'],
-            tree: { component: 'panel', _title: 'Term calendar', children: {
-                calendar: calendar('$.data.classSections', 'startsOn', 'sectionCode', '2026-12-01',
-                    { endField: 'endsOn' }) } },
-            params: { title: str('Term calendar', ['_title'], 'The heading'),
-                sections: path('$.data.classSections', ['children.calendar.<-records'], 'The sections shown') },
-            slots: {} }
+                    room: 'Room', weekday: coded('Day', 'weekday', WEEKDAY) }, extra: { groupBy: 'weekday' } }) }
     ]
 });
 
@@ -366,15 +358,6 @@ const enrolment_ = bundle('enrolment', {
             params: { title: str('Attendance', ['_title'], 'The heading'),
                 attendance: path('$.data.attendance', ['children.register.children.table.<-items'],
                     'The attendance marks') },
-            slots: {} },
-        { name: n('enrolment', 'enrolment-board'), summary: 'Enrolment requests and places in a column per status',
-            purposes: ['enrolment requests', 'approve enrolments', 'enrolment board'],
-            tree: { component: 'panel', _title: 'Enrolment', children: {
-                board: board('$.data.enrolments', 'status', ENROLMENT_STATUS,
-                    { '<-_title': '$row.studentName', '<-_subtitle': '$row.sectionCode' },
-                    { labelField: 'studentName' }) } },
-            params: { title: str('Enrolment', ['_title'], 'The heading'),
-                enrolments: path('$.data.enrolments', ['children.board.<-records'], 'The enrolments') },
             slots: {} }
     ]
 });
@@ -468,23 +451,6 @@ const grade_ = bundle('grade', {
                     percent: ['Percent', 'percent', { align: 'end' }], assignmentTitle: 'Assignment',
                     status: coded('Status', 'status', GRADE_STATUS) },
                 extra: { groupBy: 'assignmentTitle' } }) },
-        { name: n('grade', 'assignments'), summary: 'A section’s assignments with their kind, due date and weight',
-            purposes: ['assignments of a class', 'what is due', 'weights of tests and homework'],
-            ...tableScreen({ phone: 2, id: 'assignments', title: 'Assignments', records: '$.data.assignments',
-                add: 'New assignment', cols: { title: 'Assignment', dueOn: 'Due',
-                    kind: coded('Kind', 'kind', ASSIGNMENT_KIND), maxPoints: ['Points', 'maxPoints', { align: 'end' }],
-                    weight: ['Weight', 'weight', { align: 'end' }] } }) },
-        { name: n('grade', 'results-chart'), summary: 'Percent scored per student on an assignment, with headline stats',
-            purposes: ['class results chart', 'how a class did on a test', 'grade distribution'],
-            tree: { component: 'panel', _title: 'Results', children: {
-                totals: stats({ average: stat('Average', 82, { format: 'percent' }), posted: stat('Posted', 2),
-                    draft: stat('Draft', 2) }),
-                chart: chart('bar', '$.data.grades', 'studentName', { percent: 'Percent' },
-                    { _title: 'Percent by student', legend: 'none' })
-            } },
-            params: { title: str('Results', ['_title'], 'The heading'),
-                grades: path('$.data.grades', ['children.chart.<-records'], 'The grades charted') },
-            slots: {} },
         { name: n('grade', 'transcript'), summary: 'A student’s transcript: finished courses by term with grades',
             purposes: ['student transcript', 'grade point average', 'credits earned by term'],
             tree: { component: 'panel', '<-_title': '$.data.students.amaraOsei.familyName', layout: grid(3), children: {

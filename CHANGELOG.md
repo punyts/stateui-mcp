@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **General screen patterns and drawn parts replace per-model ones.** Breaking. `universal.screen.record{Table,Cards,
+  Calendar,Board,Detail,Totals,Map,Chart,Tree}` take the dataset and fill their fields from its model;
+  `universal.composed.{slotBoard,siteMarks,routeLine,paperForm,nestingSheet,fillLevels,bodySites,depthLog}` draw from
+  records of one fixed shape. The 290 per-model patterns that only configured those shapes and the 131 family drawings
+  are removed. Test: `npm run library:check`.
 - **The theme org's duplicate facets are merged.** Shape, spacing and elevation facets with the same values are one
   facet each (`scripts/themes/facets.mjs`, `themeParts.mjs`). Test: `test/libraryTake.test.ts`.
 - **Two composed parts for a twelfth hundred businesses.** `universal.composed.bundle` adds the drawings the twelfth hundred

@@ -68,7 +68,7 @@ const partCatalog_ = bundle('partCatalog', {
             person: { title: 'Person', address: 'library.model.common.party.person', kind: 'model', version: '1.0.0',
                 summary: 'A person with names, contacts and roles.', ownerName: 'Magnetic', visibility: 'public',
                 status: 'listed', listedOn: '2026-11-30', installs: 1320, rating: 4.7 },
-            fieldNotes: { title: 'Field notes', address: 'library.component.science.occurrence.occurrenceMap', kind: 'app',
+            fieldNotes: { title: 'Field notes', address: 'library.component.universal.screen.recordMap', kind: 'app',
                 version: '0.3.0', summary: 'Record what you see where you see it.', ownerName: 'Ridgeline Lab',
                 visibility: 'private', status: 'draft' }
         } },
@@ -168,12 +168,7 @@ const partCatalog_ = bundle('partCatalog', {
             } },
             params: { listing: path('$.data.listings.tideStore', ['children.about.children.terms.<-record'],
                 'The listing shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: installs, licenses' } } },
-        { name: n('part-catalog', 'installations'), summary: 'Who installed which part, as a link or a copy, since when',
-            purposes: ['installed parts', 'links and copies of parts', 'installs by party'],
-            ...tableScreen({ phone: 2, id: 'installations', title: 'Installations', records: '$.data.installations',
-                add: false, cols: { listingTitle: 'Part', partyName: 'Installed by',
-                    mode: coded('Mode', 'mode', { link: 'Link', copy: 'Copy' }), range: 'Range', fromDate: 'Since' } }) }
+            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: installs, licenses' } } }
     ]
 });
 
@@ -235,11 +230,6 @@ const connection_ = bundle('connection', {
             do: [{ command: 'set', target: '$.data.testCalls.{id}.ok', value: '{{ $trigger >= 200 && $trigger < 300 }}' }] }
     }) }],
     patterns: [
-        { name: n('connection', 'connection-list'), summary: 'Every connection with its service, auth and status',
-            purposes: ['list of connections', 'which services we call', 'failing connections'],
-            ...tableScreen({ phone: 2, id: 'connections', title: 'Connections', records: '$.data.connections',
-                add: 'New connection', cols: { name: 'Connection', status: coded('Status', 'status', CONNECTION_STATUS),
-                    service: 'Service', auth: coded('Auth', 'auth', AUTH), lastCalledAt: 'Last called' } }) },
         { name: n('connection', 'endpoint-editor'), summary: 'A connection’s settings beside its endpoints, edited in place',
             purposes: ['edit endpoints', 'set the base URL of a service', 'add an endpoint'],
             tree: { component: 'panel', '<-_title': '$.data.connections.crm.name', layout: grid(3), children: {
@@ -330,14 +320,6 @@ const betaProgram_ = bundle('betaProgram', {
             do: [{ command: 'set', target: '$.data.betaPlaces.{id}.open', value: false }] }
     }) }],
     patterns: [
-        { name: n('beta-program', 'waitlist'), summary: 'People waiting for the beta, in a column per status',
-            purposes: ['waitlist board', 'invite from the waitlist', 'beta applicants'],
-            tree: { component: 'panel', _title: 'Waitlist', children: {
-                board: board('$.data.waitlist', 'status', WAIT, { '<-_title': '$row.name', '<-_subtitle': '$row.note' },
-                    { labelField: 'name' }) } },
-            params: { title: str('Waitlist', ['_title'], 'The heading'),
-                entries: path('$.data.waitlist', ['children.board.<-records'], 'The waitlist entries') },
-            slots: {} },
         { name: n('beta-program', 'places-admin'), summary: 'Each beta with its places taken against its capacity',
             purposes: ['beta places admin', 'seats left in a beta', 'close a full beta'],
             tree: { component: 'panel', _title: 'Beta places', children: {
@@ -349,12 +331,7 @@ const betaProgram_ = bundle('betaProgram', {
             } },
             params: { title: str('Beta places', ['_title'], 'The heading'),
                 places: path('$.data.betaPlaces', ['children.places.<-records'], 'The betas') },
-            slots: {} },
-        { name: n('beta-program', 'waitlist-list'), summary: 'Every waitlist entry with when they joined and their status',
-            purposes: ['list of beta applicants', 'when people joined the waitlist', 'waitlist by status'],
-            ...tableScreen({ phone: 2, id: 'waitlistList', title: 'Waitlist', records: '$.data.waitlist', add: false,
-                cols: { name: 'Name', status: coded('Status', 'status', WAIT), joinedAt: 'Joined', invitedOn: 'Invited',
-                    note: 'Why' } }) }
+            slots: {} }
     ]
 });
 
@@ -480,11 +457,6 @@ const editor_ = bundle('editor', {
             } },
             params: { title: str('Rule', ['_title'], 'The heading') },
             slots: {} },
-        { name: n('editor', 'locale-view'), summary: 'An app’s texts in English beside each language, edited in place',
-            purposes: ['translation table', 'edit texts in German, Spanish and French', 'texts with no translation'],
-            ...tableScreen({ phone: 2, id: 'localeTexts', title: 'Texts', records: '$.data.localeTexts', add: false,
-                cols: { en: 'English', de: ['German', 'de', { edit: 'text' }], es: ['Spanish', 'es', { edit: 'text' }],
-                    fr: ['French', 'fr', { edit: 'text' }], key: 'Key' } }) },
         { name: n('editor', 'part-kinds'), summary: 'An owner’s parts grouped by kind with their versions',
             purposes: ['parts by kind', 'versions of my parts', 'list an owner’s tree'],
             ...tableScreen({ phone: 2, id: 'partKinds', title: 'Parts', records: '$.data.treeNodes', add: false,

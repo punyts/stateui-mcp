@@ -96,17 +96,6 @@ const field_ = bundle('field', {
                 cols: { name: 'Field', status: coded('Status', 'status', FIELD_STATUS),
                     area: ['Area (ha)', 'area', { align: 'end', total: 'sum' }], soilTexture: coded('Soil', 'soilTexture', SOIL),
                     ph: ['pH', 'ph', { align: 'end' }], irrigation: coded('Irrigation', 'irrigation', IRRIGATION) } }) },
-        { name: n('field', 'field-map'), summary: 'Fields as pins on a map beside their names and areas',
-            purposes: ['farm map', 'where each field is', 'fields on a map'],
-            tree: { component: 'panel', _title: 'Farm map', layout: grid(3), children: {
-                map: map('$.data.farmFields', 'Fields', 41.882, -93.095, 13, { placement: { span: 2 } }),
-                list: { component: 'list', divided: true, '<-items': '$.data.farmFields',
-                    row: { component: 'text', '<-_text': '$row.name', truncate: 1 } }
-            } },
-            params: { title: str('Farm map', ['_title'], 'The heading'),
-                fields: path('$.data.farmFields', ['children.map.<-markers', 'children.list.<-items'],
-                    'The fields with lat and lng') },
-            slots: {} },
         { name: n('field', 'field-detail'), summary: 'One field: its area and soil beside its soil tests',
             purposes: ['field detail', 'soil history of a field', 'field record'],
             tree: { component: 'panel', '<-_title': '$.data.farmFields.northForty.name', layout: grid(3), children: {
@@ -123,18 +112,7 @@ const field_ = bundle('field', {
             } },
             params: { field: path('$.data.farmFields.northForty', ['children.about.children.terms.<-record'],
                 'The field shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: plantings, applications' } } },
-        { name: n('field', 'soil-chart'), summary: 'Nutrients of each field’s last soil test as bars, with the averages',
-            purposes: ['soil nutrient chart', 'compare fields by nutrients', 'which field needs fertilizer'],
-            tree: { component: 'panel', _title: 'Soil tests', children: {
-                totals: stats({ ph: stat('Average pH', 6.3), om: stat('Organic matter', 3.4, { format: 'percent' }),
-                    fields: stat('Fields tested', 4) }),
-                chart: chart('bar', '$.data.soilSamples', 'fieldName', { nitrogen: 'Nitrogen', phosphorus: 'Phosphorus',
-                    potassium: 'Potassium' }, { _title: 'Nutrients (ppm)' })
-            } },
-            params: { title: str('Soil tests', ['_title'], 'The heading'),
-                samples: path('$.data.soilSamples', ['children.chart.<-records'], 'The soil samples') },
-            slots: {} }
+            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: plantings, applications' } } }
     ]
 });
 
@@ -242,47 +220,7 @@ const crop_ = bundle('crop', {
             ...tableScreen({ phone: 2, id: 'plantings', title: 'Plantings', records: '$.data.plantings', add: 'New planting',
                 cols: { fieldName: 'Field', cropName: 'Crop', status: coded('Status', 'status', PLANTING_STATUS),
                     season: 'Season', variety: 'Variety', plantedOn: 'Planted', expectedHarvestOn: 'Harvest' },
-                extra: { groupBy: 'season' } }) },
-        { name: n('crop', 'planting-board'), summary: 'Plantings in a column per status through the season',
-            purposes: ['season board', 'crops by growth stage', 'what is ready to harvest'],
-            tree: { component: 'panel', _title: 'Season', children: {
-                board: board('$.data.plantings', 'status', { planned: 'Planned', planted: 'Planted', emerged: 'Emerged',
-                    harvested: 'Harvested' }, { '<-_title': '$row.cropName', '<-_subtitle': '$row.fieldName' },
-                { labelField: 'cropName' }) } },
-            params: { title: str('Season', ['_title'], 'The heading'),
-                plantings: path('$.data.plantings', ['children.board.<-records'], 'The plantings') },
-            slots: {} },
-        { name: n('crop', 'planting-calendar'), summary: 'Plantings on a timeline from sowing to expected harvest',
-            purposes: ['planting calendar', 'when to harvest', 'season timeline by field'],
-            tree: { component: 'panel', _title: 'Crop calendar', children: {
-                calendar: calendar('$.data.plantings', 'plantedOn', 'cropName', '2026-04-01', { view: 'timeline',
-                    scale: 'month', endField: 'expectedHarvestOn', resourceField: 'fieldName', _resource: 'Field' }) } },
-            params: { title: str('Crop calendar', ['_title'], 'The heading'),
-                plantings: path('$.data.plantings', ['children.calendar.<-records'], 'The plantings') },
-            slots: {} },
-        { name: n('crop', 'yield-report'), summary: 'Yield per hectare of each harvest as bars, with the totals',
-            purposes: ['yield report', 'compare yields by field', 'harvest totals'],
-            tree: { component: 'panel', _title: 'Yields', children: {
-                totals: stats({ corn: stat('Corn (bu)', 4130, { format: 'number' }),
-                    soy: stat('Soybeans (bu)', 1660, { format: 'number' }), hay: stat('Bales', 420) }),
-                chart: chart('bar', '$.data.harvests', 'itemName', { yieldPerArea: 'Yield per ha' },
-                    { _title: 'Yield per hectare', legend: 'none' }),
-                table: miniTable('$.data.harvests', { itemName: 'Harvest', quantity: ['Quantity', { align: 'end' }],
-                    unit: 'Unit', moisture: ['Moisture %', { align: 'end', hideBelow: 'sm' }] })
-            } },
-            params: { title: str('Yields', ['_title'], 'The heading'),
-                harvests: path('$.data.harvests', ['children.chart.<-records', 'children.table.<-items'], 'The harvests') },
-            slots: {} },
-        { name: n('crop', 'crop-cards'), summary: 'The crops a farm grows as cards with their kind and maturity',
-            purposes: ['crop catalog', 'crops and varieties', 'days to maturity by crop'],
-            tree: { component: 'panel', _title: 'Crops', children: {
-                cards: cardGrid('$.data.crops', { component: 'card', '<-_title': '$row.name', '<-_subtitle': '$row.species',
-                    children: { terms: terms('$row', { kind: codedTerm('Kind', CROP_KIND), daysToMaturity: 'Days to maturity',
-                        seedRate: ['Seeds per ha', { format: 'number' }] }) } })
-            } },
-            params: { title: str('Crops', ['_title'], 'The heading'),
-                crops: path('$.data.crops', ['children.cards.<-records'], 'The crops') },
-            slots: {} }
+                extra: { groupBy: 'season' } }) }
     ]
 });
 
@@ -366,23 +304,6 @@ const livestock_ = bundle('livestock', {
             ...sumInto('animals', 'healthCost', 'healthEvents', 'cost', 'animal')
         }) }],
     patterns: [
-        { name: n('livestock', 'animal-list'), summary: 'Every animal with its tag, herd, breed, sex and status',
-            purposes: ['animal register', 'list of cattle by tag', 'animals sold this year'],
-            ...tableScreen({ phone: 2, id: 'animals', title: 'Animals', records: '$.data.animals', add: 'Add animal',
-                cols: { tag: 'Ear tag', status: coded('Status', 'status', ANIMAL_STATUS), name: 'Name', breed: 'Breed',
-                    sex: coded('Sex', 'sex', SEX), birthDate: 'Born' } }) },
-        { name: n('livestock', 'herd-cards'), summary: 'Herds and flocks as cards with their species, pasture and head count',
-            purposes: ['herds overview', 'head count per herd', 'which pasture each herd is on'],
-            tree: { component: 'panel', _title: 'Herds', children: {
-                totals: stats({ head: stat('Head', 322, { format: 'number' }), herds: stat('Herds', 3),
-                    treated: stat('In withdrawal', 1) }),
-                cards: cardGrid('$.data.herds', { component: 'card', '<-_title': '$row.name', '<-_subtitle': '$row.purpose',
-                    children: { terms: terms('$row', { species: codedTerm('Species', SPECIES), pastureName: 'Pasture',
-                        headCount: ['Head', { format: 'number' }] }) } })
-            } },
-            params: { title: str('Herds', ['_title'], 'The heading'),
-                herds: path('$.data.herds', ['children.cards.<-records'], 'The herds') },
-            slots: {} },
         { name: n('livestock', 'animal-detail'), summary: 'One animal: its record beside its health history',
             purposes: ['animal record card', 'health history of an animal', 'dam and sire'],
             tree: { component: 'panel', '<-_title': '$.data.animals.a412.tag', layout: grid(3), children: {
@@ -398,13 +319,6 @@ const livestock_ = bundle('livestock', {
                         note: ['Note', { hideBelow: 'sm' }] }, { where: { animal: 'a412' } }) }, { placement: { span: 2 } })
             } },
             params: { animal: path('$.data.animals.a412', ['children.about.children.terms.<-record'], 'The animal shown') },
-            slots: {} },
-        { name: n('livestock', 'health-calendar'), summary: 'Vaccinations, treatments and checks on a month calendar',
-            purposes: ['herd health calendar', 'vaccinations this month', 'vet visits'],
-            tree: { component: 'panel', _title: 'Health calendar', children: {
-                calendar: calendar('$.data.healthEvents', 'date', 'animalTag', '2026-11-01') } },
-            params: { title: str('Health calendar', ['_title'], 'The heading'),
-                events: path('$.data.healthEvents', ['children.calendar.<-records'], 'The health events') },
             slots: {} }
     ]
 });

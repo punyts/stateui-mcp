@@ -88,22 +88,6 @@ const storefront_ = bundle('storefront', {
             do: [{ command: 'reject', reason: 'openingHours: a store closes after it opens' }] }
     }) }],
     patterns: [
-        { name: n('storefront', 'store-list'), summary: 'Every store with its code, format, manager and status',
-            purposes: ['list of stores', 'stores by status', 'store managers'],
-            ...tableScreen({ phone: 2, id: 'stores', title: 'Stores', records: '$.data.stores', add: 'New store',
-                cols: { name: 'Store', status: coded('Status', 'status', STORE_STATUS), code: 'Code',
-                    format: coded('Format', 'format', FORMAT), managerName: 'Manager', address: 'Address' } }) },
-        { name: n('storefront', 'store-locator'), summary: 'Stores as pins on a map beside a list with their addresses',
-            purposes: ['store locator', 'find a shop near me', 'stores on a map'],
-            tree: { component: 'panel', _title: 'Find a store', layout: grid(3), children: {
-                map: map('$.data.stores', 'Stores', 40.71, -74.0, 10, { placement: { span: 2 } }),
-                list: { component: 'list', divided: true, '<-items': '$.data.stores',
-                    row: { component: 'card', padding: 'sm', '<-_title': '$row.name', '<-_subtitle': '$row.address' } }
-            } },
-            params: { title: str('Find a store', ['_title'], 'The heading'),
-                stores: path('$.data.stores', ['children.map.<-markers', 'children.list.<-items'],
-                    'The stores with lat and lng') },
-            slots: {} },
         { name: n('storefront', 'store-detail'), summary: 'One store: its address and manager beside its hours and channels',
             purposes: ['store detail', 'opening hours of a store', 'channels a store serves'],
             tree: { component: 'panel', '<-_title': '$.data.stores.soho.name', layout: grid(3), children: {
@@ -204,12 +188,6 @@ const cart_ = bundle('cart', {
             { path: 'children.items.value', description: 'How many items' },
             { path: 'children.subtotal.value', description: 'The subtotal' }] }],
     patterns: [
-        { name: n('cart', 'cart-list'), summary: 'Every cart with its customer, channel, items and subtotal',
-            purposes: ['list of carts', 'abandoned carts to follow up', 'carts by channel'],
-            ...tableScreen({ phone: 2, id: 'carts', title: 'Carts', records: '$.data.carts', add: false,
-                cols: { number: 'Cart', status: coded('Status', 'status', CART_STATUS), customerName: 'Customer',
-                    channel: coded('Channel', 'channel', CHANNEL), itemCount: ['Items', 'itemCount', { align: 'end' }],
-                    subtotal: ['Subtotal', 'subtotal', { format: 'currency', currency: 'USD', align: 'end' }] } }) },
         { name: n('cart', 'cart-view'), summary: 'A cart’s lines with quantities beside its subtotal and checkout',
             purposes: ['view the cart', 'edit quantities before checkout', 'go to checkout'],
             tree: { component: 'panel', _title: 'Your cart', layout: grid(3), children: {
@@ -227,16 +205,6 @@ const cart_ = bundle('cart', {
             params: { title: str('Your cart', ['_title'], 'The heading'),
                 cart: path('$.data.carts.c2201', ['children.summary.children.terms.<-record'], 'The cart'),
                 lines: path('$.data.cartLines', ['children.lines.children.table.<-items'], 'The cart’s lines') },
-            slots: {} },
-        { name: n('cart', 'cart-board'), summary: 'Carts in a column per status, from open to checked out or left',
-            purposes: ['cart board', 'carts by status', 'recover abandoned carts'],
-            tree: { component: 'panel', _title: 'Carts', children: {
-                totals: stats({ open: stat('Open', 1), checkedOut: stat('Checked out', 2), lost: stat('Abandoned value', 369,
-                    { format: 'currency', currency: 'USD' }) }),
-                board: board('$.data.carts', 'status', CART_STATUS, { '<-_title': '$row.number',
-                    '<-_subtitle': '$row.customerName' }, { labelField: 'number' }) } },
-            params: { title: str('Carts', ['_title'], 'The heading'),
-                carts: path('$.data.carts', ['children.board.<-records'], 'The carts') },
             slots: {} }
     ]
 });
@@ -439,11 +407,6 @@ const loyalty_ = bundle('loyalty', {
         ...sumInto('loyaltyMembers', 'balance', 'pointsEntries', 'points', 'member')
     }) }],
     patterns: [
-        { name: n('loyalty', 'member-list'), summary: 'Every member with their tier, points and status',
-            purposes: ['list of loyalty members', 'members by tier', 'top points balances'],
-            ...tableScreen({ phone: 2, id: 'loyaltyMembers', title: 'Members', records: '$.data.loyaltyMembers',
-                add: 'New member', cols: { name: 'Member', balance: ['Points', 'balance', { align: 'end', format: 'number' }],
-                    tierName: 'Tier', status: coded('Status', 'status', MEMBER_STATUS), joinedOn: 'Joined' } }) },
         { name: n('loyalty', 'member-card'), summary: 'A member’s balance and tier beside their points history',
             purposes: ['loyalty card', 'my points', 'points history of a member'],
             tree: { component: 'panel', '<-_title': '$.data.loyaltyMembers.anaRuiz.name', layout: grid(3), children: {
@@ -458,17 +421,6 @@ const loyalty_ = bundle('loyalty', {
             } },
             params: { member: path('$.data.loyaltyMembers.anaRuiz', ['children.card.children.terms.<-record'],
                 'The member shown') },
-            slots: {} },
-        { name: n('loyalty', 'tier-overview'), summary: 'The program’s tiers as cards with the points that reach them',
-            purposes: ['loyalty tiers overview', 'what each tier gives', 'points needed for a tier'],
-            tree: { component: 'panel', _title: 'Tiers', children: {
-                totals: stats({ members: stat('Members', 4), active: stat('Active', 3),
-                    points: stat('Points held', 8640, { format: 'number' }) }),
-                tiers: cardGrid('$.data.loyaltyTiers', { component: 'card', '<-_title': '$row.name', children: {
-                    terms: terms('$row', { minPoints: ['From points', { format: 'number' }], benefits: 'Benefits' }) } })
-            } },
-            params: { title: str('Tiers', ['_title'], 'The heading'),
-                tiers: path('$.data.loyaltyTiers', ['children.tiers.<-records'], 'The tiers') },
             slots: {} }
     ]
 });

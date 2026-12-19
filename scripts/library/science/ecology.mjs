@@ -86,28 +86,6 @@ const survey_ = bundle('survey', {
             nameUnique: unique('surveyCampaigns', 'name', 'surveyCampaigns: a campaign of that name exists')
         }) }],
     patterns: [
-        { name: n('survey', 'campaign-list'), summary: 'Every survey campaign with its site, method, dates and status',
-            purposes: ['list of survey campaigns', 'monitoring programmes by site', 'campaigns this season'],
-            ...tableScreen({ phone: 2, id: 'surveyCampaigns', title: 'Campaigns', records: '$.data.surveyCampaigns',
-                add: 'New campaign', cols: { name: 'Campaign', status: coded('Status', 'status', CAMPAIGN_STATUS),
-                    siteName: 'Site', method: coded('Method', 'method', METHOD), lead: 'Lead', startOn: 'Starts',
-                    endOn: 'Ends' } }) },
-        { name: n('survey', 'visit-board'), summary: 'Survey visits in a column per status, from planned to verified',
-            purposes: ['visits to verify', 'survey visit board', 'field work by status'],
-            tree: { component: 'panel', _title: 'Visits', children: {
-                board: board('$.data.surveyVisits', 'status', { planned: 'Planned', inField: 'In the field',
-                    recorded: 'Recorded', verified: 'Verified' }, { '<-_title': '$row.date',
-                    '<-_subtitle': '$row.campaignName' }, { labelField: 'campaignName' }) } },
-            params: { title: str('Visits', ['_title'], 'The heading'),
-                visits: path('$.data.surveyVisits', ['children.board.<-records'], 'The survey visits') },
-            slots: {} },
-        { name: n('survey', 'survey-calendar'), summary: 'Survey visits on a month calendar by campaign',
-            purposes: ['survey calendar', 'when the next visit is', 'field days this month'],
-            tree: { component: 'panel', _title: 'Survey calendar', children: {
-                calendar: calendar('$.data.surveyVisits', 'date', 'campaignName', '2026-11-01') } },
-            params: { title: str('Survey calendar', ['_title'], 'The heading'),
-                visits: path('$.data.surveyVisits', ['children.calendar.<-records'], 'The survey visits') },
-            slots: {} },
         { name: n('survey', 'campaign-detail'), summary: 'One campaign: its method and dates beside its visits',
             purposes: ['campaign detail', 'visits of a campaign', 'survey campaign record'],
             tree: { component: 'panel', '<-_title': '$.data.surveyCampaigns.luneFish.name', layout: grid(3), children: {
@@ -201,16 +179,6 @@ const transect_ = bundle('transect', {
                 add: 'New transect', cols: { code: 'Code', status: coded('Status', 'status', TRANSECT_STATUS),
                     name: 'Name', habitat: coded('Habitat', 'habitat', HABITAT),
                     lengthM: ['Length (m)', 'lengthM', { align: 'end', total: 'sum' }] } }) },
-        { name: n('transect', 'transect-map'), summary: 'Transects pinned at their start on a map beside their lengths',
-            purposes: ['transects on a map', 'where each transect starts', 'survey layout of a site'],
-            tree: { component: 'panel', _title: 'Transect map', layout: grid(3), children: {
-                map: map('$.data.transects', 'Transects', 54.1, -2.72, 10, { placement: { span: 2 } }),
-                list: miniTable('$.data.transects', { code: 'Code', lengthM: ['Length (m)', { align: 'end' }] })
-            } },
-            params: { title: str('Transect map', ['_title'], 'The heading'),
-                transects: path('$.data.transects', ['children.map.<-markers', 'children.list.<-items'],
-                    'The transects with lat and lng') },
-            slots: {} },
         { name: n('transect', 'transect-detail'), summary: 'One transect: its ends and length beside its segments',
             purposes: ['transect detail', 'segments of a transect', 'start and end of a transect'],
             tree: { component: 'panel', '<-_title': '$.data.transects.lowerReach.name', layout: grid(3), children: {
@@ -312,22 +280,6 @@ const plot_ = bundle('plot', {
                     reason: 'plotVisits: vegetation and bare ground cover no more than the plot' }] }
         }) }],
     patterns: [
-        { name: n('plot', 'plot-list'), summary: 'Every plot with its code, area, shape, habitat and status',
-            purposes: ['list of plots', 'quadrats by habitat', 'plot register'],
-            ...tableScreen({ phone: 2, id: 'plots', title: 'Plots', records: '$.data.plots', add: 'New plot',
-                cols: { code: 'Code', status: coded('Status', 'status', PLOT_STATUS),
-                    areaM2: ['Area (m²)', 'areaM2', { align: 'end' }], shape: coded('Shape', 'shape', SHAPE),
-                    habitat: coded('Habitat', 'habitat', HABITAT), markedBy: 'Marked by' } }) },
-        { name: n('plot', 'plot-map'), summary: 'Plots as pins on a map beside their codes and areas',
-            purposes: ['map of plots', 'find a quadrat in the field', 'where the plots lie'],
-            tree: { component: 'panel', _title: 'Plot map', layout: grid(3), children: {
-                map: map('$.data.plots', 'Plots', 54.09, -2.73, 11, { placement: { span: 2 } }),
-                list: miniTable('$.data.plots', { code: 'Plot', areaM2: ['Area (m²)', { align: 'end' }] })
-            } },
-            params: { title: str('Plot map', ['_title'], 'The heading'),
-                plots: path('$.data.plots', ['children.map.<-markers', 'children.list.<-items'],
-                    'The plots with lat and lng') },
-            slots: {} },
         { name: n('plot', 'plot-detail'), summary: 'One plot: its area and habitat beside its recorded visits',
             purposes: ['plot detail', 'cover history of a plot', 'plot record card'],
             tree: { component: 'panel', '<-_title': '$.data.plots.bankQ1.code', layout: grid(3), children: {
@@ -342,18 +294,7 @@ const plot_ = bundle('plot', {
                 } }
             } },
             params: { plot: path('$.data.plots.bankQ1', ['children.about.children.terms.<-record'], 'The plot shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: species counts, photos' } } },
-        { name: n('plot', 'cover-chart'), summary: 'Cover of each plot visit as bars, with the average cover',
-            purposes: ['vegetation cover chart', 'compare plots by cover', 'bare ground by plot'],
-            tree: { component: 'panel', _title: 'Ground cover', children: {
-                totals: stats({ vegetation: stat('Average vegetation', 56.5, { format: 'percent' }),
-                    bare: stat('Average bare ground', 16.8, { format: 'percent' }), plots: stat('Plots recorded', 4) }),
-                chart: chart('bar', '$.data.plotVisits', 'plotCode', { vegetationCover: 'Vegetation',
-                    bareGround: 'Bare ground', litter: 'Litter' }, { _title: 'Cover (%)' })
-            } },
-            params: { title: str('Ground cover', ['_title'], 'The heading'),
-                visits: path('$.data.plotVisits', ['children.chart.<-records'], 'The plot visits') },
-            slots: {} }
+            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: species counts, photos' } } }
     ]
 });
 
@@ -455,27 +396,6 @@ const abundance_ = bundle('abundance', {
         exposes: [{ path: '_title', description: 'The scientific name' }, { path: '_subtitle', description: 'The year' },
             { path: 'children.terms.record', description: 'The abundance index the terms read' }] }],
     patterns: [
-        { name: n('abundance', 'count-list'), summary: 'Every species count with its taxon, visit date, count and status',
-            purposes: ['species counts', 'tally of a survey', 'counts to verify'],
-            ...tableScreen({ phone: 2, id: 'speciesCounts', title: 'Species counts', records: '$.data.speciesCounts',
-                add: 'Add count', cols: { scientificName: 'Species', count: ['Count', 'count', { align: 'end' }],
-                    date: 'Date', status: coded('Status', 'status', COUNT_STATUS), locality: 'Locality',
-                    method: coded('Method', 'method', COUNT_METHOD), recorder: 'Recorder' } }) },
-        { name: n('abundance', 'abundance-chart'), summary: 'The abundance index of each species as bars, with the totals',
-            purposes: ['abundance chart', 'compare species by abundance', 'seasonal index by species'],
-            tree: { component: 'panel', _title: 'Abundance', children: {
-                totals: stats({ species: stat('Species', 4), counted: stat('Individuals counted', 41,
-                    { format: 'number' }), visits: stat('Visits', 3) }),
-                chart: chart('bar', '$.data.abundanceIndices', 'scientificName', { index: 'Mean per visit' },
-                    { _title: 'Abundance index, autumn 2026', legend: 'none' }),
-                table: miniTable('$.data.abundanceIndices', { scientificName: 'Species',
-                    season: ['Season', { options: options(SEASON) }], totalCount: ['Total', { align: 'end' }],
-                    change: ['Change %', { align: 'end', hideBelow: 'sm' }] })
-            } },
-            params: { title: str('Abundance', ['_title'], 'The heading'),
-                indices: path('$.data.abundanceIndices', ['children.chart.<-records', 'children.table.<-items'],
-                    'The abundance indices') },
-            slots: {} },
         { name: n('abundance', 'species-cards'), summary: 'Each species as a card with its season, index and change',
             purposes: ['species overview', 'which species are declining', 'abundance by species'],
             tree: { component: 'panel', _title: 'Species', children: {

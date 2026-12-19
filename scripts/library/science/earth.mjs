@@ -98,22 +98,6 @@ const station_ = bundle('station', {
             installedOn: stampOn('stations', 'active', 'installedOn')
         }) }],
     patterns: [
-        { name: n('station', 'station-list'), summary: 'Every station with its code, kind, elevation and status',
-            purposes: ['list of monitoring stations', 'stations by kind', 'station register'],
-            ...tableScreen({ phone: 2, id: 'stations', title: 'Stations', records: '$.data.stations', add: 'New station',
-                cols: { name: 'Station', status: coded('Status', 'status', STATION_STATUS), code: 'Code',
-                    kind: coded('Kind', 'kind', STATION_KIND), elevation: ['Elevation (m)', 'elevation', { align: 'end' }],
-                    operatorName: 'Operator' } }) },
-        { name: n('station', 'station-map'), summary: 'Stations as pins on a map beside their codes and kinds',
-            purposes: ['map of stations', 'where the gauges are', 'monitoring network on a map'],
-            tree: { component: 'panel', _title: 'Station map', layout: grid(3), children: {
-                map: map('$.data.stations', 'Stations', 54.07, -2.7, 11, { placement: { span: 2 } }),
-                list: miniTable('$.data.stations', { code: 'Code', kind: ['Kind', { options: options(STATION_KIND) }] })
-            } },
-            params: { title: str('Station map', ['_title'], 'The heading'),
-                stations: path('$.data.stations', ['children.map.<-markers', 'children.list.<-items'],
-                    'The stations with lat and lng') },
-            slots: {} },
         { name: n('station', 'reading-chart'), summary: 'Readings of a station drawn over time, with the range and latest',
             purposes: ['time series of a station', 'plot readings over a day', 'trend at a gauge'],
             tree: { component: 'panel', _title: 'Water temperature, Lune at Caton', children: {
@@ -224,13 +208,6 @@ const borehole_ = bundle('borehole', {
                 ['fromDepth', 'toDepth'])
         }) }],
     patterns: [
-        { name: n('borehole', 'borehole-list'), summary: 'Every borehole with its depth, method, dates and status',
-            purposes: ['list of boreholes', 'drilling programme', 'boreholes by status'],
-            ...tableScreen({ phone: 2, id: 'boreholes', title: 'Boreholes', records: '$.data.boreholes',
-                add: 'New borehole', cols: { name: 'Borehole', status: coded('Status', 'status', BOREHOLE_STATUS),
-                    totalDepth: ['Depth (m)', 'totalDepth', { align: 'end' }],
-                    method: coded('Method', 'method', DRILLING), groundLevel: ['Ground level (m)', 'groundLevel',
-                        { align: 'end' }], startedOn: 'Started', completedOn: 'Completed' } }) },
         { name: n('borehole', 'borehole-log'), summary: 'A borehole log: its intervals by depth with their lithology',
             purposes: ['borehole log', 'strata by depth', 'lithology column of a borehole'],
             tree: { component: 'panel', _title: 'QRN-BH1 log', _description: 'Ground level 118 m, rotary', children: {
@@ -246,16 +223,6 @@ const borehole_ = bundle('borehole', {
             params: { title: str('QRN-BH1 log', ['_title'], 'The heading'),
                 intervals: path('$.data.logIntervals', ['children.chart.<-records', 'children.table.<-items'],
                     'The log intervals of one borehole, top down') },
-            slots: {} },
-        { name: n('borehole', 'borehole-map'), summary: 'Boreholes as pins on a map beside their depths',
-            purposes: ['boreholes on a map', 'where we drilled', 'site investigation layout'],
-            tree: { component: 'panel', _title: 'Borehole map', layout: grid(3), children: {
-                map: map('$.data.boreholes', 'Boreholes', 54.05, -2.715, 12, { placement: { span: 2 } }),
-                list: miniTable('$.data.boreholes', { name: 'Borehole', totalDepth: ['Depth (m)', { align: 'end' }] })
-            } },
-            params: { title: str('Borehole map', ['_title'], 'The heading'),
-                boreholes: path('$.data.boreholes', ['children.map.<-markers', 'children.list.<-items'],
-                    'The boreholes with lat and lng') },
             slots: {} },
         { name: n('borehole', 'borehole-detail'), summary: 'One borehole: its location and drilling beside its log',
             purposes: ['borehole detail', 'borehole record', 'drilling details of a borehole'],
@@ -373,13 +340,6 @@ const core_ = bundle('core', {
         exposes: [{ path: '_title', description: 'The section label' }, { path: '_subtitle', description: 'The core' },
             { path: 'children.terms.record', description: 'The core section the terms read' }] }],
     patterns: [
-        { name: n('core', 'core-list'), summary: 'Every core with its borehole, depth range, recovery and status',
-            purposes: ['list of cores', 'core recovery by run', 'cores in the repository'],
-            ...tableScreen({ phone: 2, id: 'cores', title: 'Cores', records: '$.data.cores', add: 'New core',
-                cols: { name: 'Core', status: coded('Status', 'status', CORE_STATUS), boreholeName: 'Borehole',
-                    topDepth: ['Top (m)', 'topDepth', { align: 'end' }],
-                    bottomDepth: ['Bottom (m)', 'bottomDepth', { align: 'end' }],
-                    recovery: ['Recovery %', 'recovery', { align: 'end' }], repository: 'Repository' } }) },
         { name: n('core', 'section-register'), summary: 'Every core section with its depths, box, shelf and sample',
             purposes: ['core section register', 'find a core box', 'sections sampled'],
             ...tableScreen({ phone: 2, id: 'coreSections', title: 'Core sections', records: '$.data.coreSections',
@@ -487,34 +447,6 @@ const geologicalUnit_ = bundle('geologicalUnit', {
             do: [{ command: 'reject', reason: 'unitContacts: a contact is between two units' }] }
     }) }],
     patterns: [
-        { name: n('geological-unit', 'unit-list'), summary: 'Every geological unit with its rank, age and lithology',
-            purposes: ['list of geological units', 'formations by age', 'stratigraphic lexicon'],
-            ...tableScreen({ phone: 2, id: 'geologicalUnits', title: 'Geological units', records: '$.data.geologicalUnits',
-                add: 'New unit', cols: { name: 'Unit', age: coded('Age', 'age', AGE), rank: coded('Rank', 'rank', RANK),
-                    lithology: coded('Lithology', 'lithology', LITHOLOGY),
-                    youngestMa: ['Youngest (Ma)', 'youngestMa', { align: 'end' }],
-                    oldestMa: ['Oldest (Ma)', 'oldestMa', { align: 'end' }] } }) },
-        { name: n('geological-unit', 'unit-tree'), summary: 'Units inside groups as a tree, beside the unit picked',
-            purposes: ['stratigraphic hierarchy', 'formations of a group', 'browse geological units'],
-            tree: { component: 'panel', _title: 'Stratigraphy', layout: grid(3), children: {
-                tree: { component: 'tree', placement: { span: 1 }, '<-records': '$.data.geologicalUnits',
-                    parentField: 'parent', labelField: 'name', selectable: 'single', expanded: ['millstone'],
-                    row: { component: 'text', '<-_text': '$row.name' } },
-                detail: section('Unit', { terms: terms('$.data.geologicalUnits.pendleGrit', { name: 'Name',
-                    rank: codedTerm('Rank', RANK), age: codedTerm('Age', AGE), youngestMa: 'Youngest (Ma)',
-                    oldestMa: 'Oldest (Ma)', lithology: codedTerm('Lithology', LITHOLOGY),
-                    description: 'Description' }) }, { placement: { span: 2 } })
-            } },
-            params: { title: str('Stratigraphy', ['_title'], 'The heading'),
-                units: path('$.data.geologicalUnits', ['children.tree.<-records'], 'The units, each naming its parent'),
-                unit: path('$.data.geologicalUnits.pendleGrit', ['children.detail.children.terms.<-record'],
-                    'The unit described') },
-            slots: {} },
-        { name: n('geological-unit', 'contact-list'), summary: 'Contacts between units with their kind and where seen',
-            purposes: ['unit contacts', 'unconformities in a section', 'boundaries between formations'],
-            ...tableScreen({ phone: 2, id: 'unitContacts', title: 'Contacts', records: '$.data.unitContacts',
-                add: 'Add contact', cols: { upperName: 'Upper unit', lowerName: 'Lower unit',
-                    kind: coded('Kind', 'kind', CONTACT), seenIn: 'Seen in', note: 'Note' } }) }
     ]
 });
 

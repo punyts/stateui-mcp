@@ -88,12 +88,6 @@ const matter_ = bundle('matter', {
             { path: '_subtitle', description: 'The matter number and practice area' },
             { path: 'children.terms.record', description: 'The matter: clientName, responsible and budget' }] }],
     patterns: [
-        { name: n('matter', 'matter-list'), summary: 'Every matter with its number, client, practice area and status',
-            purposes: ['list of matters', 'find a case', 'matters of a lawyer'],
-            ...tableScreen({ phone: 2, id: 'matters', title: 'Matters', records: '$.data.matters', add: 'Open matter',
-                cols: { title: 'Matter', status: coded('Status', 'status', MATTER_STATUS), number: 'Number',
-                    clientName: 'Client', practiceArea: coded('Practice', 'practiceArea', PRACTICE),
-                    responsible: 'Responsible', openedOn: 'Opened' } }) },
         { name: n('matter', 'matter-detail'), summary: 'One matter: its facts beside its parties and its deadlines',
             purposes: ['matter page', 'parties and deadlines of a case', 'matter summary'],
             tree: { component: 'panel', '<-_title': '$.data.matters.okaforDismissal.title', layout: grid(3), children: {
@@ -114,15 +108,7 @@ const matter_ = bundle('matter', {
             } },
             params: { matter: path('$.data.matters.okaforDismissal', ['children.about.children.terms.<-record'],
                 'The matter shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: filings, time, documents' } } },
-        { name: n('matter', 'matter-board'), summary: 'Matters in a column per status, from intake to closed',
-            purposes: ['matter pipeline', 'new matters in intake', 'matters on hold'],
-            tree: { component: 'panel', _title: 'Matters', children: {
-                board: board('$.data.matters', 'status', MATTER_STATUS,
-                    { '<-_title': '$row.title', '<-_subtitle': '$row.responsible' }, { labelField: 'title' }) } },
-            params: { title: str('Matters', ['_title'], 'The heading'),
-                matters: path('$.data.matters', ['children.board.<-records'], 'The matters') },
-            slots: {} }
+            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: filings, time, documents' } } }
     ]
 });
 
@@ -200,19 +186,6 @@ const filing_ = bundle('filing', {
         ...datesOrdered('courtDeadlines', 'triggeredOn', 'dueOn')
     }) }],
     patterns: [
-        { name: n('filing', 'filing-list'), summary: 'Filings of the firm with matter docket, court and status',
-            purposes: ['list of filings', 'filings waiting to be filed', 'docket entries'],
-            ...tableScreen({ phone: 2, id: 'filings', title: 'Filings', records: '$.data.filings', add: 'New filing',
-                cols: { title: 'Filing', status: coded('Status', 'status', FILING_STATUS),
-                    kind: coded('Kind', 'kind', FILING_KIND), court: 'Court', docketNumber: 'Docket',
-                    filedOn: 'Filed' } }) },
-        { name: n('filing', 'deadline-calendar'), summary: 'Court deadlines on a month calendar by due date',
-            purposes: ['docket calendar', 'deadlines this month', 'court dates'],
-            tree: { component: 'panel', _title: 'Deadlines', children: {
-                calendar: calendar('$.data.courtDeadlines', 'dueOn', 'title', '2026-12-01') } },
-            params: { title: str('Deadlines', ['_title'], 'The heading'),
-                deadlines: path('$.data.courtDeadlines', ['children.calendar.<-records'], 'The deadlines shown') },
-            slots: {} },
         { name: n('filing', 'docket'), summary: 'A matter’s docket as a timeline beside its upcoming deadlines',
             purposes: ['docket of a case', 'history of a matter in court', 'next court deadlines'],
             tree: { component: 'panel', _title: 'Docket', layout: grid(3), children: {
@@ -384,18 +357,6 @@ const timeBilling_ = bundle('timeBilling', {
             } },
             params: { invoice: path('$.data.legalInvoices.okaforNov', ['children.totals.children.terms.<-record'],
                 'The invoice shown') },
-            slots: {} },
-        { name: n('time-billing', 'hours-chart'), summary: 'Hours and amount by timekeeper with headline billing stats',
-            purposes: ['hours by timekeeper', 'billing this month', 'realization of time'],
-            tree: { component: 'panel', _title: 'Billing', children: {
-                totals: stats({ hours: stat('Hours', 11.6),
-                    billable: stat('Billable', 4379, { format: 'currency', currency: 'USD' }),
-                    writtenOff: stat('Written off', 204, { format: 'currency', currency: 'USD' }) }),
-                chart: chart('bar', '$.data.legalTime', 'timekeeperName', { hours: 'Hours' },
-                    { _title: 'Hours by timekeeper', legend: 'none' })
-            } },
-            params: { title: str('Billing', ['_title'], 'The heading'),
-                time: path('$.data.legalTime', ['children.chart.<-records'], 'The time charted') },
             slots: {} }
     ]
 });
@@ -477,12 +438,6 @@ const conflictCheck_ = bundle('conflictCheck', {
             do: [{ command: 'reject', reason: 'conflictSearches: a search with a conflict hit is not cleared' }] }
     }) }],
     patterns: [
-        { name: n('conflict-check', 'search-list'), summary: 'Conflict searches with the matter, hits and outcome',
-            purposes: ['conflict searches', 'checks waiting for review', 'cleared matters'],
-            ...tableScreen({ phone: 2, id: 'conflictSearches', title: 'Conflict checks', records: '$.data.conflictSearches',
-                add: 'New check', cols: { matterTitle: 'Matter', status: coded('Status', 'status', SEARCH_STATUS),
-                    hitCount: ['Hits', 'hitCount', { align: 'end' }], requestedBy: 'Requested by',
-                    requestedOn: 'Requested', decidedOn: 'Decided' } }) },
         { name: n('conflict-check', 'hit-review'), summary: 'A search’s summary beside its hits, each judged in place',
             purposes: ['review conflict hits', 'decide a conflict', 'clear or refuse a matter'],
             tree: { component: 'panel', '<-_title': '$.data.conflictSearches.northwind.matterTitle', layout: grid(3),

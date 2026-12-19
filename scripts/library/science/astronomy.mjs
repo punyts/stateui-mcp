@@ -83,16 +83,6 @@ const target_ = bundle('target', {
                 cols: { name: 'Target', type: coded('Type', 'type', TARGET_TYPE), raText: 'RA', decText: 'Dec',
                     magnitude: ['Mag', 'magnitude', { align: 'end' }], priority: ['Priority', 'priority', { align: 'end' }] },
                 extra: { groupBy: 'list' } }) },
-        { name: n('target', 'sky-chart'), summary: 'Targets placed by right ascension and declination, with the counts',
-            purposes: ['sky chart of targets', 'where targets are on the sky', 'spread of a target list'],
-            tree: { component: 'panel', _title: 'Sky', children: {
-                totals: stats({ targets: stat('Targets', 6), lists: stat('Lists', 2), bright: stat('Brighter than mag 6', 4) }),
-                chart: chart('scatter', '$.data.targets', 'ra', { dec: 'Dec (deg)' },
-                    { _title: 'Declination against right ascension (deg)', legend: 'none' })
-            } },
-            params: { title: str('Sky', ['_title'], 'The heading'),
-                targets: path('$.data.targets', ['children.chart.<-records'], 'The targets with ra and dec') },
-            slots: {} },
         { name: n('target', 'target-detail'), summary: 'One target: its coordinates and type beside its list',
             purposes: ['target page', 'coordinates of an object', 'finder facts for a target'],
             tree: { component: 'panel', '<-_title': '$.data.targets.hd209458.name', layout: grid(3), children: {
@@ -188,34 +178,6 @@ const telescope_ = bundle('telescope', {
             do: [{ command: 'reject', reason: 'instrumentConfigs: a decommissioned telescope mounts nothing' }] }
     }) }],
     patterns: [
-        { name: n('telescope', 'telescope-list'), summary: 'Every telescope with its aperture, site, mount and status',
-            purposes: ['telescope list', 'telescopes by aperture', 'which telescopes are operational'],
-            ...tableScreen({ phone: 2, id: 'telescopes', title: 'Telescopes', records: '$.data.telescopes',
-                add: 'Add telescope', cols: { name: 'Telescope', status: coded('Status', 'status', TELESCOPE_STATUS),
-                    aperture: ['Aperture (m)', 'aperture', { align: 'end' }], siteName: 'Site', mount: 'Mount',
-                    focalRatio: ['f/', 'focalRatio', { align: 'end' }] } }) },
-        { name: n('telescope', 'site-map'), summary: 'Telescopes as pins on a map at their sites, beside the list',
-            purposes: ['observatory map', 'where our telescopes are', 'sites of the network'],
-            tree: { component: 'panel', _title: 'Sites', layout: grid(3), children: {
-                map: map('$.data.telescopes', 'Telescopes', 0, -60, 2, { placement: { span: 2 } }),
-                list: section('Telescopes', { table: miniTable('$.data.telescopes', { name: 'Telescope',
-                    siteName: 'Site', aperture: ['Aperture (m)', { align: 'end' }] }) })
-            } },
-            params: { title: str('Sites', ['_title'], 'The heading'),
-                telescopes: path('$.data.telescopes', ['children.map.<-markers', 'children.list.children.table.<-items'],
-                    'The telescopes with lat and lng') },
-            slots: {} },
-        { name: n('telescope', 'instrument-cards'), summary: 'The instrument configurations as cards with detector and scale',
-            purposes: ['instruments of the observatory', 'which camera is mounted', 'detectors and pixel scales'],
-            tree: { component: 'panel', _title: 'Instruments', children: {
-                cards: cardGrid('$.data.instrumentConfigs', { component: 'card', '<-_title': '$row.name',
-                    '<-_subtitle': '$row.telescopeName', children: { terms: terms('$row', { detector: 'Detector',
-                        detectorKind: codedTerm('Kind', DETECTOR), pixelScale: 'Pixel scale', fieldOfView: 'Field',
-                        active: 'Mounted' }) } })
-            } },
-            params: { title: str('Instruments', ['_title'], 'The heading'),
-                configs: path('$.data.instrumentConfigs', ['children.cards.<-records'], 'The instrument configurations') },
-            slots: {} }
     ]
 });
 
@@ -313,13 +275,6 @@ const observation_ = bundle('observation', {
                 do: [{ command: 'set', target: '$.data.nights.{id}.hoursOpen', value: 0 }] }
         }) }],
     patterns: [
-        { name: n('observation', 'night-calendar'), summary: 'Observing nights on a month calendar by telescope',
-            purposes: ['observing calendar', 'who observes which night', 'scheduled nights this month'],
-            tree: { component: 'panel', _title: 'Nights', children: {
-                calendar: calendar('$.data.nights', 'date', 'title', '2026-12-01') } },
-            params: { title: str('Nights', ['_title'], 'The heading'),
-                nights: path('$.data.nights', ['children.calendar.<-records'], 'The observing nights') },
-            slots: {} },
         { name: n('observation', 'exposure-log'), summary: 'Every exposure grouped by band with time, airmass and seeing',
             purposes: ['exposures by band', 'exposure log of a night', 'frames with poor seeing'],
             ...tableScreen({ phone: 2, id: 'exposures', title: 'Exposures', records: '$.data.exposures', add: false,
@@ -327,20 +282,6 @@ const observation_ = bundle('observation', {
                     exposureTime: ['Exposure (s)', 'exposureTime', { align: 'end', total: 'sum' }],
                     airmass: ['Airmass', 'airmass', { align: 'end' }], seeing: ['Seeing (")', 'seeing', { align: 'end' }],
                     fileName: 'File' }, extra: { groupBy: 'band' } }) },
-        { name: n('observation', 'seeing-chart'), summary: 'Seeing and airmass of each exposure through the night, with totals',
-            purposes: ['seeing through the night', 'conditions chart', 'exposure time by band'],
-            tree: { component: 'panel', _title: 'Conditions', children: {
-                totals: stats({ open: stat('Hours open', 12.5), exposures: stat('Exposures', 6),
-                    seeing: stat('Median seeing (")', 1.55) }),
-                chart: chart('line', '$.data.exposures', 'startAt', { seeing: 'Seeing (arcsec)', airmass: 'Airmass' },
-                    { _title: 'Seeing and airmass' }),
-                time: chart('bar', '$.data.exposures', 'band', { exposureTime: 'Exposure (s)' },
-                    { _title: 'Exposure time by band', legend: 'none' })
-            } },
-            params: { title: str('Conditions', ['_title'], 'The heading'),
-                exposures: path('$.data.exposures', ['children.chart.<-records', 'children.time.<-records'],
-                    'The exposures') },
-            slots: {} },
         { name: n('observation', 'night-log'), summary: 'One night: its conditions beside the exposures taken',
             purposes: ['night log', 'what was observed on a night', 'conditions of a night'],
             tree: { component: 'panel', '<-_title': '$.data.nights.n1201.title', layout: grid(3), children: {
@@ -433,15 +374,6 @@ const proposal_ = bundle('proposal', {
                 'allocations: more hours used than allocated')
         }) }],
     patterns: [
-        { name: n('proposal', 'proposal-board'), summary: 'Proposals in a column per status from draft to accepted',
-            purposes: ['proposal review board', 'proposals by status', 'time allocation committee'],
-            tree: { component: 'panel', _title: 'Proposals', children: {
-                board: board('$.data.proposals', 'status', { draft: 'Draft', submitted: 'Submitted',
-                    underReview: 'Under review', accepted: 'Accepted', rejected: 'Rejected' },
-                { '<-_title': '$row.code', '<-_subtitle': '$row.title' }, { labelField: 'code' }) } },
-            params: { title: str('Proposals', ['_title'], 'The heading'),
-                proposals: path('$.data.proposals', ['children.board.<-records'], 'The proposals') },
-            slots: {} },
         { name: n('proposal', 'proposal-list'), summary: 'Every proposal with its PI, semester, hours and status',
             purposes: ['list of proposals', 'hours requested per proposal', 'proposals of a semester'],
             ...tableScreen({ phone: 2, id: 'proposals', title: 'Proposals', records: '$.data.proposals',
@@ -449,22 +381,6 @@ const proposal_ = bundle('proposal', {
                     title: 'Title', piName: 'PI', semester: coded('Semester', 'semester', SEMESTER),
                     requestedHours: ['Hours', 'requestedHours', { align: 'end', total: 'sum' }] },
                 extra: { groupBy: 'semester' } }) },
-        { name: n('proposal', 'allocation-chart'), summary: 'Hours allocated against hours used per allocation, with totals',
-            purposes: ['allocated and used time', 'time allocation by semester', 'programs behind on their hours'],
-            tree: { component: 'panel', _title: 'Time allocation 2026B', children: {
-                totals: stats({ allocated: stat('Allocated hours', 56), used: stat('Used hours', 23.5),
-                    programs: stat('Programs', 2) }),
-                chart: chart('bar', '$.data.allocations', 'proposalCode', { allocatedHours: 'Allocated',
-                    usedHours: 'Used' }, { _title: 'Hours by allocation' }),
-                table: miniTable('$.data.allocations', { proposalCode: 'Proposal', telescopeName: 'Telescope',
-                    grade: ['Grade', { options: { gradeA: { _label: 'A' }, gradeB: { _label: 'B' },
-                        gradeC: { _label: 'C' } } }],
-                    allocatedHours: ['Allocated', { align: 'end' }], usedHours: ['Used', { align: 'end' }] })
-            } },
-            params: { title: str('Time allocation 2026B', ['_title'], 'The heading'),
-                allocations: path('$.data.allocations', ['children.chart.<-records', 'children.table.<-items'],
-                    'The time allocations') },
-            slots: {} },
         { name: n('proposal', 'proposal-detail'), summary: 'One proposal: its PI and hours beside its abstract and allocations',
             purposes: ['proposal page', 'science case of a proposal', 'allocations of a program'],
             tree: { component: 'panel', '<-_title': '$.data.proposals.p26b014.title', layout: grid(3), children: {

@@ -73,20 +73,6 @@ const run_ = bundle('run', {
         ...datesOrdered('runPeriods', 'startsOn', 'endsOn')
     }) }],
     patterns: [
-        { name: n('run', 'run-list'), summary: 'Every run with its type, trigger configuration, events and status',
-            purposes: ['run list', 'runs of a period', 'events recorded per run'],
-            ...tableScreen({ phone: 2, id: 'runList', title: 'Runs', records: '$.data.runs', add: 'Start run',
-                cols: { number: 'Run', status: coded('Status', 'status', RUN_STATUS),
-                    runType: coded('Type', 'runType', RUN_TYPE), triggerConfig: 'Trigger',
-                    eventsRecorded: ['Events', 'eventsRecorded', { align: 'end', format: 'number' }], start: 'Start' } }) },
-        { name: n('run', 'run-board'), summary: 'Runs in a column per status, from configuring to ended',
-            purposes: ['run board by status', 'which runs are going now', 'aborted runs'],
-            tree: { component: 'panel', _title: 'Run control', children: {
-                board: board('$.data.runs', 'status', RUN_STATUS,
-                    { '<-_title': '$row.number', '<-_subtitle': '$row.triggerConfig' }, { labelField: 'number' }) } },
-            params: { title: str('Run control', ['_title'], 'The heading'),
-                runs: path('$.data.runs', ['children.board.<-records'], 'The runs') },
-            slots: {} },
         { name: n('run', 'run-detail'), summary: 'A run: its times, trigger and events beside its beam conditions',
             purposes: ['run detail with beam conditions', 'what happened in a run', 'luminosity of a run'],
             tree: { component: 'panel', _title: 'Run 412305', layout: grid(3), children: {
@@ -200,12 +186,6 @@ const detector_ = bundle('detector', {
             params: { title: str('Detector status', ['_title'], 'The heading'),
                 detectors: path('$.data.detectors', ['children.cards.<-records'], 'The detectors') },
             slots: {} },
-        { name: n('detector', 'detector-list'), summary: 'Every subsystem with its kind, channels, dead channels and status',
-            purposes: ['detector subsystem list', 'channel counts', 'detector inventory'],
-            ...tableScreen({ phone: 2, id: 'detectorList', title: 'Subsystems', records: '$.data.detectors',
-                add: 'Add subsystem', cols: { name: 'Subsystem', status: coded('Status', 'status', DETECTOR_STATUS),
-                    kind: coded('Kind', 'kind', DETECTOR_KIND), channels: ['Channels', 'channels', { align: 'end' }],
-                    deadChannels: ['Dead', 'deadChannels', { align: 'end' }], location: 'Location' } }) },
         { name: n('detector', 'calibration-table'), summary: 'Calibration constants by detector with the runs they cover',
             purposes: ['calibration constants', 'run ranges of a calibration', 'conditions tags'],
             ...tableScreen({ phone: 2, id: 'calibrationTable', title: 'Calibrations', records: '$.data.calibrations',
@@ -285,22 +265,6 @@ const beam_ = bundle('beam', {
             'beamConditions: more luminosity recorded than delivered')
     }) }],
     patterns: [
-        { name: n('beam', 'luminosity-chart'), summary: 'Luminosity delivered and recorded per run as a chart, with totals',
-            purposes: ['luminosity chart', 'delivered and recorded luminosity', 'data-taking efficiency'],
-            tree: { component: 'panel', _title: 'Luminosity', children: {
-                totals: stats({ delivered: stat('Delivered (pb⁻¹)', 1918, { format: 'number' }),
-                    recorded: stat('Recorded (pb⁻¹)', 1824, { format: 'number' }),
-                    efficiency: stat('Efficiency', 95.1, { format: 'percent' }) }),
-                chart: chart('bar', '$.data.beamConditions', 'runNumber', { integratedLuminosity: 'Delivered',
-                    recordedLuminosity: 'Recorded' }, { _title: 'Luminosity per run (pb⁻¹)' }),
-                table: miniTable('$.data.beamConditions', { runNumber: 'Run',
-                    peakLuminosity: ['Peak', { align: 'end' }], integratedLuminosity: ['Delivered', { align: 'end' }],
-                    recordedLuminosity: ['Recorded', { align: 'end', hideBelow: 'sm' }] })
-            } },
-            params: { title: str('Luminosity', ['_title'], 'The heading'),
-                conditions: path('$.data.beamConditions', ['children.chart.<-records', 'children.table.<-items'],
-                    'The beam conditions') },
-            slots: {} },
         { name: n('beam', 'beam-log'), summary: 'The beam log as a timeline of a fill beside the list of entries',
             purposes: ['beam log', 'what happened in a fill', 'beam dumps and faults'],
             tree: { component: 'panel', _title: 'Beam log', layout: grid(3), children: {
@@ -314,13 +278,7 @@ const beam_ = bundle('beam', {
             } },
             params: { title: str('Beam log', ['_title'], 'The heading'),
                 entries: path('$.data.beamLog', ['children.entries.children.table.<-items'], 'The log entries') },
-            slots: {} },
-        { name: n('beam', 'beam-condition-list'), summary: 'The beam conditions of every run: particle, energy, bunches',
-            purposes: ['beam conditions table', 'beam energy per run', 'bunches and intensity'],
-            ...tableScreen({ phone: 2, id: 'beamConditionList', title: 'Beam conditions', records: '$.data.beamConditions',
-                add: false, cols: { runNumber: 'Run', energyGeV: ['Energy (GeV)', 'energyGeV', { align: 'end' }],
-                    particle: coded('Particle', 'particle', PARTICLE), bunches: ['Bunches', 'bunches', { align: 'end' }],
-                    intensity: ['Intensity', 'intensity', { align: 'end' }] } }) }
+            slots: {} }
     ]
 });
 
@@ -382,27 +340,7 @@ const dataQuality_ = bundle('dataQuality', {
             purposes: ['data-quality flags by run', 'bad subsystems', 'runs waiting for a check'],
             ...tableScreen({ phone: 2, id: 'dqFlagTable', title: 'Data quality', records: '$.data.dqFlags', add: false,
                 cols: { subsystemName: 'Subsystem', flag: coded('Flag', 'flag', DQ_FLAG), runNumber: 'Run',
-                    checkedBy: 'Checked by', comment: 'Comment' }, extra: { groupBy: 'runNumber' } }) },
-        { name: n('data-quality', 'good-run-list'), summary: 'A good-run list: its period and luminosity beside the flags',
-            purposes: ['good-run list detail', 'release a good-run list', 'runs in the list'],
-            tree: { component: 'panel', '<-_title': '$.data.goodRunLists.grl26d.name', layout: grid(3), children: {
-                about: section('List', {
-                    terms: terms('$.data.goodRunLists.grl26d', { version: 'Version',
-                        status: codedTerm('Status', GRL_STATUS), luminosity: ['Luminosity (pb⁻¹)', { format: 'number' }],
-                        releasedOn: 'Released' }),
-                    actions: { component: 'toolbar', align: 'end', children: {
-                        release: { component: 'button', icon: 'check', _title: 'Release' } } } }),
-                flags: section('Flags', { table: miniTable('$.data.dqFlags', { runNumber: 'Run',
-                    subsystemName: 'Subsystem', flag: 'Flag' }) }, { placement: { span: 2 } })
-            } },
-            params: { list: path('$.data.goodRunLists.grl26d', ['children.about.children.terms.<-record'],
-                'The good-run list') },
-            slots: {} },
-        { name: n('data-quality', 'good-run-lists'), summary: 'Every good-run list with its version, status and luminosity',
-            purposes: ['good-run lists', 'released run lists', 'luminosity per run list'],
-            ...tableScreen({ phone: 2, id: 'goodRunListTable', title: 'Good-run lists', records: '$.data.goodRunLists',
-                add: 'New list', cols: { name: 'List', status: coded('Status', 'status', GRL_STATUS), version: 'Version',
-                    luminosity: ['Luminosity', 'luminosity', { align: 'end' }], releasedOn: 'Released' } }) }
+                    checkedBy: 'Checked by', comment: 'Comment' }, extra: { groupBy: 'runNumber' } }) }
     ]
 });
 

@@ -94,11 +94,6 @@ const property_ = bundle('property', {
                 ['unitCount', 'occupied'])
         }) }],
     patterns: [
-        { name: n('property', 'property-list'), summary: 'Every property with its type, city, owner and value',
-            purposes: ['list of properties', 'portfolio table', 'properties by city'],
-            ...tableScreen({ phone: 2, id: 'properties', title: 'Properties', records: '$.data.properties',
-                add: 'New property', cols: { name: 'Property', type: coded('Type', 'type', PROPERTY_TYPE), city: 'City',
-                    ownerName: 'Owner', value: ['Value', 'value', { format: 'currency', align: 'end' }] } }) },
         { name: n('property', 'property-detail'), summary: 'One property: its address and value beside its buildings and units',
             purposes: ['property detail', 'buildings and units of a property', 'property fact sheet'],
             tree: { component: 'panel', '<-_title': '$.data.properties.harbor.name', layout: grid(3), children: {
@@ -116,27 +111,7 @@ const property_ = bundle('property', {
             } },
             params: { property: path('$.data.properties.harbor', ['children.about.children.terms.<-record'],
                 'The property shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: leases, documents' } } },
-        { name: n('property', 'unit-board'), summary: 'Units in a column per status, from not ready to occupied',
-            purposes: ['units by status', 'vacancy board', 'which units are ready to let'],
-            tree: { component: 'panel', _title: 'Units', children: {
-                totals: stats({ vacant: stat('Vacant', 2), occupied: stat('Occupied', 2), notReady: stat('Not ready', 1) }),
-                board: board('$.data.units', 'status', UNIT_STATUS, { '<-_title': '$row.number',
-                    '<-_subtitle': '$row.building' }, { labelField: 'number' }) } },
-            params: { title: str('Units', ['_title'], 'The heading'),
-                units: path('$.data.units', ['children.board.<-records'], 'The units') },
-            slots: {} },
-        { name: n('property', 'property-map'), summary: 'Properties as pins on a map beside a list of them',
-            purposes: ['properties on a map', 'where our buildings are', 'portfolio map'],
-            tree: { component: 'panel', _title: 'Portfolio', layout: grid(3), children: {
-                map: map('$.data.properties', 'Properties', 46.5, -122.5, 6, { placement: { span: 2 } }),
-                list: { component: 'list', divided: true, '<-items': '$.data.properties',
-                    row: { component: 'text', '<-_text': '$row.name', truncate: 1 } }
-            } },
-            params: { title: str('Portfolio', ['_title'], 'The heading'),
-                properties: path('$.data.properties', ['children.map.<-markers', 'children.list.<-items'],
-                    'The properties with lat and lng') },
-            slots: {} }
+            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: leases, documents' } } }
     ]
 });
 
@@ -236,11 +211,6 @@ const lease_ = bundle('lease', {
             { path: 'children.term._text', description: 'The term of the lease' },
             { path: 'children.rent.value', description: 'The monthly rent' }] }],
     patterns: [
-        { name: n('lease', 'lease-list'), summary: 'Every lease with its tenant, unit, end date, rent and status',
-            purposes: ['list of leases', 'rent roll', 'leases ending soon'],
-            ...tableScreen({ phone: 2, id: 'leases', title: 'Leases', records: '$.data.leases', add: 'New lease',
-                cols: { tenantName: 'Tenant', status: coded('Status', 'status', LEASE_STATUS), unitName: 'Unit',
-                    thruDate: 'Ends', rent: ['Rent', 'rent', { format: 'currency', align: 'end' }] } }) },
         { name: n('lease', 'lease-detail'), summary: 'One lease: its term and rent beside its rent schedule',
             purposes: ['lease detail', 'rent schedule of a lease', 'lease abstract'],
             tree: { component: 'panel', '<-_title': '$.data.leases.l1204.unitName', layout: grid(3), children: {
@@ -252,18 +222,7 @@ const lease_ = bundle('lease', {
                     status: 'Status' }, { where: { lease: 'l1204' } }) }, { placement: { span: 2 } })
             } },
             params: { lease: path('$.data.leases.l1204', ['children.terms.children.terms.<-record'], 'The lease shown') },
-            slots: {} },
-        { name: n('lease', 'rent-calendar'), summary: 'Rent charges on a month calendar by the day they are due',
-            purposes: ['rent due dates', 'calendar of charges', 'what is due this month'],
-            tree: { component: 'panel', _title: 'Rent due', children: {
-                calendar: calendar('$.data.rentCharges', 'dueOn', 'period', '2026-12-01') } },
-            params: { title: str('Rent due', ['_title'], 'The heading'),
-                charges: path('$.data.rentCharges', ['children.calendar.<-records'], 'The rent charges') },
-            slots: {} },
-        { name: n('lease', 'tenant-list'), summary: 'Every tenant with how long they have rented',
-            purposes: ['tenant directory', 'list of tenants', 'tenants since'],
-            ...tableScreen({ phone: 2, id: 'tenants', title: 'Tenants', records: '$.data.tenants', add: 'New tenant',
-                cols: { name: 'Tenant', since: 'Since' } }) }
+            slots: {} }
     ]
 });
 
@@ -344,20 +303,6 @@ const maintenance_ = bundle('maintenance', {
         ...datesOrdered('vendorVisits', 'arrivedAt', 'leftAt')
     }) }],
     patterns: [
-        { name: n('maintenance', 'request-board'), summary: 'Maintenance requests in a column per status',
-            purposes: ['maintenance board', 'repairs by status', 'triage tenant requests'],
-            tree: { component: 'panel', _title: 'Maintenance', children: {
-                board: board('$.data.maintenanceRequests', 'status', REQUEST_STATUS, { '<-_title': '$row.title',
-                    '<-_subtitle': '$row.unitName' }, { labelField: 'title' }) } },
-            params: { title: str('Maintenance', ['_title'], 'The heading'),
-                requests: path('$.data.maintenanceRequests', ['children.board.<-records'], 'The requests') },
-            slots: {} },
-        { name: n('maintenance', 'request-list'), summary: 'Every request with its unit, trade, priority and status',
-            purposes: ['list of maintenance requests', 'urgent repairs', 'requests by trade'],
-            ...tableScreen({ phone: 2, id: 'maintenanceRequests', title: 'Requests', records: '$.data.maintenanceRequests',
-                add: 'Report a repair', cols: { title: 'Request', priority: coded('Priority', 'priority', PRIORITY),
-                    unitName: 'Unit', trade: coded('Trade', 'trade', TRADE), status: coded('Status', 'status', REQUEST_STATUS),
-                    reportedOn: 'Reported' } }) },
         { name: n('maintenance', 'work-order-detail'), summary: 'One work order: vendor and cost beside its visits',
             purposes: ['work order detail', 'visits of a vendor', 'cost of a repair'],
             tree: { component: 'panel', '<-_title': '$.data.workOrders.wo3.vendorName', layout: grid(3), children: {
@@ -371,13 +316,6 @@ const maintenance_ = bundle('maintenance', {
             } },
             params: { workOrder: path('$.data.workOrders.wo3', ['children.order.children.terms.<-record'],
                 'The work order shown') },
-            slots: {} },
-        { name: n('maintenance', 'vendor-schedule'), summary: 'Work orders on a month calendar by their scheduled day',
-            purposes: ['vendor schedule', 'repairs this week', 'calendar of work orders'],
-            tree: { component: 'panel', _title: 'Vendor schedule', children: {
-                calendar: calendar('$.data.workOrders', 'scheduledOn', 'vendorName', '2026-12-01') } },
-            params: { title: str('Vendor schedule', ['_title'], 'The heading'),
-                orders: path('$.data.workOrders', ['children.calendar.<-records'], 'The work orders') },
             slots: {} }
     ]
 });
@@ -458,30 +396,7 @@ const listing_ = bundle('listing', {
             } },
             params: { title: str('Listings', ['_title'], 'The heading'),
                 listings: path('$.data.unitListings', ['children.cards.<-records'], 'The listings') },
-            slots: {} },
-        { name: n('listing', 'listing-map'), summary: 'Listed units as pins on a map beside a list of them',
-            purposes: ['listings on a map', 'units for rent near me', 'where the listings are'],
-            tree: { component: 'panel', _title: 'Listings map', layout: grid(3), children: {
-                map: map('$.data.unitListings', 'Listings', 46.5, -122.5, 6, { placement: { span: 2 } }),
-                list: { component: 'list', divided: true, '<-items': '$.data.unitListings',
-                    row: { component: 'text', '<-_text': '$row.headline', truncate: 1 } }
-            } },
-            params: { title: str('Listings map', ['_title'], 'The heading'),
-                listings: path('$.data.unitListings', ['children.map.<-markers', 'children.list.<-items'],
-                    'The listings with lat and lng') },
-            slots: {} },
-        { name: n('listing', 'showing-calendar'), summary: 'Showings on a month calendar with their prospect',
-            purposes: ['showing calendar', 'viewings this week', 'book a showing'],
-            tree: { component: 'panel', _title: 'Showings', children: {
-                calendar: calendar('$.data.showings', 'at', 'prospectName', '2026-12-01') } },
-            params: { title: str('Showings', ['_title'], 'The heading'),
-                showings: path('$.data.showings', ['children.calendar.<-records'], 'The showings') },
-            slots: {} },
-        { name: n('listing', 'showing-list'), summary: 'Every showing with its listing, prospect, time and outcome',
-            purposes: ['list of showings', 'showing feedback', 'no-shows'],
-            ...tableScreen({ phone: 2, id: 'showings', title: 'Showings', records: '$.data.showings',
-                add: 'Book a showing', cols: { prospectName: 'Prospect', status: coded('Status', 'status', SHOWING_STATUS),
-                    listingTitle: 'Listing', at: 'At', agent: 'Agent', feedback: 'Feedback' } }) }
+            slots: {} }
     ]
 });
 

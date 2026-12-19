@@ -88,12 +88,6 @@ const socialSurvey_ = bundle('socialSurvey', {
             'surveyWaves: completes are not more than the cases issued')
     }) }],
     patterns: [
-        { name: n('social-survey', 'survey-list'), summary: 'Every survey with its population, mode, waves and status',
-            purposes: ['list of surveys', 'surveys in the field', 'surveys by mode'],
-            ...tableScreen({ phone: 2, id: 'socialSurveys', title: 'Surveys', records: '$.data.socialSurveys',
-                add: 'New survey', cols: { title: 'Survey', status: coded('Status', 'status', SURVEY_STATUS),
-                    population: 'Population', mode: coded('Mode', 'mode', MODE),
-                    plannedWaves: ['Waves', 'plannedWaves', { align: 'end' }], lead: 'Lead' } }) },
         { name: n('social-survey', 'survey-detail'), summary: 'One survey: its design beside its waves',
             purposes: ['survey detail', 'waves of a survey', 'survey design record'],
             tree: { component: 'panel', '<-_title': '$.data.socialSurveys.commLife.title', layout: grid(3), children: {
@@ -110,30 +104,7 @@ const socialSurvey_ = bundle('socialSurvey', {
             params: { survey: path('$.data.socialSurveys.commLife', ['children.about.children.terms.<-record'],
                 'The survey shown'),
                 waves: path('$.data.surveyWaves', ['children.tabs.children.waves.<-items'], 'Its waves') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: questionnaires, codebooks' } } },
-        { name: n('social-survey', 'response-rates'), summary: 'Response rate of each wave as bars, with the totals',
-            purposes: ['response rate chart', 'attrition across waves', 'fieldwork progress'],
-            tree: { component: 'panel', _title: 'Response rates', children: {
-                totals: stats({ issued: stat('Issued, wave 1', 4200, { format: 'number' }),
-                    completes: stat('Completes, all waves', 6230, { format: 'number' }),
-                    rate: stat('Latest closed wave', 82, { format: 'percent' }), waves: stat('Waves', 4) }),
-                chart: chart('bar', '$.data.surveyWaves', 'label', { responseRate: 'Response rate %' },
-                    { _title: 'Response rate by wave', legend: 'none' }),
-                table: miniTable('$.data.surveyWaves', { label: 'Wave', issued: ['Issued', { align: 'end' }],
-                    completes: ['Completes', { align: 'end' }], status: ['Status', { options: options(WAVE_STATUS),
-                        hideBelow: 'sm' }] })
-            } },
-            params: { title: str('Response rates', ['_title'], 'The heading'),
-                waves: path('$.data.surveyWaves', ['children.chart.<-records', 'children.table.<-items'], 'The waves') },
-            slots: {} },
-        { name: n('social-survey', 'fieldwork-calendar'), summary: 'Waves on a timeline from field opening to closing',
-            purposes: ['fieldwork calendar', 'when each wave is in the field', 'survey timeline'],
-            tree: { component: 'panel', _title: 'Fieldwork', children: {
-                calendar: calendar('$.data.surveyWaves', 'fieldStart', 'label', '2025-05-01', { view: 'timeline',
-                    scale: 'month', endField: 'fieldEnd' }) } },
-            params: { title: str('Fieldwork', ['_title'], 'The heading'),
-                waves: path('$.data.surveyWaves', ['children.calendar.<-records'], 'The waves') },
-            slots: {} }
+            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: questionnaires, codebooks' } } }
     ]
 });
 
@@ -221,12 +192,6 @@ const questionnaire_ = bundle('questionnaire', {
         exposes: [{ path: '_title', description: 'The wording' }, { path: '_subtitle', description: 'The variable name' },
             { path: 'children.terms.record', description: 'The question the terms read' }] }],
     patterns: [
-        { name: n('questionnaire', 'question-list'), summary: 'The questions of a questionnaire in order with their type',
-            purposes: ['question list', 'questionnaire contents', 'variables and wording'],
-            ...tableScreen({ phone: 2, id: 'questions', title: 'Questions', records: '$.data.questions',
-                add: 'New question', cols: { variable: 'Variable', text: 'Wording',
-                    order: ['Order', 'order', { align: 'end' }], type: coded('Type', 'type', QUESTION_TYPE),
-                    routing: 'Routing' } }) },
         { name: n('questionnaire', 'questionnaire-builder'), summary: 'A questionnaire’s questions beside a form to add one',
             purposes: ['questionnaire builder', 'write survey questions', 'add a question to a questionnaire'],
             tree: { component: 'panel', _title: 'Builder', layout: grid(3), children: {
@@ -352,13 +317,6 @@ const respondent_ = bundle('respondent', {
         completedOn: stampOn('respondents', 'completed', 'completedOn')
     }) }],
     patterns: [
-        { name: n('respondent', 'respondent-list'), summary: 'Every respondent by id with demographics and status',
-            purposes: ['respondent list', 'sample by demographics', 'who has completed'],
-            ...tableScreen({ phone: 2, id: 'respondents', title: 'Respondents', records: '$.data.respondents',
-                add: 'Add respondent', cols: { respondentCode: 'Respondent id',
-                    status: coded('Status', 'status', RESPONDENT_STATUS), ageBand: coded('Age', 'ageBand', AGE_BAND),
-                    gender: coded('Gender', 'gender', GENDER), region: 'Region',
-                    weight: ['Weight', 'weight', { align: 'end' }] } }) },
         { name: n('respondent', 'respondent-detail'), summary: 'One respondent by id: demographics beside their answers',
             purposes: ['respondent record', 'answers of a respondent', 'case view'],
             tree: { component: 'panel', '<-_title': '$.data.respondents.r10442.respondentCode', layout: grid(3), children: {
@@ -373,15 +331,6 @@ const respondent_ = bundle('respondent', {
             params: { respondent: path('$.data.respondents.r10442', ['children.about.children.terms.<-record'],
                 'The respondent shown'),
                 answers: path('$.data.surveyResponses', ['children.answers.children.table.<-items'], 'Their answers') },
-            slots: {} },
-        { name: n('respondent', 'fieldwork-board'), summary: 'Respondents of a wave in a column per status',
-            purposes: ['fieldwork progress board', 'respondents to chase', 'cases by disposition'],
-            tree: { component: 'panel', _title: 'Fieldwork', children: {
-                totals: stats({ completed: stat('Completed', 2), started: stat('Started', 1), invited: stat('Invited', 1) }),
-                board: board('$.data.respondents', 'status', RESPONDENT_STATUS, { '<-_title': '$row.respondentCode',
-                    '<-_subtitle': '$row.region' }, { labelField: 'respondentCode' }) } },
-            params: { title: str('Fieldwork', ['_title'], 'The heading'),
-                respondents: path('$.data.respondents', ['children.board.<-records'], 'The respondents') },
             slots: {} }
     ]
 });
@@ -457,32 +406,6 @@ const coding_ = bundle('coding', {
             'codedSegments: a segment starts before it ends')
     }) }],
     patterns: [
-        { name: n('coding', 'codebook-table'), summary: 'Every code of a scheme with its parent, definition and use',
-            purposes: ['codebook table', 'code definitions', 'how often each code is used'],
-            ...tableScreen({ phone: 2, id: 'codebookCodes', title: 'Codebook', records: '$.data.codebookCodes',
-                add: 'New code', cols: { label: 'Code', segments: ['Segments', 'segments', { align: 'end' }],
-                    definition: 'Definition', example: 'Example' } }) },
-        { name: n('coding', 'codebook-tree'), summary: 'A scheme’s codes as a tree beside the selected code’s definition',
-            purposes: ['codebook tree', 'themes and sub-themes', 'browse a coding frame'],
-            tree: { component: 'panel', _title: 'Codebook', layout: grid(3), children: {
-                tree: section('Codes', { tree: { component: 'tree', '<-records': '$.data.codebookCodes',
-                    parentField: 'parent', labelField: 'label', selectable: 'single', expanded: ['transport'] } }),
-                code: section('Code', { terms: terms('$.data.codebookCodes.buses', { label: 'Label',
-                    definition: 'Definition', example: 'Example', segments: 'Segments' }) }, { placement: { span: 2 } })
-            } },
-            params: { title: str('Codebook', ['_title'], 'The heading'),
-                codes: path('$.data.codebookCodes', ['children.tree.children.tree.<-records'],
-                    'The codes, each naming the one it is under') },
-            slots: {} },
-        { name: n('coding', 'coding-board'), summary: 'Coded segments in a column per agreement status',
-            purposes: ['coding board', 'segments to agree', 'intercoder review'],
-            tree: { component: 'panel', _title: 'Coding review', children: {
-                totals: stats({ agreed: stat('Agreed', 1), proposed: stat('Proposed', 1), disputed: stat('Disputed', 1) }),
-                board: board('$.data.codedSegments', 'status', SEGMENT_STATUS, { '<-_title': '$row.codeLabel',
-                    '<-_subtitle': '$row.respondentCode' }, { labelField: 'codeLabel' }) } },
-            params: { title: str('Coding review', ['_title'], 'The heading'),
-                segments: path('$.data.codedSegments', ['children.board.<-records'], 'The coded segments') },
-            slots: {} }
     ]
 });
 

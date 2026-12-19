@@ -1,0 +1,130 @@
+{
+    "summary": "Headline figures in cards above a chart and a table of any dataset",
+    "purposes": [
+        "totals of a dataset at a glance",
+        "figures above a chart and a table",
+        "summary of records by category",
+        "how much or how many by group"
+    ],
+    "tree": {
+        "component": "panel",
+        "_title": "Totals",
+        "children": {
+            "figures": {
+                "component": "panel",
+                "padding": "none",
+                "layout": {
+                    "type": "grid",
+                    "cols": 3,
+                    "collapseBelow": "md",
+                    "gap": "md"
+                },
+                "children": {
+                    "first": {
+                        "component": "card",
+                        "children": {
+                            "stat": {
+                                "component": "stat",
+                                "_label": "Total",
+                                "value": 0
+                            }
+                        }
+                    }
+                }
+            },
+            "chart": {
+                "component": "chart",
+                "type": "bar",
+                "<-records": "$.data.records",
+                "x": "name",
+                "series": {
+                    "amount": {
+                        "field": "amount",
+                        "_label": "Amount"
+                    }
+                }
+            },
+            "table": {
+                "component": "table",
+                "stackBelow": "sm",
+                "<-items": "$.data.records",
+                "columns": {
+                    "name": {
+                        "_title": "Name",
+                        "field": "name"
+                    }
+                }
+            }
+        }
+    },
+    "slots": {
+        "figures": {
+            "path": "children.figures.children",
+            "description": "The figure cards: link each stat value with <-value, or add a card"
+        }
+    },
+    "params": {
+        "title": {
+            "type": "string",
+            "default": "Totals",
+            "paths": [
+                "_title"
+            ],
+            "description": "The heading of the screen"
+        },
+        "records": {
+            "type": "path",
+            "default": "$.data.records",
+            "paths": [
+                "children.chart.<-records",
+                "children.table.<-items"
+            ],
+            "description": "The records, a dataset bound in uses.data"
+        },
+        "x": {
+            "type": "field",
+            "of": "records",
+            "pick": "label",
+            "default": "name",
+            "paths": [
+                "children.chart.x"
+            ],
+            "description": "The field the chart groups by"
+        },
+        "series": {
+            "type": "fields",
+            "of": "records",
+            "pick": "number",
+            "count": 2,
+            "default": [
+                "amount"
+            ],
+            "each": {
+                "field": "{field}",
+                "_label": "{label}"
+            },
+            "paths": [
+                "children.chart.series"
+            ],
+            "description": "The number fields charted"
+        },
+        "columns": {
+            "type": "fields",
+            "of": "records",
+            "count": 5,
+            "default": [
+                "name"
+            ],
+            "each": {
+                "_title": "{label}",
+                "field": "{field}",
+                "sortable": true,
+                "options": "{options}"
+            },
+            "paths": [
+                "children.table.columns"
+            ],
+            "description": "The fields of the table"
+        }
+    }
+}

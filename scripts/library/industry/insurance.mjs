@@ -135,11 +135,6 @@ const policy_ = bundle('policy', {
             { path: 'children.term._text', description: 'The term' },
             { path: 'children.premium.value', description: 'The yearly premium' }] }],
     patterns: [
-        { name: n('policy', 'policy-list'), summary: 'Every policy with its number, line, insured, term and status',
-            purposes: ['list of policies', 'policies by line', 'policies in force'],
-            ...tableScreen({ phone: 2, id: 'policies', title: 'Policies', records: '$.data.policies', add: 'New quote',
-                cols: { policyNumber: 'Policy', status: coded('Status', 'status', POLICY_STATUS), insuredName: 'Insured',
-                    line: coded('Line', 'line', LINE), fromDate: 'From', thruDate: 'To', premium: usd('Premium', 'premium') } }) },
         { name: n('policy', 'policy-detail'), summary: 'One policy: its term and insured beside its coverages and installments',
             purposes: ['policy detail', 'coverages and limits of a policy', 'premium installments of a policy'],
             tree: { component: 'panel', '<-_title': '$.data.policies.auto1182.policyNumber', layout: grid(3), children: {
@@ -158,20 +153,7 @@ const policy_ = bundle('policy', {
                 } }
             } },
             params: { policy: path('$.data.policies.auto1182', ['children.about.children.terms.<-record'], 'The policy shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: claims, documents' } } },
-        { name: n('policy', 'premium-schedule'), summary: 'Premium installments by due date as bars, with what is overdue',
-            purposes: ['premium schedule chart', 'premiums due this quarter', 'overdue installments'],
-            tree: { component: 'panel', _title: 'Premium schedule', children: {
-                totals: stats({ billed: stat('Billed', 525, { format: 'currency', currency: 'USD' }),
-                    overdue: stat('Overdue', 345, { format: 'currency', currency: 'USD' }),
-                    paid: stat('Paid', 345, { format: 'currency', currency: 'USD' }) }),
-                chart: section('By due date', { chart: chart('bar', '$.data.premiumInstallments', 'dueOn',
-                    { amount: 'Amount' }, { legend: 'none', format: 'currency', currency: 'USD' }) })
-            } },
-            params: { title: str('Premium schedule', ['_title'], 'The heading'),
-                installments: path('$.data.premiumInstallments', ['children.chart.children.chart.<-records'],
-                    'The installments') },
-            slots: {} }
+            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: claims, documents' } } }
     ]
 });
 
@@ -270,14 +252,6 @@ const claim_ = bundle('claim', {
         ...claimSum('paid', 'payment')
     }) }],
     patterns: [
-        { name: n('claim', 'claim-board'), summary: 'Claims in a column per status, with the claimant and cause',
-            purposes: ['claims board', 'claims pipeline by status', 'work the open claims'],
-            tree: { component: 'panel', _title: 'Claims', children: {
-                board: board('$.data.insuranceClaims', 'status', CLAIM_STATUS,
-                    { '<-_title': '$row.claimNumber', '<-_subtitle': '$row.claimantName' }, { labelField: 'claimNumber' }) } },
-            params: { title: str('Claims', ['_title'], 'The heading'),
-                claims: path('$.data.insuranceClaims', ['children.board.<-records'], 'The claims') },
-            slots: {} },
         { name: n('claim', 'claim-file'), summary: 'One claim: the loss and its history beside reserves and payments',
             purposes: ['claim file', 'reserves and payments of a claim', 'history of a claim'],
             tree: { component: 'panel', '<-_title': '$.data.insuranceClaims.c501.claimNumber', layout: grid(3), children: {
@@ -300,13 +274,7 @@ const claim_ = bundle('claim', {
             params: { claim: path('$.data.insuranceClaims.c501', ['children.loss.children.terms.<-record'], 'The claim shown'),
                 transactions: path('$.data.claimTransactions', ['children.money.children.table.<-items'],
                     'Its reserves and payments') },
-            slots: {} },
-        { name: n('claim', 'claim-list'), summary: 'Every claim with its policy, claimant, loss date and costs',
-            purposes: ['list of claims', 'claims by cause', 'paid and reserved per claim'],
-            ...tableScreen({ phone: 2, id: 'insuranceClaims', title: 'Claims', records: '$.data.insuranceClaims',
-                add: 'Report a claim', cols: { claimNumber: 'Claim', status: coded('Status', 'status', CLAIM_STATUS),
-                    claimantName: 'Claimant', policyNumber: 'Policy', lossDate: 'Loss date',
-                    cause: coded('Cause', 'cause', CAUSE), reserved: usd('Reserved', 'reserved'), paid: usd('Paid', 'paid') } }) }
+            slots: {} }
     ]
 });
 
@@ -378,14 +346,6 @@ const underwriting_ = bundle('underwriting', {
             do: [{ command: 'reject', reason: 'riskAssessments.decision: a score above the threshold is referred, not accepted' }] }
     }) }],
     patterns: [
-        { name: n('underwriting', 'submission-pipeline'), summary: 'Submissions in a column per status, with the applicant and line',
-            purposes: ['underwriting pipeline', 'submissions board', 'quotes waiting on brokers'],
-            tree: { component: 'panel', _title: 'Submissions', children: {
-                board: board('$.data.submissions', 'status', SUBMISSION_STATUS,
-                    { '<-_title': '$row.applicantName', '<-_subtitle': '$row.reference' }, { labelField: 'applicantName' }) } },
-            params: { title: str('Submissions', ['_title'], 'The heading'),
-                submissions: path('$.data.submissions', ['children.board.<-records'], 'The submissions') },
-            slots: {} },
         { name: n('underwriting', 'risk-decision'), summary: 'A submission’s risk score on a meter beside the decision form',
             purposes: ['decide on a risk', 'risk score meter', 'underwriter workbench'],
             tree: { component: 'panel', '<-_title': '$.data.submissions.sub81.applicantName', layout: grid(3), children: {
@@ -408,13 +368,7 @@ const underwriting_ = bundle('underwriting', {
             } },
             params: { submission: path('$.data.submissions.sub81', ['children.risk.children.terms.<-record'],
                 'The submission decided') },
-            slots: {} },
-        { name: n('underwriting', 'submission-list'), summary: 'Every submission with its applicant, line, limit and status',
-            purposes: ['list of submissions', 'submissions by broker', 'declined submissions'],
-            ...tableScreen({ phone: 2, id: 'submissions', title: 'Submissions', records: '$.data.submissions',
-                add: 'New submission', cols: { applicantName: 'Applicant', status: coded('Status', 'status', SUBMISSION_STATUS),
-                    line: coded('Line', 'line', LINE), broker: 'Broker', requestedLimit: usd('Limit', 'requestedLimit'),
-                    receivedOn: 'Received' } }) }
+            slots: {} }
     ]
 });
 

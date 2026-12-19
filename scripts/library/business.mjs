@@ -225,31 +225,7 @@ const product_ = bundle('product', {
             } },
             params: { product: path('$.data.products.woolRug', ['children.about.children.facts.<-record'],
                 'The product shown') },
-            slots: { about: { path: 'children.about.children', description: 'More about the product' } } },
-        { name: n('product', 'variant-matrix'), summary: 'The variants of a product by size and color, edited in place',
-            purposes: ['edit sizes and colors', 'variant matrix editor', 'price and stock per variant'],
-            ...tableScreen({ phone: 2, id: 'variantMatrix', title: 'Variants', records: '$.data.productVariants',
-                add: 'Add variant', filter: false,
-                cols: { sku: 'SKU', size: ['Size', 'size', { edit: 'text' }], color: ['Color', 'color', { edit: 'text' }],
-                    price: ['Price', 'price', { edit: 'number', align: 'end', format: 'number' }],
-                    onHand: ['On hand', 'onHand', { align: 'end' }] } }) },
-        { name: n('product', 'bill-of-materials'), summary: 'The parts of a kit as a tree, with how many of each',
-            purposes: ['bill of materials tree', 'parts of a kit', 'what a product is assembled from'],
-            tree: { component: 'panel', _title: 'Bill of materials', layout: grid(3), children: {
-                tree: section('Parts', { tree: { component: 'tree', '<-records': '$.data.bomLines',
-                    parentField: 'parentLine', labelField: 'label', selectable: 'single',
-                    expanded: ['table', 'chairs'] } }),
-                detail: section('Part', { terms: terms('$.data.bomLines.legs', { label: 'Part', quantity: 'Quantity' }) },
-                    { placement: { span: 2 } })
-            } },
-            params: { title: str('Bill of materials', ['_title'], 'The heading'),
-                lines: path('$.data.bomLines', ['children.tree.children.tree.<-records'], 'The lines, each naming the one it is inside') },
-            slots: {} },
-        { name: n('product', 'product-list'), summary: 'Every product with its SKU, category, price and status',
-            purposes: ['list of products', 'find a product by SKU', 'products by status'],
-            ...tableScreen({ phone: 2, id: 'productList', title: 'Products', records: '$.data.products', add: 'New product',
-                cols: { name: 'Product', price: ['Price', 'price', { align: 'end', format: 'number' }], sku: 'SKU',
-                    category: 'Category', status: 'Status' } }) }
+            slots: { about: { path: 'children.about.children', description: 'More about the product' } } }
     ]
 });
 
@@ -329,12 +305,6 @@ const pricing_ = bundle('pricing', {
             })
         } }],
     patterns: [
-        { name: n('pricing', 'price-list-grid'), summary: 'The price components of a list, amounts edited in place',
-            purposes: ['edit prices', 'price list grid', 'discounts and surcharges in one table'],
-            ...tableScreen({ phone: 2, id: 'priceGrid', title: 'Prices 2026', records: '$.data.priceComponents', add: 'Add price',
-                cols: { label: 'Price', amount: ['Amount', 'amount', { edit: 'number', align: 'end', format: 'number' }],
-                    percent: ['Percent', 'percent', { align: 'end' }], customerClass: 'Class',
-                    minQuantity: ['From qty', 'minQuantity', { align: 'end' }] } }) },
         { name: n('pricing', 'promotion-editor'), summary: 'Edit a promotion: its code, discount and dates',
             purposes: ['create a discount code', 'edit a promotion', 'set a sale period'],
             tree: { component: 'panel', _title: 'Promotion', children: { form: { component: 'form', layout: grid(2),
@@ -437,31 +407,6 @@ const tax_ = bundle('tax', {
                 do: [{ command: 'reject', reason: 'taxExemptions: an exemption names its certificate' }] }
         }) }],
     patterns: [
-        { name: n('tax', 'rate-table'), summary: 'Tax rates by jurisdiction, tax and category',
-            purposes: ['table of tax rates', 'VAT and sales tax rates', 'edit a tax rate'],
-            ...tableScreen({ phone: 2, id: 'taxRateTable', title: 'Tax rates', records: '$.data.taxRates', add: 'Add rate',
-                cols: { jurisdiction: 'Jurisdiction', rate: ['Rate (%)', 'rate', { align: 'end' }], taxType: 'Tax',
-                    taxCategory: 'Category', fromDate: 'From' } }) },
-        { name: n('tax', 'tax-summary'), summary: 'Taxable sales and tax due by period, as a chart and a table',
-            purposes: ['tax due by quarter', 'tax summary for a return', 'chart of tax by period'],
-            tree: { component: 'panel', _title: 'Tax summary', children: {
-                chart: { component: 'chart', type: 'bar', _title: 'Tax due', x: 'period', legend: 'none',
-                    format: 'currency', currency: 'USD', '<-records': '$.data.taxTotals',
-                    series: { tax: { field: 'tax', _label: 'Tax' } } },
-                table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.taxTotals', columns: {
-                    period: { _title: 'Period', field: 'period', minWidth: '7rem' },
-                    taxable: { _title: 'Taxable', field: 'taxable', align: 'end', format: 'number' },
-                    tax: { _title: 'Tax', field: 'tax', align: 'end', format: 'number' } } }
-            } },
-            params: { title: str('Tax summary', ['_title'], 'The heading'),
-                totals: path('$.data.taxTotals', ['children.chart.<-records', 'children.table.<-items'],
-                    'The totals by period') },
-            slots: {} },
-        { name: n('tax', 'exemptions'), summary: 'Parties exempt from a tax, with their certificates',
-            purposes: ['tax exempt customers', 'exemption certificates on file', 'who does not pay sales tax'],
-            ...tableScreen({ phone: 2, id: 'taxExemptionList', title: 'Exemptions', records: '$.data.taxExemptions',
-                add: 'Add exemption',
-                cols: { name: 'Party', certificateNumber: 'Certificate', fromDate: 'From', thruDate: 'Thru' } }) }
     ]
 });
 
@@ -638,25 +583,7 @@ const crm_ = bundle('customerRelationship', {
             } },
             params: { customer: path('$.data.customers.acme', ['children.details.children.terms.<-record'],
                 'The customer shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: orders, invoices, messages' } } },
-        { name: n('customer-relationship', 'funnel-chart'), summary: 'Deals and their value by stage, as a funnel of bars',
-            purposes: ['sales funnel chart', 'pipeline value by stage', 'how many deals in each stage'],
-            tree: { component: 'panel', _title: 'Sales funnel', children: {
-                totals: stats({ deals: stat('Open deals', 26), value: stat('Pipeline', 456000,
-                    { format: 'currency', currency: 'USD' }), won: stat('Won this quarter', 61000,
-                    { format: 'currency', currency: 'USD', trend: 'up', delta: 12 }) }),
-                chart: { component: 'chart', type: 'bar', _title: 'Value by stage', x: 'stage', legend: 'none',
-                    format: 'currency', currency: 'USD', '<-records': '$.data.pipelineStages',
-                    series: { value: { field: 'value', _label: 'Value' } } }
-            } },
-            params: { title: str('Sales funnel', ['_title'], 'The heading'),
-                stages: path('$.data.pipelineStages', ['children.chart.<-records'], 'The totals by stage') },
-            slots: {} },
-        { name: n('customer-relationship', 'lead-list'), summary: 'Every lead with its company, source, score and status',
-            purposes: ['list of leads', 'qualify leads', 'leads by source'],
-            ...tableScreen({ phone: 2, id: 'leadList', title: 'Leads', records: '$.data.leads', add: 'Add lead',
-                cols: { name: 'Name', status: 'Status', company: 'Company', source: 'Source',
-                    score: ['Score', 'score', { align: 'end' }] } }) }
+            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: orders, invoices, messages' } } }
     ]
 });
 
@@ -783,11 +710,6 @@ const support_ = bundle('support', {
             'children.badges.children.priority._text': 'The priority', 'children.badges.children.priority.tone': 'The color of the priority',
             'children.badges.children.status._text': 'The status', 'children.assignee._text': 'Who has the case' }) }],
     patterns: [
-        { name: n('support', 'case-queue'), summary: 'Open cases with their priority, customer, owner and status',
-            purposes: ['support queue', 'tickets to work on', 'cases by priority'],
-            ...tableScreen({ phone: 2, id: 'caseQueue', title: 'Cases', records: '$.data.supportCases', add: 'New case',
-                cols: { subject: 'Subject', priority: 'Priority', number: 'Number', customerName: 'Customer',
-                    assignee: 'Assignee', status: 'Status' } }) },
         { name: n('support', 'case-thread'), summary: 'One case: its conversation as a timeline beside its details',
             purposes: ['work on a ticket', 'conversation of a case', 'reply to a customer'],
             tree: { component: 'panel', '<-_title': '$.data.supportCases.c1.subject', layout: grid(3), children: {
@@ -808,18 +730,6 @@ const support_ = bundle('support', {
             params: { supportCase: path('$.data.supportCases.c1', ['children.details.children.terms.<-record'],
                 'The case shown') },
             slots: {} },
-        { name: n('support', 'sla-dashboard'), summary: 'Cases open, past their service level and resolved, by day',
-            purposes: ['service level dashboard', 'support volume', 'cases past due'],
-            tree: { component: 'panel', _title: 'Service levels', children: {
-                totals: stats({ open: stat('Open', 31), breached: stat('Past due', 4, { trend: 'down', delta: -2 }),
-                    resolved: stat('Resolved today', 24, { trend: 'up', delta: 5 }) }),
-                chart: { component: 'chart', type: 'line', _title: 'Opened and resolved', x: 'day',
-                    '<-records': '$.data.supportTotals', series: { opened: { field: 'opened', _label: 'Opened' },
-                        resolved: { field: 'resolved', _label: 'Resolved' } } }
-            } },
-            params: { title: str('Service levels', ['_title'], 'The heading'),
-                totals: path('$.data.supportTotals', ['children.chart.<-records'], 'The totals by day') },
-            slots: {} },
         { name: n('support', 'feedback-form'), summary: 'Tell us what happened: the kind of feedback, the text and a screenshot',
             purposes: ['report a bug', 'send feedback', 'suggest an idea'],
             tree: { component: 'panel', _title: 'Send feedback', children: { form: { component: 'form', children: {
@@ -828,17 +738,7 @@ const support_ = bundle('support', {
                 text: { component: 'textareaField', _label: 'What happened?', rows: 4, required: true },
                 screenshot: { component: 'fileField', _label: 'Screenshot', accept: ['image/*'], maxFiles: 1 }
             }, actions: ok('Send') } } },
-            params: { title: str('Send feedback', ['_title'], 'The heading') }, slots: {} },
-        { name: n('support', 'feedback-board'), summary: 'Feedback in a column per status, from new to done',
-            purposes: ['triage feedback', 'plan ideas', 'bugs reported by users'],
-            tree: { component: 'panel', _title: 'Feedback', children: {
-                board: { component: 'board', '<-records': '$.data.feedbackItems', columnField: 'status',
-                    labelField: 'text', columns: { new: { _title: 'New' }, triaged: { _title: 'Triaged' },
-                        planned: { _title: 'Planned' }, done: { _title: 'Done' } },
-                    card: { component: 'card', padding: 'sm', '<-_title': '$row.text', '<-_subtitle': '$row.reporter' } } } },
-            params: { title: str('Feedback', ['_title'], 'The heading'),
-                feedback: path('$.data.feedbackItems', ['children.board.<-records'], 'The feedback') },
-            slots: {} }
+            params: { title: str('Send feedback', ['_title'], 'The heading') }, slots: {} }
     ]
 });
 
@@ -1202,18 +1102,6 @@ const shipment_ = bundle('shipment', {
             params: { shipment: path('$.data.shipments.sh1', ['children.details.children.terms.<-record'],
                 'The shipment tracked') },
             slots: {} },
-        { name: n('shipment', 'delivery-map'), summary: 'Shipments as pins on a map beside a list of them',
-            purposes: ['deliveries on a map', 'where our parcels are', 'routes of the day'],
-            tree: { component: 'panel', _title: 'Deliveries', layout: grid(3), children: {
-                map: { component: 'map', placement: { span: 2 }, _label: 'Deliveries', lat: 38, lng: -95, zoom: 3,
-                    '<-markers': '$.data.shipments' },
-                list: { component: 'list', divided: true, '<-items': '$.data.shipments',
-                    row: { component: 'text', '<-_text': '$row.destination', truncate: 1 } }
-            } },
-            params: { title: str('Deliveries', ['_title'], 'The heading'),
-                shipments: path('$.data.shipments', ['children.map.<-markers', 'children.list.<-items'],
-                    'The shipments with lat and lng') },
-            slots: {} },
         { name: n('shipment', 'dispatch-board'), summary: 'Shipments in a column per status, from scheduled to delivered',
             purposes: ['dispatch board', 'shipments by status', 'what leaves today'],
             tree: { component: 'panel', _title: 'Dispatch', children: {
@@ -1354,11 +1242,6 @@ const inventory_ = bundle('inventory', {
         exposes: exposing({ _title: 'Where the stock is, such as a bin', _subtitle: 'The item',
             'children.onHand.value': 'How many are on hand' }) }],
     patterns: [
-        { name: n('inventory', 'stock-list'), summary: 'Every stock item with how many are on hand and when to reorder',
-            purposes: ['stock levels', 'what is running low', 'inventory list'],
-            ...tableScreen({ id: 'stockList', title: 'Stock', records: '$.data.stock', add: 'Add item', phone: 3,
-                cols: { name: 'Item', onHand: ['On hand', 'onHand', { align: 'end' }],
-                    reorderPoint: ['Reorder at', 'reorderPoint', { align: 'end' }], sku: 'SKU' } }) },
         { name: n('inventory', 'warehouse-floor'), summary: 'The bins of a warehouse as tiles with what each holds',
             purposes: ['warehouse floor plan', 'what is in each bin', 'stock by location'],
             tree: { component: 'panel', _title: 'Warehouse', children: {
@@ -1367,19 +1250,7 @@ const inventory_ = bundle('inventory', {
                     children: { onHand: { '<-value': '$row.onHand' } } } } } },
             params: { title: str('Warehouse', ['_title'], 'The heading'),
                 stock: path('$.data.binStock', ['children.bins.<-records'], 'The stock items of a facility with their bins') },
-            slots: {} },
-        { name: n('inventory', 'movement-ledger'), summary: 'Every stock movement in and out, with its reason',
-            purposes: ['stock movements', 'history of an item', 'receipts and write-offs'],
-            ...tableScreen({ phone: 2, id: 'movementLedger', title: 'Movements', records: '$.data.stockMovements', add: false,
-                cols: { itemName: 'Item', quantity: ['Qty', 'quantity', { align: 'end' }], reason: 'Reason',
-                    at: 'At', note: 'Note' } }) },
-        { name: n('inventory', 'count-sheet'), summary: 'Count each bin: expected against counted, and the difference',
-            purposes: ['stock take', 'count sheet', 'record a stock count'],
-            ...tableScreen({ id: 'countSheet', title: 'Stock count', records: '$.data.stockCounts', add: false,
-                filter: false, phone: 3,
-                cols: { name: 'Item', expected: ['Expected', 'expected', { align: 'end' }],
-                    counted: ['Counted', 'counted', { align: 'end', edit: 'number' }], bin: 'Bin',
-                    difference: ['Difference', 'difference', { align: 'end' }] } }) }
+            slots: {} }
     ]
 });
 
@@ -1498,28 +1369,6 @@ const procurement_ = bundle('procurement', {
             'children.figures.children.onTime.value': 'The percentage delivered on time',
             'children.figures.children.leadTime.value': 'Its usual lead time in days' }) }],
     patterns: [
-        { name: n('procurement', 'requisitions'), summary: 'Purchase requests with their estimate, approver and status',
-            purposes: ['purchase requests', 'requisitions to approve', 'what we plan to buy'],
-            ...tableScreen({ phone: 2, id: 'requisitionList', title: 'Requisitions', records: '$.data.requisitions',
-                add: 'New requisition',
-                cols: { title: 'Title', status: 'Status', number: 'Number',
-                    amount: ['Estimate', 'amount', { align: 'end', format: 'number' }], approver: 'Approver',
-                    neededBy: 'Needed by' } }) },
-        { name: n('procurement', 'quote-comparison'), summary: 'Quotes for one request side by side, the best price marked',
-            purposes: ['compare quotes', 'pick a supplier', 'best price and lead time'],
-            tree: { component: 'panel', _title: 'Quotes for linen shades', children: {
-                chart: { component: 'chart', type: 'bar', _title: 'Amount by supplier', x: 'supplierName',
-                    legend: 'none', format: 'currency', currency: 'USD', '<-records': '$.data.quotes',
-                    series: { amount: { field: 'amount', _label: 'Amount' } } },
-                table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.quotes', columns: {
-                    supplierName: { _title: 'Supplier', field: 'supplierName', minWidth: '8.75rem' },
-                    amount: { _title: 'Amount', field: 'amount', align: 'end', format: 'number' },
-                    leadTimeDays: { _title: 'Lead time', field: 'leadTimeDays', align: 'end' },
-                    best: { _title: 'Best', field: 'best', align: 'center', hideBelow: 'sm' } } }
-            } },
-            params: { title: str('Quotes for linen shades', ['_title'], 'The heading'),
-                quotes: path('$.data.quotes', ['children.chart.<-records', 'children.table.<-items'], 'The quotes') },
-            slots: {} },
         { name: n('procurement', 'supplier-scorecard'), summary: 'Each supplier on a card with its rating, on-time rate and lead time',
             purposes: ['supplier scorecard', 'rate suppliers', 'which supplier delivers on time'],
             tree: { component: 'panel', _title: 'Suppliers', children: {
@@ -1638,11 +1487,6 @@ const payment_ = bundle('payment', {
             'children.tags.children.method._text': 'How it was paid', 'children.tags.children.status._text': 'Its status',
             'children.tags.children.status.tone': 'The color of the status' }) }],
     patterns: [
-        { name: n('payment', 'payments-list'), summary: 'Payments in and out with their amount, method and status',
-            purposes: ['list of payments', 'refunds and receipts', 'payments by status'],
-            ...tableScreen({ phone: 2, id: 'paymentList', title: 'Payments', records: '$.data.payments', add: 'Record payment',
-                cols: { number: 'Number', amount: ['Amount', 'amount', { align: 'end', format: 'number' }],
-                    from: 'From', to: 'To', method: 'Method', status: 'Status' } }) },
         { name: n('payment', 'apply-payment'), summary: 'Apply a payment to the invoices it settles',
             purposes: ['apply a payment', 'match a payment to invoices', 'settle invoices'],
             tree: { component: 'panel', _title: 'Apply payment', layout: grid(2), children: {
@@ -1657,22 +1501,6 @@ const payment_ = bundle('payment', {
             } },
             params: { title: str('Apply payment', ['_title'], 'The heading'),
                 payment: path('$.data.payments.pm2', ['children.payment.children.terms.<-record'], 'The payment applied') },
-            slots: {} },
-        { name: n('payment', 'payout-schedule'), summary: 'Payouts from the processor by date, as a chart and a list',
-            purposes: ['payout schedule', 'when money arrives', 'upcoming payouts'],
-            tree: { component: 'panel', _title: 'Payouts', children: {
-                next: stats({ next: stat('Next payout', 1890.25, { format: 'currency', currency: 'USD' }),
-                    month: stat('This month', 7170.5, { format: 'currency', currency: 'USD' }) }),
-                chart: { component: 'chart', type: 'bar', _title: 'Payouts by date', x: 'date', legend: 'none',
-                    format: 'currency', currency: 'USD', '<-records': '$.data.payouts',
-                    series: { amount: { field: 'amount', _label: 'Amount' } } },
-                table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.payouts', columns: {
-                    date: { _title: 'Date', field: 'date', minWidth: '7rem' },
-                    amount: { _title: 'Amount', field: 'amount', align: 'end', format: 'number' },
-                    status: { _title: 'Status', field: 'status', hideBelow: 'sm' } } }
-            } },
-            params: { title: str('Payouts', ['_title'], 'The heading'),
-                payouts: path('$.data.payouts', ['children.chart.<-records', 'children.table.<-items'], 'The payouts') },
             slots: {} }
     ]
 });
@@ -2085,13 +1913,7 @@ const subscription_ = bundle('subscription', {
             } },
             params: { title: str('Usage', ['_title'], 'The heading'),
                 usage: path('$.data.usageRecords', ['children.chart.<-records'], 'The usage records') },
-            slots: {} },
-        { name: n('subscription', 'subscriptions-list'), summary: 'Every subscription with its plan, status and use',
-            purposes: ['list of subscribers', 'past due subscriptions', 'who is on which plan'],
-            ...tableScreen({ phone: 2, id: 'subscriptionsList', title: 'Subscriptions', records: '$.data.subscriptions',
-                add: 'New subscription',
-                cols: { customerName: 'Customer', status: finCode('Status', 'status', subscriptionLabels),
-                    planName: 'Plan', used: finNum('Used', 'used'), overage: finNum('Overage', 'overage') } }) }
+            slots: {} }
     ]
 });
 
@@ -2310,17 +2132,6 @@ const accounting_ = bundle('accounting', {
             do: [{ command: 'reject', reason: 'journalLines: a line is a debit or a credit' }] }
     }) }],
     patterns: [
-        { name: n('accounting', 'cash-book'), summary: 'The cash book: money in and out by date and category',
-            purposes: ['cash book', 'income and expenses of a sole proprietor', 'household money in and out'],
-            ...tableScreen({ phone: 2, id: 'cashBook', title: 'Cash book', records: '$.data.cashEntries', add: 'Add entry',
-                cols: { memo: 'Memo', amount: finUsd('Amount', 'amount'),
-                    direction: finCode('In or out', 'direction', { in: 'In', out: 'Out' }), date: 'Date',
-                    category: finCode('Category', 'category', { sales: 'Sales', fees: 'Fees', supplies: 'Supplies',
-                        rent: 'Rent', travel: 'Travel', utilities: 'Utilities', owner: 'Owner', other: 'Other' }) } }) },
-        { name: n('accounting', 'ledger'), summary: 'The general ledger: posted lines by account with debits and credits',
-            purposes: ['general ledger', 'movements of an account', 'ledger lines'],
-            ...tableScreen({ id: 'ledger', title: 'General ledger', records: '$.data.journalLines', add: false,
-                cols: { accountName: 'Account', debit: finNum('Debit', 'debit'), credit: finNum('Credit', 'credit'), date: 'Date', memo: 'Memo' }, phone: 3 }) },
         { name: n('accounting', 'entry-form'),
             summary: 'Write a journal entry: its date and memo, and lines of debits and credits that must balance',
             purposes: ['post a journal entry', 'balanced entry form', 'record debits and credits'],
@@ -2345,27 +2156,6 @@ const accounting_ = bundle('accounting', {
                 lines: path('$.data.journalEntries.je202.lines', ['children.form.children.lines.<-items'],
                     'The lines of the entry') },
             slots: {} },
-        { name: n('accounting', 'chart-of-accounts'), summary: 'The chart of accounts as a tree beside the account picked',
-            purposes: ['chart of accounts', 'browse ledger accounts', 'account hierarchy'],
-            tree: { component: 'panel', _title: 'Chart of accounts', layout: grid(3), children: {
-                tree: { component: 'tree', placement: { span: 1 }, '<-records': '$.data.ledgerAccounts',
-                    parentField: 'parent', labelField: 'name', selectable: 'single',
-                    expanded: ['assets', 'liabilities', 'revenue', 'expenses'],
-                    row: { component: 'text', truncate: 1, '<-_text': '$row.name' } },
-                detail: section('Account', { terms: terms('$.data.ledgerAccounts.bank', { code: 'Code', name: 'Name',
-                    accountType: ['Type', { options: options(accountTypeLabels) }],
-                    balance: ['Balance', { format: 'currency', currency: 'USD' }] }) }, { placement: { span: 2 } })
-            } },
-            params: { title: str('Chart of accounts', ['_title'], 'The heading'),
-                accounts: path('$.data.ledgerAccounts', ['children.tree.<-records'], 'The ledger accounts'),
-                account: path('$.data.ledgerAccounts.bank', ['children.detail.children.terms.<-record'],
-                    'The account described') },
-            slots: {} },
-        { name: n('accounting', 'trial-balance'), summary: 'Every account with its balance, debits beside credits',
-            purposes: ['trial balance', 'check the books balance', 'account balances at month end'],
-            ...tableScreen({ phone: 2, id: 'trialBalance', title: 'Trial balance', records: '$.data.ledgerAccounts', add: false,
-                filter: false, cols: { name: 'Account', balance: finUsd('Balance', 'balance'), code: 'Code',
-                    accountType: finCode('Type', 'accountType', accountTypeLabels) } }) },
         { name: n('accounting', 'income-statement'),
             summary: 'An income statement: revenue, expenses and the result, this period against the last, with a chart',
             purposes: ['income statement', 'profit and loss', 'compare this year with last'],
@@ -2385,23 +2175,6 @@ const accounting_ = bundle('accounting', {
             params: { title: str('Income statement', ['_title'], 'The heading'),
                 rows: path('$.data.statementRows', ['children.chart.children.chart.<-records', 'children.table.children.table.<-items'],
                     'The rows of the statement') },
-            slots: {} },
-        { name: n('accounting', 'bank-reconciliation'),
-            summary: 'Bank statement lines beside the ledger, each matched or waiting to be matched',
-            purposes: ['reconcile the bank', 'match bank lines', 'unreconciled transactions'],
-            tree: { component: 'panel', _title: 'Bank reconciliation', layout: grid(2), children: {
-                bank: section('Bank statement', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.bankLines', columns: {
-                    description: { _title: 'Description', field: 'description' },
-                    amount: { _title: 'Amount', field: 'amount', align: 'end', format: 'number' },
-                    reconciled: { _title: 'Matched', field: 'reconciled', edit: 'check', align: 'center' } } } }),
-                ledger: section('Ledger', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.journalLines', columns: {
-                    memo: { _title: 'Memo', field: 'memo' },
-                    debit: { _title: 'Debit', field: 'debit', align: 'end', format: 'number' },
-                    credit: { _title: 'Credit', field: 'credit', align: 'end', format: 'number' } } } })
-            } },
-            params: { title: str('Bank reconciliation', ['_title'], 'The heading'),
-                bank: path('$.data.bankLines', ['children.bank.children.table.<-items'], 'The bank statement lines'),
-                ledger: path('$.data.journalLines', ['children.ledger.children.table.<-items'], 'The ledger lines') },
             slots: {} }
     ]
 });
@@ -2672,15 +2445,6 @@ const workEffort_ = bundle('workEffort', {
             params: { title: str('Tasks', ['_title'], 'The heading'),
                 tasks: path('$.data.workEfforts', ['children.board.<-records'], 'The work shown') },
             slots: {} },
-        { name: n('work-effort', 'gantt'), summary: 'Work on a timeline from its planned start to its planned end',
-            purposes: ['Gantt chart of tasks', 'plan work on a timeline', 'when each task runs'],
-            tree: { component: 'panel', _title: 'Timeline', children: {
-                timeline: { component: 'calendar', view: 'timeline', scale: 'day', date: '2026-11-01',
-                    startField: 'plannedStart', endField: 'plannedEnd', titleField: 'name', resourceField: 'name', _resource: 'Task',
-                    '<-records': '$.data.workEfforts' } } },
-            params: { title: str('Timeline', ['_title'], 'The heading'),
-                work: path('$.data.workEfforts', ['children.timeline.<-records'], 'The work on the timeline') },
-            slots: {} },
         { name: n('work-effort', 'timesheet'), summary: 'Hours logged by day and task, edited in place, with the total',
             purposes: ['timesheet', 'log hours', 'billable hours this week'],
             ...tableScreen({ phone: 2, id: 'timesheet', title: 'Timesheet', records: '$.data.timeEntries', add: 'Log time',
@@ -2856,26 +2620,6 @@ const project_ = bundle('project', {
         exposes: exposing({ _title: 'The project', _subtitle: 'Its sponsor', 'children.health._text': 'Its health',
             'children.health.tone': 'The color of the health', 'children.progress.value': 'Its progress in percent' }) }],
     patterns: [
-        { name: n('project', 'portfolio'), summary: 'Every project with its status, health, budget and progress',
-            purposes: ['portfolio dashboard', 'projects at risk', 'status of all projects'],
-            tree: { component: 'panel', _title: 'Portfolio', children: {
-                stats: { component: 'panel', padding: 'none', layout: grid(3), children: {
-                    active: { component: 'stat', _label: 'Active projects', value: 2 },
-                    budget: { component: 'stat', _label: 'Budget', format: 'currency', currency: 'USD',
-                        value: 305000 },
-                    risk: { component: 'stat', _label: 'At risk or off track', value: 2, tone: 'danger' } } },
-                table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.projects', columns: {
-                    name: { _title: 'Project', field: 'name', minWidth: '8.75rem' },
-                    health: { _title: 'Health', field: 'health', options: options(healthLabels) },
-                    status: { _title: 'Status', field: 'status', options: options(projectLabels), hideBelow: 'sm' },
-                    spent: { _title: 'Spent', field: 'spent', align: 'end', format: 'currency', currency: 'USD',
-                        hideBelow: 'sm' },
-                    progress: { _title: 'Progress', field: 'progress', align: 'end', format: 'number',
-                        hideBelow: 'sm' } } }
-            } },
-            params: { title: str('Portfolio', ['_title'], 'The heading'),
-                projects: path('$.data.projects', ['children.table.<-items'], 'The projects') },
-            slots: {} },
         { name: n('project', 'project-overview'),
             summary: 'One project: its facts and progress, the milestones and the team',
             purposes: ['project overview', 'project status page', 'team and milestones of a project'],
@@ -2905,22 +2649,6 @@ const project_ = bundle('project', {
                 'Its milestones'),
             work: path('$.data.workEfforts', ['children.critical.children.list.<-items'],
                 'The work of the project; the critical path lists the work marked critical') },
-            slots: {} },
-        { name: n('project', 'risk-matrix'), summary: 'Risks plotted by likelihood and impact beside the risk register',
-            purposes: ['risk matrix', 'risk register', 'which risks matter most'],
-            tree: { component: 'panel', _title: 'Risks', layout: grid(2), children: {
-                chart: finChartBox('Likelihood and impact', { chart: { component: 'chart', type: 'scatter', x: 'likelihood',
-                    legend: 'none', '<-records': '$.data.risks',
-                    series: { impact: { field: 'impact', _label: 'Impact' } } } }),
-                register: section('Register', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.risks',
-                    sortBy: 'score', sortDir: 'desc', columns: {
-                        title: { _title: 'Risk', field: 'title' },
-                        score: { _title: 'Score', field: 'score', align: 'end', format: 'number' },
-                        owner: { _title: 'Owner', field: 'owner', hideBelow: 'sm' } } } })
-            } },
-            params: { title: str('Risks', ['_title'], 'The heading'),
-                risks: path('$.data.risks', ['children.chart.children.chart.<-records', 'children.register.children.table.<-items'],
-                    'The risks') },
             slots: {} },
         { name: n('project', 'milestone-timeline'), summary: 'The milestones of a project in order, reached or not',
             purposes: ['milestone timeline', 'what is due next', 'project roadmap'],
@@ -3060,13 +2788,6 @@ const humanResources_ = bundle('humanResources', {
         exposes: exposing({ _title: 'The name', _subtitle: 'The job title',
             'children.department._text': 'The department' }) }],
     patterns: [
-        { name: n('human-resources', 'staff-directory'), summary: 'Every employee with job, department and employment',
-            purposes: ['staff directory', 'find a colleague', 'employees by department'],
-            ...tableScreen({ phone: 2, id: 'staffDirectory', title: 'People', records: '$.data.employees', add: 'Add person',
-                cols: { name: 'Name', jobTitle: 'Job title', department: 'Department',
-                    employmentType: finCode('Employment', 'employmentType', { fullTime: 'Full time',
-                        partTime: 'Part time', contractor: 'Contractor', volunteer: 'Volunteer' }),
-                    employeeNumber: 'Number' } }) },
         { name: n('human-resources', 'reporting-chart'), summary: 'Who reports to whom, as a chart from the top down',
             purposes: ['org chart of staff', 'reporting lines', 'team structure'],
             tree: { component: 'panel', _title: 'Reporting lines', children: {
@@ -3076,14 +2797,6 @@ const humanResources_ = bundle('humanResources', {
                         '<-_subtitle': '$row.jobTitle', children: { department: { '<-_text': '$row.department' } } } } } },
             params: { title: str('Reporting lines', ['_title'], 'The heading'),
                 employees: path('$.data.employees', ['children.chart.<-nodes'], 'The employees, each naming whom they report to') },
-            slots: {} },
-        { name: n('human-resources', 'leave-calendar'), summary: 'Leave on a month calendar, who is away when',
-            purposes: ['leave calendar', 'who is on vacation', 'plan around absences'],
-            tree: { component: 'panel', _title: 'Leave', children: {
-                calendar: { component: 'calendar', view: 'month', date: '2026-12-01', startField: 'fromDate',
-                    endField: 'thruDate', titleField: 'employeeName', '<-records': '$.data.leaveRequests' } } },
-            params: { title: str('Leave', ['_title'], 'The heading'),
-                leave: path('$.data.leaveRequests', ['children.calendar.<-records'], 'The leave requests') },
             slots: {} },
         { name: n('human-resources', 'onboarding-wizard'),
             summary: 'Bring a new person on board: the steps, where they are and what is set up',
@@ -3261,12 +2974,7 @@ const payroll_ = bundle('payroll', {
             } },
             params: { title: str('Payslip: Ana Ruiz', ['_title'], 'The heading'),
                 payslip: path('$.data.payslips.psAna', ['children.summary.children.terms.<-record'], 'The payslip') },
-            slots: {} },
-        { name: n('payroll', 'pay-runs-list'), summary: 'Every pay run with its pay date, status and totals',
-            purposes: ['pay runs', 'payroll history', 'net pay by month'],
-            ...tableScreen({ phone: 2, id: 'payRunsList', title: 'Pay runs', records: '$.data.payRuns', add: 'New pay run',
-                cols: { name: 'Pay run', net: finUsd('Net', 'net'), payDate: 'Pay date',
-                    status: finCode('Status', 'status', payRunLabels), gross: finUsd('Gross', 'gross') } }) }
+            slots: {} }
     ]
 });
 
@@ -3505,39 +3213,6 @@ const marketing_ = bundle('marketing', {
                 do: [{ command: 'set', target: '$.data.marketingCampaigns.{id}.responseRate',
                     value: '{{ $trigger > 0 ? round(coalesce($.data.marketingCampaigns.{id}.responses, 0) / $trigger * 100, 1) : 0 }}' }] } }) }],
     patterns: [
-        { name: n('marketing', 'campaign-calendar'), summary: 'Campaigns on a month calendar from start to end',
-            purposes: ['marketing calendar', 'when campaigns run', 'plan campaigns by month'],
-            tree: { component: 'panel', _title: 'Campaign calendar', children: {
-                calendar: { component: 'calendar', view: 'month', date: '2026-12-01', startField: 'fromDate',
-                    endField: 'thruDate', titleField: 'name', '<-records': '$.data.marketingCampaigns' } } },
-            params: { title: str('Campaign calendar', ['_title'], 'The heading'),
-                campaigns: path('$.data.marketingCampaigns', ['children.calendar.<-records'], 'The campaigns') },
-            slots: {} },
-        { name: n('marketing', 'campaign-results'), summary: 'Each campaign’s reach and responses as bars, with the response rates',
-            purposes: ['campaign results', 'response rate by campaign', 'which campaign worked'],
-            tree: { component: 'panel', _title: 'Results', layout: grid(2), children: {
-                chart: finChartBox('Reach and responses', { chart: { component: 'chart', type: 'bar', x: 'name',
-                    '<-records': '$.data.marketingCampaigns', series: {
-                        reached: { field: 'reached', _label: 'Reached' },
-                        responses: { field: 'responses', _label: 'Responses' } } } }),
-                rates: section('Response rate', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.marketingCampaigns',
-                    columns: { name: { _title: 'Campaign', field: 'name' },
-                        responseRate: { _title: 'Rate (%)', field: 'responseRate', align: 'end', format: 'number',
-                            fractionDigits: 1 } } } })
-            } },
-            params: { title: str('Results', ['_title'], 'The heading'),
-                campaigns: path('$.data.marketingCampaigns', ['children.chart.children.chart.<-records',
-                    'children.rates.children.table.<-items'], 'The campaigns') },
-            slots: {} },
-        { name: n('marketing', 'campaigns-list'), summary: 'Every campaign with its channel, dates, budget and status',
-            purposes: ['list of campaigns', 'running campaigns', 'campaign budgets'],
-            ...tableScreen({ phone: 2, id: 'campaignsList', title: 'Campaigns', records: '$.data.marketingCampaigns',
-                add: 'New campaign', cols: { name: 'Campaign', status: finCode('Status', 'status', marketingLabels),
-                    channel: 'Channel', fromDate: 'Starts', budgetAmount: finUsd('Budget', 'budgetAmount') } }) },
-        { name: n('marketing', 'segments'), summary: 'The audience segments, their rule and size',
-            purposes: ['audience segments', 'target groups', 'segment sizes'],
-            ...tableScreen({ phone: 2, id: 'segmentsList', title: 'Segments', records: '$.data.segments', add: 'New segment',
-                cols: { name: 'Segment', size: finNum('Size', 'size'), rule: 'Rule' } }) }
     ]
 });
 

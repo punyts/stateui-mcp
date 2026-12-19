@@ -1,0 +1,132 @@
+{
+    "summary": "A chart of any dataset beside a table of the same records",
+    "purposes": [
+        "chart a dataset with its table",
+        "trend of amounts over time",
+        "compare numbers by category",
+        "readings or measures charted"
+    ],
+    "tree": {
+        "component": "panel",
+        "_title": "Chart",
+        "layout": {
+            "type": "grid",
+            "cols": 3,
+            "collapseBelow": "md",
+            "gap": "lg"
+        },
+        "children": {
+            "chart": {
+                "component": "panel",
+                "bordered": true,
+                "placement": {
+                    "span": 2
+                },
+                "children": {
+                    "chart": {
+                        "component": "chart",
+                        "type": "line",
+                        "<-records": "$.data.records",
+                        "x": "date",
+                        "series": {
+                            "amount": {
+                                "field": "amount",
+                                "_label": "Amount"
+                            }
+                        }
+                    }
+                }
+            },
+            "table": {
+                "component": "panel",
+                "bordered": true,
+                "children": {
+                    "table": {
+                        "component": "table",
+                        "stackBelow": "sm",
+                        "<-items": "$.data.records",
+                        "columns": {
+                            "date": {
+                                "_title": "Date",
+                                "field": "date"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "slots": {},
+    "params": {
+        "title": {
+            "type": "string",
+            "default": "Chart",
+            "paths": [
+                "_title"
+            ],
+            "description": "The heading of the screen"
+        },
+        "records": {
+            "type": "path",
+            "default": "$.data.records",
+            "paths": [
+                "children.chart.children.chart.<-records",
+                "children.table.children.table.<-items"
+            ],
+            "description": "The records, a dataset bound in uses.data"
+        },
+        "type": {
+            "type": "string",
+            "default": "line",
+            "paths": [
+                "children.chart.children.chart.type"
+            ],
+            "description": "The chart type: line, bar, area or pie"
+        },
+        "x": {
+            "type": "field",
+            "of": "records",
+            "pick": "date",
+            "default": "date",
+            "paths": [
+                "children.chart.children.chart.x"
+            ],
+            "description": "The field along the axis"
+        },
+        "series": {
+            "type": "fields",
+            "of": "records",
+            "pick": "number",
+            "count": 2,
+            "default": [
+                "amount"
+            ],
+            "each": {
+                "field": "{field}",
+                "_label": "{label}"
+            },
+            "paths": [
+                "children.chart.children.chart.series"
+            ],
+            "description": "The number fields charted"
+        },
+        "columns": {
+            "type": "fields",
+            "of": "records",
+            "count": 3,
+            "default": [
+                "date"
+            ],
+            "each": {
+                "_title": "{label}",
+                "field": "{field}",
+                "sortable": true,
+                "options": "{options}"
+            },
+            "paths": [
+                "children.table.children.table.columns"
+            ],
+            "description": "The fields of the table"
+        }
+    }
+}

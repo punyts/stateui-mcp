@@ -107,12 +107,6 @@ const permit_ = bundle('permit', {
         ...sumInto('permitApplications', 'fees', 'permitFees', 'amount', 'application')
     }) }],
     patterns: [
-        { name: n('permit', 'application-list'), summary: 'Every permit application with its type, site and status',
-            purposes: ['list of permit applications', 'permits by status', 'permit register'],
-            ...tableScreen({ phone: 2, id: 'permitApplications', title: 'Permit applications',
-                records: '$.data.permitApplications', add: 'New application', cols: { number: 'Number',
-                    status: coded('Status', 'status', PERMIT_STATUS), type: coded('Type', 'type', PERMIT_TYPE),
-                    siteAddress: 'Site', applicantName: 'Applicant', submittedOn: 'Submitted' } }) },
         { name: n('permit', 'application-detail'), summary: 'One application: its work and site beside its review and fees',
             purposes: ['permit application detail', 'review progress of a permit', 'fees of a permit'],
             tree: { component: 'panel', '<-_title': '$.data.permitApplications.bp2611.number', layout: grid(3), children: {
@@ -144,15 +138,6 @@ const permit_ = bundle('permit', {
             } },
             params: { title: str('Plan review', ['_title'], 'The heading'),
                 steps: path('$.data.reviewSteps', ['children.comments.children.table.<-items'], 'The review steps') },
-            slots: {} },
-        { name: n('permit', 'permit-board'), summary: 'Permit applications in a column per status',
-            purposes: ['permit board', 'applications waiting for review', 'permit pipeline'],
-            tree: { component: 'panel', _title: 'Permits', children: {
-                board: board('$.data.permitApplications', 'status', { submitted: 'Submitted', inReview: 'In review',
-                    approved: 'Approved', issued: 'Issued' }, { '<-_title': '$row.number', '<-_subtitle': '$row.siteAddress' },
-                { labelField: 'number' }) } },
-            params: { title: str('Permits', ['_title'], 'The heading'),
-                applications: path('$.data.permitApplications', ['children.board.<-records'], 'The applications') },
             slots: {} }
     ]
 });
@@ -228,11 +213,6 @@ const license_ = bundle('license', {
             { path: 'children.address._text', description: 'The address' },
             { path: 'children.expires._text', description: 'When it expires' }] }],
     patterns: [
-        { name: n('license', 'license-list'), summary: 'Every license with its holder, category, expiry and status',
-            purposes: ['license register', 'license lookup', 'licenses by category'],
-            ...tableScreen({ phone: 2, id: 'licenses', title: 'Licenses', records: '$.data.licenses', add: 'New license',
-                cols: { holderName: 'Holder', status: coded('Status', 'status', LICENSE_STATUS), number: 'Number',
-                    category: coded('Category', 'category', CATEGORY), expiresOn: 'Expires' } }) },
         { name: n('license', 'license-detail'), summary: 'One license: its holder and term beside its renewals',
             purposes: ['license detail', 'renewal history of a license', 'license certificate'],
             tree: { component: 'panel', '<-_title': '$.data.licenses.bakery.holderName', layout: grid(3), children: {
@@ -246,14 +226,6 @@ const license_ = bundle('license', {
             } },
             params: { license: path('$.data.licenses.bakery', ['children.about.children.terms.<-record'],
                 'The license shown') },
-            slots: {} },
-        { name: n('license', 'renewal-calendar'), summary: 'License renewals on a month calendar by the day they are due',
-            purposes: ['renewals due this month', 'renewal calendar', 'licenses about to expire'],
-            tree: { component: 'panel', _title: 'Renewals', children: {
-                totals: stats({ due: stat('Due', 1), submitted: stat('Submitted', 1), lapsed: stat('Lapsed', 1) }),
-                calendar: calendar('$.data.licenseRenewals', 'dueOn', 'holderName', '2026-12-01') } },
-            params: { title: str('Renewals', ['_title'], 'The heading'),
-                renewals: path('$.data.licenseRenewals', ['children.calendar.<-records'], 'The renewals') },
             slots: {} }
     ]
 });
@@ -326,24 +298,6 @@ const inspection_ = bundle('inspection', {
             ...sumInto('inspections', 'fines', 'violations', 'fine', 'inspection')
         }) }],
     patterns: [
-        { name: n('inspection', 'inspection-calendar'), summary: 'Inspections on a month calendar by their scheduled time',
-            purposes: ['inspection calendar', 'book an inspection', 'inspections this week'],
-            tree: { component: 'panel', _title: 'Inspections', children: {
-                calendar: calendar('$.data.inspections', 'scheduledAt', 'siteAddress', '2026-12-01') } },
-            params: { title: str('Inspections', ['_title'], 'The heading'),
-                inspections: path('$.data.inspections', ['children.calendar.<-records'], 'The inspections') },
-            slots: {} },
-        { name: n('inspection', 'inspection-map'), summary: 'Inspections as pins on a map beside the day’s list',
-            purposes: ['inspector route map', 'inspections on a map', 'sites to visit'],
-            tree: { component: 'panel', _title: 'Route', layout: grid(3), children: {
-                map: map('$.data.inspections', 'Inspections', 44.478, -73.215, 14, { placement: { span: 2 } }),
-                list: { component: 'list', divided: true, '<-items': '$.data.inspections',
-                    row: { component: 'text', '<-_text': '$row.siteAddress', truncate: 1 } }
-            } },
-            params: { title: str('Route', ['_title'], 'The heading'),
-                inspections: path('$.data.inspections', ['children.map.<-markers', 'children.list.<-items'],
-                    'The inspections with lat and lng') },
-            slots: {} },
         { name: n('inspection', 'inspection-detail'), summary: 'One inspection: its site and result beside its violations',
             purposes: ['inspection report', 'violations found at a site', 'inspection result'],
             tree: { component: 'panel', '<-_title': '$.data.inspections.tavern.siteAddress', layout: grid(3), children: {
@@ -358,13 +312,7 @@ const inspection_ = bundle('inspection', {
             } },
             params: { inspection: path('$.data.inspections.tavern', ['children.about.children.terms.<-record'],
                 'The inspection shown') },
-            slots: {} },
-        { name: n('inspection', 'violation-list'), summary: 'Every violation with its site, severity and correction date',
-            purposes: ['open violations', 'violations by severity', 'code enforcement list'],
-            ...tableScreen({ phone: 2, id: 'violations', title: 'Violations', records: '$.data.violations', add: false,
-                cols: { description: 'Violation', severity: coded('Severity', 'severity', SEVERITY),
-                    siteAddress: 'Site', code: 'Code', correctBy: 'Correct by',
-                    status: coded('Status', 'status', VIOLATION_STATUS) } }) }
+            slots: {} }
     ]
 });
 
@@ -476,21 +424,6 @@ const caseManagement_ = bundle('caseManagement', {
         closedOn: stampOn('cases', 'closed', 'closedOn')
     }) }],
     patterns: [
-        { name: n('case-management', 'case-board'), summary: 'Cases in a column per status with their priority',
-            purposes: ['caseload board', 'cases by status', 'what my team is working on'],
-            tree: { component: 'panel', _title: 'Cases', children: {
-                totals: stats({ open: stat('Open cases', 2), urgent: stat('Urgent', 1), closed: stat('Closed this month', 1) }),
-                board: board('$.data.cases', 'status', CASE_STATUS, { '<-_title': '$row.title',
-                    '<-_subtitle': '$row.assigneeName' }, { labelField: 'title' }) } },
-            params: { title: str('Cases', ['_title'], 'The heading'),
-                cases: path('$.data.cases', ['children.board.<-records'], 'The cases') },
-            slots: {} },
-        { name: n('case-management', 'case-list'), summary: 'Every case with its number, priority, assignee and status',
-            purposes: ['list of cases', 'cases assigned to me', 'urgent cases'],
-            ...tableScreen({ phone: 2, id: 'cases', title: 'Cases', records: '$.data.cases', add: 'Open a case',
-                cols: { title: 'Case', status: coded('Status', 'status', CASE_STATUS), number: 'Number',
-                    priority: coded('Priority', 'priority', CASE_PRIORITY), assigneeName: 'Assigned to',
-                    openedOn: 'Opened' } }) },
         { name: n('case-management', 'case-detail'), summary: 'One case: its resident and status beside its activities',
             purposes: ['case file', 'activities of a case', 'case history'],
             tree: { component: 'panel', '<-_title': '$.data.cases.c118.title', layout: grid(3), children: {
@@ -502,29 +435,6 @@ const caseManagement_ = bundle('caseManagement', {
                 { placement: { span: 2 } })
             } },
             params: { case: path('$.data.cases.c118', ['children.about.children.terms.<-record'], 'The case shown') },
-            slots: {} },
-        { name: n('case-management', 'request-map'), summary: 'Service requests as pins on a map beside a list of them',
-            purposes: ['311 map', 'service requests on a map', 'where residents reported problems'],
-            tree: { component: 'panel', _title: 'Service requests', layout: grid(3), children: {
-                map: map('$.data.serviceRequests', 'Requests', 44.478, -73.214, 14, { placement: { span: 2 } }),
-                list: { component: 'list', divided: true, '<-items': '$.data.serviceRequests',
-                    row: { component: 'text', '<-_text': '$row.category', truncate: 1 } }
-            } },
-            params: { title: str('Service requests', ['_title'], 'The heading'),
-                requests: path('$.data.serviceRequests', ['children.map.<-markers', 'children.list.<-items'],
-                    'The requests with lat and lng') },
-            slots: {} },
-        { name: n('case-management', 'request-trend'), summary: 'Service requests by channel as bars beside a table',
-            purposes: ['requests by channel', 'how residents reach us', 'service request statistics'],
-            tree: { component: 'panel', _title: 'Requests by channel', layout: grid(2), children: {
-                chart: section('By channel', { chart: chart('bar', '$.data.requestChannels', 'channel',
-                    { count: 'Requests' }, { legend: 'none' }) }),
-                table: section('Channels', { table: miniTable('$.data.requestChannels', { channel: 'Channel',
-                    count: ['Requests', { align: 'end' }] }) })
-            } },
-            params: { title: str('Requests by channel', ['_title'], 'The heading'),
-                totals: path('$.data.requestChannels', ['children.chart.children.chart.<-records',
-                    'children.table.children.table.<-items'], 'The counts by channel') },
             slots: {} }
     ]
 });
