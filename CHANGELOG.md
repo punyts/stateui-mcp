@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **The library, the showcase and the demos title a section with a heading child.** Breaking. `kit.mjs` has
+  `heading(title)` and `titled(title, children, layout)`: a titled panel holds `heading` (and `description`) before its
+  children, and a panel with a row or grid layout becomes a column of the heading and a `body` panel with that layout.
+  Pattern params that named `_title` name `children.heading._text`, and slot paths go through `children.body`.
+  Test: `test/patternWrite.test.ts`, `test/patternCreate.test.ts`, `test/showcase.test.ts`, the library build.
+- **Fix: the rect's events in the tools test are those stateui-2d gives it** (`press`, `hover`, `dragEnd`, `drop`).
+  Test: `test/tools.test.ts`.
 - **The showcase's slide deck reads its look from data, not from the deck.** The deck and its presenter views link
   aspect, accent and narration to `$.data.decks.talk` (a `deck` model and `decks` dataset), since a link to
   another node's setting is `SUI-LINK-SETTING`. Test: `test/showcase.test.ts`; `StateUiAppValidator.test.ts` expects

@@ -99,7 +99,7 @@ const contacts_ = bundle('contacts', {
     patterns: [
         { name: n('contacts', 'contact-list'), summary: 'Contacts as cards with their avatar, phone and email',
             purposes: ['my contacts with avatars', 'address book', 'find a friend’s number'],
-            tree: { component: 'panel', _title: 'Contacts', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Contacts' },
                 tools: { component: 'toolbar', align: 'end', overflow: 'wrap', children: {
                     add: { component: 'button', icon: 'plus', _title: 'Add contact' } } },
                 cards: cardGrid('$.data.contacts', { component: 'card', children: {
@@ -108,20 +108,20 @@ const contacts_ = bundle('contacts', {
                         name: { component: 'text', textRole: 'title', '<-_text': '$row.name' } } },
                     terms: terms('$row', { phone: 'Phone', email: 'Email' }) } })
             } },
-            params: { title: str('Contacts', ['_title'], 'The heading'),
+            params: { title: str('Contacts', ['children.heading._text'], 'The heading'),
                 contacts: path('$.data.contacts', ['children.cards.<-records'], 'The contacts') },
             slots: { actions: { path: 'children.tools.children', description: 'Controls above the cards' } } },
         { name: n('contacts', 'contact-card'), summary: 'One contact’s details and the people they are connected to',
             purposes: ['details of a contact', 'how I know someone', 'a friend’s birthday and number'],
-            tree: { component: 'panel', '<-_title': '$.data.contacts.maya.name', layout: grid(2), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.contacts.maya.name' }, body: { component: 'panel', padding: 'none', layout: grid(2), children: {
                 details: section('Details', { terms: terms('$.data.contacts.maya',
                     { phone: 'Phone', email: 'Email', birthday: 'Birthday', howWeMet: 'How we met' }) }),
                 connections: section('Connections', { list: { component: 'table', stackBelow: 'sm', '<-items': '$.data.connections', where: { from: 'maya' },
                     columns: { toName: { _title: 'Contact', field: 'toName', minWidth: '8.75rem' },
                         kind: { _title: 'Kind', field: 'kind', options: options({ family: 'Family', friend: 'Friend',
                             colleague: 'Colleague', neighbour: 'Neighbour', acquaintance: 'Acquaintance' }) } } } })
-            } },
-            params: { contact: path('$.data.contacts.maya', ['children.details.children.terms.<-record'],
+            } } } },
+            params: { contact: path('$.data.contacts.maya', ['children.body.children.details.children.terms.<-record'],
                 'The contact described') },
             slots: {} }
     ]
@@ -182,13 +182,13 @@ const calendar_ = bundle('calendar', {
     patterns: [
         { name: n('calendar', 'agenda'), summary: 'The coming appointments, day by day, beside the open reminders',
             purposes: ['what is next', 'agenda and reminders', 'my day ahead'],
-            tree: { component: 'panel', _title: 'Agenda', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Agenda' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 agenda: { component: 'calendar', placement: { span: 2 }, view: 'agenda', date: '2026-12-01',
                     startField: 'start', endField: 'end', titleField: 'title', '<-records': '$.data.appointments' },
                 reminders: section('Reminders', { list: checklist('$.data.reminders', 'about', 'Reminder', 'done') })
-            } },
-            params: { title: str('Agenda', ['_title'], 'The heading'),
-                appointments: path('$.data.appointments', ['children.agenda.<-records'], 'The appointments') },
+            } } } },
+            params: { title: str('Agenda', ['children.heading._text'], 'The heading'),
+                appointments: path('$.data.appointments', ['children.body.children.agenda.<-records'], 'The appointments') },
             slots: {} }
     ]
 });
@@ -294,18 +294,18 @@ const journal_ = bundle('journal', {
     patterns: [
         { name: n('journal', 'mood-calendar'), summary: 'Entries on a month calendar with a chart of mood over the days',
             purposes: ['mood over the month', 'calendar of journal entries', 'how my days felt'],
-            tree: { component: 'panel', _title: 'Mood', layout: grid(2), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Mood' }, body: { component: 'panel', padding: 'none', layout: grid(2), children: {
                 calendar: { component: 'calendar', view: 'month', date: '2026-11-01', startField: 'date',
                     titleField: 'title', '<-records': '$.data.journalEntries' },
                 chart: chartSection('Mood score', chart('line', '$.data.journalEntries', 'date',
                     { moodScore: 'Mood' }))
-            } },
-            params: { title: str('Mood', ['_title'], 'The heading'),
-                entries: path('$.data.journalEntries', ['children.calendar.<-records'], 'The entries') },
+            } } } },
+            params: { title: str('Mood', ['children.heading._text'], 'The heading'),
+                entries: path('$.data.journalEntries', ['children.body.children.calendar.<-records'], 'The entries') },
             slots: {} },
         { name: n('journal', 'editor'), summary: 'Write a journal entry: title, date, mood and the text',
             purposes: ['write a diary entry', 'new journal entry', 'record my mood'],
-            tree: { component: 'panel', _title: 'New entry', children: { form: { component: 'form', layout: grid(2),
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'New entry' }, form: { component: 'form', layout: grid(2),
                 children: {
                 title: { component: 'textField', placement: { span: 2 }, _label: 'Title', required: true,
                     '<-value': '$.data.journalEntries.j3.title' },
@@ -315,15 +315,15 @@ const journal_ = bundle('journal', {
                 text: { component: 'textareaField', placement: { span: 2 }, _label: 'Text', rows: 6,
                     '<-value': '$.data.journalEntries.j3.text' }
             }, actions: ok('Save entry') } } },
-            params: { title: str('New entry', ['_title'], 'The heading') }, slots: {} },
+            params: { title: str('New entry', ['children.heading._text'], 'The heading') }, slots: {} },
         { name: n('journal', 'on-this-day'), summary: 'What was written on this day in earlier years',
             purposes: ['on this day', 'memories from past years', 'look back at old entries'],
-            tree: { component: 'panel', _title: 'On this day', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'On this day' },
                 note: { component: 'text', muted: true, _text: '29 November in earlier years' },
                 entry: { component: 'card', '<-_title': '$.data.journalEntries.j0.title',
                     '<-_subtitle': '$.data.journalEntries.j0.date',
                     children: { text: { component: 'text', '<-_text': '$.data.journalEntries.j0.text' } } } } },
-            params: { title: str('On this day', ['_title'], 'The heading') }, slots: {} }
+            params: { title: str('On this day', ['children.heading._text'], 'The heading') }, slots: {} }
     ]
 });
 
@@ -467,24 +467,24 @@ const budget_ = bundle('budget', {
     patterns: [
         { name: n('budget', 'envelope-board'), summary: 'Each category’s envelope for the month: budgeted, spent and left',
             purposes: ['monthly budget envelopes', 'how much is left per category', 'overspent categories'],
-            tree: { component: 'panel', _title: 'November budget', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'November budget' },
                 cards: cardGrid('$.data.envelopes', { component: 'card', '<-_title': '$row.name', children: {
                     meter: { component: 'meter', _label: 'Spent', '<-value': '$row.spent', '<-max': '$row.amount',
                         format: 'currency', currency: 'USD', showValue: true },
                     terms: terms('$row', { amount: ['Budgeted', { format: 'number' }],
                         left: ['Left', { format: 'number' }] }) } }) } },
-            params: { title: str('November budget', ['_title'], 'The heading'),
+            params: { title: str('November budget', ['children.heading._text'], 'The heading'),
                 envelopes: path('$.data.envelopes', ['children.cards.<-records'], 'The envelopes of the month') },
             slots: {} },
         { name: n('budget', 'goals'), summary: 'Savings goals with how far each has come',
             purposes: ['savings goals progress', 'how close am I to my target', 'saving for something'],
-            tree: { component: 'panel', _title: 'Goals', children: { cards: cardGrid('$.data.savingsGoals',
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Goals' }, cards: cardGrid('$.data.savingsGoals',
                 { component: 'card', '<-_title': '$row.name', '<-_subtitle': '$row.by', children: {
                     progress: { component: 'progress', _label: 'Saved', '<-value': '$row.progress', max: 100,
                         showValue: true },
                     terms: terms('$row', { saved: ['Saved', { format: 'number' }],
                         target: ['Target', { format: 'number' }] }) } }) } },
-            params: { title: str('Goals', ['_title'], 'The heading'),
+            params: { title: str('Goals', ['children.heading._text'], 'The heading'),
                 goals: path('$.data.savingsGoals', ['children.cards.<-records'], 'The goals') },
             slots: {} }
     ]
@@ -731,16 +731,16 @@ const fitness_ = bundle('fitness', {
     patterns: [
         { name: n('fitness', 'progress'), summary: 'Distance and minutes per workout as a chart, beside the goals',
             purposes: ['training progress chart', 'am I getting fitter', 'progress toward my goals'],
-            tree: { component: 'panel', _title: 'Progress', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Progress' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 chart: chartSection('Workouts', chart('bar', '$.data.workouts', 'start',
                     { distanceKm: 'km', minutes: 'Minutes' }), { placement: { span: 2 } }),
                 goals: section('Goals', { cards: cardGrid('$.data.fitnessGoals', { component: 'card', '<-_title': '$row.name',
                     '<-_subtitle': '$row.by', children: {
                         progress: { component: 'progress', _label: 'Progress', '<-value': '$row.progress', max: 100 },
                         terms: terms('$row', { current: 'Now', target: 'Target' }) } }) })
-            } },
-            params: { title: str('Progress', ['_title'], 'The heading'),
-                workouts: path('$.data.workouts', ['children.chart.children.chart.<-records'], 'The workouts') },
+            } } } },
+            params: { title: str('Progress', ['children.heading._text'], 'The heading'),
+                workouts: path('$.data.workouts', ['children.body.children.chart.children.chart.<-records'], 'The workouts') },
             slots: {} }
     ]
 });
@@ -816,7 +816,7 @@ const recipes_ = bundle('recipes', {
     patterns: [
         { name: n('recipes', 'recipe-card'), summary: 'A recipe: its ingredients beside its steps',
             purposes: ['read a recipe', 'ingredients and method', 'recipe page'],
-            tree: { component: 'panel', '<-_title': '$.data.recipes.soup.title', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.recipes.soup.title' },
                 meta: { component: 'toolbar', overflow: 'wrap', children: {
                     time: { component: 'badge', variant: 'soft', _text: '35 minutes' },
                     serves: { component: 'badge', variant: 'outline', _text: 'Serves 4' } } },
@@ -834,7 +834,7 @@ const recipes_ = bundle('recipes', {
             slots: {} },
         { name: n('recipes', 'cook-mode'), summary: 'Cook one step at a time, large and clear',
             purposes: ['cook mode', 'step by step cooking', 'follow a recipe in the kitchen'],
-            tree: { component: 'panel', _title: 'Tomato soup', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Tomato soup' },
                 steps: { component: 'stepper', active: 'simmer', completed: ['soften'],
                     steps: { soften: { _label: 'Soften' }, simmer: { _label: 'Simmer' }, blend: { _label: 'Blend' } } },
                 step: { component: 'card', _title: 'Step 2 of 3', _subtitle: '20 minutes', children: {
@@ -843,7 +843,7 @@ const recipes_ = bundle('recipes', {
                     back: { component: 'button', variant: 'ghost', _title: 'Back' },
                     next: { component: 'button', _title: 'Next step' } } }
             } },
-            params: { title: str('Tomato soup', ['_title'], 'The heading') }, slots: {} }
+            params: { title: str('Tomato soup', ['children.heading._text'], 'The heading') }, slots: {} }
     ]
 });
 
@@ -925,7 +925,7 @@ const home_ = bundle('home', {
     patterns: [
         { name: n('home', 'room-tree'), summary: 'The rooms of a home as a tree beside what is in the room picked',
             purposes: ['rooms of my home', 'what is in the kitchen', 'browse the home by room'],
-            tree: { component: 'panel', _title: 'Rooms', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Rooms' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 tree: section('Home', { tree: { component: 'tree', '<-records': '$.data.rooms', parentField: 'parent',
                     labelField: 'name', selectable: 'single', expanded: ['home'],
                     row: { component: 'text', truncate: 1, '<-_text': '$row.name' } } }),
@@ -933,9 +933,9 @@ const home_ = bundle('home', {
                     where: { room: 'living' },
                     columns: { name: { _title: 'Thing', field: 'name', minWidth: '8.75rem' },
                         tag: { _title: 'Tag', field: 'tag' } } } }, { placement: { span: 2 } })
-            } },
-            params: { title: str('Rooms', ['_title'], 'The heading'),
-                rooms: path('$.data.rooms', ['children.tree.children.tree.<-records'], 'The rooms') },
+            } } } },
+            params: { title: str('Rooms', ['children.heading._text'], 'The heading'),
+                rooms: path('$.data.rooms', ['children.body.children.tree.children.tree.<-records'], 'The rooms') },
             slots: {} }
     ]
 });
@@ -1010,24 +1010,24 @@ const learning_ = bundle('learning', {
     patterns: [
         { name: n('learning', 'courses'), summary: 'Courses as cards with their provider and progress',
             purposes: ['my courses', 'course progress', 'what I am learning'],
-            tree: { component: 'panel', _title: 'Courses', children: { cards: cardGrid('$.data.courses',
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Courses' }, cards: cardGrid('$.data.courses',
                 { component: 'card', '<-_title': '$row.title', '<-_subtitle': '$row.provider', children: {
                     progress: { component: 'progress', _label: 'Progress', '<-value': '$row.progress', max: 100,
                         showValue: true },
                     terms: terms('$row', { lessonsDone: 'Lessons done', lessons: 'Lessons' }) } }) } },
-            params: { title: str('Courses', ['_title'], 'The heading'),
+            params: { title: str('Courses', ['children.heading._text'], 'The heading'),
                 courses: path('$.data.courses', ['children.cards.<-records'], 'The courses') },
             slots: {} },
         { name: n('learning', 'progress-chart'), summary: 'Minutes studied per session as a chart',
             purposes: ['study time chart', 'how much I studied this week', 'learning progress'],
-            tree: { component: 'panel', _title: 'Study time', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Study time' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 chart: chartSection('Minutes', chart('bar', '$.data.studySessions', 'date', { minutes: 'Minutes' }), { placement: { span: 2 } }),
                 total: section('This week', {
                     minutes: { component: 'stat', _label: 'Minutes', value: 190 },
                     sessions: { component: 'stat', _label: 'Sessions', value: 5 } })
-            } },
-            params: { title: str('Study time', ['_title'], 'The heading'),
-                sessions: path('$.data.studySessions', ['children.chart.children.chart.<-records'], 'The sessions') },
+            } } } },
+            params: { title: str('Study time', ['children.heading._text'], 'The heading'),
+                sessions: path('$.data.studySessions', ['children.body.children.chart.children.chart.<-records'], 'The sessions') },
             slots: {} }
     ]
 });
@@ -1206,36 +1206,36 @@ const travel_ = bundle('travel', {
     patterns: [
         { name: n('travel', 'trip-timeline'), summary: 'A trip’s flights, stays and activities day by day',
             purposes: ['trip itinerary', 'travel plan day by day', 'when is my flight'],
-            tree: { component: 'panel', '<-_title': '$.data.trips.lisbon.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.trips.lisbon.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 agenda: { component: 'calendar', placement: { span: 2 }, view: 'agenda', date: '2027-04-10',
                     startField: 'start', endField: 'end', titleField: 'title', '<-records': '$.data.itinerary' },
                 summary: section('Trip', { terms: terms('$.data.trips.lisbon',
                     { fromDate: 'From', thruDate: 'Until', cost: ['Cost', { format: 'number' }] }) })
-            } },
-            params: { items: path('$.data.itinerary', ['children.agenda.<-records'], 'The itinerary items') },
+            } } } },
+            params: { items: path('$.data.itinerary', ['children.body.children.agenda.<-records'], 'The itinerary items') },
             slots: {} },
         { name: n('travel', 'trip-map'), summary: 'The places of a trip as pins on a map, with the list beside it',
             purposes: ['map of a trip', 'where we stay and go', 'travel map'],
-            tree: { component: 'panel', _title: 'Map', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Map' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 map: { component: 'map', placement: { span: 2 }, _label: 'Trip', lat: 38.75, lng: -9.2, zoom: 10,
                     '<-markers': '$.data.itinerary' },
                 list: section('Places', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.itinerary', where: { trip: 'lisbon' },
                     columns: { title: { _title: 'Place', field: 'title', minWidth: '8.75rem' },
                         where: { _title: 'Where', field: 'where' } } } })
-            } },
-            params: { title: str('Map', ['_title'], 'The heading'),
-                items: path('$.data.itinerary', ['children.map.<-markers', 'children.list.children.table.<-items'], 'The places') },
+            } } } },
+            params: { title: str('Map', ['children.heading._text'], 'The heading'),
+                items: path('$.data.itinerary', ['children.body.children.map.<-markers', 'children.body.children.list.children.table.<-items'], 'The places') },
             slots: {} },
         { name: n('travel', 'packing-checklist'), summary: 'What to pack for a trip, ticked off as it goes in',
             purposes: ['packing list', 'what to bring on holiday', 'tick off packing'],
-            tree: { component: 'panel', _title: 'Packing', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Packing' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 list: section('Pack', { list: { ...checklist('$.data.packingItems', 'name', 'Item'), where: { trip: 'lisbon' } } },
                     { placement: { span: 2 } }),
                 docs: section('Documents', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.travelDocuments', where: { trip: 'lisbon' },
                     columns: { holder: { _title: 'Holder', field: 'holder' }, expires: { _title: 'Expires', field: 'expires' } } } })
-            } },
-            params: { title: str('Packing', ['_title'], 'The heading'),
-                items: path('$.data.packingItems', ['children.list.children.list.<-items'], 'The items to pack') },
+            } } } },
+            params: { title: str('Packing', ['children.heading._text'], 'The heading'),
+                items: path('$.data.packingItems', ['children.body.children.list.children.list.<-items'], 'The items to pack') },
             slots: {} }
     ]
 });
@@ -1290,12 +1290,12 @@ const habits_ = bundle('habits', {
     patterns: [
         { name: n('habits', 'goal-progress'), summary: 'Goals with a progress bar toward each target',
             purposes: ['goal progress', 'yearly goals', 'how close am I'],
-            tree: { component: 'panel', _title: 'Goals', children: { cards: cardGrid('$.data.habitGoals',
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Goals' }, cards: cardGrid('$.data.habitGoals',
                 { component: 'card', '<-_title': '$row.name', '<-_subtitle': '$row.by', children: {
                     progress: { component: 'progress', _label: 'Progress', '<-value': '$row.progress', max: 100,
                         showValue: true },
                     terms: terms('$row', { current: 'Now', target: 'Target', unit: 'Unit' }) } }) } },
-            params: { title: str('Goals', ['_title'], 'The heading'),
+            params: { title: str('Goals', ['children.heading._text'], 'The heading'),
                 goals: path('$.data.habitGoals', ['children.cards.<-records'], 'The goals') },
             slots: {} }
     ]
@@ -1350,27 +1350,27 @@ const pets_ = bundle('pets', {
     patterns: [
         { name: n('pets', 'pet-card'), summary: 'Each pet as a card with species, age and vet',
             purposes: ['my pets', 'pet profiles', 'details of a pet'],
-            tree: { component: 'panel', _title: 'Pets', children: { cards: cardGrid('$.data.pets',
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Pets' }, cards: cardGrid('$.data.pets',
                 { component: 'card', children: {
                     who: { component: 'toolbar', children: {
                         avatar: { component: 'avatar', '<-_name': '$row.name' },
                         name: { component: 'text', textRole: 'title', '<-_text': '$row.name' } } },
                     terms: terms('$row', { species: codedTerm('Species', { dog: 'Dog', cat: 'Cat', rabbit: 'Rabbit', bird: 'Bird',
                         fish: 'Fish', horse: 'Horse', reptile: 'Reptile' }), breed: 'Breed', born: 'Born', vet: 'Vet' }) } }) } },
-            params: { title: str('Pets', ['_title'], 'The heading'),
+            params: { title: str('Pets', ['children.heading._text'], 'The heading'),
                 pets: path('$.data.pets', ['children.cards.<-records'], 'The pets') },
             slots: {} },
         { name: n('pets', 'care-calendar'), summary: 'Vaccinations, vet visits and care on a month calendar',
             purposes: ['pet care calendar', 'vet visits this month', 'when is the next vaccination'],
-            tree: { component: 'panel', _title: 'Pet care', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Pet care' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 calendar: { component: 'calendar', placement: { span: 2 }, view: 'month', date: '2026-12-01',
                     startField: 'date', titleField: 'title', '<-records': '$.data.petCare' },
                 next: section('Coming up', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.petCare', sortBy: 'date',
                     columns: { title: { _title: 'What', field: 'title', minWidth: '7.5rem' },
                         date: { _title: 'On', field: 'date' } } } })
-            } },
-            params: { title: str('Pet care', ['_title'], 'The heading'),
-                care: path('$.data.petCare', ['children.calendar.<-records'], 'The care events') },
+            } } } },
+            params: { title: str('Pet care', ['children.heading._text'], 'The heading'),
+                care: path('$.data.petCare', ['children.body.children.calendar.<-records'], 'The care events') },
             slots: {} }
     ]
 });
@@ -1417,27 +1417,27 @@ const records_ = bundle('records', {
                 extra: { groupBy: 'group' } }) },
         { name: n('records', 'expiry-calendar'), summary: 'Papers on a month calendar by the day they expire',
             purposes: ['when documents expire', 'renew my passport', 'expiry dates'],
-            tree: { component: 'panel', _title: 'Expiry dates', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Expiry dates' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 calendar: { component: 'calendar', placement: { span: 2 }, view: 'month', date: '2027-01-01',
                     startField: 'expires', titleField: 'title', '<-records': '$.data.records' },
                 soon: section('Expires', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.records', sortBy: 'expires',
                     columns: { title: { _title: 'Record', field: 'title', minWidth: '7.5rem' },
                         expires: { _title: 'Expires', field: 'expires' } } } })
-            } },
-            params: { title: str('Expiry dates', ['_title'], 'The heading'),
-                records: path('$.data.records', ['children.calendar.<-records'], 'The records') },
+            } } } },
+            params: { title: str('Expiry dates', ['children.heading._text'], 'The heading'),
+                records: path('$.data.records', ['children.body.children.calendar.<-records'], 'The records') },
             slots: {} },
         { name: n('records', 'record-detail'), summary: 'One record’s details: who issued it, when, and where it is kept',
             purposes: ['details of a document', 'where is my passport', 'record page'],
-            tree: { component: 'panel', '<-_title': '$.data.records.rc2.title', layout: grid(2), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.records.rc2.title' }, body: { component: 'panel', padding: 'none', layout: grid(2), children: {
                 details: section('Details', { terms: terms('$.data.records.rc2',
                     { holder: 'Holder', issuer: 'Issued by', issuedOn: 'Issued on', expires: 'Expires', kept: 'Kept at' }) }),
                 note: section('Renewal', { alert: { component: 'alert', tone: 'warning',
                     _text: 'This licence expires within three months.' },
                 actions: { component: 'toolbar', align: 'end', children: {
                     remind: { component: 'button', variant: 'soft', icon: 'bell', _title: 'Remind me' } } } })
-            } },
-            params: { record: path('$.data.records.rc2', ['children.details.children.terms.<-record'],
+            } } } },
+            params: { record: path('$.data.records.rc2', ['children.body.children.details.children.terms.<-record'],
                 'The record described') },
             slots: {} }
     ]

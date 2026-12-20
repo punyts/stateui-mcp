@@ -71,9 +71,20 @@ export const ok = (title) => ({ component: 'toolbar', align: 'end',
 /** A grid layout that collapses to one column on a phone */
 export const grid = (cols = 2) => ({ type: 'grid', cols, collapseBelow: cols > 2 ? 'md' : 'sm', gap: cols > 2 ? 'lg' : 'md' });
 
+/** A panel's heading: a text of the heading role, the first child of a titled panel */
+export const heading = (title) => ({ component: 'text', textRole: 'heading', _text: title });
+
+/**
+ * A titled panel's layout and children: the heading first, then the children; with a layout other than a column the
+ * children sit in a `body` panel under the heading, which keeps that layout
+ */
+export const titled = (title, children, layout) => (layout !== undefined && layout.type !== 'column'
+    ? { layout: { type: 'column', gap: 'md' }, children: { heading: heading(title), body: { component: 'panel', padding: 'none', layout, children } } }
+    : { ...(layout === undefined ? {} : { layout }), children: { heading: heading(title), ...children } });
+
 /** A bordered, titled section */
-export const section = (title, children, extra = {}) => ({ component: 'panel', bordered: true, _title: title,
-    children, ...extra });
+export const section = (title, children, { layout, ...extra } = {}) => ({ component: 'panel', bordered: true, ...extra,
+    ...titled(title, children, layout) });
 
 /** A description list over a record: items `{ field: 'Term' | ['Term', { format, ... }] }` */
 export const terms = (record, items) => ({ component: 'descriptionList', '<-record': record,
@@ -85,8 +96,8 @@ export const options = (obj) => Object.fromEntries(Object.entries(obj).map(([k, 
 
 /** A screen of one root panel with a title param and no slots */
 export const screen = (title, children, extra = {}) => ({
-    tree: { component: 'panel', _title: title, children, ...extra },
-    params: { title: str(title, ['_title'], 'The heading') },
+    tree: { component: 'panel', ...(({ layout, ...rest }) => ({ ...rest, ...titled(title, children, layout) }))(extra) },
+    params: { title: str(title, ['children.heading._text'], 'The heading') },
     slots: {}
 });
 

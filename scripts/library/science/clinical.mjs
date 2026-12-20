@@ -110,7 +110,7 @@ const trial_ = bundle('trial', {
     patterns: [
         { name: n('trial', 'trial-detail'), summary: 'One trial: its registration beside tabs of its arms and sites',
             purposes: ['trial detail', 'arms of a trial', 'trial record with sites'],
-            tree: { component: 'panel', '<-_title': '$.data.clinicalTrials.heartwise.title', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.clinicalTrials.heartwise.title' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Trial', { terms: terms('$.data.clinicalTrials.heartwise', { registryId: 'Registry id',
                     shortTitle: 'Short title', phase: codedTerm('Phase', PHASE), sponsorName: 'Sponsor',
                     condition: 'Condition', status: codedTerm('Status', TRIAL_STATUS), startDate: 'Start', endDate: 'End',
@@ -122,11 +122,11 @@ const trial_ = bundle('trial', {
                     sites: miniTable('$.data.trialSites', { name: 'Site', principalInvestigator: 'Investigator',
                         enrolled: ['Enrolled', { align: 'end' }] }, { where: { trial: 'heartwise' }, placement: { _tab: 'Sites' } })
                 } }
-            } },
-            params: { trial: path('$.data.clinicalTrials.heartwise', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { trial: path('$.data.clinicalTrials.heartwise', ['children.body.children.about.children.terms.<-record'],
                 'The trial shown'),
-                arms: path('$.data.trialArms', ['children.tabs.children.arms.<-items'], 'The arms of the trial') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: participants, adverse events' } } }
+                arms: path('$.data.trialArms', ['children.body.children.tabs.children.arms.<-items'], 'The arms of the trial') },
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: participants, adverse events' } } }
     ]
 });
 
@@ -198,7 +198,7 @@ const arm_ = bundle('arm', {
                     allocationRatio: ['Ratio', 'allocationRatio', { align: 'end' }], description: 'Description' } }) },
         { name: n('arm', 'dosing-schedule'), summary: 'The interventions of each arm with dose, route and schedule',
             purposes: ['dosing schedule', 'what each arm receives', 'study drug regimen table'],
-            tree: { component: 'panel', _title: 'Dosing', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Dosing' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Arm', { terms: terms('$.data.trialArms.colchicine', { label: 'Label',
                     type: codedTerm('Type', ARM_TYPE), plannedSize: 'Planned size', description: 'Description' }) }),
                 schedule: section('Interventions', { table: miniTable('$.data.interventions', { armLabel: 'Arm',
@@ -207,10 +207,10 @@ const arm_ = bundle('arm', {
                     schedule: 'Schedule', durationWeeks: ['Weeks', { align: 'end', hideBelow: 'sm' }] },
                     { where: { arm: 'colchicine' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { title: str('Dosing', ['_title'], 'The heading'),
-                arm: path('$.data.trialArms.colchicine', ['children.about.children.terms.<-record'], 'The arm shown'),
-                interventions: path('$.data.interventions', ['children.schedule.children.table.<-items'],
+            } } } },
+            params: { title: str('Dosing', ['children.heading._text'], 'The heading'),
+                arm: path('$.data.trialArms.colchicine', ['children.body.children.about.children.terms.<-record'], 'The arm shown'),
+                interventions: path('$.data.interventions', ['children.body.children.schedule.children.table.<-items'],
                     'The interventions') },
             slots: {} }
     ]
@@ -349,7 +349,7 @@ const enrolment_ = bundle('enrolment', {
                 extra: { groupBy: 'siteName' } }) },
         { name: n('enrolment', 'participant-detail'), summary: 'One participant by study id: demographics beside visits',
             purposes: ['participant record', 'visits of a participant', 'subject profile'],
-            tree: { component: 'panel', '<-_title': '$.data.participants.hw0102.studyId', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.participants.hw0102.studyId' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 banner: { component: n('enrolment', 'participant-banner'), placement: { span: 3 },
                     '<-_title': '$.data.participants.hw0102.studyId', '<-_subtitle': '$.data.participants.hw0102.siteName',
                     children: { terms: { '<-record': '$.data.enrolments.e0102' } } },
@@ -365,10 +365,10 @@ const enrolment_ = bundle('enrolment', {
                         late: { title: 'Week 4 out of window', time: 'Nov 19', text: 'Three days after the window closed.',
                             tone: 'warning' } })
                 } }
-            } },
-            params: { participant: path('$.data.participants.hw0102', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { participant: path('$.data.participants.hw0102', ['children.body.children.about.children.terms.<-record'],
                 'The participant shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: adverse events, samples' } } }
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: adverse events, samples' } } }
     ]
 });
 
@@ -459,7 +459,7 @@ const adverseEvent_ = bundle('adverseEvent', {
     patterns: [
         { name: n('adverse-event', 'event-detail'), summary: 'One adverse event: its assessment beside the reports it owes',
             purposes: ['adverse event detail', 'reports of a serious event', 'safety case'],
-            tree: { component: 'panel', '<-_title': '$.data.adverseEvents.ae2.term', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.adverseEvents.ae2.term' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Event', { terms: terms('$.data.adverseEvents.ae2', { studyId: 'Study id',
                     severity: codedTerm('Severity', SEVERITY), seriousness: codedTerm('Seriousness', SERIOUSNESS),
                     relatedness: codedTerm('Relatedness', RELATEDNESS), onsetOn: 'Onset', resolvedOn: 'Resolved',
@@ -467,9 +467,9 @@ const adverseEvent_ = bundle('adverseEvent', {
                 reports: section('Reports', { table: miniTable(`$.data.${aeReports}`, { recipient: 'Sent to', dueOn: 'Due',
                     submittedOn: 'Submitted', acknowledged: ['Acknowledged', { hideBelow: 'sm' }] }, { where: { event: 'ae2' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { event: path('$.data.adverseEvents.ae2', ['children.about.children.terms.<-record'], 'The event shown'),
-                reports: path(`$.data.${aeReports}`, ['children.reports.children.table.<-items'], 'Its reports') },
+            } } } },
+            params: { event: path('$.data.adverseEvents.ae2', ['children.body.children.about.children.terms.<-record'], 'The event shown'),
+                reports: path(`$.data.${aeReports}`, ['children.body.children.reports.children.table.<-items'], 'Its reports') },
             slots: {} }
     ]
 });

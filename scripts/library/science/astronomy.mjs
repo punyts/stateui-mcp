@@ -85,15 +85,15 @@ const target_ = bundle('target', {
                 extra: { groupBy: 'list' } }) },
         { name: n('target', 'target-detail'), summary: 'One target: its coordinates and type beside its list',
             purposes: ['target page', 'coordinates of an object', 'finder facts for a target'],
-            tree: { component: 'panel', '<-_title': '$.data.targets.hd209458.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.targets.hd209458.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Target', { terms: terms('$.data.targets.hd209458', { catalogId: 'Catalog ID',
                     type: codedTerm('Type', TARGET_TYPE), raText: 'RA', decText: 'Dec', equinox: 'Equinox',
                     magnitude: 'Magnitude', priority: 'Priority' }) }),
                 list: section('Transit hosts 2026B', { table: miniTable('$.data.targets', { name: 'Target',
                     raText: 'RA', decText: 'Dec', magnitude: ['Mag', { align: 'end' }] }, { where: { list: 'hostsB' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { target: path('$.data.targets.hd209458', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { target: path('$.data.targets.hd209458', ['children.body.children.about.children.terms.<-record'],
                 'The target shown') },
             slots: {} }
     ]
@@ -284,7 +284,7 @@ const observation_ = bundle('observation', {
                     fileName: 'File' }, extra: { groupBy: 'band' } }) },
         { name: n('observation', 'night-log'), summary: 'One night: its conditions beside the exposures taken',
             purposes: ['night log', 'what was observed on a night', 'conditions of a night'],
-            tree: { component: 'panel', '<-_title': '$.data.nights.n1201.title', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.nights.n1201.title' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Night', { terms: terms('$.data.nights.n1201', { date: 'Night of',
                     telescopeName: 'Telescope', observer: 'Observer', weather: 'Weather', moonIllumination: 'Moon %',
                     hoursOpen: 'Hours open', exposureTime: ['Exposure time (s)', { format: 'number' }],
@@ -293,8 +293,8 @@ const observation_ = bundle('observation', {
                     band: ['Band', { options: { sdssR: { _label: 'r' }, sdssI: { _label: 'i' }, halpha: { _label: 'H-alpha' } } }],
                     exposureTime: ['Exp (s)', { align: 'end' }], seeing: ['Seeing', { align: 'end' }],
                     quality: ['Quality', { hideBelow: 'sm' }] }, { where: { night: 'n1201' } }) }, { placement: { span: 2 } })
-            } },
-            params: { night: path('$.data.nights.n1201', ['children.about.children.terms.<-record'], 'The night shown') },
+            } } } },
+            params: { night: path('$.data.nights.n1201', ['children.body.children.about.children.terms.<-record'], 'The night shown') },
             slots: {} }
     ]
 });
@@ -383,7 +383,7 @@ const proposal_ = bundle('proposal', {
                 extra: { groupBy: 'semester' } }) },
         { name: n('proposal', 'proposal-detail'), summary: 'One proposal: its PI and hours beside its abstract and allocations',
             purposes: ['proposal page', 'science case of a proposal', 'allocations of a program'],
-            tree: { component: 'panel', '<-_title': '$.data.proposals.p26b014.title', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.proposals.p26b014.title' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Proposal', { terms: terms('$.data.proposals.p26b014', { code: 'Code', piName: 'PI',
                     coInvestigators: 'Co-investigators', semester: codedTerm('Semester', SEMESTER),
                     requestedHours: 'Requested hours', allocatedHours: 'Allocated hours', submittedOn: 'Submitted',
@@ -391,8 +391,8 @@ const proposal_ = bundle('proposal', {
                 time: section('Allocations', { table: miniTable('$.data.allocations', { telescopeName: 'Telescope',
                     allocatedHours: ['Allocated', { align: 'end' }], usedHours: ['Used', { align: 'end' }] },
                     { where: { proposal: 'p26b014' } }) }, { placement: { span: 2 } })
-            } },
-            params: { proposal: path('$.data.proposals.p26b014', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { proposal: path('$.data.proposals.p26b014', ['children.body.children.about.children.terms.<-record'],
                 'The proposal shown') },
             slots: {} }
     ]

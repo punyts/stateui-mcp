@@ -8,8 +8,8 @@
     ],
     "tree": {
         "component": "panel",
-        "_title": "Records",
         "children": {
+            "heading": { "component": "text", "textRole": "heading", "_text": "Records" },
             "tools": {
                 "component": "toolbar",
                 "align": "end",
@@ -68,7 +68,7 @@
             "type": "string",
             "default": "Records",
             "paths": [
-                "_title"
+                "children.heading._text"
             ],
             "description": "The heading of the screen"
         },

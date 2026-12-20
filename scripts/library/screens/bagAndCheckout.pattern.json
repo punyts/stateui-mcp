@@ -3,8 +3,8 @@
     "purposes": ["review the shopping bag and check out", "pay for the items in a cart", "collect delivery and payment details in steps"],
     "tree": {
         "component": "panel",
-        "_title": "Checkout",
         "children": {
+            "heading": { "component": "text", "textRole": "heading", "_text": "Checkout" },
             "steps": {
                 "component": "stepper",
                 "active": "bag",
@@ -22,6 +22,23 @@
                         "component": "panel",
                         "placement": { "_tab": "Bag" },
                         "children": {
+                            "header": {
+                                "component": "toolbar",
+                                "align": "end",
+                                "children": {
+                                    "actions": {
+                                        "component": "button",
+                                        "_title": "Check out",
+                                        "on": {
+                                            "press": [
+                                                { "command": "complete", "target": "#steps", "value": "bag" },
+                                                { "command": "set", "target": "#steps.active", "value": "details" },
+                                                { "command": "select", "target": "#pages", "value": "details" }
+                                            ]
+                                        }
+                                    }
+                                }
+                            },
                             "lines": {
                                 "component": "recordList",
                                 "<-records": "$.data.bag",
@@ -29,25 +46,14 @@
                             },
                             "suggestions": {
                                 "component": "panel",
-                                "_title": "You may also like",
                                 "children": {
+                                    "heading": { "component": "text", "textRole": "heading", "_text": "You may also like" },
                                     "products": {
                                         "component": "recordList",
                                         "<-records": "$.data.products",
                                         "row": { "component": "text", "<-_text": "$row.title" }
                                     }
                                 }
-                            }
-                        },
-                        "actions": {
-                            "component": "button",
-                            "_title": "Check out",
-                            "on": {
-                                "press": [
-                                    { "command": "complete", "target": "#steps", "value": "bag" },
-                                    { "command": "set", "target": "#steps.active", "value": "details" },
-                                    { "command": "select", "target": "#pages", "value": "details" }
-                                ]
                             }
                         }
                     },
@@ -121,7 +127,7 @@
         "payment": { "path": "children.pages.children.payment.children", "description": "The payment fields; the order is placed when this form is submitted" }
     },
     "params": {
-        "title": { "type": "string", "default": "Checkout", "paths": ["_title"], "description": "The heading of the checkout" },
+        "title": { "type": "string", "default": "Checkout", "paths": ["children.heading._text"], "description": "The heading of the checkout" },
         "bag": {
             "type": "path",
             "default": "$.data.bag",

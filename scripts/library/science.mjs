@@ -195,7 +195,7 @@ const observation_ = bundle('observation', {
         { name: n('observation', 'entry-form'),
             summary: 'Record one observation: the feature, the property, when, the result and its quality',
             purposes: ['enter a measurement', 'record a field observation', 'add a reading with its unit'],
-            tree: { component: 'panel', _title: 'New observation', children: { form: { component: 'form',
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'New observation' }, form: { component: 'form',
                 layout: grid(2), children: {
                 feature: { component: 'textField', placement: { span: 2 }, _label: 'Feature of interest',
                     required: true, '<-value': '$.data.observations.o3.featureOfInterest' },
@@ -210,7 +210,7 @@ const observation_ = bundle('observation', {
                     options: options({ unchecked: 'Unchecked', good: 'Good', suspect: 'Suspect', bad: 'Bad' }) },
                 observer: { component: 'textField', _label: 'Observer', '<-value': '$.data.observations.o3.observer' }
             }, actions: ok('Save observation') } } },
-            params: { title: str('New observation', ['_title'], 'The heading') }, slots: {} }
+            params: { title: str('New observation', ['children.heading._text'], 'The heading') }, slots: {} }
     ]
 });
 
@@ -480,28 +480,28 @@ const sample_ = bundle('sample', {
         { name: n('sample', 'freezer-box'),
             summary: 'A storage box as a grid of positions, each with the sample in it or free',
             purposes: ['freezer box layout', 'find a free position', 'where an aliquot is stored'],
-            tree: { component: 'panel', _title: 'Box 7', _description: 'Freezer 2, shelf 3, −80 °C', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Box 7' }, description: { component: 'text', textRole: 'caption', muted: true, _text: 'Freezer 2, shelf 3, −80 °C' },
                 grid: { component: 'recordGrid', '<-records': '$.data.boxPositions', where: { box: 'Box 7' },
                     theme: { recordgrid: { itemmin: 'calc({size.control.md} * 3.5)',
                         itemheight: 'calc({size.control.md} * 2.5)' } },
                     row: { component: 'card', padding: 'sm', '<-_title': '$row.position',
                         '<-_subtitle': '$row.label' } }
             } },
-            params: { title: str('Box 7', ['_title'], 'The heading'),
+            params: { title: str('Box 7', ['children.heading._text'], 'The heading'),
                 positions: path('$.data.boxPositions', ['children.grid.<-records'], 'The positions of the box') },
             slots: {} },
         { name: n('sample', 'label-print'), summary: 'A sample label with its code and the facts printed on the tube',
             purposes: ['print a sample label', 'label a tube with a code', 'barcode of a sample'],
-            tree: { component: 'panel', _title: 'Label', layout: grid(2), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Label' }, body: { component: 'panel', padding: 'none', layout: grid(2), children: {
                 code: section('Code', { qr: { component: 'qrCode', value: 'RL-A-001-a', _label: 'RL-A-001-a' } }),
                 facts: section('Printed', { terms: terms('$.data.samples.rlA1a',
                     { identifier: 'Sample ID', material: coded('Material', SAMPLE_MATERIAL),
                         storage: coded('Storage', STORAGE), box: 'Box', position: 'Position' }),
                     print: { component: 'toolbar', align: 'end',
                         children: { print: { component: 'button', icon: 'printer', _title: 'Print' } } } })
-            } },
-            params: { title: str('Label', ['_title'], 'The heading'),
-                sample: path('$.data.samples.rlA1a', ['children.facts.children.terms.<-record'], 'The sample') },
+            } } } },
+            params: { title: str('Label', ['children.heading._text'], 'The heading'),
+                sample: path('$.data.samples.rlA1a', ['children.body.children.facts.children.terms.<-record'], 'The sample') },
             slots: {} }
     ]
 });
@@ -576,15 +576,15 @@ const taxon_ = bundle('taxon', {
     patterns: [
         { name: n('taxon', 'species-page'), summary: 'A species: its name and place in the tree, and its common names',
             purposes: ['species profile', 'about a species', 'common names of a species'],
-            tree: { component: 'panel', _title: 'Quercus robur', _description: 'English oak', layout: grid(2),
-                children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' },
+                children: { heading: { component: 'text', textRole: 'heading', _text: 'Quercus robur' }, description: { component: 'text', textRole: 'caption', muted: true, _text: 'English oak' }, body: { component: 'panel', padding: 'none', layout: grid(2), children: {
                     facts: section('Name', { terms: terms('$.data.taxonNames.quercusRobur',
                         { authorship: 'Authorship', rank: coded('Rank', RANK), nameStatus: coded('Status', NAME_STATUS) }) }),
                     names: section('Common names', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.vernacularNames', where: { taxon: 'quercusRobur' },
                         columns: columns({ language: 'Language', name: 'Name' }) } })
-                } },
-            params: { title: str('Quercus robur', ['_title'], 'The heading'),
-                species: path('$.data.taxonNames.quercusRobur', ['children.facts.children.terms.<-record'],
+                } } } },
+            params: { title: str('Quercus robur', ['children.heading._text'], 'The heading'),
+                species: path('$.data.taxonNames.quercusRobur', ['children.body.children.facts.children.terms.<-record'],
                     'The species') },
             slots: {} }
     ]
@@ -672,16 +672,16 @@ const occurrence_ = bundle('occurrence', {
         { name: n('occurrence', 'specimen-label'),
             summary: 'A specimen label: the name, place, date, collector and catalogue number, with a code',
             purposes: ['print a specimen label', 'herbarium label', 'label of a museum specimen'],
-            tree: { component: 'panel', _title: 'Specimen label', layout: grid(2), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Specimen label' }, body: { component: 'panel', padding: 'none', layout: grid(2), children: {
                 label: section('Label', { terms: terms('$.data.specimens.sp1',
                     { scientificName: 'Name', locality: 'Locality', eventDate: 'Date', recordedBy: 'Collector',
                         catalogNumber: 'Catalogue number', institutionName: 'Institution' }) }),
                 code: section('Code', { qr: { component: 'qrCode', value: 'FL-H-00412', _label: 'FL-H-00412' },
                     print: { component: 'toolbar', align: 'end',
                         children: { print: { component: 'button', icon: 'printer', _title: 'Print' } } } })
-            } },
-            params: { title: str('Specimen label', ['_title'], 'The heading'),
-                specimen: path('$.data.specimens.sp1', ['children.label.children.terms.<-record'], 'The specimen') },
+            } } } },
+            params: { title: str('Specimen label', ['children.heading._text'], 'The heading'),
+                specimen: path('$.data.specimens.sp1', ['children.body.children.label.children.terms.<-record'], 'The specimen') },
             slots: {} }
     ]
 });
@@ -947,7 +947,7 @@ const material_ = bundle('material', {
                     supplier: 'Supplier', expires: 'Expires' }, extra: { groupBy: 'location' } }) },
         { name: n('material', 'safety-card'), summary: 'A material’s hazards and storage, with its safety data sheet',
             purposes: ['hazards of a chemical', 'how to store a reagent', 'safety information of a material'],
-            tree: { component: 'panel', _title: 'Ethanol, absolute', layout: grid(2), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Ethanol, absolute' }, body: { component: 'panel', padding: 'none', layout: grid(2), children: {
                 hazards: section('Hazards', {
                     alert: { component: 'alert', tone: 'warning', _text: 'Highly flammable liquid and vapour.' },
                     chips: { component: 'toolbar', overflow: 'wrap', children: {
@@ -957,11 +957,11 @@ const material_ = bundle('material', {
                     { casNumber: 'CAS number', storageGroup: 'Storage group' }),
                     sheet: { component: 'toolbar', align: 'end', children: { open: { component: 'button',
                         variant: 'soft', icon: 'download', _title: 'Safety data sheet' } } } })
-            } },
-            params: { title: str('Ethanol, absolute', ['_title'], 'The heading'),
-                material: path('$.data.materials.ethanol', ['children.facts.children.terms.<-record'],
+            } } } },
+            params: { title: str('Ethanol, absolute', ['children.heading._text'], 'The heading'),
+                material: path('$.data.materials.ethanol', ['children.body.children.facts.children.terms.<-record'],
                     'The material') },
-            slots: { hazards: { path: 'children.hazards.children', description: 'More hazard views' } } }
+            slots: { hazards: { path: 'children.body.children.hazards.children', description: 'More hazard views' } } }
     ]
 });
 
@@ -1030,7 +1030,7 @@ const protocol_ = bundle('protocol', {
     patterns: [
         { name: n('protocol', 'run-checklist'), summary: 'Run a protocol step by step, ticking each off',
             purposes: ['follow a protocol at the bench', 'tick off steps', 'run checklist'],
-            tree: { component: 'panel', _title: 'eDNA filtration', _description: 'Version 3, approved', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'eDNA filtration' }, description: { component: 'text', textRole: 'caption', muted: true, _text: 'Version 3, approved' },
                 steps: { component: 'stepper', orientation: 'vertical', active: 'fold', completed: ['mix', 'filter'],
                     steps: { mix: { _label: 'Mix', _description: 'Invert the bottle ten times' },
                         filter: { _label: 'Filter', _description: 'Filter 500 mL through a 0.45 µm membrane' },
@@ -1040,7 +1040,7 @@ const protocol_ = bundle('protocol', {
                     back: { component: 'button', variant: 'ghost', _title: 'Back' },
                     done: { component: 'button', _title: 'Step done' } } }
             } },
-            params: { title: str('eDNA filtration', ['_title'], 'The heading') },
+            params: { title: str('eDNA filtration', ['children.heading._text'], 'The heading') },
             slots: {} }
     ]
 });
@@ -1133,26 +1133,26 @@ const assay_ = bundle('assay', {
     patterns: [
         { name: n('assay', 'run-sheet'), summary: 'An assay run: its protocol, operator and times, and deviations noted',
             purposes: ['run sheet of an assay', 'record a lab run', 'deviations during a run'],
-            tree: { component: 'panel', _title: 'Nitrate, November', layout: grid(2), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Nitrate, November' }, body: { component: 'panel', padding: 'none', layout: grid(2), children: {
                 run: section('Run', { terms: terms('$.data.assays.nitrate',
                     { protocolName: 'Protocol', instrumentName: 'Instrument', operator: 'Operator', plate: 'Plate',
                         startedAt: 'Started', endedAt: 'Ended', status: coded('Status', ASSAY_STATUS) }) }),
                 deviations: section('Deviations', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.deviations', where: { assay: 'nitrate' },
                     columns: columns({ step: ['Step', 'step', { minWidth: '5rem' }], note: 'Note' }),
                     _empty: 'No deviations' } })
-            } },
-            params: { title: str('Nitrate, November', ['_title'], 'The heading'),
-                assay: path('$.data.assays.nitrate', ['children.run.children.terms.<-record'], 'The assay run') },
+            } } } },
+            params: { title: str('Nitrate, November', ['children.heading._text'], 'The heading'),
+                assay: path('$.data.assays.nitrate', ['children.body.children.run.children.terms.<-record'], 'The assay run') },
             slots: {} },
         { name: n('assay', 'plate-layout'), summary: 'A plate as a grid of wells, each with what it holds and its result',
             purposes: ['plate layout', 'which sample is in which well', 'standards and blanks on a plate'],
-            tree: { component: 'panel', _title: 'Plate P-1114', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Plate P-1114' },
                 grid: { component: 'recordGrid', '<-records': '$.data.wells', where: { assay: 'nitrate' },
                     theme: { recordgrid: { itemmin: 'calc({size.control.md} * 3.5)',
                         itemheight: 'calc({size.control.md} * 2.5)' } },
                     row: { component: 'card', padding: 'sm', '<-_title': '$row.position', '<-_subtitle': '$row.label' } }
             } },
-            params: { title: str('Plate P-1114', ['_title'], 'The heading'),
+            params: { title: str('Plate P-1114', ['children.heading._text'], 'The heading'),
                 wells: path('$.data.wells', ['children.grid.<-records'], 'The wells, keyed a01 to d06') },
             slots: {} }
     ]
@@ -1234,7 +1234,7 @@ const experimentDesign_ = bundle('experimentDesign', {
         { name: n('experiment-design', 'design-wizard'),
             summary: 'Set up an experiment step by step: its kind, factors, replicates and seed',
             purposes: ['design an experiment', 'set up a factorial study', 'experiment wizard'],
-            tree: { component: 'panel', _title: 'Design an experiment', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Design an experiment' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 steps: { component: 'stepper', orientation: 'vertical', active: 'replicates', completed: ['kind', 'factors'],
                     steps: { kind: { _label: 'Kind', _description: 'Factorial, blocked or other' },
                         factors: { _label: 'Factors', _description: 'What is varied and its levels' },
@@ -1252,8 +1252,8 @@ const experimentDesign_ = bundle('experimentDesign', {
                 }, actions: { component: 'toolbar', align: 'end', children: {
                     back: { component: 'button', variant: 'ghost', _title: 'Back' },
                     next: { component: 'button', _title: 'Next' } } } }
-            } },
-            params: { title: str('Design an experiment', ['_title'], 'The heading') }, slots: {} }
+            } } } },
+            params: { title: str('Design an experiment', ['children.heading._text'], 'The heading') }, slots: {} }
     ]
 });
 
@@ -1376,7 +1376,7 @@ const investigation_ = bundle('investigation', {
         { name: n('investigation', 'dashboard'),
             summary: 'An investigation at a glance: its aims and dates, its studies and its team',
             purposes: ['project dashboard', 'overview of a research project', 'studies and team of a project'],
-            tree: { component: 'panel', '<-_title': '$.data.investigations.lune.title', layout: grid(2), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.investigations.lune.title' }, body: { component: 'panel', padding: 'none', layout: grid(2), children: {
                 about: section('About', { aims: { component: 'text', '<-_text': '$.data.investigations.lune.aims' },
                     terms: terms('$.data.investigations.lune', { lead: 'Lead', status: coded('Status', INVESTIGATION_STATUS), fromDate: 'From',
                         thruDate: 'Thru', budget: ['Budget', { format: 'number' }] }) }),
@@ -1387,8 +1387,8 @@ const investigation_ = bundle('investigation', {
                 ethics: section('Ethics', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.ethicsApprovals', where: { investigation: 'lune' },
                     columns: columns({ reference: ['Reference', 'reference', { minWidth: '7.5rem' }],
                         expires: 'Expires' }) } })
-            } },
-            params: { investigation: path('$.data.investigations.lune', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { investigation: path('$.data.investigations.lune', ['children.body.children.about.children.terms.<-record'],
                 'The investigation') },
             slots: {} }
     ]
@@ -1464,7 +1464,7 @@ const analysis_ = bundle('analysis', {
     patterns: [
         { name: n('analysis', 'chart-builder'), summary: 'Pick a chart type and fields and see the chart',
             purposes: ['build a chart from results', 'plot a statistic by group', 'chart builder'],
-            tree: { component: 'panel', _title: 'Chart', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Chart' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 settings: section('Settings', { form: { component: 'form', children: {
                     type: { component: 'selectField', _label: 'Type', value: 'bar',
                         options: options({ bar: 'Bar', line: 'Line', scatter: 'Scatter' }) },
@@ -1476,13 +1476,13 @@ const analysis_ = bundle('analysis', {
                     x: 'group', legend: 'bottom', fractionDigits: 1, '<-records': '$.data.results',
                     series: { lower: { field: 'lower', _label: 'Lower' }, value: { field: 'value', _label: 'Value' },
                         upper: { field: 'upper', _label: 'Upper' } } } }, { placement: { span: 2 } })
-            } },
-            params: { title: str('Chart', ['_title'], 'The heading'),
-                records: path('$.data.results', ['children.chart.children.chart.<-records'], 'The records drawn') },
+            } } } },
+            params: { title: str('Chart', ['children.heading._text'], 'The heading'),
+                records: path('$.data.results', ['children.body.children.chart.children.chart.<-records'], 'The records drawn') },
             slots: {} },
         { name: n('analysis', 'notebook-view'), summary: 'A notebook: text, a query and a chart in order',
             purposes: ['analysis notebook', 'document an analysis with charts', 'notes, queries and charts'],
-            tree: { component: 'panel', _title: 'Growth under warming', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Growth under warming' },
                 intro: section('Notes', { text: { component: 'text',
                     '<-_text': '$.data.notebooks.growth.cells.intro.text' } }),
                 query: section('Query', { code: { component: 'codeBlock', language: 'text', wrap: true,
@@ -1491,7 +1491,7 @@ const analysis_ = bundle('analysis', {
                     x: 'group', legend: 'none', fractionDigits: 1, '<-records': '$.data.results',
                     series: { value: { field: 'value', _label: 'Growth (g)' } } } })
             } },
-            params: { title: str('Growth under warming', ['_title'], 'The heading') },
+            params: { title: str('Growth under warming', ['children.heading._text'], 'The heading') },
             slots: { cells: { path: 'children', description: 'More cells, in order' } } }
     ]
 });
@@ -1597,16 +1597,16 @@ const publication_ = bundle('publication', {
     patterns: [
         { name: n('publication', 'submission-timeline'), summary: 'The submissions of a manuscript and their decisions',
             purposes: ['submission history', 'where a paper was sent', 'decisions of journals'],
-            tree: { component: 'panel', _title: 'eDNA tracks trout through a warm summer', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'eDNA tracks trout through a warm summer' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 submissions: section('Submissions', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.submissions', where: { manuscript: 'edna' },
                     columns: columns({ venue: ['Venue', 'venue', { minWidth: '8.75rem' }], submittedAt: 'Submitted',
                         decision: ['Decision', 'decision', { hideBelow: 'sm' }] }) } }, { placement: { span: 2 } }),
                 reviews: section('Reviews', { table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.peerReviews', where: { submission: 'sb2' },
                     columns: columns({ reviewer: ['Reviewer', 'reviewer', { minWidth: '6.25rem' }],
                         recommendation: 'Recommends' }) } })
-            } },
-            params: { title: str('eDNA tracks trout through a warm summer', ['_title'], 'The heading'),
-                submissions: path('$.data.submissions', ['children.submissions.children.table.<-items'],
+            } } } },
+            params: { title: str('eDNA tracks trout through a warm summer', ['children.heading._text'], 'The heading'),
+                submissions: path('$.data.submissions', ['children.body.children.submissions.children.table.<-items'],
                     'The submissions') },
             slots: {} }
     ]

@@ -98,7 +98,7 @@ const account_ = bundle('account', {
     patterns: [
         { name: n('account', 'account-detail'), summary: 'One account: its details beside its holders and transactions',
             purposes: ['account detail', 'holders of an account', 'recent transactions of an account'],
-            tree: { component: 'panel', '<-_title': '$.data.financialAccounts.everyday.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.financialAccounts.everyday.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Account', { terms: terms('$.data.financialAccounts.everyday', {
                     kind: codedTerm('Kind', ACCOUNT_KIND), maskedNumber: 'Number', institution: 'Institution',
                     balance: cash('Balance'), status: codedTerm('Status', ACCOUNT_STATUS), openedOn: 'Opened' }) }),
@@ -110,10 +110,10 @@ const account_ = bundle('account', {
                         role: ['Role', { options: options(HOLDER_ROLE) }], fromDate: ['Since', { hideBelow: 'sm' }] },
                     { where: { to: 'everyday' }, placement: { _tab: 'Holders' } })
                 } }
-            } },
-            params: { account: path('$.data.financialAccounts.everyday', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { account: path('$.data.financialAccounts.everyday', ['children.body.children.about.children.terms.<-record'],
                 'The account shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: statements, documents' } } }
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: statements, documents' } } }
     ]
 });
 
@@ -200,7 +200,7 @@ const position_ = bundle('position', {
     patterns: [
         { name: n('position', 'valuation-history'), summary: 'One position’s value at each valuation date, as a line and a table',
             purposes: ['valuation history chart', 'month-end values of a holding', 'price over time'],
-            tree: { component: 'panel', '<-_title': '$.data.positions.pWorld.instrumentName', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.positions.pWorld.instrumentName' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Position', { terms: terms('$.data.positions.pWorld', {
                     quantity: ['Quantity', { format: 'number' }], costBasis: cash('Cost basis'),
                     marketValue: cash('Market value'), asOf: 'As of' }) }),
@@ -212,9 +212,9 @@ const position_ = bundle('position', {
                         value: ['Value', { align: 'end', format: 'currency', currency: 'USD' }],
                         source: ['Source', { hideBelow: 'sm' }] }, { where: { position: 'pWorld' } })
                 }, { placement: { span: 2 } })
-            } },
-            params: { position: path('$.data.positions.pWorld', ['children.about.children.terms.<-record'], 'The position'),
-                valuations: path('$.data.valuations', ['children.history.children.chart.<-records'], 'Its valuations') },
+            } } } },
+            params: { position: path('$.data.positions.pWorld', ['children.body.children.about.children.terms.<-record'], 'The position'),
+                valuations: path('$.data.valuations', ['children.body.children.history.children.chart.<-records'], 'Its valuations') },
             slots: {} }
     ]
 });
@@ -325,7 +325,7 @@ const transaction_ = bundle('transaction', {
     patterns: [
         { name: n('transaction', 'statement-view'), summary: 'A statement: its period and balances beside the entries in it',
             purposes: ['account statement page', 'opening and closing balances', 'entries of a month'],
-            tree: { component: 'panel', '<-_title': '$.data.statements.evNov.accountName', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.statements.evNov.accountName' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 balances: section('Statement', { terms: terms('$.data.statements.evNov', { periodStart: 'From',
                     periodEnd: 'To', openingBalance: cash('Opening balance'), credits: cash('Credits'),
                     debits: cash('Debits'), closingBalance: cash('Closing balance') }) }),
@@ -333,10 +333,10 @@ const transaction_ = bundle('transaction', {
                     description: 'Description', creditDebit: ['Type', { options: options(CREDIT_DEBIT), hideBelow: 'sm' }],
                     amount: ['Amount', { align: 'end', format: 'currency', currency: 'USD' }] }, { where: { statement: 'evNov' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { statement: path('$.data.statements.evNov', ['children.balances.children.terms.<-record'],
+            } } } },
+            params: { statement: path('$.data.statements.evNov', ['children.body.children.balances.children.terms.<-record'],
                 'The statement shown'),
-                entries: path('$.data.transactions', ['children.entries.children.table.<-items'], 'Its entries') },
+                entries: path('$.data.transactions', ['children.body.children.entries.children.table.<-items'], 'Its entries') },
             slots: {} }
     ]
 });

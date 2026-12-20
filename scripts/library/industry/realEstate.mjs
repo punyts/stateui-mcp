@@ -96,7 +96,7 @@ const property_ = bundle('property', {
     patterns: [
         { name: n('property', 'property-detail'), summary: 'One property: its address and value beside its buildings and units',
             purposes: ['property detail', 'buildings and units of a property', 'property fact sheet'],
-            tree: { component: 'panel', '<-_title': '$.data.properties.harbor.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.properties.harbor.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('About', { terms: terms('$.data.properties.harbor', { type: codedTerm('Type', PROPERTY_TYPE),
                     address: 'Address', city: 'City', ownerName: 'Owner', acquiredOn: 'Acquired',
                     value: ['Value', { format: 'currency' }] }) }),
@@ -108,10 +108,10 @@ const property_ = bundle('property', {
                         area: ['Sq ft', { align: 'end', hideBelow: 'sm' }], status: 'Status' },
                     { where: { building: 'harborA' }, placement: { _tab: 'Units' } })
                 } }
-            } },
-            params: { property: path('$.data.properties.harbor', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { property: path('$.data.properties.harbor', ['children.body.children.about.children.terms.<-record'],
                 'The property shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: leases, documents' } } }
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: leases, documents' } } }
     ]
 });
 
@@ -213,15 +213,15 @@ const lease_ = bundle('lease', {
     patterns: [
         { name: n('lease', 'lease-detail'), summary: 'One lease: its term and rent beside its rent schedule',
             purposes: ['lease detail', 'rent schedule of a lease', 'lease abstract'],
-            tree: { component: 'panel', '<-_title': '$.data.leases.l1204.unitName', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.leases.l1204.unitName' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 terms: section('Terms', { terms: terms('$.data.leases.l1204', { tenantName: 'Tenant',
                     status: codedTerm('Status', LEASE_STATUS), fromDate: 'Starts', thruDate: 'Ends',
                     rent: ['Monthly rent', { format: 'currency' }], deposit: ['Deposit', { format: 'currency' }] }) }),
                 schedule: section('Rent schedule', { table: miniTable('$.data.rentCharges', { period: 'Period',
                     kind: 'Kind', dueOn: ['Due', { hideBelow: 'sm' }], amount: ['Amount', { align: 'end', format: 'currency' }],
                     status: 'Status' }, { where: { lease: 'l1204' } }) }, { placement: { span: 2 } })
-            } },
-            params: { lease: path('$.data.leases.l1204', ['children.terms.children.terms.<-record'], 'The lease shown') },
+            } } } },
+            params: { lease: path('$.data.leases.l1204', ['children.body.children.terms.children.terms.<-record'], 'The lease shown') },
             slots: {} }
     ]
 });
@@ -305,7 +305,7 @@ const maintenance_ = bundle('maintenance', {
     patterns: [
         { name: n('maintenance', 'work-order-detail'), summary: 'One work order: vendor and cost beside its visits',
             purposes: ['work order detail', 'visits of a vendor', 'cost of a repair'],
-            tree: { component: 'panel', '<-_title': '$.data.workOrders.wo3.vendorName', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.workOrders.wo3.vendorName' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 order: section('Work order', { terms: terms('$.data.workOrders.wo3', { vendorName: 'Vendor',
                     status: codedTerm('Status', ORDER_STATUS), scheduledOn: 'Scheduled',
                     estimate: ['Estimate', { format: 'currency' }], cost: ['Cost', { format: 'currency' }] }) }),
@@ -313,8 +313,8 @@ const maintenance_ = bundle('maintenance', {
                     arrivedAt: 'Arrived', leftAt: ['Left', { hideBelow: 'sm' }], note: ['Note', { hideBelow: 'sm' }] },
                     { where: { workOrder: 'wo3' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { workOrder: path('$.data.workOrders.wo3', ['children.order.children.terms.<-record'],
+            } } } },
+            params: { workOrder: path('$.data.workOrders.wo3', ['children.body.children.order.children.terms.<-record'],
                 'The work order shown') },
             slots: {} }
     ]
@@ -386,7 +386,7 @@ const listing_ = bundle('listing', {
     patterns: [
         { name: n('listing', 'listing-cards'), summary: 'Listed units as cards with their price, rooms and date available',
             purposes: ['browse listings', 'units for rent as cards', 'homes for sale gallery'],
-            tree: { component: 'panel', _title: 'Listings', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Listings' },
                 offer: { component: 'segmented', _label: 'Offer', value: 'all',
                     options: options({ all: 'All', rent: 'For rent', sale: 'For sale' }) },
                 cards: cardGrid('$.data.unitListings', { component: 'card', '<-_title': '$row.headline',
@@ -394,7 +394,7 @@ const listing_ = bundle('listing', {
                         terms: terms('$row', { offer: codedTerm('Offer', OFFER), price: ['Price', { format: 'currency' }],
                             bedrooms: 'Bedrooms', availableOn: 'Available' }) } })
             } },
-            params: { title: str('Listings', ['_title'], 'The heading'),
+            params: { title: str('Listings', ['children.heading._text'], 'The heading'),
                 listings: path('$.data.unitListings', ['children.cards.<-records'], 'The listings') },
             slots: {} }
     ]

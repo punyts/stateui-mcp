@@ -75,7 +75,7 @@ const run_ = bundle('run', {
     patterns: [
         { name: n('run', 'run-detail'), summary: 'A run: its times, trigger and events beside its beam conditions',
             purposes: ['run detail with beam conditions', 'what happened in a run', 'luminosity of a run'],
-            tree: { component: 'panel', _title: 'Run 412305', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Run 412305' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Run', { terms: terms('$.data.runs.run412305', { number: 'Run number',
                     status: codedTerm('Status', RUN_STATUS), runType: codedTerm('Type', RUN_TYPE), start: 'Start',
                     end: 'End', triggerConfig: 'Trigger', eventsRecorded: ['Events', { format: 'number' }],
@@ -88,12 +88,12 @@ const run_ = bundle('run', {
                     flags: miniTable('$.data.dqFlags', { subsystemName: 'Subsystem', flag: 'Flag',
                         comment: ['Comment', { hideBelow: 'sm' }] }, { where: { run: 'run412305' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { title: str('Run 412305', ['_title'], 'The heading'),
-                run: path('$.data.runs.run412305', ['children.about.children.terms.<-record'], 'The run shown'),
-                beam: path('$.data.beamConditions.bc412305', ['children.beam.children.terms.<-record'],
+            } } } },
+            params: { title: str('Run 412305', ['children.heading._text'], 'The heading'),
+                run: path('$.data.runs.run412305', ['children.body.children.about.children.terms.<-record'], 'The run shown'),
+                beam: path('$.data.beamConditions.bc412305', ['children.body.children.beam.children.terms.<-record'],
                     'The beam condition of the run') },
-            slots: { beam: { path: 'children.beam.children', description: 'More about the run: the beam log' } } }
+            slots: { beam: { path: 'children.body.children.beam.children', description: 'More about the run: the beam log' } } }
     ]
 });
 
@@ -174,7 +174,7 @@ const detector_ = bundle('detector', {
     patterns: [
         { name: n('detector', 'detector-status-grid'), summary: 'Every subsystem as a card with its status and live channels',
             purposes: ['detector status grid', 'which subsystems are degraded', 'live channels per subsystem'],
-            tree: { component: 'panel', _title: 'Detector status', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Detector status' },
                 totals: stats({ live: stat('Live channels', 98.4, { format: 'percent' }), subsystems: stat('Subsystems', 5),
                     degraded: stat('Degraded', 1) }),
                 cards: cardGrid('$.data.detectors', { component: 'card', '<-_title': '$row.name', children: {
@@ -183,7 +183,7 @@ const detector_ = bundle('detector', {
                     live: { component: 'meter', _label: 'Live', '<-value': '$row.liveFraction', max: 100,
                         format: 'percent' } } })
             } },
-            params: { title: str('Detector status', ['_title'], 'The heading'),
+            params: { title: str('Detector status', ['children.heading._text'], 'The heading'),
                 detectors: path('$.data.detectors', ['children.cards.<-records'], 'The detectors') },
             slots: {} },
         { name: n('detector', 'calibration-table'), summary: 'Calibration constants by detector with the runs they cover',
@@ -267,7 +267,7 @@ const beam_ = bundle('beam', {
     patterns: [
         { name: n('beam', 'beam-log'), summary: 'The beam log as a timeline of a fill beside the list of entries',
             purposes: ['beam log', 'what happened in a fill', 'beam dumps and faults'],
-            tree: { component: 'panel', _title: 'Beam log', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Beam log' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 fill: timeline('Fill 10342', {
                     inject: { title: 'Injection', time: '2026-11-29T04:40:00Z', text: '2460 bunches' },
                     stable: { title: 'Stable beams', time: '2026-11-29T05:10:00Z', text: 'Run 412305 starts',
@@ -275,9 +275,9 @@ const beam_ = bundle('beam', {
                     dump: { title: 'Beam dump', time: '2026-11-29T21:35:00Z', text: 'Programmed dump' } }),
                 entries: section('Entries', { table: miniTable('$.data.beamLog', { at: 'At',
                     kind: 'Kind', text: ['Entry', { hideBelow: 'sm' }] }) }, { placement: { span: 2 } })
-            } },
-            params: { title: str('Beam log', ['_title'], 'The heading'),
-                entries: path('$.data.beamLog', ['children.entries.children.table.<-items'], 'The log entries') },
+            } } } },
+            params: { title: str('Beam log', ['children.heading._text'], 'The heading'),
+                entries: path('$.data.beamLog', ['children.body.children.entries.children.table.<-items'], 'The log entries') },
             slots: {} }
     ]
 });

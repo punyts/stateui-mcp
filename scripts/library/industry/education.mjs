@@ -107,7 +107,7 @@ const student_ = bundle('student', {
                 extra: { groupBy: 'gradeLevel' } }) },
         { name: n('student', 'student-profile'), summary: 'One student: their record beside their guardians and needs',
             purposes: ['student profile', 'parents of a student', 'student record page'],
-            tree: { component: 'panel', '<-_title': '$.data.students.noahKim.givenName', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.students.noahKim.givenName' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Record', {
                     terms: terms('$.data.students.noahKim', { familyName: 'Family name',
                         gradeLevel: codedTerm('Grade level', GRADE_LEVEL), homeroom: 'Homeroom', schoolName: 'School',
@@ -121,13 +121,13 @@ const student_ = bundle('student', {
                             '<-value': '$.data.students.noahKim.accommodations' }
                     }, actions: ok('Save') }
                 } }
-            } },
-            params: { student: path('$.data.students.noahKim', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { student: path('$.data.students.noahKim', ['children.body.children.about.children.terms.<-record'],
                 'The student shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: schedule, grades, attendance' } } },
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: schedule, grades, attendance' } } },
         { name: n('student', 'homeroom-cards'), summary: 'Students as cards with their grade level and homeroom',
             purposes: ['class photo roster', 'students as cards', 'who is in a homeroom'],
-            tree: { component: 'panel', _title: 'Roster', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Roster' },
                 totals: stats({ enrolled: stat('Enrolled', 3), applicants: stat('Applicants', 1),
                     withdrawn: stat('Withdrawn', 1) }),
                 cards: cardGrid('$.data.students', { component: 'card', '<-_title': '$row.givenName',
@@ -136,7 +136,7 @@ const student_ = bundle('student', {
                         terms: terms('$row', { gradeLevel: codedTerm('Grade', GRADE_LEVEL), homeroom: 'Homeroom',
                             status: codedTerm('Status', STUDENT_STATUS) }) } })
             } },
-            params: { title: str('Roster', ['_title'], 'The heading'),
+            params: { title: str('Roster', ['children.heading._text'], 'The heading'),
                 students: path('$.data.students', ['children.cards.<-records'], 'The students') },
             slots: {} }
     ]
@@ -237,7 +237,7 @@ const course_ = bundle('course', {
                 extra: { groupBy: 'subjectArea' } }) },
         { name: n('course', 'section-list'), summary: 'Class sections of a term with teacher, room and places taken',
             purposes: ['class sections', 'sections with places left', 'teachers and rooms of a term'],
-            tree: { component: 'panel', _title: 'Sections', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Sections' },
                 cards: cardGrid('$.data.classSections', { component: 'card', '<-_title': '$row.courseTitle',
                     '<-_subtitle': '$row.sectionCode', children: {
                         terms: terms('$row', { teacherName: 'Teacher', room: 'Room', term: 'Term',
@@ -245,7 +245,7 @@ const course_ = bundle('course', {
                         taken: { component: 'meter', _label: 'Places taken', '<-value': '$row.enrolled',
                             '<-max': '$row.capacity', format: 'number' } } })
             } },
-            params: { title: str('Sections', ['_title'], 'The heading'),
+            params: { title: str('Sections', ['children.heading._text'], 'The heading'),
                 sections: path('$.data.classSections', ['children.cards.<-records'], 'The class sections') },
             slots: {} },
         { name: n('course', 'weekly-schedule'), summary: 'A week’s class meetings by day with times and rooms',
@@ -344,7 +344,7 @@ const enrolment_ = bundle('enrolment', {
                 extra: { groupBy: 'sectionCode' } }) },
         { name: n('enrolment', 'take-attendance'), summary: 'A class’s register for a day: each student marked in place',
             purposes: ['take attendance', 'mark students present or absent', 'attendance register'],
-            tree: { component: 'panel', _title: 'Attendance', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Attendance' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 day: section('Class', { form: { component: 'form', children: {
                     section: { component: 'selectField', _label: 'Section', value: 'algebraA',
                         options: options({ algebraA: 'MA-101-A Algebra I', biologyB: 'SC-110-B Biology' }) },
@@ -354,9 +354,9 @@ const enrolment_ = bundle('enrolment', {
                     code: ['Attendance', { edit: 'select', options: options(ATTENDANCE), width: '140px' }],
                     minutesLate: ['Minutes late', { edit: 'number', align: 'end' }],
                     date: ['Date', { hideBelow: 'sm' }] }) }, { placement: { span: 2 } })
-            } },
-            params: { title: str('Attendance', ['_title'], 'The heading'),
-                attendance: path('$.data.attendance', ['children.register.children.table.<-items'],
+            } } } },
+            params: { title: str('Attendance', ['children.heading._text'], 'The heading'),
+                attendance: path('$.data.attendance', ['children.body.children.register.children.table.<-items'],
                     'The attendance marks') },
             slots: {} }
     ]
@@ -453,7 +453,7 @@ const grade_ = bundle('grade', {
                 extra: { groupBy: 'assignmentTitle' } }) },
         { name: n('grade', 'transcript'), summary: 'A student’s transcript: finished courses by term with grades',
             purposes: ['student transcript', 'grade point average', 'credits earned by term'],
-            tree: { component: 'panel', '<-_title': '$.data.students.amaraOsei.familyName', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.students.amaraOsei.familyName' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 student: section('Student', {
                     terms: terms('$.data.students.amaraOsei', { givenName: 'Given name', familyName: 'Family name',
                         gradeLevel: codedTerm('Grade level', GRADE_LEVEL), schoolName: 'School', creditsEarned: 'Credits earned' }),
@@ -463,8 +463,8 @@ const grade_ = bundle('grade', {
                     credits: ['Credits', { align: 'end' }] }, { where: { student: 'amaraOsei' } }), actions: { component: 'toolbar', align: 'end',
                     children: { print: { component: 'button', variant: 'soft', icon: 'copy', _title: 'Copy transcript' } } }
                 }, { placement: { span: 2 } })
-            } },
-            params: { lines: path('$.data.transcriptLines', ['children.courses.children.table.<-items'],
+            } } } },
+            params: { lines: path('$.data.transcriptLines', ['children.body.children.courses.children.table.<-items'],
                 'The transcript lines') },
             slots: {} }
     ]

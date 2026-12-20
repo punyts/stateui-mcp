@@ -372,9 +372,7 @@ function controlsScreen() {
     const card = (title, subtitle, children) => ({ component: 'card', _title: title, _subtitle: subtitle, children });
     return {
         component: 'panel',
-        _title: 'Drawing controls',
-        _description: 'What a drawing does with the shapes it holds: connectors that follow them, arrangement and snapping.',
-        children: {
+        children: { heading: { component: 'text', textRole: 'heading', _text: 'Drawing controls' }, description: { component: 'text', textRole: 'caption', muted: true, _text: 'What a drawing does with the shapes it holds: connectors that follow them, arrangement and snapping.' },
             routes: card('Routes', 'A connector names the shapes it joins; its route is straight, orthogonal (round other shapes) or curved', { drawing: routesDrawing() }),
             ends: card('Line ends', `${LINE_ENDS.length} marks for a connector's start and end`, { drawing: endsDrawing() }),
             arranged: {

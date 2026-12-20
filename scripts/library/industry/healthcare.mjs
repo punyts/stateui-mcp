@@ -100,7 +100,7 @@ const patient_ = bundle('patient', {
     patterns: [
         { name: n('patient', 'patient-chart'), summary: 'One patient: details beside their encounters and related people',
             purposes: ['patient chart', 'patient detail with visits', 'next of kin of a patient'],
-            tree: { component: 'panel', '<-_title': '$.data.patients.maria.familyName', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.patients.maria.familyName' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Patient', {
                     terms: terms('$.data.patients.maria', { givenName: 'Given name', familyName: 'Family name',
                         gender: codedTerm('Gender', GENDER), registeredOn: ['Registered', { format: 'date' }],
@@ -117,18 +117,18 @@ const patient_ = bundle('patient', {
                         emergencyContact: ['Emergency contact', { hideBelow: 'sm' }] },
                         { where: { patient: 'maria' }, placement: { _tab: 'Related people' } })
                 } }
-            } },
-            params: { patient: path('$.data.patients.maria', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { patient: path('$.data.patients.maria', ['children.body.children.about.children.terms.<-record'],
                 'The patient shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: care plans, claims' } } },
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: care plans, claims' } } },
         { name: n('patient', 'patient-history'), summary: 'A patient’s history as a timeline of visits and results',
             purposes: ['patient history timeline', 'what happened at each visit', 'recent care of a patient'],
-            tree: { component: 'panel', _title: 'History', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'History' },
                 timeline: timeline('History', {
                     h1: { title: 'Annual check-up', time: 'Nov 4, 2026', text: 'Seen by Dr. Grace Okafor.' },
                     h2: { title: 'Lab results', time: 'Nov 9, 2026', text: 'Results sent to the patient portal.' },
                     h3: { title: 'Follow-up visit', time: 'Dec 2, 2026', tone: 'warning', text: 'Care plan started.' } }) } },
-            params: { title: str('History', ['_title'], 'The heading') },
+            params: { title: str('History', ['children.heading._text'], 'The heading') },
             slots: {} }
     ]
 });
@@ -230,7 +230,7 @@ const encounter_ = bundle('encounter', {
     patterns: [
         { name: n('encounter', 'encounter-detail'), summary: 'One encounter: its setting and times beside a form to record vital signs',
             purposes: ['visit detail', 'record vital signs', 'take blood pressure and pulse'],
-            tree: { component: 'panel', '<-_title': '$.data.encounters.e3.patientName', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.encounters.e3.patientName' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Encounter', { terms: terms('$.data.encounters.e3', { start: 'Start', end: 'End',
                     encounterClass: codedTerm('Setting', ENCOUNTER_CLASS), status: codedTerm('Status', ENCOUNTER_STATUS) }) }),
                 vitals: section('Vital signs', {
@@ -245,10 +245,10 @@ const encounter_ = bundle('encounter', {
                     taken: miniTable('$.data.vitalSigns', { takenAt: 'Taken', takenBy: 'By',
                         selfReported: ['Self-reported', { hideBelow: 'sm' }] }, { where: { encounter: 'e3' } })
                 }, { placement: { span: 2 } })
-            } },
-            params: { encounter: path('$.data.encounters.e3', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { encounter: path('$.data.encounters.e3', ['children.body.children.about.children.terms.<-record'],
                 'The encounter shown'),
-                vitals: path('$.data.vitalSigns', ['children.vitals.children.taken.<-items'], 'The vital sign entries') },
+                vitals: path('$.data.vitalSigns', ['children.body.children.vitals.children.taken.<-items'], 'The vital sign entries') },
             slots: {} }
     ]
 });
@@ -332,7 +332,7 @@ const carePlan_ = bundle('carePlan', {
     patterns: [
         { name: n('care-plan', 'care-plan-detail'), summary: 'One care plan: its purpose and period beside its goals and activities',
             purposes: ['care plan detail', 'goals and activities of a plan', 'review a care plan'],
-            tree: { component: 'panel', '<-_title': '$.data.carePlans.mariaBp.title', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.carePlans.mariaBp.title' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Plan', {
                     terms: terms('$.data.carePlans.mariaBp', { patientName: 'Patient', authorName: 'Author',
                         status: codedTerm('Status', PLAN_STATUS), start: 'Start', end: 'End' }) }),
@@ -344,9 +344,9 @@ const carePlan_ = bundle('carePlan', {
                         scheduledOn: ['Scheduled', { hideBelow: 'sm' }], progress: ['Progress', { align: 'end' }] },
                     { where: { carePlan: 'mariaBp' }, placement: { _tab: 'Activities' } })
                 } }
-            } },
-            params: { plan: path('$.data.carePlans.mariaBp', ['children.about.children.terms.<-record'], 'The care plan shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: team, notes' } } }
+            } } } },
+            params: { plan: path('$.data.carePlans.mariaBp', ['children.body.children.about.children.terms.<-record'], 'The care plan shown') },
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: team, notes' } } }
     ]
 });
 
@@ -463,7 +463,7 @@ const claim_ = bundle('claim', {
                     approved: usd('Approved', 'approved'), submittedOn: 'Submitted' } }) },
         { name: n('claim', 'claim-detail'), summary: 'One claim: where it is in its life beside its lines and amounts',
             purposes: ['claim detail with lines', 'track a claim', 'what a claim billed'],
-            tree: { component: 'panel', '<-_title': '$.data.healthClaims.cl3001.number', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.healthClaims.cl3001.number' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 progress: section('Progress', { steps: stepper({ draft: 'Draft', submitted: 'Submitted',
                     adjudicated: 'Adjudicated', paid: 'Paid' }, 'paid', ['draft', 'submitted', 'adjudicated']) }),
                 body: section('Claim', {
@@ -474,19 +474,19 @@ const claim_ = bundle('claim', {
                         quantity: ['Qty', { align: 'end' }],
                         amount: ['Amount', { align: 'end', format: 'currency', currency: 'USD' }] }, { where: { claim: 'cl3001' } })
                 }, { placement: { span: 2 } })
-            } },
-            params: { claim: path('$.data.healthClaims.cl3001', ['children.body.children.terms.<-record'], 'The claim shown'),
-                lines: path('$.data.healthClaimLines', ['children.body.children.lines.<-items'], 'Its lines') },
+            } } } },
+            params: { claim: path('$.data.healthClaims.cl3001', ['children.body.children.body.children.terms.<-record'], 'The claim shown'),
+                lines: path('$.data.healthClaimLines', ['children.body.children.body.children.lines.<-items'], 'Its lines') },
             slots: {} },
         { name: n('claim', 'claims-overview'), summary: 'Claimed and approved amounts per claim, with headline totals',
             purposes: ['claims dashboard', 'claimed against approved', 'revenue from payers'],
-            tree: { component: 'panel', _title: 'Claims overview', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Claims overview' },
                 totals: stats({ open: stat('Open claims', 2), denied: stat('Denied', 1),
                     approved: stat('Approved', 290, { format: 'currency', currency: 'USD' }) }),
                 chart: section('Claimed and approved', { chart: chart('bar', '$.data.healthClaims', 'number',
                     { total: 'Claimed', approved: 'Approved' }, { format: 'currency', currency: 'USD' }) })
             } },
-            params: { title: str('Claims overview', ['_title'], 'The heading'),
+            params: { title: str('Claims overview', ['children.heading._text'], 'The heading'),
                 claims: path('$.data.healthClaims', ['children.chart.children.chart.<-records'], 'The claims') },
             slots: {} }
     ]

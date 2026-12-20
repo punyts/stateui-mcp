@@ -111,7 +111,7 @@ const workCenter_ = bundle('workCenter', {
     patterns: [
         { name: n('work-center', 'work-center-detail'), summary: 'One work center: its rate and hours beside its capacity and stops',
             purposes: ['work center detail', 'downtime of a machine', 'capacity of a line'],
-            tree: { component: 'panel', '<-_title': '$.data.workCenters.cnc2.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.workCenters.cnc2.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Work center', { terms: terms('$.data.workCenters.cnc2', { code: 'Code',
                     kind: codedTerm('Kind', WC_KIND), status: codedTerm('Status', WC_STATUS), area: 'Area',
                     hoursPerDay: 'Hours per day', unitsPerHour: 'Units per hour', efficiency: 'Efficiency %' }) }),
@@ -124,10 +124,10 @@ const workCenter_ = bundle('workCenter', {
                         load: ['Load %', { align: 'end' }] },
                         { where: { workCenter: 'cnc2' }, placement: { _tab: 'Capacity' } })
                 } }
-            } },
-            params: { workCenter: path('$.data.workCenters.cnc2', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { workCenter: path('$.data.workCenters.cnc2', ['children.body.children.about.children.terms.<-record'],
                 'The work center shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: operations, maintenance' } } }
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: operations, maintenance' } } }
     ]
 });
 
@@ -198,7 +198,7 @@ const routing_ = bundle('routing', {
     patterns: [
         { name: n('routing', 'routing-detail'), summary: 'One routing: its revision beside its steps in order',
             purposes: ['routing detail', 'steps of a routing', 'edit operation times'],
-            tree: { component: 'panel', '<-_title': '$.data.routings.oakChairR.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.routings.oakChairR.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Routing', { terms: terms('$.data.routings.oakChairR', { code: 'Code',
                     productName: 'Product', revision: 'Revision', status: codedTerm('Status', ROUTING_STATUS),
                     effectiveFrom: 'Effective from', totalMinutes: 'Minutes per unit' }) }),
@@ -207,13 +207,13 @@ const routing_ = bundle('routing', {
                     setupMinutes: ['Setup', { align: 'end', edit: 'number' }],
                     runMinutes: ['Run', { align: 'end', edit: 'number' }] }, { where: { routing: 'oakChairR' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { routing: path('$.data.routings.oakChairR', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { routing: path('$.data.routings.oakChairR', ['children.body.children.about.children.terms.<-record'],
                 'The routing shown') },
             slots: {} },
         { name: n('routing', 'operation-sequence'), summary: 'A routing’s operations as a vertical stepper, with the current one',
             purposes: ['operation sequence', 'where a part is in its routing', 'traveler of a part'],
-            tree: { component: 'panel', _title: 'Oak chair routing', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Oak chair routing' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 steps: section('Operations', { steps: { component: 'stepper', orientation: 'vertical', active: 'op30',
                     completed: ['op10', 'op20'], steps: { op10: { _label: '10 Cut legs and rails' },
                         op20: { _label: '20 Assemble frame' }, op30: { _label: '30 Oil finish' },
@@ -221,9 +221,9 @@ const routing_ = bundle('routing', {
                 current: section('Current step', { terms: terms('$.data.operationSteps.op30', { name: 'Operation',
                     workCenterName: 'Work center', setupMinutes: 'Setup minutes', runMinutes: 'Run minutes',
                     instructions: 'Instructions' }) }, { placement: { span: 2 } })
-            } },
-            params: { title: str('Oak chair routing', ['_title'], 'The heading'),
-                step: path('$.data.operationSteps.op30', ['children.current.children.terms.<-record'], 'The current step') },
+            } } } },
+            params: { title: str('Oak chair routing', ['children.heading._text'], 'The heading'),
+                step: path('$.data.operationSteps.op30', ['children.body.children.current.children.terms.<-record'], 'The current step') },
             slots: {} }
     ]
 });
@@ -338,7 +338,7 @@ const productionRun_ = bundle('productionRun', {
     patterns: [
         { name: n('production-run', 'run-detail'), summary: 'One run: its progress and details beside material used and output',
             purposes: ['production order detail', 'material used by a run', 'output booked by a run'],
-            tree: { component: 'panel', '<-_title': '$.data.productionRuns.mo3102.number', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.productionRuns.mo3102.number' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Run', {
                     progress: { component: 'meter', _label: 'Produced', '<-value': '$.data.productionRuns.mo3102.producedQuantity',
                         '<-max': '$.data.productionRuns.mo3102.plannedQuantity', format: 'number' },
@@ -353,9 +353,9 @@ const productionRun_ = bundle('productionRun', {
                         quantity: ['Qty', { align: 'end' }], at: ['At', { hideBelow: 'sm' }] },
                         { where: { run: 'mo3102' }, placement: { _tab: 'Output' } })
                 } }
-            } },
-            params: { run: path('$.data.productionRuns.mo3102', ['children.about.children.terms.<-record'], 'The run shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: inspections, labor' } } }
+            } } } },
+            params: { run: path('$.data.productionRuns.mo3102', ['children.body.children.about.children.terms.<-record'], 'The run shown') },
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: inspections, labor' } } }
     ]
 });
 
@@ -443,7 +443,7 @@ const qualityInspection_ = bundle('qualityInspection', {
     patterns: [
         { name: n('quality-inspection', 'nonconformance-detail'), summary: 'One nonconformance: what, how bad and what was done',
             purposes: ['nonconformance report', 'disposition of a defect', 'close an NCR'],
-            tree: { component: 'panel', '<-_title': '$.data.nonconformances.ncr88.number', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.nonconformances.ncr88.number' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Report', { terms: terms('$.data.nonconformances.ncr88', { title: 'Title',
                     severity: codedTerm('Severity', SEVERITY), status: codedTerm('Status', NCR_STATUS),
                     quantity: 'Units affected', raisedOn: 'Raised', owner: 'Owner' }) }),
@@ -453,8 +453,8 @@ const qualityInspection_ = bundle('qualityInspection', {
                     status: { component: 'selectField', _label: 'Status', options: options(NCR_STATUS),
                         '<-value': '$.data.nonconformances.ncr88.status' }
                 } } }, { placement: { span: 2 } })
-            } },
-            params: { nonconformance: path('$.data.nonconformances.ncr88', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { nonconformance: path('$.data.nonconformances.ncr88', ['children.body.children.about.children.terms.<-record'],
                 'The nonconformance shown') },
             slots: {} }
     ]

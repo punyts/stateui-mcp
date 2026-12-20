@@ -26,7 +26,8 @@ const page = (title, children) => ({
                 products: { component: 'menuItem', icon: 'category', _label: 'Products', screen: 'products' }
             }
         },
-        content: { component: 'panel', padding: 'lg', placement: { span: 5 }, layout: { type: 'column' }, _title: title, children }
+        content: { component: 'panel', padding: 'lg', placement: { span: 5 }, layout: { type: 'column' },
+            children: { heading: { component: 'text', textRole: 'heading', _text: title }, ...children } }
     }
 });
 
@@ -59,17 +60,14 @@ export function adminApp(brand) {
                 latest: {
                     component: 'panel',
                     bordered: true,
-                    _title: 'Latest orders',
                     layout: { type: 'column' },
-                    children: { table: { component: 'table', placement: { height: '300px' }, _empty: 'No orders yet.', '<-items': `${DESK}.latest.records`, columns: orderColumns } }
+                    children: { heading: { component: 'text', textRole: 'heading', _text: 'Latest orders' }, table: { component: 'table', placement: { height: '300px' }, _empty: 'No orders yet.', '<-items': `${DESK}.latest.records`, columns: orderColumns } }
                 },
                 stock: {
                     component: 'panel',
                     bordered: true,
-                    _title: 'Running low',
-                    _description: 'Fewer than six left',
                     layout: { type: 'column' },
-                    children: {
+                    children: { heading: { component: 'text', textRole: 'heading', _text: 'Running low' }, description: { component: 'text', textRole: 'caption', muted: true, _text: 'Fewer than six left' },
                         table: {
                             component: 'table',
                             placement: { height: '300px' },
@@ -105,9 +103,7 @@ export function adminApp(brand) {
                     bordered: true,
                     placement: { span: 2 },
                     layout: { type: 'column' },
-                    _title: 'The order',
-                    _description: 'Pick an order to see it and move it along',
-                    children: {
+                    children: { heading: { component: 'text', textRole: 'heading', _text: 'The order' }, description: { component: 'text', textRole: 'caption', muted: true, _text: 'Pick an order to see it and move it along' },
                         status: { component: 'selectField', _label: 'Status', options: STATUSES, '<-value': '#orderList.current.status' },
                         facts: {
                             component: 'descriptionList',
@@ -163,9 +159,7 @@ export function adminApp(brand) {
                     component: 'panel',
                     bordered: true,
                     placement: { span: 2 },
-                    _title: 'The piece',
-                    _description: 'Pick a piece to change it. Every change is live in the store at once',
-                    children: {
+                    children: { heading: { component: 'text', textRole: 'heading', _text: 'The piece' }, sectionNote: { component: 'text', textRole: 'caption', muted: true, _text: 'Pick a piece to change it. Every change is live in the store at once' },
                         picture: { component: 'image', ratio: '16:9', corners: 'rounded', fit: 'cover', '<-src': '#catalog.current.image', _alt: 'The picked piece' },
                         title: { component: 'textField', _label: 'Name', '<-value': '#catalog.current.title' },
                         numbers: {

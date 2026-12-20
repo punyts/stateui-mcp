@@ -101,8 +101,8 @@ export function tableScreen({ id, title, records, cols, add = 'Add', description
     };
     return {
         tree: {
-            component: 'panel', _title: title, ...(description ? { _description: description } : {}),
-            children: {
+            component: 'panel', 
+            children: { heading: { component: 'text', textRole: 'heading', _text: title }, ...(description ? { description: { component: 'text', textRole: 'caption', muted: true, _text: description } } : {}),
                 ...(Object.keys(tools).length ? { tools: { component: 'toolbar', align: 'end', overflow: 'wrap',
                     children: tools } } : {}),
                 table: { component: 'table', stackBelow: 'sm', '<-items': records, columns: columns(spec),
@@ -110,7 +110,7 @@ export function tableScreen({ id, title, records, cols, add = 'Add', description
             }
         },
         params: {
-            title: str(title, ['_title'], 'The heading of the screen'),
+            title: str(title, ['children.heading._text'], 'The heading of the screen'),
             records: path(records, ['children.table.<-items'], 'The records the table lists')
         },
         slots: Object.keys(tools).length ? { actions: { path: 'children.tools.children',

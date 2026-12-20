@@ -216,12 +216,12 @@
                                             "component": "panel",
                                             "bordered": true,
                                             "padding": "md",
-                                            "_title": "Style",
                                             "layout": {
                                                 "type": "column",
                                                 "gap": "sm"
                                             },
                                             "children": {
+                                                "heading": { "component": "text", "textRole": "heading", "_text": "Style" },
                                                 "theme": {
                                                     "component": "panel",
                                                     "padding": "none",

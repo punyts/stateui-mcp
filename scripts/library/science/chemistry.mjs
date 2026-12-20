@@ -82,7 +82,7 @@ const compound_ = bundle('compound', {
     patterns: [
         { name: n('compound', 'compound-detail'), summary: 'One compound: its identifiers beside its names and hazards',
             purposes: ['compound detail', 'identifiers of a chemical', 'synonyms of a compound'],
-            tree: { component: 'panel', '<-_title': '$.data.compounds.benzaldehyde.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.compounds.benzaldehyde.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Identifiers', { terms: terms('$.data.compounds.benzaldehyde', { formula: 'Formula',
                     molarMass: ['Molar mass (g/mol)', { format: 'number' }], casNumber: 'CAS number',
                     inchiKey: 'InChIKey', smiles: 'SMILES', compoundClass: codedTerm('Class', COMPOUND_CLASS) }) }),
@@ -94,10 +94,10 @@ const compound_ = bundle('compound', {
                         alert: { component: 'alert', tone: 'warning', _text: 'Harmful if swallowed.' },
                         main: terms('$.data.compounds.benzaldehyde', { mainHazard: codedTerm('Main hazard', HAZARD) }) } }
                 } }
-            } },
-            params: { compound: path('$.data.compounds.benzaldehyde', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { compound: path('$.data.compounds.benzaldehyde', ['children.body.children.about.children.terms.<-record'],
                 'The compound shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: spectra, containers' } } }
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: spectra, containers' } } }
     ]
 });
 
@@ -181,7 +181,7 @@ const reaction_ = bundle('reaction', {
     patterns: [
         { name: n('reaction', 'reaction-detail'), summary: 'A reaction: its conditions and yield beside its components',
             purposes: ['reaction detail with components', 'stoichiometry of a reaction', 'conditions and yield'],
-            tree: { component: 'panel', '<-_title': '$.data.reactions.rx101.title', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.reactions.rx101.title' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Conditions', { terms: terms('$.data.reactions.rx101', { scheme: 'Scheme',
                     status: codedTerm('Status', REACTION_STATUS), chemistName: 'Chemist', notebookPage: 'Page',
                     conditions: 'Conditions', atmosphere: 'Atmosphere', durationHours: ['Duration (h)', { format: 'number' }],
@@ -190,12 +190,12 @@ const reaction_ = bundle('reaction', {
                     role: ['Role', { options: options(ROLE) }], millimoles: ['mmol', { align: 'end' }],
                     equivalents: ['Equiv.', { align: 'end', hideBelow: 'sm' }] }, { groupBy: 'role', where: { reaction: 'rx101' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { reaction: path('$.data.reactions.rx101', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { reaction: path('$.data.reactions.rx101', ['children.body.children.about.children.terms.<-record'],
                 'The reaction shown'),
-                components: path('$.data.reactionComponents', ['children.components.children.table.<-items'],
+                components: path('$.data.reactionComponents', ['children.body.children.components.children.table.<-items'],
                     'The components of the reaction') },
-            slots: { components: { path: 'children.components.children', description: 'More views of the components' } } }
+            slots: { components: { path: 'children.body.children.components.children', description: 'More views of the components' } } }
     ]
 });
 
@@ -256,7 +256,7 @@ const spectrum_ = bundle('spectrum', {
     patterns: [
         { name: n('spectrum', 'peak-chart'), summary: 'A spectrum’s peaks as a chart of intensity by position, with totals',
             purposes: ['spectrum chart of peaks', 'plot a peak list', 'intensities by chemical shift'],
-            tree: { component: 'panel', _title: 'Benzyl alcohol, 1H NMR', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Benzyl alcohol, 1H NMR' },
                 totals: stats({ peaks: stat('Peaks', 4), protons: stat('Protons', 8), field: stat('Field (MHz)', 400) }),
                 chart: chart('bar', '$.data.peaks', 'position', { intensity: 'Intensity' },
                     { _title: 'Peaks (ppm)', xFormat: 'number', sortBy: 'position', sortDir: 'desc', legend: 'none' }),
@@ -264,12 +264,12 @@ const spectrum_ = bundle('spectrum', {
                     integration: ['Integration', { align: 'end' }], assignment: ['Assignment', { hideBelow: 'sm' }] },
                     { where: { spectrum: 'hnmr' } })
             } },
-            params: { title: str('Benzyl alcohol, 1H NMR', ['_title'], 'The heading'),
+            params: { title: str('Benzyl alcohol, 1H NMR', ['children.heading._text'], 'The heading'),
                 peaks: path('$.data.peaks', ['children.chart.<-records', 'children.table.<-items'], 'The peaks') },
             slots: {} },
         { name: n('spectrum', 'spectrum-detail'), summary: 'A spectrum: how it was acquired beside its peak list',
             purposes: ['spectrum detail', 'acquisition parameters', 'peak assignments of a spectrum'],
-            tree: { component: 'panel', '<-_title': '$.data.spectra.hnmr.title', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.spectra.hnmr.title' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Acquisition', { terms: terms('$.data.spectra.hnmr', {
                     technique: codedTerm('Technique', TECHNIQUE), solvent: 'Solvent',
                     frequencyMHz: ['Frequency (MHz)', { format: 'number' }], operator: 'Operator',
@@ -277,8 +277,8 @@ const spectrum_ = bundle('spectrum', {
                 peaks: section('Peaks', { table: miniTable('$.data.peaks', { position: ['Position', { align: 'end' }],
                     intensity: ['Intensity', { align: 'end' }], assignment: 'Assignment' }, { where: { spectrum: 'hnmr' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { spectrum: path('$.data.spectra.hnmr', ['children.about.children.terms.<-record'], 'The spectrum') },
+            } } } },
+            params: { spectrum: path('$.data.spectra.hnmr', ['children.body.children.about.children.terms.<-record'], 'The spectrum') },
             slots: {} }
     ]
 });
@@ -408,7 +408,7 @@ const chemicalInventory_ = bundle('chemicalInventory', {
                     expiresOn: 'Expires' }, extra: { groupBy: 'hazard' } }) },
         { name: n('chemical-inventory', 'cabinets'), summary: 'Storage cabinets as cards with their hazard and how full they are',
             purposes: ['storage cabinets', 'how full is the flammables cabinet', 'cabinets by hazard class'],
-            tree: { component: 'panel', _title: 'Storage cabinets', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Storage cabinets' },
                 totals: stats({ containers: stat('Containers held', 58), cabinets: stat('Cabinets', 4),
                     expiring: stat('Expiring in 30 days', 2) }),
                 cards: cardGrid('$.data.storageCabinets', { component: 'card', '<-_title': '$row.name',
@@ -417,12 +417,12 @@ const chemicalInventory_ = bundle('chemicalInventory', {
                             '<-max': '$row.capacity', format: 'number' },
                         terms: terms('$row', { hazard: codedTerm('Hazard class', HAZARD) }) } })
             } },
-            params: { title: str('Storage cabinets', ['_title'], 'The heading'),
+            params: { title: str('Storage cabinets', ['children.heading._text'], 'The heading'),
                 cabinets: path('$.data.storageCabinets', ['children.cards.<-records'], 'The cabinets') },
             slots: {} },
         { name: n('chemical-inventory', 'container-detail'), summary: 'One container: its chemical, amount, place and dates',
             purposes: ['container detail', 'scan a chemical barcode', 'where a bottle is and when it expires'],
-            tree: { component: 'panel', '<-_title': '$.data.chemicalContainers.c0412.name', layout: grid(2), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.chemicalContainers.c0412.name' }, body: { component: 'panel', padding: 'none', layout: grid(2), children: {
                 label: { component: n('chemical-inventory', 'container-label'), placement: { span: 2 },
                     '<-_title': '$.data.chemicalContainers.c0412.name', '<-_subtitle': '$.data.compounds.ethanol.formula',
                     children: { hazard: { _text: 'Flammable' },
@@ -433,9 +433,9 @@ const chemicalInventory_ = bundle('chemicalInventory', {
                 place: section('Place and dates', { terms: terms('$.data.chemicalContainers.c0412', {
                     location: 'Location', keeper: 'Keeper', receivedOn: 'Received', openedOn: 'Opened',
                     expiresOn: 'Expires' }) })
-            } },
-            params: { container: path('$.data.chemicalContainers.c0412', ['children.about.children.terms.<-record',
-                'children.place.children.terms.<-record'], 'The container shown') },
+            } } } },
+            params: { container: path('$.data.chemicalContainers.c0412', ['children.body.children.about.children.terms.<-record',
+                'children.body.children.place.children.terms.<-record'], 'The container shown') },
             slots: {} }
     ]
 });

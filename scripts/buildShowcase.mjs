@@ -205,10 +205,14 @@ function categoryScreen(category, source, components, markers) {
         title: source.title,
         root: framed({
             component: 'panel',
-            _title: source.title,
-            _description: `${source.description} ${components.length} components.`,
             layout: { type: 'grid', cols: 2, collapseBelow: 'md' },
-            children: cards
+            // the heading and its description span the grid's columns, above the cards
+            children: {
+                heading: { component: 'text', textRole: 'heading', placement: { span: 2 }, _text: source.title },
+                description: { component: 'text', textRole: 'caption', muted: true, placement: { span: 2 },
+                    _text: `${source.description} ${components.length} components.` },
+                ...cards
+            }
         })
     };
 }
@@ -231,8 +235,7 @@ function homeScreen(sources, counts, total) {
         title: 'Home',
         root: framed({
             component: 'panel',
-            _title: 'Component showcase',
-            children: {
+            children: { heading: { component: 'text', textRole: 'heading', _text: 'Component showcase' },
                 intro: {
                     component: 'markdown',
                     _text: [

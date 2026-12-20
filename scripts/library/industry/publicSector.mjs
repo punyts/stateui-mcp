@@ -109,7 +109,7 @@ const permit_ = bundle('permit', {
     patterns: [
         { name: n('permit', 'application-detail'), summary: 'One application: its work and site beside its review and fees',
             purposes: ['permit application detail', 'review progress of a permit', 'fees of a permit'],
-            tree: { component: 'panel', '<-_title': '$.data.permitApplications.bp2611.number', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.permitApplications.bp2611.number' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Application', { terms: terms('$.data.permitApplications.bp2611', {
                     type: codedTerm('Type', PERMIT_TYPE), status: codedTerm('Status', PERMIT_STATUS),
                     applicantName: 'Applicant', siteAddress: 'Site', description: 'Work',
@@ -123,21 +123,21 @@ const permit_ = bundle('permit', {
                         { align: 'end', format: 'currency', total: 'sum' }], status: 'Status' },
                         { where: { application: 'bp2611' }, placement: { _tab: 'Fees' } })
                 } }
-            } },
-            params: { application: path('$.data.permitApplications.bp2611', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { application: path('$.data.permitApplications.bp2611', ['children.body.children.about.children.terms.<-record'],
                 'The application shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: inspections, documents' } } },
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: inspections, documents' } } },
         { name: n('permit', 'review-progress'), summary: 'A permit’s plan review as steps beside the reviewers’ comments',
             purposes: ['plan review progress', 'where my permit is', 'permit approval steps'],
-            tree: { component: 'panel', _title: 'Plan review', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Plan review' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 steps: section('Steps', { steps: stepper({ intake: 'Intake', zoning: 'Zoning', structural: 'Structural',
                     fire: 'Fire', issue: 'Issue' }, 'structural', ['intake', 'zoning']) }),
                 comments: section('Reviews', { table: miniTable('$.data.reviewSteps', { discipline: 'Discipline',
                     outcome: 'Outcome', comments: ['Comments', { hideBelow: 'sm' }] },
                     { where: { application: 'bp2611' } }) }, { placement: { span: 2 } })
-            } },
-            params: { title: str('Plan review', ['_title'], 'The heading'),
-                steps: path('$.data.reviewSteps', ['children.comments.children.table.<-items'], 'The review steps') },
+            } } } },
+            params: { title: str('Plan review', ['children.heading._text'], 'The heading'),
+                steps: path('$.data.reviewSteps', ['children.body.children.comments.children.table.<-items'], 'The review steps') },
             slots: {} }
     ]
 });
@@ -215,7 +215,7 @@ const license_ = bundle('license', {
     patterns: [
         { name: n('license', 'license-detail'), summary: 'One license: its holder and term beside its renewals',
             purposes: ['license detail', 'renewal history of a license', 'license certificate'],
-            tree: { component: 'panel', '<-_title': '$.data.licenses.bakery.holderName', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.licenses.bakery.holderName' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('License', { terms: terms('$.data.licenses.bakery', { number: 'Number',
                     category: codedTerm('Category', CATEGORY), status: codedTerm('Status', LICENSE_STATUS),
                     tradeName: 'Trade name', address: 'Address', issuedOn: 'Issued', expiresOn: 'Expires',
@@ -223,8 +223,8 @@ const license_ = bundle('license', {
                 renewals: section('Renewals', { table: miniTable('$.data.licenseRenewals', { dueOn: 'Due',
                     submittedOn: ['Submitted', { hideBelow: 'sm' }], fee: ['Fee', { align: 'end', format: 'currency' }],
                     status: 'Status' }, { where: { license: 'bakery' } }) }, { placement: { span: 2 } })
-            } },
-            params: { license: path('$.data.licenses.bakery', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { license: path('$.data.licenses.bakery', ['children.body.children.about.children.terms.<-record'],
                 'The license shown') },
             slots: {} }
     ]
@@ -300,7 +300,7 @@ const inspection_ = bundle('inspection', {
     patterns: [
         { name: n('inspection', 'inspection-detail'), summary: 'One inspection: its site and result beside its violations',
             purposes: ['inspection report', 'violations found at a site', 'inspection result'],
-            tree: { component: 'panel', '<-_title': '$.data.inspections.tavern.siteAddress', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.inspections.tavern.siteAddress' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Inspection', { terms: terms('$.data.inspections.tavern', {
                     type: codedTerm('Type', INSPECTION_TYPE), inspector: 'Inspector', scheduledAt: 'Scheduled',
                     status: codedTerm('Status', INSPECTION_STATUS), fines: ['Fines', { format: 'currency' }],
@@ -309,8 +309,8 @@ const inspection_ = bundle('inspection', {
                     description: 'Violation', severity: 'Severity', correctBy: ['Correct by', { hideBelow: 'sm' }],
                     fine: ['Fine', { align: 'end', format: 'currency', hideBelow: 'sm' }] },
                     { where: { inspection: 'tavern' } }) }, { placement: { span: 2 } })
-            } },
-            params: { inspection: path('$.data.inspections.tavern', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { inspection: path('$.data.inspections.tavern', ['children.body.children.about.children.terms.<-record'],
                 'The inspection shown') },
             slots: {} }
     ]
@@ -426,15 +426,15 @@ const caseManagement_ = bundle('caseManagement', {
     patterns: [
         { name: n('case-management', 'case-detail'), summary: 'One case: its resident and status beside its activities',
             purposes: ['case file', 'activities of a case', 'case history'],
-            tree: { component: 'panel', '<-_title': '$.data.cases.c118.title', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.cases.c118.title' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Case', { terms: terms('$.data.cases.c118', { number: 'Number',
                     status: codedTerm('Status', CASE_STATUS), priority: codedTerm('Priority', CASE_PRIORITY),
                     residentName: 'Resident', assigneeName: 'Assigned to', openedOn: 'Opened' }) }),
                 activities: section('Activities', { table: miniTable('$.data.caseActivities', { kind: 'Kind', at: 'At',
                     by: ['By', { hideBelow: 'sm' }], note: 'Note' }, { where: { case: 'c118' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { case: path('$.data.cases.c118', ['children.about.children.terms.<-record'], 'The case shown') },
+            } } } },
+            params: { case: path('$.data.cases.c118', ['children.body.children.about.children.terms.<-record'], 'The case shown') },
             slots: {} }
     ]
 });

@@ -90,7 +90,7 @@ const matter_ = bundle('matter', {
     patterns: [
         { name: n('matter', 'matter-detail'), summary: 'One matter: its facts beside its parties and its deadlines',
             purposes: ['matter page', 'parties and deadlines of a case', 'matter summary'],
-            tree: { component: 'panel', '<-_title': '$.data.matters.okaforDismissal.title', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.matters.okaforDismissal.title' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Matter', {
                     terms: terms('$.data.matters.okaforDismissal', { number: 'Number', clientName: 'Client',
                         practiceArea: codedTerm('Practice area', PRACTICE), responsible: 'Responsible',
@@ -105,10 +105,10 @@ const matter_ = bundle('matter', {
                         responsible: ['Responsible', { hideBelow: 'sm' }] },
                         { where: { matter: 'okaforDismissal' }, placement: { _tab: 'Deadlines' } })
                 } }
-            } },
-            params: { matter: path('$.data.matters.okaforDismissal', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { matter: path('$.data.matters.okaforDismissal', ['children.body.children.about.children.terms.<-record'],
                 'The matter shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: filings, time, documents' } } }
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: filings, time, documents' } } }
     ]
 });
 
@@ -188,7 +188,7 @@ const filing_ = bundle('filing', {
     patterns: [
         { name: n('filing', 'docket'), summary: 'A matter’s docket as a timeline beside its upcoming deadlines',
             purposes: ['docket of a case', 'history of a matter in court', 'next court deadlines'],
-            tree: { component: 'panel', _title: 'Docket', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Docket' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 history: section('History', { timeline: timeline('Docket', {
                     complaint: { title: 'Complaint filed', time: 'Oct 9', text: 'Accepted as HC-26-CV-3318.' },
                     answer: { title: 'Answer received', time: 'Nov 10', text: 'Lindell Logistics answered in time.' },
@@ -198,9 +198,9 @@ const filing_ = bundle('filing', {
                 upcoming: section('Upcoming', { table: miniTable('$.data.courtDeadlines', { title: 'Deadline',
                     dueOn: 'Due', status: ['Status', { options: options(DEADLINE_STATUS) }],
                     rule: ['Rule', { hideBelow: 'sm' }] }, { where: { matter: 'okaforDismissal' } }) }, { placement: { span: 2 } })
-            } },
-            params: { title: str('Docket', ['_title'], 'The heading'),
-                deadlines: path('$.data.courtDeadlines', ['children.upcoming.children.table.<-items'], 'The deadlines') },
+            } } } },
+            params: { title: str('Docket', ['children.heading._text'], 'The heading'),
+                deadlines: path('$.data.courtDeadlines', ['children.body.children.upcoming.children.table.<-items'], 'The deadlines') },
             slots: {} }
     ]
 });
@@ -341,7 +341,7 @@ const timeBilling_ = bundle('timeBilling', {
                     total: ['Total', 'total', { format: 'currency', align: 'end' }] } }) },
         { name: n('time-billing', 'invoice-detail'), summary: 'One legal invoice: its totals beside the time it bills',
             purposes: ['legal invoice detail', 'pre-bill review', 'time billed on an invoice'],
-            tree: { component: 'panel', '<-_title': '$.data.legalInvoices.okaforNov.number', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.legalInvoices.okaforNov.number' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 totals: section('Invoice', {
                     terms: terms('$.data.legalInvoices.okaforNov', { clientName: 'Client', periodFrom: 'From',
                         periodThru: 'Thru', fees: ['Fees', { format: 'currency' }],
@@ -354,8 +354,8 @@ const timeBilling_ = bundle('timeBilling', {
                     hours: ['Hours', { align: 'end' }], amount: ['Amount', { format: 'currency', align: 'end' }] },
                     { where: { invoice: 'okaforNov' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { invoice: path('$.data.legalInvoices.okaforNov', ['children.totals.children.terms.<-record'],
+            } } } },
+            params: { invoice: path('$.data.legalInvoices.okaforNov', ['children.body.children.totals.children.terms.<-record'],
                 'The invoice shown') },
             slots: {} }
     ]
@@ -440,8 +440,8 @@ const conflictCheck_ = bundle('conflictCheck', {
     patterns: [
         { name: n('conflict-check', 'hit-review'), summary: 'A search’s summary beside its hits, each judged in place',
             purposes: ['review conflict hits', 'decide a conflict', 'clear or refuse a matter'],
-            tree: { component: 'panel', '<-_title': '$.data.conflictSearches.northwind.matterTitle', layout: grid(3),
-                children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' },
+                children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.conflictSearches.northwind.matterTitle' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                     search: section('Search', {
                         terms: terms('$.data.conflictSearches.northwind', { requestedBy: 'Requested by',
                             requestedOn: 'Requested', hitCount: 'Hits', status: codedTerm('Status', SEARCH_STATUS) }),
@@ -454,13 +454,13 @@ const conflictCheck_ = bundle('conflictCheck', {
                         disposition: ['Disposition', { edit: 'select', options: options(HIT), width: '160px' }] },
                         { where: { search: 'northwind' } }) },
                     { placement: { span: 2 } })
-                } },
-            params: { search: path('$.data.conflictSearches.northwind', ['children.search.children.terms.<-record'],
+                } } } },
+            params: { search: path('$.data.conflictSearches.northwind', ['children.body.children.search.children.terms.<-record'],
                 'The search reviewed') },
             slots: {} },
         { name: n('conflict-check', 'new-check'), summary: 'A new conflict check in steps: matter, parties, search, decide',
             purposes: ['run a conflict check', 'new matter intake wizard', 'search parties for conflicts'],
-            tree: { component: 'panel', _title: 'New conflict check', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'New conflict check' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 steps: stepper({ matter: 'Matter', parties: 'Parties', search: 'Search', decide: 'Decide' }, 'parties',
                     ['matter']),
                 form: { component: 'form', placement: { span: 2 }, layout: grid(2), children: {
@@ -470,8 +470,8 @@ const conflictCheck_ = bundle('conflictCheck', {
                         rows: 3, _placeholder: 'One name per line' },
                     practice: { component: 'selectField', _label: 'Practice area', options: options(PRACTICE) }
                 }, actions: ok('Run search') }
-            } },
-            params: { title: str('New conflict check', ['_title'], 'The heading') },
+            } } } },
+            params: { title: str('New conflict check', ['children.heading._text'], 'The heading') },
             slots: {} }
     ]
 });

@@ -9,13 +9,13 @@
         "send back a request with a reason",
         "see who has approved a request so far"
     ],
-    "_title": "Request",
     "bordered": true,
     "layout": {
         "type": "column",
         "gap": "md"
     },
     "children": {
+        "heading": { "component": "text", "textRole": "heading", "_text": "Request" },
         "amount": {
             "component": "stat",
             "_label": "Amount",
@@ -175,7 +175,7 @@
         }
     },
     "exposes": {
-        "_title": "The panel title, such as the kind of request",
+        "children.heading._text": "The panel title, such as the kind of request",
         "children.decision.record": "What approve and reject act on: { id, note }. Set id to the request's id, or link it with <-record to an object holding id (a pending request at $.runtime.requests.<id> holds one); both comment fields write note into it, and request.reject sends { id, note }",
         "children.facts.record": "The request shown: link it with <-record to the request's record in $.data",
         "children.facts.items": "The facts listed, keyed by name, each { _term, field, format }: replace the map to show other fields of the record",

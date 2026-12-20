@@ -83,7 +83,7 @@ const site_ = bundle('site', {
     patterns: [
         { name: n('site', 'site-detail'), summary: 'One job site: its details beside its daily logs',
             purposes: ['job site detail', 'daily logs of a site', 'site superintendent and dates'],
-            tree: { component: 'panel', '<-_title': '$.data.jobSites.harbor.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.jobSites.harbor.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Site', { terms: terms('$.data.jobSites.harbor', { number: 'Job', address: 'Address',
                     ownerName: 'Owner', superintendent: 'Superintendent', status: codedTerm('Status', SITE_STATUS),
                     startDate: 'Starts', endDate: 'Ends', contractValue: ['Contract', { format: 'currency' }] }) }),
@@ -92,12 +92,12 @@ const site_ = bundle('site', {
                         crewCount: ['Crew', { align: 'end' }], workDone: ['Work done', { hideBelow: 'sm' }] },
                     { where: { site: 'harbor' }, placement: { _tab: 'Daily logs' } })
                 } }
-            } },
-            params: { site: path('$.data.jobSites.harbor', ['children.about.children.terms.<-record'], 'The site shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: change orders, inspections' } } },
+            } } } },
+            params: { site: path('$.data.jobSites.harbor', ['children.body.children.about.children.terms.<-record'], 'The site shown') },
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: change orders, inspections' } } },
         { name: n('site', 'daily-log-form'), summary: 'Write the day’s log: weather, crew, hours, work done and delays',
             purposes: ['write a daily log', 'site diary entry', 'record delays today'],
-            tree: { component: 'panel', _title: 'Daily log', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Daily log' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 form: section('Today', { form: { component: 'form', layout: grid(2), children: {
                     date: { component: 'dateField', _label: 'Date', '<-value': '$.data.dailyLogs.dl3.date' },
                     weather: { component: 'selectField', _label: 'Weather', options: options(WEATHER),
@@ -111,9 +111,9 @@ const site_ = bundle('site', {
                 } } }, { placement: { span: 2 } }),
                 recent: section('Recent days', { list: { component: 'list', divided: true, '<-items': '$.data.dailyLogs',
                     row: { component: 'text', '<-_text': '$row.date', truncate: 1 } } })
-            } },
-            params: { title: str('Daily log', ['_title'], 'The heading'),
-                log: path('$.data.dailyLogs.dl3', ['children.form.children.form.children.date.<-value'], 'The log edited') },
+            } } } },
+            params: { title: str('Daily log', ['children.heading._text'], 'The heading'),
+                log: path('$.data.dailyLogs.dl3', ['children.body.children.form.children.form.children.date.<-value'], 'The log edited') },
             slots: {} }
     ]
 });
@@ -201,7 +201,7 @@ const bid_ = bundle('bid', {
                     bidder: 'Bidder', dueOn: 'Due', total: ['Total', 'total', { format: 'currency', align: 'end' }] } }) },
         { name: n('bid', 'bid-sheet'), summary: 'One bid package: its terms beside its lines by division, priced in place',
             purposes: ['bid sheet', 'price a bid by division', 'bid leveling'],
-            tree: { component: 'panel', '<-_title': '$.data.bidPackages.bp09.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.bidPackages.bp09.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Package', { terms: terms('$.data.bidPackages.bp09', { number: 'Number', siteName: 'Site',
                     bidder: 'Bidder', dueOn: 'Due', status: codedTerm('Status', BID_STATUS),
                     total: ['Total', { format: 'currency' }] }) }),
@@ -211,19 +211,19 @@ const bid_ = bundle('bid', {
                     lineTotal: ['Total', { align: 'end', format: 'currency', total: 'sum' }] },
                     { groupBy: 'division', where: { package: 'bp09' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { package: path('$.data.bidPackages.bp09', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { package: path('$.data.bidPackages.bp09', ['children.body.children.about.children.terms.<-record'],
                 'The bid package shown') },
             slots: {} },
         { name: n('bid', 'bid-breakdown'), summary: 'A bid’s lines as bars by amount, with the package totals',
             purposes: ['bid cost breakdown', 'biggest lines of a bid', 'cost by division chart'],
-            tree: { component: 'panel', _title: 'Bid breakdown', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Bid breakdown' },
                 totals: stats({ total: stat('Bid total', 612000, { format: 'currency', currency: 'USD' }),
                     lines: stat('Lines', 4), packages: stat('Packages out', 2) }),
                 chart: chart('bar', '$.data.bidLines', 'description', { lineTotal: 'Total' },
                     { _title: 'Amount by line', legend: 'none', format: 'currency', currency: 'USD' })
             } },
-            params: { title: str('Bid breakdown', ['_title'], 'The heading'),
+            params: { title: str('Bid breakdown', ['children.heading._text'], 'The heading'),
                 lines: path('$.data.bidLines', ['children.chart.<-records'], 'The bid lines') },
             slots: {} }
     ]
@@ -312,7 +312,7 @@ const changeOrder_ = bundle('changeOrder', {
                     scheduleDays: ['Days', 'scheduleDays', { align: 'end' }], siteName: 'Site' } }) },
         { name: n('change-order', 'change-order-approval'), summary: 'One change order: its impact beside its approval steps',
             purposes: ['approve a change order', 'change order approval flow', 'who still has to sign'],
-            tree: { component: 'panel', '<-_title': '$.data.changeOrders.co15.title', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.changeOrders.co15.title' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 flow: section('Approval', {
                     steps: stepper({ superintendent: 'Superintendent', architect: 'Architect', owner: 'Owner',
                         executed: 'Executed' }, 'owner', ['superintendent', 'architect']),
@@ -326,8 +326,8 @@ const changeOrder_ = bundle('changeOrder', {
                     approvals: miniTable('$.data.changeApprovals', { approver: 'Approver', role: ['Role', { hideBelow: 'sm' }],
                         decision: 'Decision', decidedOn: 'Decided' }, { where: { changeOrder: 'co15' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { changeOrder: path('$.data.changeOrders.co15', ['children.impact.children.terms.<-record'],
+            } } } },
+            params: { changeOrder: path('$.data.changeOrders.co15', ['children.body.children.impact.children.terms.<-record'],
                 'The change order shown') },
             slots: {} }
     ]
@@ -427,7 +427,7 @@ const inspection_ = bundle('inspection', {
                     assignee: 'Assignee', dueOn: 'Due' }, extra: { groupBy: 'status' } }) },
         { name: n('inspection', 'inspection-detail'), summary: 'One inspection: its outcome beside the punch items it raised',
             purposes: ['inspection report', 'items from an inspection', 'reinspection date'],
-            tree: { component: 'panel', '<-_title': '$.data.siteInspections.si1.siteName', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.siteInspections.si1.siteName' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Inspection', { terms: terms('$.data.siteInspections.si1', {
                     kind: codedTerm('Kind', INSPECTION_KIND), area: 'Area', scheduledOn: 'Date', inspector: 'Inspector',
                     authority: 'Authority', status: codedTerm('Status', INSPECTION_STATUS), notes: 'Notes' }) }),
@@ -437,8 +437,8 @@ const inspection_ = bundle('inspection', {
                         terms: terms('$row', { status: codedTerm('Status', PUNCH_STATUS), dueOn: 'Due' }) } },
                     { where: { inspection: 'si1' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { inspection: path('$.data.siteInspections.si1', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { inspection: path('$.data.siteInspections.si1', ['children.body.children.about.children.terms.<-record'],
                 'The inspection shown') },
             slots: {} }
     ]

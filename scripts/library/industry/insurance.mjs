@@ -137,7 +137,7 @@ const policy_ = bundle('policy', {
     patterns: [
         { name: n('policy', 'policy-detail'), summary: 'One policy: its term and insured beside its coverages and installments',
             purposes: ['policy detail', 'coverages and limits of a policy', 'premium installments of a policy'],
-            tree: { component: 'panel', '<-_title': '$.data.policies.auto1182.policyNumber', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.policies.auto1182.policyNumber' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Policy', { terms: terms('$.data.policies.auto1182', { insuredName: 'Insured',
                     line: codedTerm('Line', LINE), status: codedTerm('Status', POLICY_STATUS), fromDate: 'From',
                     thruDate: 'To', premium: cash('Yearly premium'), producer: 'Agent' }) }),
@@ -151,9 +151,9 @@ const policy_ = bundle('policy', {
                         status: ['Status', { options: options(INSTALLMENT) }] },
                         { where: { policy: 'auto1182' }, placement: { _tab: 'Installments' } })
                 } }
-            } },
-            params: { policy: path('$.data.policies.auto1182', ['children.about.children.terms.<-record'], 'The policy shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: claims, documents' } } }
+            } } } },
+            params: { policy: path('$.data.policies.auto1182', ['children.body.children.about.children.terms.<-record'], 'The policy shown') },
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: claims, documents' } } }
     ]
 });
 
@@ -254,7 +254,7 @@ const claim_ = bundle('claim', {
     patterns: [
         { name: n('claim', 'claim-file'), summary: 'One claim: the loss and its history beside reserves and payments',
             purposes: ['claim file', 'reserves and payments of a claim', 'history of a claim'],
-            tree: { component: 'panel', '<-_title': '$.data.insuranceClaims.c501.claimNumber', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.insuranceClaims.c501.claimNumber' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 loss: section('Loss', {
                     text: { component: 'text', '<-_text': '$.data.insuranceClaims.c501.description' },
                     terms: terms('$.data.insuranceClaims.c501', { claimantName: 'Claimant', policyNumber: 'Policy',
@@ -270,9 +270,9 @@ const claim_ = bundle('claim', {
                         h2: { title: 'Adjuster assigned', time: 'Nov 9, 2026', text: 'Lena Rivera leads the claim.' },
                         h3: { title: 'Appraisal paid', time: 'Nov 18, 2026', tone: 'warning', text: 'Repair estimate above the first reserve.' } })
                 }, { placement: { span: 2 } })
-            } },
-            params: { claim: path('$.data.insuranceClaims.c501', ['children.loss.children.terms.<-record'], 'The claim shown'),
-                transactions: path('$.data.claimTransactions', ['children.money.children.table.<-items'],
+            } } } },
+            params: { claim: path('$.data.insuranceClaims.c501', ['children.body.children.loss.children.terms.<-record'], 'The claim shown'),
+                transactions: path('$.data.claimTransactions', ['children.body.children.money.children.table.<-items'],
                     'Its reserves and payments') },
             slots: {} }
     ]
@@ -348,7 +348,7 @@ const underwriting_ = bundle('underwriting', {
     patterns: [
         { name: n('underwriting', 'risk-decision'), summary: 'A submission’s risk score on a meter beside the decision form',
             purposes: ['decide on a risk', 'risk score meter', 'underwriter workbench'],
-            tree: { component: 'panel', '<-_title': '$.data.submissions.sub81.applicantName', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.submissions.sub81.applicantName' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 risk: section('Risk', {
                     score: { component: 'meter', _label: 'Risk score', '<-value': '$.data.riskAssessments.ra81.score',
                         max: 100, high: 70, format: 'number' },
@@ -365,8 +365,8 @@ const underwriting_ = bundle('underwriting', {
                     refer: { component: 'button', variant: 'soft', _title: 'Refer' },
                     save: { component: 'button', icon: 'check', _title: 'Decide',
                         on: { press: { command: 'submit', target: '$parent' } } } } } } }, { placement: { span: 2 } })
-            } },
-            params: { submission: path('$.data.submissions.sub81', ['children.risk.children.terms.<-record'],
+            } } } },
+            params: { submission: path('$.data.submissions.sub81', ['children.body.children.risk.children.terms.<-record'],
                 'The submission decided') },
             slots: {} }
     ]

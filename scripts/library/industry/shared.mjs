@@ -82,5 +82,5 @@ export const miniTable = (records, cols, extra = {}) => ({ component: 'table', s
         return [field, { _title: title, field, ...(i === 0 ? { minWidth: '7.5rem' } : {}), ...more }];
     })), ...extra });
 /** A screen pattern's params for a title and one record path */
-export const titled = (title, records, paths, description) => ({ title: str(title, ['_title'], 'The heading'),
+export const titled = (title, records, paths, description) => ({ title: str(title, ['children.heading._text'], 'The heading'),
     records: { type: 'path', default: records, paths, description } });

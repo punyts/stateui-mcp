@@ -90,7 +90,7 @@ const socialSurvey_ = bundle('socialSurvey', {
     patterns: [
         { name: n('social-survey', 'survey-detail'), summary: 'One survey: its design beside its waves',
             purposes: ['survey detail', 'waves of a survey', 'survey design record'],
-            tree: { component: 'panel', '<-_title': '$.data.socialSurveys.commLife.title', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.socialSurveys.commLife.title' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Survey', { terms: terms('$.data.socialSurveys.commLife', { population: 'Population',
                     sampleFrame: 'Sample frame', mode: codedTerm('Mode', MODE), plannedWaves: 'Planned waves',
                     lead: 'Lead', status: codedTerm('Status', SURVEY_STATUS), startDate: 'Start',
@@ -100,11 +100,11 @@ const socialSurvey_ = bundle('socialSurvey', {
                         completes: ['Completes', { align: 'end' }], responseRate: ['Rate %', { align: 'end' }] },
                     { where: { survey: 'commLife' }, placement: { _tab: 'Waves' } })
                 } }
-            } },
-            params: { survey: path('$.data.socialSurveys.commLife', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { survey: path('$.data.socialSurveys.commLife', ['children.body.children.about.children.terms.<-record'],
                 'The survey shown'),
-                waves: path('$.data.surveyWaves', ['children.tabs.children.waves.<-items'], 'Its waves') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: questionnaires, codebooks' } } }
+                waves: path('$.data.surveyWaves', ['children.body.children.tabs.children.waves.<-items'], 'Its waves') },
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: questionnaires, codebooks' } } }
     ]
 });
 
@@ -194,7 +194,7 @@ const questionnaire_ = bundle('questionnaire', {
     patterns: [
         { name: n('questionnaire', 'questionnaire-builder'), summary: 'A questionnaire’s questions beside a form to add one',
             purposes: ['questionnaire builder', 'write survey questions', 'add a question to a questionnaire'],
-            tree: { component: 'panel', _title: 'Builder', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Builder' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 questions: section('Questions', { list: { component: 'list', divided: true, '<-items': '$.data.questions',
                     row: { component: n('questionnaire', 'question-card'), '<-_title': '$row.text',
                         '<-_subtitle': '$row.variable', children: { terms: { '<-record': '$row' } } } } },
@@ -205,13 +205,13 @@ const questionnaire_ = bundle('questionnaire', {
                     type: { component: 'selectField', _label: 'Type', value: 'singleChoice', options: options(QUESTION_TYPE) },
                     required: { component: 'switchField', _label: 'Required' }
                 }, actions: ok('Add question') } })
-            } },
-            params: { title: str('Builder', ['_title'], 'The heading'),
-                questions: path('$.data.questions', ['children.questions.children.list.<-items'], 'The questions') },
+            } } } },
+            params: { title: str('Builder', ['children.heading._text'], 'The heading'),
+                questions: path('$.data.questions', ['children.body.children.questions.children.list.<-items'], 'The questions') },
             slots: {} },
         { name: n('questionnaire', 'questionnaire-detail'), summary: 'One questionnaire: its version beside questions and options',
             purposes: ['questionnaire detail', 'answer options of each question', 'instrument record'],
-            tree: { component: 'panel', '<-_title': '$.data.questionnaires.clW4.title', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.questionnaires.clW4.title' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Questionnaire', { terms: terms('$.data.questionnaires.clW4', { version: 'Version',
                     language: 'Language', status: codedTerm('Status', QUESTIONNAIRE_STATUS), approvedOn: 'Approved' }) }),
                 tabs: { component: 'tabs', placement: { span: 2 }, active: 'questions', children: {
@@ -221,8 +221,8 @@ const questionnaire_ = bundle('questionnaire', {
                     options: miniTable('$.data.responseOptions', { variable: 'Variable', label: 'Label',
                         value: ['Value', { align: 'end' }] }, { placement: { _tab: 'Options' } })
                 } }
-            } },
-            params: { questionnaire: path('$.data.questionnaires.clW4', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { questionnaire: path('$.data.questionnaires.clW4', ['children.body.children.about.children.terms.<-record'],
                 'The questionnaire shown') },
             slots: {} }
     ]
@@ -319,7 +319,7 @@ const respondent_ = bundle('respondent', {
     patterns: [
         { name: n('respondent', 'respondent-detail'), summary: 'One respondent by id: demographics beside their answers',
             purposes: ['respondent record', 'answers of a respondent', 'case view'],
-            tree: { component: 'panel', '<-_title': '$.data.respondents.r10442.respondentCode', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.respondents.r10442.respondentCode' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Respondent', { terms: terms('$.data.respondents.r10442', {
                     ageBand: codedTerm('Age band', AGE_BAND), gender: codedTerm('Gender', GENDER), region: 'Region',
                     weight: 'Weight', status: codedTerm('Status', RESPONDENT_STATUS), completedOn: 'Completed' }) }),
@@ -327,10 +327,10 @@ const respondent_ = bundle('respondent', {
                     value: ['Value', { align: 'end' }], answeredAt: ['Answered', { hideBelow: 'sm' }] },
                     { where: { respondent: 'r10442' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { respondent: path('$.data.respondents.r10442', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { respondent: path('$.data.respondents.r10442', ['children.body.children.about.children.terms.<-record'],
                 'The respondent shown'),
-                answers: path('$.data.surveyResponses', ['children.answers.children.table.<-items'], 'Their answers') },
+                answers: path('$.data.surveyResponses', ['children.body.children.answers.children.table.<-items'], 'Their answers') },
             slots: {} }
     ]
 });

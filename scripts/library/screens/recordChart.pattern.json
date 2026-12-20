@@ -8,47 +8,54 @@
     ],
     "tree": {
         "component": "panel",
-        "_title": "Chart",
-        "layout": {
-            "type": "grid",
-            "cols": 3,
-            "collapseBelow": "md",
-            "gap": "lg"
-        },
+        "layout": { "type": "column", "gap": "md" },
         "children": {
-            "chart": {
+            "heading": { "component": "text", "textRole": "heading", "_text": "Chart" },
+            "body": {
                 "component": "panel",
-                "bordered": true,
-                "placement": {
-                    "span": 2
+                "padding": "none",
+                "layout": {
+                    "type": "grid",
+                    "cols": 3,
+                    "collapseBelow": "md",
+                    "gap": "lg"
                 },
                 "children": {
                     "chart": {
-                        "component": "chart",
-                        "type": "line",
-                        "<-records": "$.data.records",
-                        "x": "date",
-                        "series": {
-                            "amount": {
-                                "field": "amount",
-                                "_label": "Amount"
+                        "component": "panel",
+                        "bordered": true,
+                        "placement": {
+                            "span": 2
+                        },
+                        "children": {
+                            "chart": {
+                                "component": "chart",
+                                "type": "line",
+                                "<-records": "$.data.records",
+                                "x": "date",
+                                "series": {
+                                    "amount": {
+                                        "field": "amount",
+                                        "_label": "Amount"
+                                    }
+                                }
                             }
                         }
-                    }
-                }
-            },
-            "table": {
-                "component": "panel",
-                "bordered": true,
-                "children": {
+                    },
                     "table": {
-                        "component": "table",
-                        "stackBelow": "sm",
-                        "<-items": "$.data.records",
-                        "columns": {
-                            "date": {
-                                "_title": "Date",
-                                "field": "date"
+                        "component": "panel",
+                        "bordered": true,
+                        "children": {
+                            "table": {
+                                "component": "table",
+                                "stackBelow": "sm",
+                                "<-items": "$.data.records",
+                                "columns": {
+                                    "date": {
+                                        "_title": "Date",
+                                        "field": "date"
+                                    }
+                                }
                             }
                         }
                     }
@@ -62,7 +69,7 @@
             "type": "string",
             "default": "Chart",
             "paths": [
-                "_title"
+                "children.heading._text"
             ],
             "description": "The heading of the screen"
         },
@@ -70,8 +77,8 @@
             "type": "path",
             "default": "$.data.records",
             "paths": [
-                "children.chart.children.chart.<-records",
-                "children.table.children.table.<-items"
+                "children.body.children.chart.children.chart.<-records",
+                "children.body.children.table.children.table.<-items"
             ],
             "description": "The records, a dataset bound in uses.data"
         },
@@ -79,7 +86,7 @@
             "type": "string",
             "default": "line",
             "paths": [
-                "children.chart.children.chart.type"
+                "children.body.children.chart.children.chart.type"
             ],
             "description": "The chart type: line, bar, area or pie"
         },
@@ -89,7 +96,7 @@
             "pick": "date",
             "default": "date",
             "paths": [
-                "children.chart.children.chart.x"
+                "children.body.children.chart.children.chart.x"
             ],
             "description": "The field along the axis"
         },
@@ -106,7 +113,7 @@
                 "_label": "{label}"
             },
             "paths": [
-                "children.chart.children.chart.series"
+                "children.body.children.chart.children.chart.series"
             ],
             "description": "The number fields charted"
         },
@@ -124,7 +131,7 @@
                 "options": "{options}"
             },
             "paths": [
-                "children.table.children.table.columns"
+                "children.body.children.table.children.table.columns"
             ],
             "description": "The fields of the table"
         }

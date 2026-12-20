@@ -98,7 +98,6 @@
                 "preview": {
                     "component": "panel",
                     "bordered": true,
-                    "_title": "Preview",
                     "placement": {
                         "basis": "22rem",
                         "shrink": 0
@@ -108,6 +107,7 @@
                         "gap": "sm"
                     },
                     "children": {
+                        "heading": { "component": "text", "textRole": "heading", "_text": "Preview" },
                         "email": {
                             "component": "textField",
                             "_label": "Email",

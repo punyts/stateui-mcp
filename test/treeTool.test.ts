@@ -30,7 +30,7 @@ const SHOP = deepFreeze({
     app: { component: 'app' },
     screens: {
         home: { root: { component: 'form', children: { price: { component: 'textField', _label: 'Price' } } } },
-        detail: { root: { component: 'panel', _title: 'Detail', children: { note: { component: 'text', _text: 'More' } } } }
+        detail: { root: { component: 'panel', children: { note: { component: 'text', _text: 'More' } } } }
     },
     logic: {
         machines: { flow: { state: '$.data.totals.status', initial: 'idle', transitions: [{ from: 'idle', to: 'busy', when: { path: '$.data.bag' } }] } }

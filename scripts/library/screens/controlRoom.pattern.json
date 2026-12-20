@@ -48,46 +48,51 @@
                         "component": "panel",
                         "bordered": true,
                         "padding": "sm",
-                        "_title": "Overview",
                         "placement": {
                             "span": 2,
                             "rowSpan": 2
                         },
-                        "children": {}
+                        "children": {
+                            "heading": { "component": "text", "textRole": "heading", "_text": "Overview" }
+                        }
                     },
                     "alerts": {
                         "component": "panel",
                         "bordered": true,
                         "padding": "sm",
-                        "_title": "Alerts",
                         "placement": {
                             "span": 2
                         },
-                        "children": {}
+                        "children": {
+                            "heading": { "component": "text", "textRole": "heading", "_text": "Alerts" }
+                        }
                     },
                     "activity": {
                         "component": "panel",
                         "bordered": true,
                         "padding": "sm",
-                        "_title": "Activity",
-                        "children": {}
+                        "children": {
+                            "heading": { "component": "text", "textRole": "heading", "_text": "Activity" }
+                        }
                     },
                     "queue": {
                         "component": "panel",
                         "bordered": true,
                         "padding": "sm",
-                        "_title": "Queue",
-                        "children": {}
+                        "children": {
+                            "heading": { "component": "text", "textRole": "heading", "_text": "Queue" }
+                        }
                     },
                     "log": {
                         "component": "panel",
                         "bordered": true,
                         "padding": "sm",
-                        "_title": "Log",
                         "placement": {
                             "span": 4
                         },
-                        "children": {}
+                        "children": {
+                            "heading": { "component": "text", "textRole": "heading", "_text": "Log" }
+                        }
                     }
                 }
             }

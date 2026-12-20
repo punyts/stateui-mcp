@@ -8,8 +8,8 @@
     ],
     "tree": {
         "component": "panel",
-        "_title": "Totals",
         "children": {
+            "heading": { "component": "text", "textRole": "heading", "_text": "Totals" },
             "figures": {
                 "component": "panel",
                 "padding": "none",
@@ -68,7 +68,7 @@
             "type": "string",
             "default": "Totals",
             "paths": [
-                "_title"
+                "children.heading._text"
             ],
             "description": "The heading of the screen"
         },

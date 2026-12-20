@@ -24,8 +24,8 @@
         },
         "mapping": {
             "component": "panel",
-            "_title": "Columns",
             "children": {
+                "heading": { "component": "text", "textRole": "heading", "_text": "Columns" },
                 "table": {
                     "component": "table",
                     "stackBelow": "sm",
@@ -80,8 +80,8 @@
         },
         "preview": {
             "component": "panel",
-            "_title": "Preview",
             "children": {
+                "heading": { "component": "text", "textRole": "heading", "_text": "Preview" },
                 "table": {
                     "component": "table",
                     "stackBelow": "sm",

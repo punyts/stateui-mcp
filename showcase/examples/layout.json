@@ -7,11 +7,17 @@
             "example": {
                 "component": "panel",
                 "bordered": true,
-                "collapsible": true,
-                "_title": "Shipping address",
-                "_description": "Where we send your order",
-                "actions": { "component": "button", "variant": "ghost", "size": "sm", "icon": "edit", "_title": "Edit" },
+                "layout": { "type": "column", "gap": "sm" },
                 "children": {
+                    "header": {
+                        "component": "toolbar",
+                        "align": "between",
+                        "children": {
+                            "heading": { "component": "text", "textRole": "heading", "_text": "Shipping address" },
+                            "edit": { "component": "button", "variant": "ghost", "size": "sm", "icon": "edit", "_title": "Edit" }
+                        }
+                    },
+                    "description": { "component": "text", "textRole": "caption", "muted": true, "_text": "Where we send your order" },
                     "street": { "component": "text", "_text": "221B Baker Street" },
                     "city": { "component": "text", "_text": "London NW1 6XE" },
                     "country": { "component": "text", "textRole": "caption", "_text": "United Kingdom" }
@@ -94,8 +100,8 @@
                 "collapsible": true,
                 "start": {
                     "component": "panel",
-                    "_title": "Inbox",
                     "children": {
+                        "heading": { "component": "text", "textRole": "heading", "_text": "Inbox" },
                         "first": { "component": "text", "_text": "Quarterly report" },
                         "second": { "component": "text", "_text": "Design review notes" },
                         "third": { "component": "text", "_text": "Team offsite" }
@@ -103,8 +109,8 @@
                 },
                 "end": {
                     "component": "panel",
-                    "_title": "Quarterly report",
                     "children": {
+                        "heading": { "component": "text", "textRole": "heading", "_text": "Quarterly report" },
                         "from": { "component": "text", "textRole": "caption", "_text": "From Katherine Johnson, today at 09:30" },
                         "body": { "component": "text", "element": "p", "_text": "Revenue grew by 12% this quarter. Drag the divider to give this pane more room, or fold the inbox away." }
                     }

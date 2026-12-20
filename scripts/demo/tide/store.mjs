@@ -116,14 +116,13 @@ export function storeApp(brand) {
             padding: 'lg',
             layout: { type: 'grid', cols: 3, collapseBelow: 'md' },
             children: {
-                about: { component: 'panel', padding: 'none', _title: brand.name, children: { line: { component: 'text', element: 'p', _text: brand.tagline } } },
+                about: { component: 'panel', padding: 'none', children: { heading: { component: 'text', textRole: 'heading', _text: brand.name }, line: { component: 'text', element: 'p', _text: brand.tagline } } },
                 help: {
                     component: 'panel',
                     padding: 'none',
-                    _title: 'Good to know',
-                    children: { line: { component: 'text', element: 'p', _text: `Free delivery over $${brand.freeShippingFrom}. Thirty days to change your mind.` } }
+                    children: { heading: { component: 'text', textRole: 'heading', _text: 'Good to know' }, line: { component: 'text', element: 'p', _text: `Free delivery over $${brand.freeShippingFrom}. Thirty days to change your mind.` } }
                 },
-                contact: { component: 'panel', padding: 'none', _title: 'Say hello', children: { line: { component: 'text', element: 'p', _text: brand.email } } }
+                contact: { component: 'panel', padding: 'none', children: { heading: { component: 'text', textRole: 'heading', _text: 'Say hello' }, line: { component: 'text', element: 'p', _text: brand.email } } }
             }
         }
     };
@@ -150,9 +149,8 @@ export function storeApp(brand) {
         categories: {
             component: 'panel',
             padding: 'none',
-            _title: 'Shop by room',
             layout: { type: 'column' },
-            children: {
+            children: { heading: { component: 'text', textRole: 'heading', _text: 'Shop by room' },
                 grid: {
                     component: 'recordGrid',
                     placement: { height: '270px' },
@@ -173,10 +171,8 @@ export function storeApp(brand) {
         featured: {
             component: 'panel',
             padding: 'none',
-            _title: 'Made this season',
-            _description: 'A few pieces the studios are proud of right now',
             layout: { type: 'column' },
-            children: { grid: productGrid(`${SESSION}.featured.records`, '350px') }
+            children: { heading: { component: 'text', textRole: 'heading', _text: 'Made this season' }, description: { component: 'text', textRole: 'caption', muted: true, _text: 'A few pieces the studios are proud of right now' }, grid: productGrid(`${SESSION}.featured.records`, '350px') }
         }
     });
 
@@ -184,9 +180,8 @@ export function storeApp(brand) {
         top: {
             component: 'panel',
             padding: 'none',
-            _title: 'The collection',
-            layout: { type: 'row', align: 'center', wrap: true },
-            children: {
+            layout: { type: 'column', gap: 'md' },
+            children: { heading: { component: 'text', textRole: 'heading', _text: 'The collection' }, body: { component: 'panel', padding: 'none', layout: { type: 'row', align: 'center', wrap: true }, children: {
                 category: {
                     component: 'segmented',
                     _label: 'Room',
@@ -195,7 +190,7 @@ export function storeApp(brand) {
                     options: { all: { _label: 'Everything' }, lighting: { _label: 'Lighting' }, ceramics: { _label: 'Ceramics' }, textiles: { _label: 'Textiles' }, kitchen: { _label: 'Kitchen' } }
                 },
                 search: { component: 'searchBox', _label: 'Search the collection', _placeholder: 'Search', '<-value': `${SESSION}.search` }
-            }
+            } } }
         },
         count: { component: 'text', textRole: 'caption', '<-_text': `${SESSION}.notice` },
         grid: productGrid(`${SESSION}.results.records`, 'calc(100vh - 230px)')
@@ -248,9 +243,8 @@ export function storeApp(brand) {
         lines: {
             component: 'panel',
             padding: 'none',
-            _title: 'Your bag',
-            layout: { type: 'grid', cols: 3, gap: 'lg', collapseBelow: 'md' },
-            children: {
+            layout: { type: 'column', gap: 'md' },
+            children: { heading: { component: 'text', textRole: 'heading', _text: 'Your bag' }, body: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 3, gap: 'lg', collapseBelow: 'md' }, children: {
                 table: {
                     component: 'table',
                     placement: { span: 2, height: '420px' },
@@ -276,15 +270,14 @@ export function storeApp(brand) {
                 summary: {
                     component: 'panel',
                     bordered: true,
-                    _title: 'Summary',
-                    children: {
+                    children: { heading: { component: 'text', textRole: 'heading', _text: 'Summary' },
                         totals: totalsList,
                         note: { component: 'text', textRole: 'caption', _text: `Delivery is free over $${brand.freeShippingFrom}.` },
                         checkout: { component: 'button', size: 'lg', width: 'fill', _title: 'Check out', '<-disabled': '$.data.totals.empty', on: { press: { command: 'navigate', target: 'checkout' } } },
                         more: { component: 'link', _text: 'Keep shopping', screen: 'shop' }
                     }
                 }
-            }
+            } } }
         }
     });
 
@@ -300,8 +293,7 @@ export function storeApp(brand) {
                     component: 'panel',
                     bordered: true,
                     placement: { span: 2 },
-                    _title: 'Where should it go?',
-                    children: {
+                    children: { heading: { component: 'text', textRole: 'heading', _text: 'Where should it go?' },
                         ...addressFields(CHECKOUT),
                         payment: { component: 'divider', _label: 'Payment' },
                         cardName: field('Name on card', `${CHECKOUT}.cardName`, {
@@ -312,8 +304,7 @@ export function storeApp(brand) {
                 summary: {
                     component: 'panel',
                     bordered: true,
-                    _title: 'Your order',
-                    children: {
+                    children: { heading: { component: 'text', textRole: 'heading', _text: 'Your order' },
                         totals: totalsList,
                         place: { component: 'button', size: 'lg', width: 'fill', _title: 'Place order', '<-busy': `${CHECKOUT}.busy`, '<-disabled': '$.data.totals.empty', on: { press: { command: 'submit', target: '$parent' } } },
                         back: { component: 'link', _text: 'Back to the bag', screen: 'bag' }
@@ -353,7 +344,7 @@ export function storeApp(brand) {
             component: 'form',
             validateOn: 'submit',
             children: {
-                box: { component: 'panel', bordered: true, _title: 'Your details', _description: 'Used to fill in the checkout and to find your orders', children: addressFields('$.data.account') }
+                box: { component: 'panel', bordered: true, children: { heading: { component: 'text', textRole: 'heading', _text: 'Your details' }, description: { component: 'text', textRole: 'caption', muted: true, _text: 'Used to fill in the checkout and to find your orders' }, ...addressFields('$.data.account') } }
             },
             actions: {
                 component: 'toolbar',
@@ -366,10 +357,8 @@ export function storeApp(brand) {
         orders: {
             component: 'panel',
             bordered: true,
-            _title: 'Your orders',
-            _description: 'Orders placed with the email address above',
             layout: { type: 'column' },
-            children: {
+            children: { heading: { component: 'text', textRole: 'heading', _text: 'Your orders' }, description: { component: 'text', textRole: 'caption', muted: true, _text: 'Orders placed with the email address above' },
                 table: {
                     component: 'table',
                     placement: { height: '320px' },

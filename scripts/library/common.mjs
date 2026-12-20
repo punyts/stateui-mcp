@@ -1,6 +1,7 @@
 // The `common` scope: subjects most owners use, built on the universal bundle (statenet-library.md).
 import { F, values, dated, fitsAll, partName, statusFlow, transitions, datesOrdered, tableScreen, path, str, columns,
     streamField, keyRules } from './lib.mjs';
+import { titled } from './kit.mjs';
 
 const S = 'common';
 const n = (subject, name) => partName(S, subject, name);
@@ -17,8 +18,8 @@ const ok = (title) => ({ component: 'toolbar', align: 'end',
     children: { cancel: { component: 'button', variant: 'ghost', _title: 'Cancel' },
         ok: { component: 'button', _title: title, on: { press: { command: 'submit', target: '$parent' } } } } });
 const grid = (cols = 2) => ({ type: 'grid', cols, collapseBelow: cols > 2 ? 'md' : 'sm', gap: cols > 2 ? 'lg' : 'md' });
-const section = (title, children,
-    extra = {}) => ({ component: 'panel', bordered: true, _title: title, children, ...extra });
+const section = (title, children, { layout, ...extra } = {}) => ({ component: 'panel', bordered: true, ...extra,
+    ...titled(title, children, layout) });
 const terms = (record,
     items) => ({ component: 'descriptionList', '<-record': record,
         items: Object.fromEntries(Object.entries(items).map(([k, v]) => [k,
@@ -153,33 +154,33 @@ const party_ = bundle('party', {
                 extra: { groupBy: 'subtype' } }) },
         { name: n('party', 'person-profile'), summary: 'A person’s card beside the details of their record',
             purposes: ['profile of a person', 'contact details of someone', 'who a person is and where they work'],
-            tree: { component: 'panel', _title: 'Person', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Person' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 card: { component: n('party', 'person-card'), placement: { span: 1 } },
                 details: section('Details',
                     { terms: terms('$.data.parties.ana',
                         { displayName: 'Name', jobTitle: 'Job title', parent: 'Part of', note: 'Note' }) },
                     { placement: { span: 2 } })
-            } },
-            params: { title: str('Person', ['_title'], 'The heading'),
-                person: path('$.data.parties.ana', ['children.details.children.terms.<-record'],
+            } } } },
+            params: { title: str('Person', ['children.heading._text'], 'The heading'),
+                person: path('$.data.parties.ana', ['children.body.children.details.children.terms.<-record'],
                     'The person described') },
-            slots: { details: { path: 'children.details.children', description: 'More views of the person' } } },
+            slots: { details: { path: 'children.body.children.details.children', description: 'More views of the person' } } },
         { name: n('party', 'org-chart'),
             summary: 'The organizations and people of a party as a chart from the top down',
             purposes: ['organization chart of a company', 'who belongs to which unit', 'structure of an organization'],
-            tree: { component: 'panel', _title: 'Organization',
-                children: { chart: { component: 'treeDiagram', _label: 'Organization chart',
+            tree: { component: 'panel', 
+                children: { heading: { component: 'text', textRole: 'heading', _text: 'Organization' }, chart: { component: 'treeDiagram', _label: 'Organization chart',
                     '<-nodes': '$.data.parties', parentField: 'parent', edgeStyle: 'bus',
                     card: { component: 'card', padding: 'sm', '<-_title': '$row.displayName',
                         '<-_subtitle': '$row.jobTitle' } } } },
-            params: { title: str('Organization', ['_title'], 'The heading'),
+            params: { title: str('Organization', ['children.heading._text'], 'The heading'),
                 parties: path('$.data.parties', ['children.chart.<-nodes'],
                     'The parties, each naming the one it is part of') },
             slots: {} },
         { name: n('party', 'merge-wizard'),
             summary: 'Merge two records of the same party: pick both, compare them, keep one',
             purposes: ['merge duplicate contacts', 'combine two customer records', 'clean up duplicates'],
-            tree: { component: 'panel', _title: 'Merge parties', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Merge parties' },
                 steps: { component: 'stepper', active: 'compare', completed: ['pick'],
                     steps: { pick: { _label: 'Pick two' }, compare: { _label: 'Compare' },
                         confirm: { _label: 'Keep one' } } },
@@ -195,7 +196,7 @@ const party_ = bundle('party', {
                     children: { back: { component: 'button', variant: 'ghost', _title: 'Back' },
                         merge: { component: 'button', tone: 'danger', _title: 'Merge' } } }
             } },
-            params: { title: str('Merge parties', ['_title'], 'The heading'),
+            params: { title: str('Merge parties', ['children.heading._text'], 'The heading'),
                 keep: path('$.data.parties.ana', ['children.compare.children.left.children.terms.<-record'],
                     'The record kept'),
                 merge: path('$.data.parties.ben', ['children.compare.children.right.children.terms.<-record'],
@@ -324,8 +325,8 @@ const event_ = bundle('event', {
     patterns: [
         { name: n('event', 'invite'), summary: 'Invite people to an event: its title, time, place and guests',
             purposes: ['invite people to a meeting', 'plan an event', 'send an invitation'],
-            tree: { component: 'panel', _title: 'Invite',
-                children: { form: { component: 'form', layout: grid(2), children: {
+            tree: { component: 'panel', 
+                children: { heading: { component: 'text', textRole: 'heading', _text: 'Invite' }, form: { component: 'form', layout: grid(2), children: {
                 title: { component: 'textField', placement: { span: 2 }, _label: 'Title', required: true,
                     '<-value': '$.data.events.e3.title' },
                 start: { component: 'textField', _label: 'Starts', '<-value': '$.data.events.e3.start' },
@@ -335,10 +336,10 @@ const event_ = bundle('event', {
                     options: options({ ana: 'Ana Ruiz', ben: 'Ben Okafor', chen: 'Chen Li' }) },
                 description: { component: 'textareaField', placement: { span: 2 }, _label: 'Description', rows: 3 }
             }, actions: ok('Send invitations') } } },
-            params: { title: str('Invite', ['_title'], 'The heading') }, slots: {} },
+            params: { title: str('Invite', ['children.heading._text'], 'The heading') }, slots: {} },
         { name: n('event', 'rsvp-card'), summary: 'The invitation a guest answers: the event and going, maybe or no',
             purposes: ['answer an invitation', 'RSVP to an event', 'say whether you will come'],
-            tree: { component: 'panel', _title: 'Invitation', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Invitation' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 card: { component: 'card', placement: { span: 2 }, '<-_title': '$.data.events.e3.title',
                     _subtitle: 'You are invited', children: {
                     terms: terms('$.data.events.e3', { start: 'Starts', end: 'Ends', room: 'Where' }),
@@ -348,9 +349,9 @@ const event_ = bundle('event', {
                 guests: section('Guests',
                     { list: { component: 'table', stackBelow: 'sm', '<-items': '$.data.participations', where: { from: 'e3' },
                         columns: columns({ name: 'Name', rsvp: 'Answer' }) } })
-            } },
-            params: { title: str('Invitation', ['_title'], 'The heading'),
-                guests: path('$.data.participations', ['children.guests.children.list.<-items'],
+            } } } },
+            params: { title: str('Invitation', ['children.heading._text'], 'The heading'),
+                guests: path('$.data.participations', ['children.body.children.guests.children.list.<-items'],
                     'The participations of the event') },
             slots: {} }
     ]
@@ -437,21 +438,21 @@ const document_ = bundle('document', {
     patterns: [
         { name: n('document', 'editor'), summary: 'Write a document: its title and its body in a rich-text editor',
             purposes: ['write a document', 'edit a policy', 'rich text editor with a title'],
-            tree: { component: 'panel', _title: 'Edit document', children: { form: { component: 'form', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Edit document' }, form: { component: 'form', children: {
                 title: { component: 'textField', _label: 'Title', required: true,
                     '<-value': '$.data.documents.d3.title' },
                 body: { component: 'richTextField', _label: 'Body', '<-value': '$.data.documents.d3.body' }
             }, actions: ok('Save') } } },
-            params: { title: str('Edit document', ['_title'], 'The heading') }, slots: {} },
+            params: { title: str('Edit document', ['children.heading._text'], 'The heading') }, slots: {} },
         { name: n('document', 'reader'), summary: 'Read a document: its title, status and text in a narrow column',
             purposes: ['read a published document', 'policy reader', 'view a report'],
-            tree: { component: 'panel', _title: 'Travel policy', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Travel policy' },
                 meta: { component: 'toolbar',
                     children: { status: { component: 'badge', variant: 'soft', tone: 'success', _text: 'Published' },
                         version: { component: 'badge', variant: 'outline', _text: 'Version 3' } } },
                 text: { component: 'text', '<-_text': '$.data.documents.d1.summary' }
             } },
-            params: { title: str('Travel policy', ['_title'], 'The heading') },
+            params: { title: str('Travel policy', ['children.heading._text'], 'The heading') },
             slots: { body: { path: 'children', description: 'The body of the document' } } }
     ]
 });
@@ -494,23 +495,23 @@ const media_ = bundle('media', {
     patterns: [
         { name: n('media', 'player'), summary: 'Play a video or recording, with its details beside it',
             purposes: ['play a video', 'listen to a recording', 'watch a talk'],
-            tree: { component: 'panel', _title: 'Keynote', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Keynote' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 player: { component: 'mediaPlayer', placement: { span: 2 }, kind: 'video', _label: 'Keynote' },
                 details: section('Details',
                     { terms: terms('$.data.mediaItems.m3', { title: 'Title', album: 'Album', takenAt: 'Taken' }) })
-            } },
-            params: { title: str('Keynote', ['_title'], 'The heading'),
-                item: path('$.data.mediaItems.m3', ['children.details.children.terms.<-record'], 'The item played') },
+            } } } },
+            params: { title: str('Keynote', ['children.heading._text'], 'The heading'),
+                item: path('$.data.mediaItems.m3', ['children.body.children.details.children.terms.<-record'], 'The item played') },
             slots: {} },
         { name: n('media', 'uploader'), summary: 'Upload photos, video and audio into an album',
             purposes: ['upload photos', 'add media to an album', 'drop files to upload'],
-            tree: { component: 'panel', _title: 'Upload', children: { form: { component: 'form', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Upload' }, form: { component: 'form', children: {
                 album: { component: 'selectField', _label: 'Album', value: 'launch',
                     options: options({ launch: 'Launch', office: 'Office', team: 'Team day' }) },
                 files: { component: 'fileField', _label: 'Files', accept: ['image/*', 'video/*', 'audio/*'],
                     maxFiles: 50 }
             }, actions: ok('Upload') } } },
-            params: { title: str('Upload', ['_title'], 'The heading') }, slots: {} }
+            params: { title: str('Upload', ['children.heading._text'], 'The heading') }, slots: {} }
     ]
 });
 
@@ -563,7 +564,7 @@ const dataset_ = bundle('dataset', {
         { name: n('dataset', 'landing-page'),
             summary: 'The page of one dataset: what it holds, its license and a download',
             purposes: ['landing page of a dataset', 'cite and download data', 'describe a dataset'],
-            tree: { component: 'panel', '<-_title': '$.data.datasets.river.title', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.datasets.river.title' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('About',
                     { text: { component: 'text', '<-_text': '$.data.datasets.river.description' },
                         keywords: { component: 'chipList', _label: 'Keywords', removable: false,
@@ -575,13 +576,13 @@ const dataset_ = bundle('dataset', {
                             records: ['Records', { format: 'number' }] }),
                         get: { component: 'toolbar',
                             children: { download: { component: 'button', icon: 'download', _title: 'Download' } } } })
-            } },
-            params: { dataset: path('$.data.datasets.river', ['children.facts.children.terms.<-record'],
+            } } } },
+            params: { dataset: path('$.data.datasets.river', ['children.body.children.facts.children.terms.<-record'],
                 'The dataset described') },
             slots: {} },
         { name: n('dataset', 'sharing'), summary: 'Who may get a dataset and under which license',
             purposes: ['set the access of a dataset', 'choose a license', 'share data on request'],
-            tree: { component: 'panel', _title: 'Sharing', children: { form: { component: 'form', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Sharing' }, form: { component: 'form', children: {
                 access: { component: 'segmented', _label: 'Access', '<-value': '$.data.datasets.survey.accessLevel',
                     options: options({ public: 'Public', restricted: 'On request', private: 'Private' }) },
                 license: { component: 'selectField', _label: 'License', '<-value': '$.data.datasets.survey.license',
@@ -589,7 +590,7 @@ const dataset_ = bundle('dataset', {
                         proprietary: 'All rights reserved' }) },
                 note: { component: 'alert', tone: 'info', _text: 'A public dataset names its license.' }
             }, actions: ok('Save') } } },
-            params: { title: str('Sharing', ['_title'], 'The heading') }, slots: {} }
+            params: { title: str('Sharing', ['children.heading._text'], 'The heading') }, slots: {} }
     ]
 });
 
@@ -627,7 +628,7 @@ const citation_ = bundle('citation', {
     patterns: [
         { name: n('citation', 'formatter'), summary: 'A citation’s fields beside it as printed',
             purposes: ['format a citation', 'see a reference as printed', 'copy a citation'],
-            tree: { component: 'panel', _title: 'Citation', layout: grid(2), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Citation' }, body: { component: 'panel', padding: 'none', layout: grid(2), children: {
                 fields: section('Fields',
                     { form: { component: 'form',
                         children: { authors: { component: 'textField', _label: 'Authors',
@@ -638,11 +639,11 @@ const citation_ = bundle('citation', {
                                 '<-value': '$.data.citations.c1.venue' } } } }),
                 printed: section('As printed',
                     { text: { component: 'text', '<-_text': '$.data.citations.c1.formatted' } })
-            } },
-            params: { title: str('Citation', ['_title'], 'The heading') }, slots: {} },
+            } } } },
+            params: { title: str('Citation', ['children.heading._text'], 'The heading') }, slots: {} },
         { name: n('citation', 'doi-import'), summary: 'Add a reference by its DOI and check what was found',
             purposes: ['import a paper by DOI', 'look up a reference', 'add a citation quickly'],
-            tree: { component: 'panel', _title: 'Add by DOI', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Add by DOI' },
                 form: { component: 'form',
                     children: { doi: { component: 'textField', _label: 'DOI', _placeholder: '10.1000/xyz123',
                         '<-value': '$.data.citations.c3.doi' } },
@@ -652,7 +653,7 @@ const citation_ = bundle('citation', {
                     { terms: terms('$.data.citations.c3',
                         { authors: 'Authors', title: 'Title', year: 'Year', venue: 'Publisher' }) })
             } },
-            params: { title: str('Add by DOI', ['_title'], 'The heading'),
+            params: { title: str('Add by DOI', ['children.heading._text'], 'The heading'),
                 found: path('$.data.citations.c3', ['children.found.children.terms.<-record'], 'The reference found') },
             slots: {} }
     ]
@@ -705,25 +706,25 @@ const communication_ = bundle('communication', {
     patterns: [
         { name: n('communication', 'thread-view'), summary: 'The messages of one conversation as cards, oldest first',
             purposes: ['read a conversation', 'email thread', 'history with a customer'],
-            tree: { component: 'panel', _title: 'Renewal terms',
-                children: { messages: { component: 'recordGrid', '<-records': '$.data.messages', where: { thread: 't1' },
+            tree: { component: 'panel', 
+                children: { heading: { component: 'text', textRole: 'heading', _text: 'Renewal terms' }, messages: { component: 'recordGrid', '<-records': '$.data.messages', where: { thread: 't1' },
                     row: { component: 'card', '<-_title': '$row.from', '<-_subtitle': '$row.channel',
                         children: { body: { component: 'text', '<-_text': '$row.body' } } } } } },
-            params: { title: str('Renewal terms', ['_title'], 'The subject'),
+            params: { title: str('Renewal terms', ['children.heading._text'], 'The subject'),
                 messages: path('$.data.messages', ['children.messages.<-records'], 'The messages of the thread') },
             slots: {} },
         { name: n('communication', 'composer'),
             summary: 'Write a message: to whom, the channel, the subject and the text',
             purposes: ['write an email', 'compose a message', 'reply to a customer'],
-            tree: { component: 'panel', _title: 'New message',
-                children: { form: { component: 'form', layout: grid(2), children: {
+            tree: { component: 'panel', 
+                children: { heading: { component: 'text', textRole: 'heading', _text: 'New message' }, form: { component: 'form', layout: grid(2), children: {
                 to: { component: 'textField', _label: 'To', required: true },
                 channel: { component: 'selectField', _label: 'Channel', value: 'email',
                     options: options({ email: 'Email', sms: 'Text message', letter: 'Letter' }) },
                 subject: { component: 'textField', placement: { span: 2 }, _label: 'Subject' },
                 body: { component: 'textareaField', placement: { span: 2 }, _label: 'Message', rows: 6 }
             }, actions: ok('Send') } } },
-            params: { title: str('New message', ['_title'], 'The heading') }, slots: {} }
+            params: { title: str('New message', ['children.heading._text'], 'The heading') }, slots: {} }
     ]
 });
 
@@ -805,12 +806,12 @@ const agreement_ = bundle('agreement', {
                     note: ['Note', 'note', { edit: 'text' }] } }) },
         { name: n('agreement', 'signature-panel'), summary: 'Who signs an agreement, in which role, and who has signed',
             purposes: ['collect signatures', 'who still has to sign', 'signatories of a contract'],
-            tree: { component: 'panel', _title: 'Signatures',
-                children: { cards: { component: 'recordGrid', '<-records': '$.data.signatories', where: { from: 'a1' },
+            tree: { component: 'panel', 
+                children: { heading: { component: 'text', textRole: 'heading', _text: 'Signatures' }, cards: { component: 'recordGrid', '<-records': '$.data.signatories', where: { from: 'a1' },
                     theme: { recordgrid: { itemmin: 'calc({size.control.md} * 9)' } },
                     row: { component: 'card', '<-_title': '$row.name', '<-_subtitle': '$row.role',
                         children: { terms: terms('$row', { signedOn: 'Signed on' }) } } } } },
-            params: { title: str('Signatures', ['_title'], 'The heading'),
+            params: { title: str('Signatures', ['children.heading._text'], 'The heading'),
                 signatories: path('$.data.signatories', ['children.cards.<-records'], 'The parties to the agreement') },
             slots: {} }
     ]
@@ -874,11 +875,11 @@ const asset_ = bundle('asset', {
     patterns: [
         { name: n('asset', 'label-print'), summary: 'Asset labels with a QR code of the tag, ready to print',
             purposes: ['print asset labels', 'QR codes for equipment', 'tag new assets'],
-            tree: { component: 'panel', _title: 'Labels',
-                children: { labels: { component: 'recordGrid', '<-records': '$.data.assets',
+            tree: { component: 'panel', 
+                children: { heading: { component: 'text', textRole: 'heading', _text: 'Labels' }, labels: { component: 'recordGrid', '<-records': '$.data.assets',
                     row: { component: 'card', '<-_title': '$row.tag', '<-_subtitle': '$row.name',
                         children: { code: { component: 'qrCode', '<-value': '$row.tag' } } } } } },
-            params: { title: str('Labels', ['_title'], 'The heading'),
+            params: { title: str('Labels', ['children.heading._text'], 'The heading'),
                 assets: path('$.data.assets', ['children.labels.<-records'], 'The assets to label') },
             slots: {} }
     ]
@@ -953,16 +954,16 @@ const identity_ = bundle('identity', {
     patterns: [
         { name: n('identity', 'sign-in'), summary: 'Sign in with a passkey, an email link or another provider',
             purposes: ['sign in screen', 'log in with a passkey', 'sign in with Google'],
-            tree: { component: 'panel', _title: 'Sign in', children: { form: { component: 'form', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Sign in' }, form: { component: 'form', children: {
                 email: { component: 'textField', _label: 'Email', inputType: 'email', required: true },
                 passkey: { component: 'button', icon: 'key', _title: 'Sign in with a passkey' },
                 link: { component: 'button', variant: 'outline', icon: 'mail', _title: 'Email me a link' },
                 google: { component: 'button', variant: 'outline', icon: 'world', _title: 'Continue with Google' }
             } } } },
-            params: { title: str('Sign in', ['_title'], 'The heading') }, slots: {} },
+            params: { title: str('Sign in', ['children.heading._text'], 'The heading') }, slots: {} },
         { name: n('identity', 'sign-up'), summary: 'Create an account: name, email and agreement to the terms',
             purposes: ['sign up screen', 'create an account', 'register a new user'],
-            tree: { component: 'panel', _title: 'Create an account', children: { form: { component: 'form', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Create an account' }, form: { component: 'form', children: {
                 name: { component: 'textField', _label: 'Name', required: true },
                 email: { component: 'textField', _label: 'Email', inputType: 'email', required: true },
                 terms: { component: 'checkField', _label: 'I agree to the terms' }
@@ -970,11 +971,11 @@ const identity_ = bundle('identity', {
             actions: { component: 'toolbar', align: 'end',
                 children: { create: { component: 'button', _title: 'Create account',
                     on: { press: { command: 'submit', target: '$parent' } } } } } } } },
-            params: { title: str('Create an account', ['_title'], 'The heading') }, slots: {} },
+            params: { title: str('Create an account', ['children.heading._text'], 'The heading') }, slots: {} },
         { name: n('identity', 'profile'), summary: 'An account’s name, email, language and time zone',
             purposes: ['edit my profile', 'change my name or email', 'account details'],
-            tree: { component: 'panel', _title: 'Profile',
-                children: { form: { component: 'form', layout: grid(2), children: {
+            tree: { component: 'panel', 
+                children: { heading: { component: 'text', textRole: 'heading', _text: 'Profile' }, form: { component: 'form', layout: grid(2), children: {
                 name: { component: 'textField', _label: 'Name', '<-value': '$.data.accounts.me.displayName' },
                 email: { component: 'textField', _label: 'Email', '<-value': '$.data.accounts.me.email' },
                 locale: { component: 'selectField', _label: 'Language', '<-value': '$.data.accounts.me.locale',
@@ -983,10 +984,10 @@ const identity_ = bundle('identity', {
                     options: options({ utc: 'UTC', americaNewYork: 'New York', europeBerlin: 'Berlin',
                         asiaTokyo: 'Tokyo' }) }
             }, actions: ok('Save') } } },
-            params: { title: str('Profile', ['_title'], 'The heading') }, slots: {} },
+            params: { title: str('Profile', ['children.heading._text'], 'The heading') }, slots: {} },
         { name: n('identity', 'preferences-screen'), summary: 'Appearance, language and notices an account prefers',
             purposes: ['user preferences', 'turn on dark mode', 'notification settings'],
-            tree: { component: 'panel', _title: 'Preferences', children: { form: { component: 'form', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Preferences' }, form: { component: 'form', children: {
                 scheme: { component: 'segmented', _label: 'Appearance', '<-value': '$.data.preferences.me.colorScheme',
                     options: options({ system: 'System', light: 'Light', dark: 'Dark' }) },
                 notices: { component: 'switchField', _label: 'Email me updates',
@@ -994,7 +995,7 @@ const identity_ = bundle('identity', {
                 summary: { component: 'switchField', _label: 'Weekly summary',
                     '<-checked': '$.data.preferences.me.weeklySummary' }
             } } } },
-            params: { title: str('Preferences', ['_title'], 'The heading') }, slots: {} }
+            params: { title: str('Preferences', ['children.heading._text'], 'The heading') }, slots: {} }
     ]
 });
 
@@ -1053,7 +1054,7 @@ const access_ = bundle('access', {
         { name: n('access', 'share-dialog'),
             summary: 'Share a record: add people with what they may do, and see who already has access',
             purposes: ['share a record with someone', 'invite a collaborator', 'give edit access'],
-            tree: { component: 'panel', _title: 'Share', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Share' },
                 add: { component: 'form', layout: grid(3), children: {
                     who: { component: 'comboboxField', placement: { span: 2 }, _label: 'Add people',
                         _placeholder: 'Name or email',
@@ -1064,7 +1065,7 @@ const access_ = bundle('access', {
                 who: { component: 'table', stackBelow: 'sm', '<-items': '$.data.grants',
                     columns: columns({ granteeName: 'Who', permission: 'Allows', thruDate: 'Until' }) }
             } },
-            params: { title: str('Share', ['_title'], 'The heading'),
+            params: { title: str('Share', ['children.heading._text'], 'The heading'),
                 grants: path('$.data.grants', ['children.who.<-items'], 'The grants on the record') },
             slots: {} },
         { name: n('access', 'who-has-access'), summary: 'Every grant on an owner’s records, grouped by record',
@@ -1146,18 +1147,18 @@ const membership_ = bundle('membership', {
         { name: n('membership', 'invite-form'),
             summary: 'Invite someone to an organization by email, as a type of member',
             purposes: ['invite a member', 'add someone to a team', 'send an invitation to join'],
-            tree: { component: 'panel', _title: 'Invite a member',
-                children: { form: { component: 'form', layout: grid(2), children: {
+            tree: { component: 'panel', 
+                children: { heading: { component: 'text', textRole: 'heading', _text: 'Invite a member' }, form: { component: 'form', layout: grid(2), children: {
                 email: { component: 'textField', _label: 'Email', inputType: 'email', required: true },
                 type: { component: 'selectField', _label: 'Joins as', value: 'member',
                     options: options({ guest: 'Guest', member: 'Member', admin: 'Admin' }) },
                 note: { component: 'textareaField', placement: { span: 2 }, _label: 'Message', rows: 3 }
             }, actions: ok('Send invitation') } } },
-            params: { title: str('Invite a member', ['_title'], 'The heading') }, slots: {} },
+            params: { title: str('Invite a member', ['children.heading._text'], 'The heading') }, slots: {} },
         { name: n('membership', 'organization-settings-screen'),
             summary: 'An organization’s name, how new members join and who may invite',
             purposes: ['organization settings', 'team settings', 'who may invite members'],
-            tree: { component: 'panel', _title: 'Organization', children: { form: { component: 'form', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Organization' }, form: { component: 'form', children: {
                 name: { component: 'textField', _label: 'Name', '<-value': '$.data.organizations.acme.name' },
                 defaultType: { component: 'selectField', _label: 'New members join as',
                     '<-value': '$.data.organizations.acme.defaultType',
@@ -1167,7 +1168,7 @@ const membership_ = bundle('membership', {
                 invites: { component: 'switchField', _label: 'Members may invite',
                     '<-checked': '$.data.organizations.acme.allowInvites' }
             }, actions: ok('Save') } } },
-            params: { title: str('Organization', ['_title'], 'The heading') }, slots: {} }
+            params: { title: str('Organization', ['children.heading._text'], 'The heading') }, slots: {} }
     ]
 });
 

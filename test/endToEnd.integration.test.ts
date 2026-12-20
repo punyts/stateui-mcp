@@ -111,14 +111,14 @@ describe.skipIf(!installed)('building a multi-screen app from parts through the 
             expectedRevision: 1,
             title: 'Product',
             params: { product: { type: 'string', required: true } },
-            root: { component: 'panel', _title: 'Product details' }
+            root: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Product details' } } }
         });
         await step('ui_nodes_write', {
             app: 'shop',
             screen: 'home',
             expectedRevision: 2,
             operations: [
-                { op: 'set', path: 'root._title', value: 'Our catalog' },
+                { op: 'add', path: 'root', key: 'heading', value: { component: 'text', textRole: 'heading', _text: 'Our catalog' } },
                 { op: 'add', path: 'root', key: 'products', value: { component: 'list', '<-items': '$.data.products', row: { component: 'text', '<-_text': '$row.name' } } },
                 { op: 'add', path: 'root', key: 'open', value: { component: 'button', _title: 'See the lamp', on: { press: { command: 'navigate', target: 'product', value: { product: 'p1' } } } } }
             ]

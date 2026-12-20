@@ -8,40 +8,53 @@
     ],
     "tree": {
         "component": "panel",
-        "_title": "Product",
-        "layout": {
-            "type": "grid",
-            "cols": 2,
-            "collapseBelow": "md"
-        },
-        "actions": {
-            "component": "button",
-            "_title": "Add to bag"
-        },
+        "layout": { "type": "column", "gap": "md" },
         "children": {
-            "picture": {
-                "component": "image",
-                "<-src": "$.data.products.0.image",
-                "<-_alt": "$.data.products.0.title",
-                "ratio": "4:3"
+            "header": {
+                "component": "toolbar",
+                "align": "between",
+                "children": {
+                    "heading": { "component": "text", "textRole": "heading", "_text": "Product" },
+                    "actions": {
+                        "component": "button",
+                        "_title": "Add to bag"
+                    }
+                }
             },
-            "detail": {
-                "component": "descriptionList",
-                "<-record": "$.data.products.0",
-                "items": {
-                    "title": {
-                        "_term": "Name",
-                        "field": "title"
+            "body": {
+                "component": "panel",
+                "padding": "none",
+                "layout": {
+                    "type": "grid",
+                    "cols": 2,
+                    "collapseBelow": "md"
+                },
+                "children": {
+                    "picture": {
+                        "component": "image",
+                        "<-src": "$.data.products.0.image",
+                        "<-_alt": "$.data.products.0.title",
+                        "ratio": "4:3"
                     },
-                    "price": {
-                        "_term": "Price",
-                        "field": "price",
-                        "format": "currency",
-                        "currency": "USD"
-                    },
-                    "description": {
-                        "_term": "Description",
-                        "field": "description"
+                    "detail": {
+                        "component": "descriptionList",
+                        "<-record": "$.data.products.0",
+                        "items": {
+                            "title": {
+                                "_term": "Name",
+                                "field": "title"
+                            },
+                            "price": {
+                                "_term": "Price",
+                                "field": "price",
+                                "format": "currency",
+                                "currency": "USD"
+                            },
+                            "description": {
+                                "_term": "Description",
+                                "field": "description"
+                            }
+                        }
                     }
                 }
             }
@@ -49,11 +62,11 @@
     },
     "slots": {
         "detail": {
-            "path": "children",
+            "path": "children.body.children",
             "description": "More views of the product beside its picture and details, such as reviews"
         },
         "actions": {
-            "path": "actions",
+            "path": "children.header.children.actions",
             "description": "The add to bag button: give it an on press that writes the product to the bag"
         }
     },
@@ -62,7 +75,7 @@
             "type": "string",
             "default": "Product",
             "paths": [
-                "_title"
+                "children.header.children.heading._text"
             ],
             "description": "The heading of the page"
         },
@@ -70,7 +83,7 @@
             "type": "path",
             "default": "$.data.products.0",
             "paths": [
-                "children.detail.<-record"
+                "children.body.children.detail.<-record"
             ],
             "description": "The product record shown: a path to one record with title, price and description (point picture and pictureText at the same record)"
         },
@@ -78,7 +91,7 @@
             "type": "path",
             "default": "$.data.products.0.image",
             "paths": [
-                "children.picture.<-src"
+                "children.body.children.picture.<-src"
             ],
             "description": "The product picture: a path to an https: or data: URL, usually the image field of the product record"
         },
@@ -86,7 +99,7 @@
             "type": "path",
             "default": "$.data.products.0.title",
             "paths": [
-                "children.picture.<-_alt"
+                "children.body.children.picture.<-_alt"
             ],
             "description": "What the picture shows, for screen readers: a path to text, usually the title field of the product record"
         }

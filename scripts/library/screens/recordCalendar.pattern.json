@@ -8,8 +8,8 @@
     ],
     "tree": {
         "component": "panel",
-        "_title": "Calendar",
         "children": {
+            "heading": { "component": "text", "textRole": "heading", "_text": "Calendar" },
             "calendar": {
                 "component": "calendar",
                 "view": "week",
@@ -26,7 +26,7 @@
             "type": "string",
             "default": "Calendar",
             "paths": [
-                "_title"
+                "children.heading._text"
             ],
             "description": "The heading of the screen"
         },

@@ -150,7 +150,7 @@ const engagement_ = bundle('engagement', {
     patterns: [
         { name: n('engagement', 'engagement-detail'), summary: 'One engagement: its terms beside its SOWs and deliverables',
             purposes: ['engagement page', 'statements of work of a client', 'deliverables of an engagement'],
-            tree: { component: 'panel', '<-_title': '$.data.engagements.globexPortal.title', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.engagements.globexPortal.title' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Engagement', {
                     terms: terms('$.data.engagements.globexPortal', { counterparty: 'Client', partnerName: 'Partner',
                         managerName: 'Manager', billingModel: codedTerm('Billing', BILLING),
@@ -166,10 +166,10 @@ const engagement_ = bundle('engagement', {
                         ownerName: ['Owner', { hideBelow: 'sm' }] },
                     { where: { sow: 'portalBuild' }, placement: { _tab: 'Deliverables' } })
                 } }
-            } },
-            params: { engagement: path('$.data.engagements.globexPortal', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { engagement: path('$.data.engagements.globexPortal', ['children.body.children.about.children.terms.<-record'],
                 'The engagement shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: staffing, invoices, risks' } } }
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: staffing, invoices, risks' } } }
     ]
 });
 
@@ -237,7 +237,7 @@ const rateCard_ = bundle('rateCard', {
     patterns: [
         { name: n('rate-card', 'rate-card-editor'), summary: 'A rate card’s terms beside its role rates, edited in place',
             purposes: ['edit rates', 'set the rate of a role', 'rates and margins of a card'],
-            tree: { component: 'panel', '<-_title': '$.data.rateCards.standard2026.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.rateCards.standard2026.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 card: section('Rate card', { form: { component: 'form', children: {
                     name: { component: 'textField', _label: 'Name', '<-value': '$.data.rateCards.standard2026.name' },
                     status: { component: 'selectField', _label: 'Status', options: options(CARD_STATUS),
@@ -255,13 +255,13 @@ const rateCard_ = bundle('rateCard', {
                     actions: { component: 'toolbar', align: 'end', children: {
                         add: { component: 'button', variant: 'soft', icon: 'plus', _title: 'Add role' } } }
                 }, { placement: { span: 2 } })
-            } },
-            params: { card: path('$.data.rateCards.standard2026', ['children.card.children.form.children.name.<-value'],
+            } } } },
+            params: { card: path('$.data.rateCards.standard2026', ['children.body.children.card.children.form.children.name.<-value'],
                 'The rate card edited') },
             slots: {} },
         { name: n('rate-card', 'role-rate-cards'), summary: 'Role rates as cards with rate, cost and margin',
             purposes: ['rates at a glance', 'price list of roles', 'margin per role'],
-            tree: { component: 'panel', _title: 'Rates', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Rates' },
                 cards: cardGrid('$.data.roleRates', { component: 'card', '<-_title': '$row.role', children: {
                     terms: terms('$row', { seniority: codedTerm('Seniority', SENIORITY),
                         rate: ['Rate', { format: 'currency' }], cost: ['Cost', { format: 'currency' }],
@@ -269,7 +269,7 @@ const rateCard_ = bundle('rateCard', {
                     margin: { component: 'meter', _label: 'Margin', '<-value': '$row.margin', max: 100,
                         format: 'percent' } } })
             } },
-            params: { title: str('Rates', ['_title'], 'The heading'),
+            params: { title: str('Rates', ['children.heading._text'], 'The heading'),
                 rates: path('$.data.roleRates', ['children.cards.<-records'], 'The role rates') },
             slots: {} }
     ]

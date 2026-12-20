@@ -9,9 +9,9 @@
         "choose an appointment time from what is free",
         "online booking of a salon or clinic visit"
     ],
-    "_title": "Book a time",
     "bordered": true,
     "children": {
+        "heading": { "component": "text", "textRole": "heading", "_text": "Book a time" },
         "form": {
             "component": "form",
             "children": {

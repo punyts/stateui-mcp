@@ -116,7 +116,7 @@ const partCatalog_ = bundle('partCatalog', {
     patterns: [
         { name: n('part-catalog', 'your-apps'), summary: 'The apps a person has, as tiles with their owner and version',
             purposes: ['your apps tiles', 'apps I can open', 'home of installed apps'],
-            tree: { component: 'panel', _title: 'Your apps', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Your apps' },
                 tools: { component: 'toolbar', align: 'end', overflow: 'wrap', children: {
                     search: { component: 'searchBox', '@id': 'yourAppsSearch', _label: 'Search', _placeholder: 'Search apps' },
                     add: { component: 'button', icon: 'plus', _title: 'New app' } } },
@@ -128,12 +128,12 @@ const partCatalog_ = bundle('partCatalog', {
                         text: { component: 'text', '<-_text': '$row.summary', truncate: 2 } } },
                 )
             } },
-            params: { title: str('Your apps', ['_title'], 'The heading'),
+            params: { title: str('Your apps', ['children.heading._text'], 'The heading'),
                 listings: path('$.data.listings', ['children.tiles.<-records'], 'The apps') },
             slots: { actions: { path: 'children.tools.children', description: 'More controls beside the search' } } },
         { name: n('part-catalog', 'gallery'), summary: 'Public parts as cards with their kind, installs and rating',
             purposes: ['browse the gallery', 'find a theme or model to install', 'popular parts'],
-            tree: { component: 'panel', _title: 'Gallery', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Gallery' },
                 kinds: { component: 'segmented', _label: 'Kind', value: 'all',
                     options: options({ all: 'All', app: 'Apps', theme: 'Themes', model: 'Models' }) },
                 cards: cardGrid('$.data.listings', { component: 'card', '<-_title': '$row.title',
@@ -142,12 +142,12 @@ const partCatalog_ = bundle('partCatalog', {
                         rating: { component: 'rating', _label: 'Rating', readonly: true, '<-value': '$row.rating' },
                         terms: terms('$row', { kind: codedTerm('Kind', KIND), installs: ['Installs', { format: 'number' }] }) } })
             } },
-            params: { title: str('Gallery', ['_title'], 'The heading'),
+            params: { title: str('Gallery', ['children.heading._text'], 'The heading'),
                 listings: path('$.data.listings', ['children.cards.<-records'], 'The listings') },
             slots: {} },
         { name: n('part-catalog', 'part-detail'), summary: 'One part: its summary and address beside its versions and ratings',
             purposes: ['part detail with versions', 'install a part', 'release notes of an app'],
-            tree: { component: 'panel', '<-_title': '$.data.listings.tideStore.title', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.listings.tideStore.title' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('About', {
                     text: { component: 'text', '<-_text': '$.data.listings.tideStore.summary' },
                     terms: terms('$.data.listings.tideStore', { address: 'Address', version: 'Version',
@@ -165,10 +165,10 @@ const partCatalog_ = bundle('partCatalog', {
                         comment: ['Comment', { hideBelow: 'sm' }] },
                         { where: { listing: 'tideStore' }, placement: { _tab: 'Ratings' } })
                 } }
-            } },
-            params: { listing: path('$.data.listings.tideStore', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { listing: path('$.data.listings.tideStore', ['children.body.children.about.children.terms.<-record'],
                 'The listing shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: installs, licenses' } } }
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: installs, licenses' } } }
     ]
 });
 
@@ -232,7 +232,7 @@ const connection_ = bundle('connection', {
     patterns: [
         { name: n('connection', 'endpoint-editor'), summary: 'A connection’s settings beside its endpoints, edited in place',
             purposes: ['edit endpoints', 'set the base URL of a service', 'add an endpoint'],
-            tree: { component: 'panel', '<-_title': '$.data.connections.crm.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.connections.crm.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 settings: section('Settings', { form: { component: 'form', children: {
                     baseUrl: { component: 'textField', _label: 'Base URL', '<-value': '$.data.connections.crm.baseUrl' },
                     auth: { component: 'selectField', _label: 'Auth', options: options(AUTH),
@@ -246,13 +246,13 @@ const connection_ = bundle('connection', {
                     actions: { component: 'toolbar', align: 'end', children: {
                         add: { component: 'button', variant: 'soft', icon: 'plus', _title: 'Add endpoint' } } }
                 }, { placement: { span: 2 } })
-            } },
-            params: { connection: path('$.data.connections.crm', ['children.settings.children.form.children.baseUrl.<-value'],
+            } } } },
+            params: { connection: path('$.data.connections.crm', ['children.body.children.settings.children.form.children.baseUrl.<-value'],
                 'The connection edited') },
             slots: {} },
         { name: n('connection', 'test-call-screen'), summary: 'Call an endpoint and see the status and time it answered in',
             purposes: ['try an endpoint', 'test call of a connection', 'last calls and their status'],
-            tree: { component: 'panel', _title: 'Test call', layout: grid(2), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Test call' }, body: { component: 'panel', padding: 'none', layout: grid(2), children: {
                 call: section('Call', { form: { component: 'form', children: {
                     endpoint: { component: 'selectField', _label: 'Endpoint', value: 'contacts',
                         options: options({ contacts: 'GET /contacts', addContact: 'POST /contacts' }) },
@@ -262,9 +262,9 @@ const connection_ = bundle('connection', {
                 calls: section('Last calls', { table: miniTable('$.data.testCalls', { endpoint: 'Endpoint',
                     statusCode: ['Status', { align: 'end' }], ms: ['Time (ms)', { align: 'end' }], at: ['At', { hideBelow: 'sm' }] },
                     { where: { connection: 'crm' } }) })
-            } },
-            params: { title: str('Test call', ['_title'], 'The heading'),
-                calls: path('$.data.testCalls', ['children.calls.children.table.<-items'], 'The test calls') },
+            } } } },
+            params: { title: str('Test call', ['children.heading._text'], 'The heading'),
+                calls: path('$.data.testCalls', ['children.body.children.calls.children.table.<-items'], 'The test calls') },
             slots: {} }
     ]
 });
@@ -322,14 +322,14 @@ const betaProgram_ = bundle('betaProgram', {
     patterns: [
         { name: n('beta-program', 'places-admin'), summary: 'Each beta with its places taken against its capacity',
             purposes: ['beta places admin', 'seats left in a beta', 'close a full beta'],
-            tree: { component: 'panel', _title: 'Beta places', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Beta places' },
                 totals: stats({ waiting: stat('Waiting', 2), invited: stat('Invited', 1), joined: stat('Joined', 214) }),
                 places: cardGrid('$.data.betaPlaces', { component: 'card', '<-_title': '$row.name', children: {
                     taken: { component: 'meter', _label: 'Taken', '<-value': '$row.taken', '<-max': '$row.capacity',
                         format: 'number' },
                     open: { component: 'switchField', _label: 'Open', '<-checked': '$row.open' } } })
             } },
-            params: { title: str('Beta places', ['_title'], 'The heading'),
+            params: { title: str('Beta places', ['children.heading._text'], 'The heading'),
                 places: path('$.data.betaPlaces', ['children.places.<-records'], 'The betas') },
             slots: {} }
     ]
@@ -403,7 +403,7 @@ const editor_ = bundle('editor', {
     patterns: [
         { name: n('editor', 'screens-board'), summary: 'An app’s screens as cards on a pannable, zoomable board',
             purposes: ['screens board of an app', 'pan and zoom the screens', 'see how screens connect'],
-            tree: { component: 'panel', _title: 'Screens', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Screens' },
                 tools: { component: 'toolbar', align: 'end', children: {
                     zoomOut: { component: 'button', variant: 'ghost', icon: 'zoom-out', _title: 'Zoom out',
                         on: { press: { command: 'zoomOut', target: '#screensBoard' } } },
@@ -415,34 +415,34 @@ const editor_ = bundle('editor', {
                     content: cardGrid('$.data.boardScreens', { component: 'card', padding: 'sm', '<-_title': '$row.title',
                         '<-_subtitle': '$row.goesTo' }) }
             } },
-            params: { title: str('Screens', ['_title'], 'The heading'),
+            params: { title: str('Screens', ['children.heading._text'], 'The heading'),
                 screens: path('$.data.boardScreens', ['children.board.content.<-records'], 'The screens on the board') },
             slots: {} },
         { name: n('editor', 'owner-tree'), summary: 'An owner’s parts as a tree diagram: the owner, its kinds, their parts',
             purposes: ['owner tree diagram', 'statenet view of a workspace', 'what an owner holds'],
-            tree: { component: 'panel', _title: 'Statenet', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Statenet' },
                 chart: { component: 'treeDiagram', _label: 'Owner tree', '<-nodes': '$.data.treeNodes', parentField: 'parent',
                     edgeStyle: 'bus', card: { component: 'card', padding: 'sm', '<-_title': '$row.label',
                         '<-_subtitle': '$row.version' } } } },
-            params: { title: str('Statenet', ['_title'], 'The heading'),
+            params: { title: str('Statenet', ['children.heading._text'], 'The heading'),
                 nodes: path('$.data.treeNodes', ['children.chart.<-nodes'], 'The nodes, each naming the one it is inside') },
             slots: {} },
         { name: n('editor', 'state-inspector'), summary: 'An app’s state as a tree beside the selected entry’s form',
             purposes: ['inspect the state', 'edit a value of the state', 'state tree and record form'],
-            tree: { component: 'panel', _title: 'Inspector', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Inspector' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 tree: section('State', { tree: { component: 'tree', '<-records': '$.data.stateEntries', parentField: 'parent',
                     labelField: 'path', selectable: 'single', expanded: ['data', 'orders', 'o1'] } }),
                 entry: section('Entry', { form: { component: 'form', children: {
                     path: { component: 'textField', _label: 'Path', readonly: true, '<-value': '$.data.stateEntries.o1status.path' },
                     value: { component: 'textField', _label: 'Value', '<-value': '$.data.stateEntries.o1status.value' }
                 }, actions: ok('Set') } }, { placement: { span: 2 } })
-            } },
-            params: { title: str('Inspector', ['_title'], 'The heading'),
-                entries: path('$.data.stateEntries', ['children.tree.children.tree.<-records'], 'The state entries') },
+            } } } },
+            params: { title: str('Inspector', ['children.heading._text'], 'The heading'),
+                entries: path('$.data.stateEntries', ['children.body.children.tree.children.tree.<-records'], 'The state entries') },
             slots: {} },
         { name: n('editor', 'logic-form'), summary: 'A rule as a form: the path it watches, its condition and its commands',
             purposes: ['edit a rule', 'logic form', 'when this changes do that'],
-            tree: { component: 'panel', _title: 'Rule', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Rule' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 form: section('When', { form: { component: 'form', layout: grid(2), children: {
                     path: { component: 'textField', placement: { span: 2 }, _label: 'Watch path', value: '$.data.orders.{id}.status' },
                     is: { component: 'textField', _label: 'Is', value: 'paid' },
@@ -454,8 +454,8 @@ const editor_ = bundle('editor', {
                 trace: section('Last runs', { timeline: timeline('Runs', {
                     r1: { title: 'orders.o1.status → paid', time: 'Dec 3, 10:02', text: 'Set paidOn to 2026-12-03.' },
                     r2: { title: 'orders.o2.status → paid', time: 'Dec 3, 10:40', tone: 'warning', text: 'Skipped: paidOn was set.' } }) })
-            } },
-            params: { title: str('Rule', ['_title'], 'The heading') },
+            } } } },
+            params: { title: str('Rule', ['children.heading._text'], 'The heading') },
             slots: {} },
         { name: n('editor', 'part-kinds'), summary: 'An owner’s parts grouped by kind with their versions',
             purposes: ['parts by kind', 'versions of my parts', 'list an owner’s tree'],

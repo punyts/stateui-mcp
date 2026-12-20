@@ -16,19 +16,25 @@
         "detail": {
             "component": "panel",
             "placement": { "span": 2 },
-            "_title": "Details",
-            "actions": {
-                "component": "button",
-                "variant": "outline",
-                "_title": "Edit",
-                "on": {
-                    "press": [
-                        { "command": "set", "target": "#masterDetail.children.detail.children.view.hidden", "value": true },
-                        { "command": "set", "target": "#masterDetail.children.detail.children.form.hidden", "value": false }
-                    ]
-                }
-            },
             "children": {
+                "header": {
+                    "component": "toolbar",
+                    "align": "between",
+                    "children": {
+                        "heading": { "component": "text", "textRole": "heading", "_text": "Details" },
+                        "actions": {
+                            "component": "button",
+                            "variant": "outline",
+                            "_title": "Edit",
+                            "on": {
+                                "press": [
+                                    { "command": "set", "target": "#masterDetail.children.detail.children.view.hidden", "value": true },
+                                    { "command": "set", "target": "#masterDetail.children.detail.children.form.hidden", "value": false }
+                                ]
+                            }
+                        }
+                    }
+                },
                 "view": {
                     "component": "descriptionList",
                     "<-record": "#masterDetail.children.list.current",

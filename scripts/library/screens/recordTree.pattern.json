@@ -8,40 +8,47 @@
     ],
     "tree": {
         "component": "panel",
-        "_title": "Tree",
-        "layout": {
-            "type": "grid",
-            "cols": 3,
-            "collapseBelow": "md",
-            "gap": "lg"
-        },
+        "layout": { "type": "column", "gap": "md" },
         "children": {
-            "tree": {
-                "component": "tree",
-                "<-records": "$.data.records",
-                "parentField": "parent",
-                "labelField": "name",
-                "selectable": "single",
-                "row": {
-                    "component": "text",
-                    "truncate": 1,
-                    "<-_text": "$row.name"
-                }
-            },
-            "detail": {
+            "heading": { "component": "text", "textRole": "heading", "_text": "Tree" },
+            "body": {
                 "component": "panel",
-                "bordered": true,
-                "placement": {
-                    "span": 2
+                "padding": "none",
+                "layout": {
+                    "type": "grid",
+                    "cols": 3,
+                    "collapseBelow": "md",
+                    "gap": "lg"
                 },
                 "children": {
-                    "terms": {
-                        "component": "descriptionList",
-                        "<-record": "$.data.records.r1",
-                        "items": {
-                            "name": {
-                                "_term": "Name",
-                                "field": "name"
+                    "tree": {
+                        "component": "tree",
+                        "<-records": "$.data.records",
+                        "parentField": "parent",
+                        "labelField": "name",
+                        "selectable": "single",
+                        "row": {
+                            "component": "text",
+                            "truncate": 1,
+                            "<-_text": "$row.name"
+                        }
+                    },
+                    "detail": {
+                        "component": "panel",
+                        "bordered": true,
+                        "placement": {
+                            "span": 2
+                        },
+                        "children": {
+                            "terms": {
+                                "component": "descriptionList",
+                                "<-record": "$.data.records.r1",
+                                "items": {
+                                    "name": {
+                                        "_term": "Name",
+                                        "field": "name"
+                                    }
+                                }
                             }
                         }
                     }
@@ -55,7 +62,7 @@
             "type": "string",
             "default": "Tree",
             "paths": [
-                "_title"
+                "children.heading._text"
             ],
             "description": "The heading of the screen"
         },
@@ -63,7 +70,7 @@
             "type": "path",
             "default": "$.data.records",
             "paths": [
-                "children.tree.<-records"
+                "children.body.children.tree.<-records"
             ],
             "description": "The records, a dataset bound in uses.data"
         },
@@ -73,7 +80,7 @@
             "pick": "parent",
             "default": "parent",
             "paths": [
-                "children.tree.parentField"
+                "children.body.children.tree.parentField"
             ],
             "description": "The field naming each record's parent"
         },
@@ -83,10 +90,10 @@
             "pick": "label",
             "default": "name",
             "paths": [
-                "children.tree.labelField"
+                "children.body.children.tree.labelField"
             ],
             "rows": [
-                "children.tree.row.<-_text"
+                "children.body.children.tree.row.<-_text"
             ],
             "description": "The field each row shows"
         },
@@ -94,7 +101,7 @@
             "type": "path",
             "default": "$.data.records.r1",
             "paths": [
-                "children.detail.children.terms.<-record"
+                "children.body.children.detail.children.terms.<-record"
             ],
             "description": "The record described beside the tree"
         },
@@ -111,7 +118,7 @@
                 "options": "{options}"
             },
             "paths": [
-                "children.detail.children.terms.items"
+                "children.body.children.detail.children.terms.items"
             ],
             "description": "The fields described"
         }

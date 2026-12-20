@@ -62,8 +62,8 @@
             "split": 50,
             "start": {
                 "component": "panel",
-                "_title": "Bank lines",
                 "children": {
+                    "heading": { "component": "text", "textRole": "heading", "_text": "Bank lines" },
                     "table": {
                         "component": "table",
                         "selectable": "multi",
@@ -107,8 +107,8 @@
             },
             "end": {
                 "component": "panel",
-                "_title": "Ledger entries",
                 "children": {
+                    "heading": { "component": "text", "textRole": "heading", "_text": "Ledger entries" },
                     "table": {
                         "component": "table",
                         "selectable": "multi",
@@ -153,8 +153,8 @@
         },
         "matched": {
             "component": "panel",
-            "_title": "Matched",
             "children": {
+                "heading": { "component": "text", "textRole": "heading", "_text": "Matched" },
                 "list": {
                     "component": "list",
                     "divided": true,
@@ -204,7 +204,7 @@
         "children.summary.children.match.on.press": "What match does: a list that replaces the default whole, so keep the two clearSelection commands last and put before them the commands that record the pair, or give the button an @id so logic records it from $.raised",
         "children.summary.children.match.disabled": "Link it with <-disabled to a boolean logic writes, such as true while the difference is not zero",
         "children.matched.children.list.items": "The matched pairs: link it with <-items to an array in $.data of records { id, left, right, amount }, left and right the texts of the matched items",
-        "children.sides.start._title": "The title of the first side",
-        "children.sides.end._title": "The title of the second side"
+        "children.sides.start.children.heading._text": "The title of the first side",
+        "children.sides.end.children.heading._text": "The title of the second side"
     }
 }

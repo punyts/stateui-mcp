@@ -90,7 +90,7 @@ const storefront_ = bundle('storefront', {
     patterns: [
         { name: n('storefront', 'store-detail'), summary: 'One store: its address and manager beside its hours and channels',
             purposes: ['store detail', 'opening hours of a store', 'channels a store serves'],
-            tree: { component: 'panel', '<-_title': '$.data.stores.soho.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.stores.soho.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('About', {
                     terms: terms('$.data.stores.soho', { code: 'Code', format: codedTerm('Format', FORMAT),
                         status: codedTerm('Status', STORE_STATUS), managerName: 'Manager', address: 'Address',
@@ -101,9 +101,9 @@ const storefront_ = bundle('storefront', {
                     channels: miniTable('$.data.storeChannels', { channel: ['Channel', { options: options(CHANNEL) }],
                         handle: ['Address', { hideBelow: 'sm' }] }, { where: { store: 'soho' }, placement: { _tab: 'Channels' } })
                 } }
-            } },
-            params: { store: path('$.data.stores.soho', ['children.about.children.terms.<-record'], 'The store shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: staff, stock' } } }
+            } } } },
+            params: { store: path('$.data.stores.soho', ['children.body.children.about.children.terms.<-record'], 'The store shown') },
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: staff, stock' } } }
     ]
 });
 
@@ -190,7 +190,7 @@ const cart_ = bundle('cart', {
     patterns: [
         { name: n('cart', 'cart-view'), summary: 'A cart’s lines with quantities beside its subtotal and checkout',
             purposes: ['view the cart', 'edit quantities before checkout', 'go to checkout'],
-            tree: { component: 'panel', _title: 'Your cart', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Your cart' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 lines: section('Items', { table: miniTable('$.data.cartLines', { description: 'Item',
                     quantity: ['Quantity', { edit: 'number', align: 'end' }],
                     unitPrice: ['Price', { format: 'currency', currency: 'USD', align: 'end', hideBelow: 'sm' }],
@@ -201,10 +201,10 @@ const cart_ = bundle('cart', {
                         subtotal: ['Subtotal', { format: 'currency', currency: 'USD' }] }),
                     actions: { component: 'toolbar', align: 'end', children: {
                         checkout: { component: 'button', icon: 'check', _title: 'Check out' } } } })
-            } },
-            params: { title: str('Your cart', ['_title'], 'The heading'),
-                cart: path('$.data.carts.c2201', ['children.summary.children.terms.<-record'], 'The cart'),
-                lines: path('$.data.cartLines', ['children.lines.children.table.<-items'], 'The cart’s lines') },
+            } } } },
+            params: { title: str('Your cart', ['children.heading._text'], 'The heading'),
+                cart: path('$.data.carts.c2201', ['children.body.children.summary.children.terms.<-record'], 'The cart'),
+                lines: path('$.data.cartLines', ['children.body.children.lines.children.table.<-items'], 'The cart’s lines') },
             slots: {} }
     ]
 });
@@ -290,7 +290,7 @@ const pointOfSale_ = bundle('pointOfSale', {
                     at: 'At', items: ['Items', 'items', { align: 'end' }], tender: coded('Tender', 'tender', TENDER) } }) },
         { name: n('point-of-sale', 'till-close'), summary: 'Close a till: count the cash and see the over or short',
             purposes: ['cash up a till', 'end of shift count', 'till over and short'],
-            tree: { component: 'panel', _title: 'Close till', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Close till' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 session: section('Session', { terms: terms('$.data.tillSessions.bk1204', { cashierName: 'Cashier',
                     openedAt: ['Opened', { format: 'dateTime' }],
                     openingFloat: ['Float', { format: 'currency', currency: 'USD' }],
@@ -300,21 +300,21 @@ const pointOfSale_ = bundle('pointOfSale', {
                         '$.data.tillSessions.bk1204.countedCash' },
                     note: { component: 'textareaField', _label: 'Note', rows: 3 }
                 }, actions: ok('Close till') } }, { placement: { span: 2 } })
-            } },
-            params: { title: str('Close till', ['_title'], 'The heading'),
-                session: path('$.data.tillSessions.bk1204', ['children.session.children.terms.<-record'],
+            } } } },
+            params: { title: str('Close till', ['children.heading._text'], 'The heading'),
+                session: path('$.data.tillSessions.bk1204', ['children.body.children.session.children.terms.<-record'],
                     'The till session closed') },
             slots: {} },
         { name: n('point-of-sale', 'sales-dashboard'), summary: 'Takings of the day as totals and a chart by receipt',
             purposes: ['sales today', 'takings by till', 'average basket'],
-            tree: { component: 'panel', _title: 'Today', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Today' },
                 totals: stats({ sales: stat('Sales', 1358, { format: 'currency', currency: 'USD' }),
                     receipts: stat('Receipts', 4), basket: stat('Average basket', 339.5,
                         { format: 'currency', currency: 'USD' }) }),
                 chart: chart('bar', '$.data.saleReceipts', 'number', { total: 'Total' },
                     { _title: 'Total by receipt', legend: 'none', format: 'currency', currency: 'USD' })
             } },
-            params: { title: str('Today', ['_title'], 'The heading'),
+            params: { title: str('Today', ['children.heading._text'], 'The heading'),
                 receipts: path('$.data.saleReceipts', ['children.chart.<-records'], 'The receipts') },
             slots: {} }
     ]
@@ -409,7 +409,7 @@ const loyalty_ = bundle('loyalty', {
     patterns: [
         { name: n('loyalty', 'member-card'), summary: 'A member’s balance and tier beside their points history',
             purposes: ['loyalty card', 'my points', 'points history of a member'],
-            tree: { component: 'panel', '<-_title': '$.data.loyaltyMembers.anaRuiz.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.loyaltyMembers.anaRuiz.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 card: section('Card', {
                     points: stat('Points', 2140, { format: 'number' }),
                     terms: terms('$.data.loyaltyMembers.anaRuiz', { tierName: 'Tier',
@@ -418,8 +418,8 @@ const loyalty_ = bundle('loyalty', {
                 history: section('Points', { table: miniTable('$.data.pointsEntries', { on: 'On',
                     kind: ['Kind', { options: options(ENTRY_KIND) }], points: ['Points', { align: 'end' }],
                     note: ['Note', { hideBelow: 'sm' }] }, { where: { member: 'anaRuiz' } }) }, { placement: { span: 2 } })
-            } },
-            params: { member: path('$.data.loyaltyMembers.anaRuiz', ['children.card.children.terms.<-record'],
+            } } } },
+            params: { member: path('$.data.loyaltyMembers.anaRuiz', ['children.body.children.card.children.terms.<-record'],
                 'The member shown') },
             slots: {} }
     ]

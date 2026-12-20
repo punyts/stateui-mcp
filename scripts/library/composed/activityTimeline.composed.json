@@ -9,23 +9,29 @@
         "filter the activity of a record by kind",
         "log calls, emails and notes against a record"
     ],
-    "_title": "Activity",
     "layout": { "type": "column", "gap": "md" },
-    "actions": {
-        "component": "segmented",
-        "_label": "Show",
-        "size": "sm",
-        "overflow": "scroll",
-        "value": "all",
-        "options": {
-            "all": { "_label": "All" },
-            "note": { "_label": "Notes", "icon": "note" },
-            "call": { "_label": "Calls", "icon": "phone" },
-            "email": { "_label": "Emails", "icon": "mail" },
-            "change": { "_label": "Changes", "icon": "pencil" }
-        }
-    },
     "children": {
+        "header": {
+            "component": "toolbar",
+            "align": "between",
+            "children": {
+                "heading": { "component": "text", "textRole": "heading", "_text": "Activity" },
+                "actions": {
+                    "component": "segmented",
+                    "_label": "Show",
+                    "size": "sm",
+                    "overflow": "scroll",
+                    "value": "all",
+                    "options": {
+                        "all": { "_label": "All" },
+                        "note": { "_label": "Notes", "icon": "note" },
+                        "call": { "_label": "Calls", "icon": "phone" },
+                        "email": { "_label": "Emails", "icon": "mail" },
+                        "change": { "_label": "Changes", "icon": "pencil" }
+                    }
+                }
+            }
+        },
         "composer": {
             "component": "composer",
             "_label": "Note",
@@ -48,11 +54,11 @@
     "exposes": {
         "children.entries.entries": "The events, newest first: link it with <-entries to an array in $.data of records { kind, icon, title, time, text } where title says who did what, time is shown as given and icon is the icon of the kind (note, phone, mail, pencil); to filter by kind, link it to a compute that keeps the records whose kind is actions.value (all keeps every one)",
         "children.entries.categories": "The colour of each kind: a map from a kind to a category colour 1 to 8",
-        "actions.options": "The kinds to filter by, keyed by the kind value of the records, each with a _label and an icon; keep all first",
-        "actions.value": "The kind shown: link it with <-value to where the compute that filters the entries reads it",
+        "children.header.children.actions.options": "The kinds to filter by, keyed by the kind value of the records, each with a _label and an icon; keep all first",
+        "children.header.children.actions.value": "The kind shown: link it with <-value to where the compute that filters the entries reads it",
         "children.composer._placeholder": "The hint in the empty note box",
         "children.composer.on.send": "What posting a note does with { text }: add a record { kind: note, icon: note, title, time, text } to the entries through logic, or give the composer an @id so the host is told and adds it. The composer clears itself",
         "children.composer.hidden": "Leaves the composer out, for a history that is read only",
-        "_title": "The heading of the section"
+        "children.header.children.heading._text": "The heading of the section"
     }
 }

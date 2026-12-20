@@ -106,7 +106,6 @@
                         "desktop": {
                             "component": "panel",
                             "bordered": true,
-                            "_title": "Desktop",
                             "placement": {
                                 "maxWidth": "28rem"
                             },
@@ -115,6 +114,7 @@
                                 "gap": "sm"
                             },
                             "children": {
+                                "heading": { "component": "text", "textRole": "heading", "_text": "Desktop" },
                                 "subject": {
                                     "component": "text",
                                     "textRole": "label",
@@ -129,7 +129,6 @@
                         "phone": {
                             "component": "panel",
                             "bordered": true,
-                            "_title": "Phone",
                             "placement": {
                                 "maxWidth": "20rem"
                             },
@@ -138,6 +137,7 @@
                                 "gap": "sm"
                             },
                             "children": {
+                                "heading": { "component": "text", "textRole": "heading", "_text": "Phone" },
                                 "subject": {
                                     "component": "text",
                                     "textRole": "label",

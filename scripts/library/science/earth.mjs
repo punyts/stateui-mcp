@@ -100,7 +100,7 @@ const station_ = bundle('station', {
     patterns: [
         { name: n('station', 'reading-chart'), summary: 'Readings of a station drawn over time, with the range and latest',
             purposes: ['time series of a station', 'plot readings over a day', 'trend at a gauge'],
-            tree: { component: 'panel', _title: 'Water temperature, Lune at Caton', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Water temperature, Lune at Caton' },
                 totals: stats({ latest: stat('Latest (°C)', 6.6), max: stat('Maximum (°C)', 7.2),
                     min: stat('Minimum (°C)', 5.8) }),
                 chart: chart('line', '$.data.stationReadings', 'observedAt', { value: 'Value' },
@@ -110,13 +110,13 @@ const station_ = bundle('station', {
                     quality: ['Quality', { options: options(QUALITY) }] },
                     { where: { station: 'caton', property: 'waterTemperature' } })
             } },
-            params: { title: str('Water temperature, Lune at Caton', ['_title'], 'The heading'),
+            params: { title: str('Water temperature, Lune at Caton', ['children.heading._text'], 'The heading'),
                 readings: path('$.data.stationReadings', ['children.chart.<-records', 'children.table.<-items'],
                     'The readings of one property at one station') },
             slots: {} },
         { name: n('station', 'station-detail'), summary: 'One station: its place, kind and operator beside its readings',
             purposes: ['station detail', 'readings of a station', 'station metadata'],
-            tree: { component: 'panel', '<-_title': '$.data.stations.caton.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.stations.caton.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Station', { terms: terms('$.data.stations.caton', { code: 'Code',
                     kind: codedTerm('Kind', STATION_KIND), elevation: 'Elevation (m)', lat: 'Latitude',
                     lng: 'Longitude', operatorName: 'Operator', installedOn: 'Installed',
@@ -127,10 +127,10 @@ const station_ = bundle('station', {
                         quality: ['Quality', { options: options(QUALITY), hideBelow: 'sm' }] },
                     { where: { station: 'caton' }, placement: { _tab: 'Readings' } })
                 } }
-            } },
-            params: { station: path('$.data.stations.caton', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { station: path('$.data.stations.caton', ['children.body.children.about.children.terms.<-record'],
                 'The station shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: instruments, maintenance' } } }
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: instruments, maintenance' } } }
     ]
 });
 
@@ -210,7 +210,7 @@ const borehole_ = bundle('borehole', {
     patterns: [
         { name: n('borehole', 'borehole-log'), summary: 'A borehole log: its intervals by depth with their lithology',
             purposes: ['borehole log', 'strata by depth', 'lithology column of a borehole'],
-            tree: { component: 'panel', _title: 'QRN-BH1 log', _description: 'Ground level 118 m, rotary', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'QRN-BH1 log' }, description: { component: 'text', textRole: 'caption', muted: true, _text: 'Ground level 118 m, rotary' },
                 totals: stats({ depth: stat('Total depth (m)', 32.5), intervals: stat('Intervals', 5),
                     water: stat('Water strike (m)', 6.2) }),
                 chart: chart('bar', '$.data.logIntervals', 'lithology', { thickness: 'Thickness (m)' },
@@ -220,13 +220,13 @@ const borehole_ = bundle('borehole', {
                     unitName: ['Unit', { hideBelow: 'sm' }], description: ['Description', { hideBelow: 'sm' }] },
                     { where: { borehole: 'qrn1' } })
             } },
-            params: { title: str('QRN-BH1 log', ['_title'], 'The heading'),
+            params: { title: str('QRN-BH1 log', ['children.heading._text'], 'The heading'),
                 intervals: path('$.data.logIntervals', ['children.chart.<-records', 'children.table.<-items'],
                     'The log intervals of one borehole, top down') },
             slots: {} },
         { name: n('borehole', 'borehole-detail'), summary: 'One borehole: its location and drilling beside its log',
             purposes: ['borehole detail', 'borehole record', 'drilling details of a borehole'],
-            tree: { component: 'panel', '<-_title': '$.data.boreholes.qrn1.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.boreholes.qrn1.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Borehole', { terms: terms('$.data.boreholes.qrn1', { lat: 'Latitude', lng: 'Longitude',
                     groundLevel: 'Ground level (m)', totalDepth: 'Total depth (m)', loggedThickness: 'Logged (m)',
                     method: codedTerm('Method', DRILLING),
@@ -237,10 +237,10 @@ const borehole_ = bundle('borehole', {
                         toDepth: ['To (m)', { align: 'end' }], lithology: ['Lithology', { options: options(LITHOLOGY) }] },
                     { where: { borehole: 'qrn1' }, placement: { _tab: 'Log' } })
                 } }
-            } },
-            params: { borehole: path('$.data.boreholes.qrn1', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { borehole: path('$.data.boreholes.qrn1', ['children.body.children.about.children.terms.<-record'],
                 'The borehole shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: cores, water levels' } } }
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: cores, water levels' } } }
     ]
 });
 
@@ -350,7 +350,7 @@ const core_ = bundle('core', {
                 extra: { groupBy: 'coreName' } }) },
         { name: n('core', 'core-detail'), summary: 'One core: its depths and recovery beside its sections',
             purposes: ['core detail', 'sections of a core', 'core record'],
-            tree: { component: 'panel', '<-_title': '$.data.cores.qrnC1.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.cores.qrnC1.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Core', { terms: terms('$.data.cores.qrnC1', { boreholeName: 'Borehole',
                     topDepth: 'Top (m)', bottomDepth: 'Bottom (m)', diameterMm: 'Diameter (mm)',
                     recovery: 'Recovery %', sectionedM: 'Sectioned (m)', drilledOn: 'Drilled', repository: 'Repository',
@@ -360,16 +360,16 @@ const core_ = bundle('core', {
                     box: ['Box', { hideBelow: 'sm' }], status: ['Status', { options: options(SECTION_STATUS) }] },
                     { where: { core: 'qrnC1' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { core: path('$.data.cores.qrnC1', ['children.about.children.terms.<-record'], 'The core shown') },
+            } } } },
+            params: { core: path('$.data.cores.qrnC1', ['children.body.children.about.children.terms.<-record'], 'The core shown') },
             slots: {} },
         { name: n('core', 'core-boxes'), summary: 'Core sections as cards with their box, shelf, storage and status',
             purposes: ['core store layout', 'which box a section is in', 'core boxes on a shelf'],
-            tree: { component: 'panel', _title: 'Core store', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Core store' },
                 cards: cardGrid('$.data.coreSections', { component: n('core', 'core-section-card'),
                     '<-_title': '$row.label', '<-_subtitle': '$row.coreName', children: { terms: { '<-record': '$row' } } })
             } },
-            params: { title: str('Core store', ['_title'], 'The heading'),
+            params: { title: str('Core store', ['children.heading._text'], 'The heading'),
                 sections: path('$.data.coreSections', ['children.cards.<-records'], 'The core sections') },
             slots: {} }
     ]

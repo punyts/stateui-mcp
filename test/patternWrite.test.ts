@@ -5,8 +5,7 @@ import { installLibraryScreens } from './libraryScreens.js';
 
 const ROOT = Object.freeze({
     component: 'panel',
-    _title: 'Opening hours',
-    children: Object.freeze({ hours: Object.freeze({ component: 'text', _text: 'Monday to Friday, 9 to 5' }) })
+    children: Object.freeze({ heading: Object.freeze({ component: 'text', textRole: 'heading', _text: 'Opening hours' }), hours: Object.freeze({ component: 'text', _text: 'Monday to Friday, 9 to 5' }) })
 });
 const SEARCH = Object.freeze({ summary: 'The opening hours of a shop', purposes: Object.freeze(['show opening hours', 'when the shop is open', 'business hours page']) });
 
@@ -42,7 +41,7 @@ describe('ui_pattern_write', () => {
             ...SEARCH,
             from: { app: 'shop', screen: 'home' },
             slots: { more: { path: 'children', description: 'More about the hours' } },
-            params: { title: { type: 'string', default: 'Opening hours', paths: ['_title'], description: 'The heading' } }
+            params: { title: { type: 'string', default: 'Opening hours', paths: ['children.heading._text'], description: 'The heading' } }
         });
         const read = await call(harness.client, 'ui_get', { kind: 'patterns', name: 'opening-hours' });
 
@@ -130,7 +129,7 @@ describe('owner patterns in search and creation', () => {
             kind: 'screen',
             ...SEARCH,
             from: { app: 'shop', screen: 'home' },
-            params: { title: { type: 'string', default: 'Opening hours', paths: ['_title'], description: 'The heading' } }
+            params: { title: { type: 'string', default: 'Opening hours', paths: ['children.heading._text'], description: 'The heading' } }
         });
 
         // Act
@@ -145,7 +144,7 @@ describe('owner patterns in search and creation', () => {
         expect(results.filter((hit) => hit.name !== 'opening-hours').every((hit) => hit.from === `library.component.${hit.name}@1.0.0`)).toBe(true);
         expect(screen.isError, JSON.stringify(screen.body)).toBeFalsy();
         const screens = (read.body['value'] as { screens: Record<string, { root: unknown }> }).screens;
-        expect(screens['hours']!.root).toEqual({ ...ROOT, _title: 'Hours' });
+        expect(screens['hours']!.root).toEqual({ ...ROOT, children: { ...ROOT.children, heading: { ...ROOT.children.heading, _text: 'Hours' } } });
     });
 
     it('should rank an owner pattern with the purposes of a library pattern beside it, the library one with its release', async () => {

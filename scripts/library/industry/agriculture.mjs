@@ -98,7 +98,7 @@ const field_ = bundle('field', {
                     ph: ['pH', 'ph', { align: 'end' }], irrigation: coded('Irrigation', 'irrigation', IRRIGATION) } }) },
         { name: n('field', 'field-detail'), summary: 'One field: its area and soil beside its soil tests',
             purposes: ['field detail', 'soil history of a field', 'field record'],
-            tree: { component: 'panel', '<-_title': '$.data.farmFields.northForty.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.farmFields.northForty.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Field', { terms: terms('$.data.farmFields.northForty', { farm: 'Farm', area: 'Area',
                     areaUnit: codedTerm('Unit', { hectare: 'ha', acre: 'ac' }), soilTexture: codedTerm('Soil', SOIL),
                     ph: 'pH', organicMatter: 'Organic matter %', irrigation: codedTerm('Irrigation', IRRIGATION),
@@ -109,10 +109,10 @@ const field_ = bundle('field', {
                         potassium: ['K', { align: 'end' }] },
                         { where: { field: 'northForty' }, placement: { _tab: 'Soil tests' } })
                 } }
-            } },
-            params: { field: path('$.data.farmFields.northForty', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { field: path('$.data.farmFields.northForty', ['children.body.children.about.children.terms.<-record'],
                 'The field shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: plantings, applications' } } }
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: plantings, applications' } } }
     ]
 });
 
@@ -306,7 +306,7 @@ const livestock_ = bundle('livestock', {
     patterns: [
         { name: n('livestock', 'animal-detail'), summary: 'One animal: its record beside its health history',
             purposes: ['animal record card', 'health history of an animal', 'dam and sire'],
-            tree: { component: 'panel', '<-_title': '$.data.animals.a412.tag', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.animals.a412.tag' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Animal', { terms: terms('$.data.animals.a412', { name: 'Name',
                     species: codedTerm('Species', SPECIES), breed: 'Breed', sex: codedTerm('Sex', SEX), birthDate: 'Born',
                     status: codedTerm('Status', ANIMAL_STATUS), healthCost: ['Health cost', { format: 'currency' }] }) }),
@@ -317,8 +317,8 @@ const livestock_ = bundle('livestock', {
                         he3: { title: 'Checkup', time: 'Dec 1', text: 'Body condition 5; pregnant.' } }),
                     table: miniTable('$.data.healthEvents', { date: 'Date', subtype: 'Kind', by: ['By', { hideBelow: 'sm' }],
                         note: ['Note', { hideBelow: 'sm' }] }, { where: { animal: 'a412' } }) }, { placement: { span: 2 } })
-            } },
-            params: { animal: path('$.data.animals.a412', ['children.about.children.terms.<-record'], 'The animal shown') },
+            } } } },
+            params: { animal: path('$.data.animals.a412', ['children.body.children.about.children.terms.<-record'], 'The animal shown') },
             slots: {} }
     ]
 });

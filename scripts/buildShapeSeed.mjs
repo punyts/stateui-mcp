@@ -134,7 +134,7 @@ export async function shapeSeed({ sheets } = {}) {
             }
             for (const showcase of [shapeShowcase(NOTATIONS)]) {
                 // Every screen links to the others, so each is made with a placeholder first and its root written after
-                const placeholder = (title) => ({ component: 'panel', _title: title });
+                const placeholder = (title) => ({ component: 'panel' , children: { heading: { component: 'text', textRole: 'heading', _text: title } } });
                 let { revision } = await call('ui_app_create', { name: showcase.name, title: showcase.title, home: placeholder(showcase.title), themes: themes.map((theme) => theme.name) });
                 for (const screen of showcase.screens) {
                     ({ revision } = await call('ui_screen_create', { app: showcase.name, name: screen.name, title: screen.title, root: placeholder(screen.title), expectedRevision: revision }));

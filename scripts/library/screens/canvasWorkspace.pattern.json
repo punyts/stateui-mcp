@@ -86,12 +86,13 @@
                         "component": "panel",
                         "bordered": true,
                         "overflow": "scroll",
-                        "_title": "Properties",
                         "placement": {
                             "basis": "18rem",
                             "shrink": 0
                         },
-                        "children": {}
+                        "children": {
+                            "heading": { "component": "text", "textRole": "heading", "_text": "Properties" }
+                        }
                     }
                 }
             }

@@ -16,11 +16,11 @@
             "box": {
                 "component": "panel",
                 "bordered": true,
-                "_title": "Sign in",
                 "placement": {
                     "col": 2
                 },
                 "children": {
+                    "heading": { "component": "text", "textRole": "heading", "_text": "Sign in" },
                     "form": {
                         "component": "form",
                         "children": {
@@ -69,7 +69,7 @@
             "type": "string",
             "default": "Sign in",
             "paths": [
-                "children.box._title"
+                "children.box.children.heading._text"
             ],
             "description": "The heading of the form"
         },

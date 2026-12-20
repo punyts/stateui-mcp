@@ -27,14 +27,12 @@
                 "children": {
                     "about": {
                         "component": "panel",
-                        "_title": "About",
-                        "children": { "text": { "component": "text", "element": "p", "_text": "Who we are and what we make." } }
+                        "children": { "heading": { "component": "text", "textRole": "heading", "_text": "About" }, "text": { "component": "text", "element": "p", "_text": "Who we are and what we make." } }
                     },
-                    "links": { "component": "panel", "_title": "Links", "children": { "home": { "component": "link", "_text": "Home", "screen": "home" } } },
+                    "links": { "component": "panel", "children": { "heading": { "component": "text", "textRole": "heading", "_text": "Links" }, "home": { "component": "link", "_text": "Home", "screen": "home" } } },
                     "contact": {
                         "component": "panel",
-                        "_title": "Contact",
-                        "children": { "email": { "component": "text", "element": "p", "_text": "hello@example.com" } }
+                        "children": { "heading": { "component": "text", "textRole": "heading", "_text": "Contact" }, "email": { "component": "text", "element": "p", "_text": "hello@example.com" } }
                     }
                 }
             }

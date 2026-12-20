@@ -42,7 +42,6 @@
                     "first": {
                         "component": "panel",
                         "bordered": true,
-                        "_title": "To do",
                         "placement": {
                             "basis": "18rem",
                             "shrink": 0
@@ -51,12 +50,13 @@
                             "type": "column",
                             "gap": "sm"
                         },
-                        "children": {}
+                        "children": {
+                            "heading": { "component": "text", "textRole": "heading", "_text": "To do" }
+                        }
                     },
                     "second": {
                         "component": "panel",
                         "bordered": true,
-                        "_title": "Doing",
                         "placement": {
                             "basis": "18rem",
                             "shrink": 0
@@ -65,12 +65,13 @@
                             "type": "column",
                             "gap": "sm"
                         },
-                        "children": {}
+                        "children": {
+                            "heading": { "component": "text", "textRole": "heading", "_text": "Doing" }
+                        }
                     },
                     "third": {
                         "component": "panel",
                         "bordered": true,
-                        "_title": "Done",
                         "placement": {
                             "basis": "18rem",
                             "shrink": 0
@@ -79,7 +80,9 @@
                             "type": "column",
                             "gap": "sm"
                         },
-                        "children": {}
+                        "children": {
+                            "heading": { "component": "text", "textRole": "heading", "_text": "Done" }
+                        }
                     }
                 }
             }

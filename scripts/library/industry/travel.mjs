@@ -195,7 +195,7 @@ const fare_ = bundle('fare', {
                     validThru: 'Valid until', seatsLeft: ['Seats left', 'seatsLeft', { align: 'end' }] } }) },
         { name: n('fare', 'fare-compare'), summary: 'Fare classes side by side as cards: bags, refunds, change fee',
             purposes: ['compare fares', 'choose a fare', 'what each fare includes'],
-            tree: { component: 'panel', _title: 'Choose a fare', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Choose a fare' },
                 cabins: { component: 'segmented', _label: 'Cabin', value: 'economy', options: options(CABIN) },
                 cards: cardGrid('$.data.fareClasses', { component: 'card', '<-_title': '$row.name', '<-_subtitle': '$row.code',
                     children: { terms: terms('$row', { cabin: codedTerm('Cabin', CABIN), bags: 'Checked bags',
@@ -203,12 +203,12 @@ const fare_ = bundle('fare', {
                         earnsPercent: 'Miles earned (%)' }),
                     pick: { component: 'button', variant: 'soft', _title: 'Select' } } })
             } },
-            params: { title: str('Choose a fare', ['_title'], 'The heading'),
+            params: { title: str('Choose a fare', ['children.heading._text'], 'The heading'),
                 classes: path('$.data.fareClasses', ['children.cards.<-records'], 'The fare classes') },
             slots: {} },
         { name: n('fare', 'fare-detail'), summary: 'One fare: its price and validity beside the rules of its class',
             purposes: ['fare detail', 'fare rules', 'price breakdown of a ticket'],
-            tree: { component: 'panel', '<-_title': '$.data.fares.yulYyzM.basis', layout: grid(2), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.fares.yulYyzM.basis' }, body: { component: 'panel', padding: 'none', layout: grid(2), children: {
                 price: section('Price', { terms: terms('$.data.fares.yulYyzM', {
                     base: ['Base fare', { format: 'currency', currency: 'CAD' }],
                     taxes: ['Taxes', { format: 'currency', currency: 'CAD' }],
@@ -217,8 +217,8 @@ const fare_ = bundle('fare', {
                 rules: section('Rules', { terms: terms('$.data.fareClasses.standard', { name: 'Class',
                     cabin: codedTerm('Cabin', CABIN), refundable: 'Refundable',
                     changeFee: ['Change fee', { format: 'currency', currency: 'CAD' }], bags: 'Checked bags' }) })
-            } },
-            params: { fare: path('$.data.fares.yulYyzM', ['children.price.children.terms.<-record'], 'The fare shown') },
+            } } } },
+            params: { fare: path('$.data.fares.yulYyzM', ['children.body.children.price.children.terms.<-record'], 'The fare shown') },
             slots: {} }
     ]
 });
@@ -347,7 +347,7 @@ const reservation_ = bundle('reservation', {
                     total: ['Total', 'total', { format: 'currency', currency: 'CAD', align: 'end' }], bookedOn: 'Booked' } }) },
         { name: n('reservation', 'trip'), summary: 'A booking’s itinerary as a timeline beside its passengers',
             purposes: ['my trip', 'itinerary of a booking', 'passengers and seats'],
-            tree: { component: 'panel', '<-_title': '$.data.bookings.qx7k2m.locator', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.bookings.qx7k2m.locator' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Booking', {
                     terms: terms('$.data.bookings.qx7k2m', { contactName: 'Contact',
                         status: codedTerm('Status', BOOKING_STATUS), bookedOn: ['Booked', { format: 'date' }],
@@ -359,13 +359,13 @@ const reservation_ = bundle('reservation', {
                     familyName: 'Family name', type: ['Type', { options: options(PAX_TYPE) }], seat: ['Seat', { align: 'end' }] },
                     { where: { booking: 'qx7k2m' } }) },
                     { placement: { span: 2 } })
-            } },
-            params: { booking: path('$.data.bookings.qx7k2m', ['children.about.children.terms.<-record'], 'The booking'),
-                passengers: path('$.data.passengers', ['children.people.children.table.<-items'], 'The passengers') },
+            } } } },
+            params: { booking: path('$.data.bookings.qx7k2m', ['children.body.children.about.children.terms.<-record'], 'The booking'),
+                passengers: path('$.data.passengers', ['children.body.children.people.children.table.<-items'], 'The passengers') },
             slots: {} },
         { name: n('reservation', 'book-trip'), summary: 'Book a trip in steps: search, fare, passengers and payment',
             purposes: ['book a flight', 'enter passenger details', 'booking wizard'],
-            tree: { component: 'panel', _title: 'Book a trip', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Book a trip' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 steps: stepper({ search: 'Search', fare: 'Fare', passengers: 'Passengers', pay: 'Payment' }, 'passengers',
                     ['search', 'fare']),
                 form: { component: 'form', placement: { span: 2 }, layout: grid(2), children: {
@@ -375,9 +375,9 @@ const reservation_ = bundle('reservation', {
                     type: { component: 'selectField', _label: 'Type', value: 'adult', options: options(PAX_TYPE) },
                     document: { component: 'textField', placement: { span: 2 }, _label: 'Passport or ID number' }
                 }, actions: ok('Continue') }
-            } },
-            params: { title: str('Book a trip', ['_title'], 'The heading') },
-            slots: { fields: { path: 'children.form.children', description: 'The fields of the current step' } } }
+            } } } },
+            params: { title: str('Book a trip', ['children.heading._text'], 'The heading') },
+            slots: { fields: { path: 'children.body.children.form.children', description: 'The fields of the current step' } } }
     ]
 });
 

@@ -156,7 +156,7 @@ describe('pattern params and errors', () => {
 
         // Assert
         expect(screen.isError).toBeFalsy();
-        expect(await screenRoot('shop', 'plants')).toMatchObject({ _title: 'Our plants' });
+        expect(await screenRoot('shop', 'plants')).toMatchObject({ children: { header: { children: { heading: { _text: 'Our plants' } } } } });
     });
 
     it('should refuse an unknown param and a value of the wrong type, naming each param, and create nothing', async () => {
@@ -221,19 +221,19 @@ describe('a copied pattern is ordinary nodes', () => {
         const made = createStatenetParts();
         const parts = made.parts;
         const { validator } = createStateUiAdapters(loadStateUiLibrary());
-        let tree: object = { component: 'panel', _title: 'First' };
+        let tree: object = { component: 'panel', padding: 'sm' };
         const patterns = { catalog: async () => new StateUiPatternCatalog([{ name: 'note', kind: 'screen', summary: 'A note', purposes: ['note'], tree, slots: {}, params: {} } as unknown as PatternEntry]) };
         await parts.create({ kind: 'apps', name: 'notes', body: { start: 'home', app: { component: 'app' }, screens: { home: { root: { component: 'panel' } } } } as unknown as UiPartBodies['apps'] });
         const createScreen = new CreateScreen(parts, validator, patterns, silentReport);
 
         // Act
         const created = await createScreen.execute({ app: 'notes', name: 'note', expectedRevision: 1, root: { pattern: 'note' } });
-        tree = { component: 'panel', _title: 'Second' };
+        tree = { component: 'panel', padding: 'lg' };
         const stored = await parts.findByName('apps', 'notes');
         await made.close();
 
         // Assert
         expect(created.kind).toBe('created');
-        expect((stored?.body as unknown as { screens: Record<string, { root: unknown }> }).screens['note']?.root).toEqual({ component: 'panel', _title: 'First' });
+        expect((stored?.body as unknown as { screens: Record<string, { root: unknown }> }).screens['note']?.root).toEqual({ component: 'panel', padding: 'sm' });
     });
 });

@@ -133,7 +133,7 @@ const strain_ = bundle('strain', {
     patterns: [
         { name: n('strain', 'strain-detail'), summary: 'One strain: its organism and genotype beside its stock vials',
             purposes: ['strain record', 'stocks of a strain', 'genotype and lineage of a strain'],
-            tree: { component: 'panel', '<-_title': '$.data.strains.mgGfp.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.strains.mgGfp.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Strain', { terms: terms('$.data.strains.mgGfp', { designation: 'Designation',
                     organismName: 'Organism', genotype: 'Genotype', source: codedTerm('Source', STRAIN_SOURCE),
                     biosafetyLevel: codedTerm('Biosafety level', BSL), receivedOn: 'Received',
@@ -144,10 +144,10 @@ const strain_ = bundle('strain', {
                             discarded: { _label: 'Discarded' } } }] },
                         { where: { strain: 'mgGfp' }, placement: { _tab: 'Stock vials' } })
                 } }
-            } },
-            params: { strain: path('$.data.strains.mgGfp', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { strain: path('$.data.strains.mgGfp', ['children.body.children.about.children.terms.<-record'],
                 'The strain shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: plasmids, experiments' } } }
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: plasmids, experiments' } } }
     ]
 });
 
@@ -237,7 +237,7 @@ const plasmid_ = bundle('plasmid', {
     patterns: [
         { name: n('plasmid', 'plasmid-map'), summary: 'A plasmid’s facts beside its feature table and feature lengths',
             purposes: ['plasmid map and features', 'feature table of a plasmid', 'where each part sits on a construct'],
-            tree: { component: 'panel', '<-_title': '$.data.plasmids.pGfp.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.plasmids.pGfp.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Plasmid', { terms: terms('$.data.plasmids.pGfp', { backbone: 'Backbone',
                     insert: 'Insert', resistance: codedTerm('Resistance', RESISTANCE),
                     sizeBp: ['Size (bp)', { format: 'number' }], origin: 'Origin', hostName: 'Host',
@@ -252,10 +252,10 @@ const plasmid_ = bundle('plasmid', {
                     chart: chart('bar', '$.data.plasmidFeatures', 'name', { length: 'Length (bp)' },
                         { _title: 'Feature lengths', legend: 'none' })
                 }, { placement: { span: 2 } })
-            } },
-            params: { plasmid: path('$.data.plasmids.pGfp', ['children.about.children.terms.<-record'], 'The plasmid'),
-                features: path('$.data.plasmidFeatures', ['children.features.children.table.<-items',
-                    'children.features.children.chart.<-records'], 'The features of the plasmid') },
+            } } } },
+            params: { plasmid: path('$.data.plasmids.pGfp', ['children.body.children.about.children.terms.<-record'], 'The plasmid'),
+                features: path('$.data.plasmidFeatures', ['children.body.children.features.children.table.<-items',
+                    'children.body.children.features.children.chart.<-records'], 'The features of the plasmid') },
             slots: {} }
     ]
 });
@@ -336,7 +336,7 @@ const cellLine_ = bundle('cellLine', {
     patterns: [
         { name: n('cell-line', 'passage-chart'), summary: 'Viability and cell count of a line over its passages',
             purposes: ['viability over passages', 'growth of a culture', 'passage chart of a cell line'],
-            tree: { component: 'panel', _title: 'HEK293 passages', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'HEK293 passages' },
                 totals: stats({ passage: stat('Passage', 17), viability: stat('Last viability', 94, { format: 'percent' }),
                     low: stat('Low viability', 1) }),
                 chart: chart('line', '$.data.passages', 'date', { viability: 'Viability %' },
@@ -345,13 +345,13 @@ const cellLine_ = bundle('cellLine', {
                     splitRatio: 'Split', viability: ['Viability %', { align: 'end' }], by: ['By', { hideBelow: 'sm' }] },
                     { where: { cellLine: 'hek293' } })
             } },
-            params: { title: str('HEK293 passages', ['_title'], 'The heading'),
+            params: { title: str('HEK293 passages', ['children.heading._text'], 'The heading'),
                 passages: path('$.data.passages', ['children.chart.<-records', 'children.table.<-items'],
                     'The passages') },
             slots: {} },
         { name: n('cell-line', 'cell-line-detail'), summary: 'One cell line: its identity and checks beside its passage history',
             purposes: ['cell line record', 'passage history', 'authentication of a line'],
-            tree: { component: 'panel', '<-_title': '$.data.cellLines.hek293.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.cellLines.hek293.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Cell line', { terms: terms('$.data.cellLines.hek293', { cellosaurusId: 'Cellosaurus',
                     speciesName: 'Species', tissue: 'Tissue', cultureType: codedTerm('Culture', CULTURE),
                     medium: 'Medium', authentication: codedTerm('Authentication', AUTHENTICATION),
@@ -361,8 +361,8 @@ const cellLine_ = bundle('cellLine', {
                     p16: { title: 'Passage 16', time: 'Nov 23', text: 'Viability 78 %; split 1:6.', tone: 'warning' },
                     p17: { title: 'Passage 17', time: 'Nov 26', text: 'Recovered to 94 % viable.' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { cellLine: path('$.data.cellLines.hek293', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { cellLine: path('$.data.cellLines.hek293', ['children.body.children.about.children.terms.<-record'],
                 'The cell line shown') },
             slots: {} }
     ]
@@ -451,7 +451,7 @@ const sequence_ = bundle('sequence', {
                     organismName: 'Organism' }, extra: { groupBy: 'alphabet' } }) },
         { name: n('sequence', 'sequence-detail'), summary: 'One sequence: its record beside its annotations and residues',
             purposes: ['sequence record view', 'annotations of a sequence', 'GenBank style record'],
-            tree: { component: 'panel', '<-_title': '$.data.sequences.pGfpSeq.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.sequences.pGfpSeq.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Record', { terms: terms('$.data.sequences.pGfpSeq', { definition: 'Definition',
                     alphabet: codedTerm('Alphabet', ALPHABET), length: ['Length', { format: 'number' }],
                     organismName: 'Organism', gcContent: 'GC %', accession: 'Accession',
@@ -466,10 +466,10 @@ const sequence_ = bundle('sequence', {
                     residues: { component: 'codeBlock', placement: { _tab: 'Residues' }, language: 'Protein',
                         '<-code': '$.data.sequences.gfpProt.residues' }
                 } }
-            } },
-            params: { sequence: path('$.data.sequences.pGfpSeq', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { sequence: path('$.data.sequences.pGfpSeq', ['children.body.children.about.children.terms.<-record'],
                 'The sequence shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: references, submissions' } } }
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: references, submissions' } } }
     ]
 });
 

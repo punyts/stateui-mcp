@@ -88,7 +88,7 @@ const survey_ = bundle('survey', {
     patterns: [
         { name: n('survey', 'campaign-detail'), summary: 'One campaign: its method and dates beside its visits',
             purposes: ['campaign detail', 'visits of a campaign', 'survey campaign record'],
-            tree: { component: 'panel', '<-_title': '$.data.surveyCampaigns.luneFish.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.surveyCampaigns.luneFish.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Campaign', { terms: terms('$.data.surveyCampaigns.luneFish', { siteName: 'Site',
                     method: codedTerm('Method', METHOD), lead: 'Lead', startOn: 'Starts', endOn: 'Ends',
                     plannedVisits: 'Planned visits', status: codedTerm('Status', CAMPAIGN_STATUS) }) }),
@@ -97,10 +97,10 @@ const survey_ = bundle('survey', {
                         weather: ['Weather', { hideBelow: 'sm' }], status: ['Status', { options: options(VISIT_STATUS) }] },
                     { where: { campaign: 'luneFish' }, placement: { _tab: 'Visits' } })
                 } }
-            } },
-            params: { campaign: path('$.data.surveyCampaigns.luneFish', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { campaign: path('$.data.surveyCampaigns.luneFish', ['children.body.children.about.children.terms.<-record'],
                 'The campaign shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: counts, plots, transects' } } }
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: counts, plots, transects' } } }
     ]
 });
 
@@ -181,7 +181,7 @@ const transect_ = bundle('transect', {
                     lengthM: ['Length (m)', 'lengthM', { align: 'end', total: 'sum' }] } }) },
         { name: n('transect', 'transect-detail'), summary: 'One transect: its ends and length beside its segments',
             purposes: ['transect detail', 'segments of a transect', 'start and end of a transect'],
-            tree: { component: 'panel', '<-_title': '$.data.transects.lowerReach.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.transects.lowerReach.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Transect', { terms: terms('$.data.transects.lowerReach', { code: 'Code',
                     startLat: 'Start latitude', startLng: 'Start longitude', endLat: 'End latitude',
                     endLng: 'End longitude', lengthM: 'Length (m)', habitat: codedTerm('Habitat', HABITAT),
@@ -190,8 +190,8 @@ const transect_ = bundle('transect', {
                     fromM: ['From (m)', { align: 'end' }], toM: ['To (m)', { align: 'end' }],
                     habitat: ['Habitat', { options: options(HABITAT), hideBelow: 'sm' }] }, { where: { transect: 'lowerReach' } }) },
                 { placement: { span: 2 } })
-            } },
-            params: { transect: path('$.data.transects.lowerReach', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { transect: path('$.data.transects.lowerReach', ['children.body.children.about.children.terms.<-record'],
                 'The transect shown') },
             slots: {} }
     ]
@@ -282,7 +282,7 @@ const plot_ = bundle('plot', {
     patterns: [
         { name: n('plot', 'plot-detail'), summary: 'One plot: its area and habitat beside its recorded visits',
             purposes: ['plot detail', 'cover history of a plot', 'plot record card'],
-            tree: { component: 'panel', '<-_title': '$.data.plots.bankQ1.code', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.plots.bankQ1.code' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Plot', { terms: terms('$.data.plots.bankQ1', { areaM2: 'Area (m²)',
                     shape: codedTerm('Shape', SHAPE), habitat: codedTerm('Habitat', HABITAT), markedBy: 'Marked by',
                     lat: 'Latitude', lng: 'Longitude', status: codedTerm('Status', PLOT_STATUS) }) }),
@@ -292,9 +292,9 @@ const plot_ = bundle('plot', {
                         canopyCover: ['Canopy %', { align: 'end', hideBelow: 'sm' }],
                         recorder: ['Recorder', { hideBelow: 'sm' }] }, { where: { plot: 'bankQ1' }, placement: { _tab: 'Visits' } })
                 } }
-            } },
-            params: { plot: path('$.data.plots.bankQ1', ['children.about.children.terms.<-record'], 'The plot shown') },
-            slots: { tabs: { path: 'children.tabs.children', description: 'More tabs: species counts, photos' } } }
+            } } } },
+            params: { plot: path('$.data.plots.bankQ1', ['children.body.children.about.children.terms.<-record'], 'The plot shown') },
+            slots: { tabs: { path: 'children.body.children.tabs.children', description: 'More tabs: species counts, photos' } } }
     ]
 });
 
@@ -398,26 +398,26 @@ const abundance_ = bundle('abundance', {
     patterns: [
         { name: n('abundance', 'species-cards'), summary: 'Each species as a card with its season, index and change',
             purposes: ['species overview', 'which species are declining', 'abundance by species'],
-            tree: { component: 'panel', _title: 'Species', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Species' },
                 cards: cardGrid('$.data.abundanceIndices', { component: n('abundance', 'species-card'),
                     '<-_title': '$row.scientificName', '<-_subtitle': '$row.year',
                     children: { terms: { '<-record': '$row' } } })
             } },
-            params: { title: str('Species', ['_title'], 'The heading'),
+            params: { title: str('Species', ['children.heading._text'], 'The heading'),
                 indices: path('$.data.abundanceIndices', ['children.cards.<-records'], 'The abundance indices') },
             slots: {} },
         { name: n('abundance', 'count-detail'), summary: 'One species count: what, where and how it was counted',
             purposes: ['species count detail', 'check a count', 'count record'],
-            tree: { component: 'panel', '<-_title': '$.data.speciesCounts.sc1.scientificName', layout: grid(2),
-                children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' },
+                children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.speciesCounts.sc1.scientificName' }, body: { component: 'panel', padding: 'none', layout: grid(2), children: {
                     what: section('Count', { terms: terms('$.data.speciesCounts.sc1', { count: 'Count',
                         lifeStage: 'Life stage', method: codedTerm('Method', COUNT_METHOD),
                         status: codedTerm('Status', COUNT_STATUS) }) }),
                     where: section('Where and when', { terms: terms('$.data.speciesCounts.sc1', { date: 'Date',
                         locality: 'Locality', lat: 'Latitude', lng: 'Longitude', recorder: 'Recorder' }) })
-                } },
-            params: { count: path('$.data.speciesCounts.sc1', ['children.what.children.terms.<-record',
-                'children.where.children.terms.<-record'], 'The count shown') },
+                } } } },
+            params: { count: path('$.data.speciesCounts.sc1', ['children.body.children.what.children.terms.<-record',
+                'children.body.children.where.children.terms.<-record'], 'The count shown') },
             slots: {} }
     ]
 });

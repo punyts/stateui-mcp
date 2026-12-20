@@ -86,7 +86,7 @@ const room_ = bundle('room', {
     patterns: [
         { name: n('room', 'room-detail'), summary: 'One room: its type and status beside its housekeeping tasks',
             purposes: ['room detail', 'history of a room', 'set a room clean'],
-            tree: { component: 'panel', '<-_title': '$.data.rooms.r302.name', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.rooms.r302.name' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Room', {
                     terms: terms('$.data.rooms.r302', { number: 'Number', floor: 'Floor',
                         housekeeping: codedTerm('Housekeeping', HOUSEKEEPING), occupancy: codedTerm('Occupancy', OCCUPANCY),
@@ -96,8 +96,8 @@ const room_ = bundle('room', {
                 tasks: section('Tasks', { table: miniTable('$.data.housekeepingTasks', { kind: 'Task', on: 'On',
                     attendant: ['Attendant', { hideBelow: 'sm' }], done: ['Done', { align: 'end' }] }, { where: { room: 'r302' } }) },
                     { placement: { span: 2 } })
-            } },
-            params: { room: path('$.data.rooms.r302', ['children.about.children.terms.<-record'], 'The room shown') },
+            } } } },
+            params: { room: path('$.data.rooms.r302', ['children.body.children.about.children.terms.<-record'], 'The room shown') },
             slots: {} }
     ]
 });
@@ -204,7 +204,7 @@ const stay_ = bundle('stay', {
     patterns: [
         { name: n('stay', 'folio'), summary: 'A stay’s guest and dates beside the charges on its folio',
             purposes: ['guest folio', 'charges of a stay', 'settle the bill at check-out'],
-            tree: { component: 'panel', '<-_title': '$.data.stays.hx4410.guestName', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.stays.hx4410.guestName' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 stay: section('Stay', {
                     terms: terms('$.data.stays.hx4410', { confirmation: 'Confirmation', roomNumber: 'Room',
                         arrival: ['Arrival', { format: 'date' }], departure: ['Departure', { format: 'date' }],
@@ -218,13 +218,13 @@ const stay_ = bundle('stay', {
                         hideBelow: 'sm' }],
                     total: ['Total', { format: 'currency', currency: 'USD', align: 'end' }] }, { where: { stay: 'hx4410' } }) },
                     { placement: { span: 2 } })
-            } },
-            params: { stay: path('$.data.stays.hx4410', ['children.stay.children.terms.<-record'], 'The stay shown'),
-                charges: path('$.data.folioCharges', ['children.charges.children.table.<-items'], 'The folio’s charges') },
+            } } } },
+            params: { stay: path('$.data.stays.hx4410', ['children.body.children.stay.children.terms.<-record'], 'The stay shown'),
+                charges: path('$.data.folioCharges', ['children.body.children.charges.children.table.<-items'], 'The folio’s charges') },
             slots: {} },
         { name: n('stay', 'check-in'), summary: 'Check a guest in: confirm details, assign a room, take a card',
             purposes: ['check in a guest', 'front desk arrival', 'assign a room'],
-            tree: { component: 'panel', _title: 'Check in', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Check in' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 steps: { component: 'stepper', orientation: 'vertical', active: 'room', completed: ['guest'],
                     steps: { guest: { _label: 'Guest' }, room: { _label: 'Room' }, payment: { _label: 'Payment' },
                         keys: { _label: 'Keys' } } },
@@ -235,10 +235,10 @@ const stay_ = bundle('stay', {
                         options: options({ r401: '401, Harbor suite', r303: '303, King room' }) },
                     guests: { component: 'numberField', _label: 'Guests', '<-value': '$.data.stays.hx4421.guests' }
                 }, actions: ok('Continue') }
-            } },
-            params: { title: str('Check in', ['_title'], 'The heading'),
-                stay: path('$.data.stays.hx4421', ['children.form.children.guest.<-value'], 'The arriving stay') },
-            slots: { fields: { path: 'children.form.children', description: 'The fields of the current step' } } }
+            } } } },
+            params: { title: str('Check in', ['children.heading._text'], 'The heading'),
+                stay: path('$.data.stays.hx4421', ['children.body.children.form.children.guest.<-value'], 'The arriving stay') },
+            slots: { fields: { path: 'children.body.children.form.children', description: 'The fields of the current step' } } }
     ]
 });
 
@@ -307,7 +307,7 @@ const dining_ = bundle('dining', {
     patterns: [
         { name: n('dining', 'menu-card'), summary: 'A menu as cards of dishes with description, price and allergens',
             purposes: ['restaurant menu', 'what is on the menu tonight', 'menu for guests'],
-            tree: { component: 'panel', _title: 'Dinner', children: {
+            tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Dinner' },
                 courses: { component: 'segmented', _label: 'Course', value: 'all',
                     options: options({ all: 'All', starter: 'Starters', main: 'Mains', dessert: 'Desserts' }) },
                 dishes: cardGrid('$.data.menuItems', { component: 'card', '<-_title': '$row.name', children: {
@@ -315,7 +315,7 @@ const dining_ = bundle('dining', {
                     terms: terms('$row', { course: codedTerm('Course', COURSE),
                         price: ['Price', { format: 'currency', currency: 'USD' }] }) } })
             } },
-            params: { title: str('Dinner', ['_title'], 'The heading'),
+            params: { title: str('Dinner', ['children.heading._text'], 'The heading'),
                 items: path('$.data.menuItems', ['children.dishes.<-records'], 'The dishes') },
             slots: {} }
     ]
@@ -383,7 +383,7 @@ const reservation_ = bundle('reservation', {
     patterns: [
         { name: n('reservation', 'reservation-detail'), summary: 'One reservation: its guest and dates beside its history',
             purposes: ['reservation detail', 'confirm a booking', 'what happened to a booking'],
-            tree: { component: 'panel', '<-_title': '$.data.reservations.rv501.guestName', layout: grid(3), children: {
+            tree: { component: 'panel', layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', '<-_text': '$.data.reservations.rv501.guestName' }, body: { component: 'panel', padding: 'none', layout: grid(3), children: {
                 about: section('Reservation', {
                     terms: terms('$.data.reservations.rv501', { number: 'Number', kind: codedTerm('Kind', RES_KIND),
                         fromDate: ['From', { format: 'date' }], thruDate: ['Until', { format: 'date' }], party: 'Party',
@@ -396,8 +396,8 @@ const reservation_ = bundle('reservation', {
                     h2: { title: 'Deposit taken', time: 'Nov 20, 09:12', text: 'A deposit of $150.' },
                     h3: { title: 'Confirmed', time: 'Nov 20, 09:13', tone: 'success', text: 'Confirmation sent.' } }) },
                     { placement: { span: 2 } })
-            } },
-            params: { reservation: path('$.data.reservations.rv501', ['children.about.children.terms.<-record'],
+            } } } },
+            params: { reservation: path('$.data.reservations.rv501', ['children.body.children.about.children.terms.<-record'],
                 'The reservation shown') },
             slots: {} }
     ]
