@@ -161,11 +161,11 @@ describe('StateUiAppValidator', () => {
             expect(check(appWith({ t: { component: 'text', '<-_text': '$row.name' } })).map((error) => error.code)).toContain('SUI-LINK-ROW');
         });
 
-        it('should accept a node reference to an exposed or stored property and reject one to a property the component lacks', () => {
+        it('should accept a node reference to an exposed property and reject one to a setting or a property the component lacks', () => {
             const blueprint = (target: string): AppBlueprint => appWith({ customers: { component: 'list' }, detail: { component: 'text', '<-_text': target } });
 
             expect(check(blueprint('#home.children.customers.current.name'))).toEqual([]);
-            expect(check(blueprint('#home.children.customers.divided'))).toEqual([]);
+            expect(check(blueprint('#home.children.customers.divided')).map((error) => error.code)).toEqual(['SUI-LINK-SETTING']);
             expect(check(blueprint('#home.children.customers.nope')).map((error) => error.code)).toEqual(['SUI-LINK-MISSING']);
         });
 

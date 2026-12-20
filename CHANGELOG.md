@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **The showcase's slide deck reads its look from data, not from the deck.** The deck and its presenter views link
+  aspect, accent and narration to `$.data.decks.talk` (a `deck` model and `decks` dataset), since a link to
+  another node's setting is `SUI-LINK-SETTING`. Test: `test/showcase.test.ts`; `StateUiAppValidator.test.ts` expects
+  a link to a list's `divided` refused.
 - **General screen patterns and drawn parts replace per-model ones.** Breaking. `universal.screen.record{Table,Cards,
   Calendar,Board,Detail,Totals,Map,Chart,Tree}` take the dataset and fill their fields from its model;
   `universal.composed.{slotBoard,siteMarks,routeLine,paperForm,nestingSheet,fillLevels,bodySites,depthLog}` draw from

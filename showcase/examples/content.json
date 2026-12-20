@@ -137,6 +137,9 @@
             "example": {
                 "component": "slideDeck",
                 "@id": "deck",
+                "<-aspect": "$.data.decks.talk.aspect",
+                "<-accent": "$.data.decks.talk.accent",
+                "<-narration": "$.data.decks.talk.narration",
                 "header": {
                     "component": "panel",
                     "padding": "sm",
@@ -183,8 +186,8 @@
                                     "fit": "box",
                                     "elevation": "overlay",
                                     "<-slide": "#deck.shownSlide",
-                                    "<-aspect": "#deck.aspect",
-                                    "<-accent": "#deck.accent",
+                                    "<-aspect": "$.data.decks.talk.aspect",
+                                    "<-accent": "$.data.decks.talk.accent",
                                     "placement": {
                                         "grow": 3
                                     },
@@ -207,7 +210,7 @@
                                             "component": "deckNotes",
                                             "<-slideKey": "#deck.shown",
                                             "<-slide": "#deck.shownSlide",
-                                            "<-narration": "#deck.narration"
+                                            "<-narration": "$.data.decks.talk.narration"
                                         },
                                         "look": {
                                             "component": "panel",
@@ -310,7 +313,7 @@
                                                             "size": "sm",
                                                             "iconOnly": true,
                                                             "_label": "Accent",
-                                                            "<-value": "#deck.accent",
+                                                            "<-value": "$.data.decks.talk.accent",
                                                             "options": {
                                                                 "theme": {
                                                                     "_label": "The theme accent",
@@ -381,8 +384,8 @@
                                             "elevation": "flat",
                                             "bordered": true,
                                             "<-slide": "#deck.precedingSlide",
-                                            "<-aspect": "#deck.aspect",
-                                            "<-accent": "#deck.accent",
+                                            "<-aspect": "$.data.decks.talk.aspect",
+                                            "<-accent": "$.data.decks.talk.accent",
                                             "placement": {
                                                 "grow": 1
                                             },
@@ -415,8 +418,8 @@
                                             "elevation": "flat",
                                             "bordered": true,
                                             "<-slide": "#deck.followingSlide",
-                                            "<-aspect": "#deck.aspect",
-                                            "<-accent": "#deck.accent",
+                                            "<-aspect": "$.data.decks.talk.aspect",
+                                            "<-accent": "$.data.decks.talk.accent",
                                             "placement": {
                                                 "grow": 1
                                             },
