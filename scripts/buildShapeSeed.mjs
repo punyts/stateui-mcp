@@ -1,4 +1,4 @@
-// Builds the shapes org's seed (docs/design/shapes-org.md, owner 6, @punyts/stateui-2d's seed/, docs/design/library-seeds.md)
+// Builds the universal org's seed (docs/design/shapes-org.md, owner 6, @punyts/stateui-2d's seed/, docs/design/library-seeds.md)
 // from scripts/shapes. Every shape is written through `ui_composed_write` into an owner that has the committed seed
 // installed: a shape whose content changed is written over it and released again (`ui_version` publish picks the patch,
 // minor or major version), a new shape gets its first release, and a shape the notations dropped is deleted. Each
@@ -20,10 +20,10 @@ import { SHOT_WIDTH, schemeThemes, shapeShowcase } from './shapes/showcase.mjs';
 /** What a build reports: nothing, since its parts are the seed */
 const QUIET = { info: () => undefined, warn: () => undefined, error: () => undefined };
 
-/** The shapes org's seed folder */
+/** The universal org's seed folder */
 async function shapesSeedDir() {
     const { SEED_OWNERS, seedDirOf } = await import('@punyts/statenet');
-    return seedDirOf(SEED_OWNERS.shapes);
+    return seedDirOf(SEED_OWNERS.universal);
 }
 
 /** The body `ui_composed_write` stores for a shape */
@@ -71,7 +71,7 @@ async function previewServices(dataDir) {
     return { services, close: () => http.close() };
 }
 
-/** The shapes org as seed namespaces, released against the committed seed, and the shapes it released */
+/** The universal org as seed namespaces, released against the committed seed, and the shapes it released */
 export async function shapeSeed({ sheets } = {}) {
     const { createAgentTools, LOCAL_OWNER_ID, starterId } = await import('@punyts/statenet/stateui');
     const { fileSeedSource, readSeed, seedOf } = await import('@punyts/statenet');

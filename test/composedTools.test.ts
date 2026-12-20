@@ -217,6 +217,31 @@ describe('ui_composed_write', () => {
         expect(stale.body).toMatchObject({ error: 'conflict', currentRevision: 1 });
         expect(missing.body).toMatchObject({ error: 'not-found', nearest: ['price-field'] });
     });
+
+    it('should let only its own app use a component scoped to an app, and refuse the scope while another app uses it or the app is missing', async () => {
+        // Arrange
+        const writeApp = (name: string, body: UiPartBodies['apps']) => harness.services.useCases.writePart!.execute({ kind: 'apps', name, body });
+        await call(harness.client, 'ui_composed_write', { name: 'price-field', tree: PRICE_FIELD });
+        await writeApp('shop', SHOP);
+        await writeApp('till', SHOP);
+
+        // Act
+        const used = await call(harness.client, 'ui_composed_write', { name: 'price-field', expectedRevision: 1, app: 'shop' });
+        const noApp = await call(harness.client, 'ui_composed_write', { name: 'tag-field', tree: PRICE_FIELD, app: 'kiosk' });
+        const scoped = await call(harness.client, 'ui_composed_write', { name: 'tag-field', tree: PRICE_FIELD, app: 'shop' });
+        const uses = (component: string) => ({ ...SHOP, screens: { home: { root: { component } } } }) as unknown as UiPartBodies['apps'];
+        const own = await harness.services.useCases.writePart!.execute({ kind: 'apps', name: 'shop', body: uses('tag-field'), expectedRevision: 1 });
+        const other = await writeApp('kiosk', uses('tag-field'));
+
+        // Assert
+        expect(used.body['error']).toBe('invalid-component');
+        expect(JSON.stringify(used.body)).toContain('till');
+        expect(JSON.stringify(noApp.body)).toContain('no app');
+        expect(scoped.isError).toBe(false);
+        expect((await stored('tag-field'))['value']).toMatchObject({ app: 'shop' });
+        expect(own.kind).toBe('written');
+        expect(other.kind).not.toBe('written');
+    });
 });
 
 describe('owner components in ui_components_search', () => {

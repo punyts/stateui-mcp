@@ -3,7 +3,7 @@ import { partHash } from '@punyts/stateui-app/core';
 import type { JsonObject as LibraryJsonObject } from '@punyts/stateui-app/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { LOCAL_OWNER_ID } from '@punyts/statenet/stateui';
-import { LIBRARY_OWNER_ID, SHAPES_OWNER_ID, THEMES_OWNER_ID } from '@punyts/statenet/stateui';
+import { LIBRARY_OWNER_ID, UNIVERSAL_OWNER_ID, THEMES_OWNER_ID } from '@punyts/statenet/stateui';
 import { readSeed, SEED_OWNERS, seedDirOf } from '@punyts/statenet';
 import { PART_KEYS, partState, starterId } from '@punyts/statenet/stateui';
 import type { PartKind } from '@punyts/statenet/stateui';
@@ -312,15 +312,15 @@ describe('the theme org', () => {
     });
 });
 
-describe('the shapes org', () => {
+describe('the universal org', () => {
     it('should link a shape by its address and draw it twice in an app, stretched and relabelled', async () => {
         // Arrange
         const install = harness.services.installSeedOwner;
         if (install === undefined) throw new Error('The services install no seed owners');
-        await install(SHAPES_OWNER_ID, async () => readSeed(seedDirOf(SEED_OWNERS.shapes)));
+        await install(UNIVERSAL_OWNER_ID, async () => readSeed(seedDirOf(SEED_OWNERS.universal)));
 
         // Act
-        const linked = await ok('ui_version', { take: 'link', from: 'shapes.component.universal.flowchart.decision@^1.0.0' });
+        const linked = await ok('ui_version', { take: 'link', from: 'universal.component.universal.flowchart.decision@^1.0.0' });
         const shape = await get('components', 'universal.flowchart.decision');
         await ok('ui_app_create', {
             name: 'flow',

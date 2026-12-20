@@ -1,4 +1,4 @@
-// The shapes showcase (docs/design/library-seeds.md, docs/design/shape-showcase-board.md): one app of the shapes org whose
+// The shapes showcase (docs/design/library-seeds.md, docs/design/shape-showcase-board.md): one app of the universal org whose
 // home screen is a board, a viewport that pans and zooms over one drawing of every shape, a frame per notation grouped in
 // columns by field; a press on a shape says what it is in the details card. A second screen shows the drawing's own
 // controls (connectors, arrangement, snapping). Every shape the app draws is a composed component the app document

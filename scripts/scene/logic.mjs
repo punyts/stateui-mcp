@@ -1,4 +1,4 @@
-// The scene org's models and controllers (docs/design/scene-org.md): the clip and camera clip models, the mover model
+// The universal org's models and controllers (docs/design/scene-org.md): the clip and camera clip models, the mover model
 // a controller keeps a figure's motion in, and the walker, pacer, flyer and swimmer logic modules. A controller is a lookup
 // table per figure record (a machine's state path names one value, so a table gives each record its own mode) and a
 // rule per mode that sets the record's animate from the bound clips, with the clip's blend.

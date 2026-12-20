@@ -1,4 +1,4 @@
-// The kit of the scene org (docs/design/scene-org.md): part names, material tokens, geometry helpers over the mesh
+// The kit of the universal org (docs/design/scene-org.md): part names, material tokens, geometry helpers over the mesh
 // generators, and the builders that turn a family's skeleton into a figure, a pose function into a clip, and a set of
 // meshes into a prop. Every mesh is made here from parameters; nothing is traced or copied.
 import { combine, customOf, loft, revolve } from '@punyts/stateui-app/core';

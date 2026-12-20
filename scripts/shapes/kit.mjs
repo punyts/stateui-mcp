@@ -1,4 +1,4 @@
-// The drawing kit of the shapes org (docs/design/shapes-org.md): outlines centred on their origin, painted with theme
+// The drawing kit of the universal org (docs/design/shapes-org.md): outlines centred on their origin, painted with theme
 // roles only, and the builder that turns a notation's shape definitions into composed component parts. Every shape is
 // a drawGroup with a `body` group (its outline, the part `children.body.scale` resizes) and a `label` text, which stays
 // unscaled. A shape's main element is `outline`: its fill and stroke are exposed.

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { report as coreReport } from '@punyts/core';
-import { readSeed, SEED_OWNERS, seedDirOf, writeSeed } from '@punyts/statenet';
+import { readSeed, SEED_OWNERS, installedSeedDirsOf, seedDirOf, writeSeed } from '@punyts/statenet';
 import type { Seed } from '@punyts/statenet';
 import { applyLens, checkRecord, partHash, resolveModel } from '@punyts/stateui-app/core';
 import type { JsonObject as LibraryJsonObject, LensPart, ModelPart, ReferencePart } from '@punyts/stateui-app/core';
@@ -25,10 +25,10 @@ async function storedNamespace(dataDir: string, address: string): Promise<{ revi
  * The seed owners the server installs, but the icons org: its 4,800 icons take as long to install as all the others,
  * and `icons.test.ts` and `npm run icons:check` cover its seed
  */
-const OWNERS_BUT_ICONS = SEED_OWNER_IDS.filter(([ownerId]) => ownerId !== ICONS_OWNER_ID).map(([ownerId, owner]) => [ownerId, seedDirOf(owner)] as const);
+const OWNERS_BUT_ICONS = SEED_OWNER_IDS.filter(([ownerId]) => ownerId !== ICONS_OWNER_ID).map(([ownerId, owner]) => [ownerId, installedSeedDirsOf(owner)] as const);
 
 /** Installs the seed owners into a data directory, as the server does when it starts */
-async function installOwners(dataDir: string, report: UseCaseReport = silentReport, owners: ReadonlyArray<readonly [string, string]> = OWNERS_BUT_ICONS): Promise<boolean> {
+async function installOwners(dataDir: string, report: UseCaseReport = silentReport, owners: ReadonlyArray<readonly [string, readonly string[]]> = OWNERS_BUT_ICONS): Promise<boolean> {
     const services = createServices({ dataDir, report: silentReport, origin: () => 'http://127.0.0.1' });
     try {
         return await installSeedOwners(services, report, owners);
@@ -227,7 +227,7 @@ describe('installSeedOwners', () => {
         if (part === undefined || other === undefined) throw new Error('No sort direction set or role');
         const dir = join(data.dir, 'seed');
         await writeSeed(dir, [part, other]);
-        await installOwners(join(data.dir, 'data'), silentReport, [[LIBRARY_OWNER_ID, dir]]);
+        await installOwners(join(data.dir, 'data'), silentReport, [[LIBRARY_OWNER_ID, [dir]]]);
         const state: Record<string, unknown> = { ...part.state, summary: 'The direction a collection is sorted in, up or down' };
         const { '@version': _stamp, ...content } = state;
         const { '@part': _header, ...body } = content;
@@ -235,7 +235,7 @@ describe('installSeedOwners', () => {
         await writeSeed(dir, [{ path: part.path, state: { ...content, '@version': { version: '1.0.1', hash } } as Seed[number]['state'] }, other]);
 
         // Act
-        const updated = await installOwners(join(data.dir, 'data'), silentReport, [[LIBRARY_OWNER_ID, dir]]);
+        const updated = await installOwners(join(data.dir, 'data'), silentReport, [[LIBRARY_OWNER_ID, [dir]]]);
         const changed = await storedNamespace(join(data.dir, 'data'), `${LIBRARY_OWNER_ID}/${part.path}`);
         const kept = await storedNamespace(join(data.dir, 'data'), `${LIBRARY_OWNER_ID}/${other.path}`);
 
@@ -256,7 +256,7 @@ describe('installSeedOwners', () => {
         const errors = vi.spyOn(coreReport, 'error').mockImplementation(() => undefined);
 
         // Act
-        const installed = await installOwners(join(data.dir, 'data'), silentReport, [[LIBRARY_OWNER_ID, dir]]);
+        const installed = await installOwners(join(data.dir, 'data'), silentReport, [[LIBRARY_OWNER_ID, [dir]]]);
 
         // Assert
         expect(installed).toBe(false);

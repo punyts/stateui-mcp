@@ -1,4 +1,4 @@
-// Builds the scene org's seed (docs/design/scene-org.md, owner 9, @punyts/statenet's seed/9) from scripts/scene. Every
+// Builds the universal org's seed (docs/design/scene-org.md, owner 6, @punyts/statenet's seed/6 beside stateui-2d's shapes) from scripts/scene. Every
 // part is written through the tools, as an agent would, into a fresh owner: the models, the clip datasets and camera
 // moves, the controllers, the figures, props and light rigs, and the packs. Each rig family's figures are then shown
 // playing each of its clips, and each kit's props stood in a row, on a sheet app that `ui_validate` checks. A second
@@ -23,10 +23,10 @@ const QUIET = { info: () => undefined, warn: () => undefined, error: () => undef
 /** How many operations one write takes at most */
 const CHUNK = 50;
 
-/** The scene org's seed folder */
+/** The universal org's seed folder */
 async function sceneSeedDir() {
-    const { SEED_OWNERS, seedDirOf } = await import('@punyts/statenet');
-    return seedDirOf(SEED_OWNERS.scene);
+    const { SEED_DIR, SEED_OWNERS } = await import('@punyts/statenet');
+    return join(SEED_DIR, SEED_OWNERS.universal);
 }
 
 /** Whether a part's content is the content its release names */
@@ -157,7 +157,7 @@ async function checkSheets(services, tools, sheets) {
     }
 }
 
-/** The scene org as seed namespaces, released against the committed seed, and the parts it released */
+/** The universal org as seed namespaces, released against the committed seed, and the parts it released */
 export async function sceneSeed({ sheets } = {}) {
     const { createAgentTools, LOCAL_OWNER_ID, starterId } = await import('@punyts/statenet/stateui');
     const { fileSeedSource, readSeed, seedOf } = await import('@punyts/statenet');

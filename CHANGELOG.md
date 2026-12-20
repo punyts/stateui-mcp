@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **The shapes and the scene build into the universal org.** Breaking. `buildShapeSeed.mjs` and `buildSceneSeed.mjs`
+  write owner 6, the universal org; the scene's parts are named `universal.*`. Tests: `test/shapes.test.ts`,
+  `test/scene.test.ts`, `test/library.test.ts`, `test/libraryTake.test.ts`; `test/composedTools.test.ts` covers a
+  component's app.
 - **The library, the showcase and the demos title a section with a heading child.** Breaking. `kit.mjs` has
   `heading(title)` and `titled(title, children, layout)`: a titled panel holds `heading` (and `description`) before its
   children, and a panel with a row or grid layout becomes a column of the heading and a `body` panel with that layout.

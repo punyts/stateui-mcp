@@ -20,14 +20,14 @@ function bodyOf(state: JsonObject): JsonObject {
     return partContent(body);
 }
 
-describe('the shapes org seed', () => {
+describe('the universal org seed', () => {
     it('should be the build of the notations as they are (npm run shapes:build after changing them)', async () => {
         // Arrange
         const parts = shapeParts();
         const bundles = shapeBundles();
 
         // Act
-        const seed = await readSeed(seedDirOf(SEED_OWNERS.shapes));
+        const seed = await readSeed(seedDirOf(SEED_OWNERS.universal));
         const shapes = seed.filter((namespace) => !['apps', 'themes'].includes(kindOf(namespace.state)));
         const stored = new Map(shapes.map((namespace) => [namespace.path.split('/')[1], bodyOf(namespace.state)]));
 
@@ -42,7 +42,7 @@ describe('the shapes org seed', () => {
 
     it('should give every shape and pack its starter id and a release whose hash is that of its content', async () => {
         // Act
-        const seed = await readSeed(seedDirOf(SEED_OWNERS.shapes));
+        const seed = await readSeed(seedDirOf(SEED_OWNERS.universal));
 
         // Assert
         expect(seed.length).toBeGreaterThan(300);
@@ -183,7 +183,7 @@ describe('the own colours of clip art', () => {
 describe('the shapes showcase', () => {
     it('should hold one showcase app whose board draws every shape once, a frame per notation, and a screen of the drawing controls', async () => {
         // Arrange
-        const seed = await readSeed(seedDirOf(SEED_OWNERS.shapes));
+        const seed = await readSeed(seedDirOf(SEED_OWNERS.universal));
         const apps = new Map(seed.filter((namespace) => kindOf(namespace.state) === 'apps').map((namespace) => [namespace.path.split('/')[1], namespace.state]));
         const app = apps.get(SHOWCASE_APP) as { screens: JsonObject; '@part': JsonObject };
 

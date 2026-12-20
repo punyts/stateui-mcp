@@ -1,4 +1,4 @@
-// The shapes org's notations, in the order the catalog lists them (docs/design/shapes-org.md).
+// The universal org's notations, in the order the catalog lists them (docs/design/shapes-org.md).
 import animals from './animals.mjs';
 import bpmn from './bpmn.mjs';
 import buildings from './buildings.mjs';

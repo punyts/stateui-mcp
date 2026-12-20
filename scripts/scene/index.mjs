@@ -1,4 +1,4 @@
-// The scene org's parts (docs/design/scene-org.md), in the order the build writes them: the models, the clip datasets
+// The universal org's parts (docs/design/scene-org.md), in the order the build writes them: the models, the clip datasets
 // and camera moves, the controllers, the figures, props and light rigs, then a pack (a bundle part) per rig family,
 // per prop kit and for staging.
 import * as arm from './arm.mjs';

@@ -1,4 +1,5 @@
-import { readSeed, SEED_OWNERS, seedDirOf } from '@punyts/statenet';
+import { join } from 'node:path';
+import { readSeed, SEED_DIR, SEED_OWNERS } from '@punyts/statenet';
 import { seedReleaseProblem, starterId } from '@punyts/statenet/stateui';
 import { isRigFamily, rigClipIssues, rigSkinIssues } from '@punyts/stateui-app/core';
 import type { JsonValue } from '@punyts/stateui-app/core';
@@ -8,13 +9,13 @@ import { components, FAMILIES, KITS, sceneParts } from '../scripts/scene/index.m
 /** The kind of a seed folder */
 const KIND_OF: Record<string, string> = { bundle: 'bundles', component: 'components', data: 'data', logic: 'logic', model: 'models' };
 
-describe('the scene org seed', () => {
+describe('the universal org seed', () => {
     it('should hold every part the sources make, with its starter id and a release of its content (npm run scene:build)', async () => {
         // Arrange
         const parts = sceneParts();
 
         // Act
-        const seed = await readSeed(seedDirOf(SEED_OWNERS.scene));
+        const seed = await readSeed(join(SEED_DIR, SEED_OWNERS.universal));
 
         // Assert
         const stored = seed.map((namespace) => {
