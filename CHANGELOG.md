@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **A showcase example of `nodePreview`.** A sign-up card at half size in `showcase/examples/content.json`; the
+  showcase seed is rebuilt. Test: `test/showcase.test.ts`.
 - **The shapes and the scene build into the universal org.** Breaking. `buildShapeSeed.mjs` and `buildSceneSeed.mjs`
   write owner 6, the universal org; the scene's parts are named `universal.*`. Tests: `test/shapes.test.ts`,
   `test/scene.test.ts`, `test/library.test.ts`, `test/libraryTake.test.ts`; `test/composedTools.test.ts` covers a

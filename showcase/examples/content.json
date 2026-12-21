@@ -885,6 +885,51 @@
                 }
             }
         },
+        "nodePreview": {
+            "example": {
+                "component": "panel",
+                "padding": "none",
+                "layout": {
+                    "type": "column",
+                    "gap": "sm"
+                },
+                "children": {
+                    "preview": {
+                        "component": "nodePreview",
+                        "scale": 0.5,
+                        "placement": {
+                            "height": "120px"
+                        },
+                        "_label": "A sign-up card at half size",
+                        "content": {
+                            "component": "card",
+                            "padding": "md",
+                            "elevation": "raised",
+                            "layout": {
+                                "type": "column",
+                                "gap": "sm"
+                            },
+                            "children": {
+                                "title": {
+                                    "component": "text",
+                                    "textRole": "title",
+                                    "_text": "Join the newsletter"
+                                },
+                                "email": {
+                                    "component": "textField",
+                                    "_label": "Email"
+                                },
+                                "send": {
+                                    "component": "button",
+                                    "variant": "solid",
+                                    "_title": "Sign up"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "heading": {
             "children": {
                 "chapter": {
