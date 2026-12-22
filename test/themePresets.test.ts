@@ -50,7 +50,7 @@ function at(tree: unknown, path: string): unknown {
 }
 
 describe("the theme org's themes as presets", () => {
-    it('should offer every theme org theme in ui_theme_create, each described, with the address to link it by', async () => {
+    it('should offer every theme org theme in ui_theme_create, each described once, with the shared phrase of a family said once and the address to link it by', async () => {
         // Act
         const { tools } = await harness.client.listTools();
         const create = tools.find((tool) => tool.name === 'ui_theme_create');
@@ -58,7 +58,8 @@ describe("the theme org's themes as presets", () => {
 
         // Assert
         expect(preset.enum).toEqual([...PRESETS]);
-        expect(preset.description).toContain('material (Material: Android Material Design 3');
+        expect(preset.description).toContain('material (Android Material Design 3');
+        expect(preset.description).toContain('zinc, blue, green, orange, rose, slate, stone, violet: crisp borders and small radius (shadcn/ui)');
         expect(preset.description).toContain('themes.theme.universal.<subject>.<name>');
     });
 

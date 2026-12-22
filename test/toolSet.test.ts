@@ -114,17 +114,12 @@ describe('the registered tools', () => {
         expect(byName.get('ui_app_create')?.annotations?.readOnlyHint).toBe(false);
     });
 
-    it('should name the entry tools of the working loop in the descriptions of ui_list, ui_theme_create, ui_app_create and ui_components_search', async () => {
+    it('should name the entry tools of the working loop in the description of ui_list only', async () => {
         // Act
         const { tools } = await harness.client.listTools();
 
         // Assert
-        for (const name of ['ui_list', 'ui_theme_create', 'ui_app_create', 'ui_components_search']) {
-            expect(tools.find((tool) => tool.name === name)?.description, name).toContain(START_HERE);
-        }
-        expect(tools.filter((tool) => tool.description?.includes(START_HERE)).map((tool) => tool.name).sort()).toEqual(
-            ['ui_app_create', 'ui_components_search', 'ui_list', 'ui_theme_create']
-        );
+        expect(tools.filter((tool) => tool.description?.includes(START_HERE)).map((tool) => tool.name)).toEqual(['ui_list']);
     });
 });
 

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **The tests follow the shorter tool list.** The working loop is pinned on `ui_list` only, and the presets' description
+  on its shared shadcn/ui phrase. Tests: `test/toolSet.test.ts`, `test/themePresets.test.ts`.
 - **The tests follow the archetypes.** The pattern search tests drop `kind`, the pinned topics gain `archetypes`, and
   an unknown guide topic lists the archetypes too. Tests: `test/tools.test.ts`,
   `src/infrastructure/StateUiPatternCatalog.test.ts`, `src/infrastructure/mcp/guide.test.ts`.
