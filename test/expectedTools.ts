@@ -3,7 +3,7 @@
  * the owner's data, run time. The design's 35 names: 33 at the owner-tree release, 34 with `ui_patterns_search`
  * (search epic 2, story S2.5), 35 with `ui_pattern_write` (owner-tree epic 3, story O3.9, shipped with search epic 2),
  * 36 with `ui_guide` (K1.1 of the guide-tool epic), which is neither build time nor run time, 37 with
- * `ui_effect_answer` (L3.6 of logic epic 3), 38 with `ui_icons_write` (an app's own icons), and 44 with the library
+ * `ui_effect_answer` (L3.6 of logic epic 3), 38 with `ui_assets_write` (an app's own assets, once its own icons), and 44 with the library
  * parts (`statenet-library.md`): `ui_reference_write`, `ui_lens_write`, `ui_lens_apply`, `ui_version`,
  * `ui_parts_search` and `ui_model_records`, then `ui_bundle_write` (`library-bundles.md`)
  */
@@ -13,7 +13,7 @@ export const EXPECTED_TOOLS: readonly string[] = Object.freeze([
     // Build time: catalog
     'ui_components_search',
     'ui_component_get',
-    'ui_icons_list',
+    'ui_assets_search',
     'ui_tokens_list',
     'ui_patterns_search',
     // Build time: any part
@@ -28,7 +28,7 @@ export const EXPECTED_TOOLS: readonly string[] = Object.freeze([
     'ui_screen_create',
     'ui_nodes_write',
     'ui_locale_write',
-    'ui_icons_write',
+    'ui_assets_write',
     // Build time: themes, logic, models, composed components
     'ui_theme_create',
     'ui_theme_write',

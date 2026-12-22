@@ -194,10 +194,10 @@ describe('catalog tools', () => {
     });
 
     it('should search icons and report how many more matched', async () => {
-        const result = await call(harness.client, 'ui_icons_list', { query: 'trash', limit: 3 });
+        const result = await call(harness.client, 'ui_assets_search', { query: 'trash', type: 'icon', limit: 3 });
 
         expect(result.isError).toBe(false);
-        expect((result.body['icons'] as unknown[]).length).toBeLessThanOrEqual(3);
+        expect((result.body['hits'] as unknown[]).length).toBeLessThanOrEqual(3);
         expect(result.body['total']).toBeGreaterThan(0);
     });
 
@@ -225,10 +225,10 @@ describe('catalog tools', () => {
 
     it('should find icons by any word, those more words name first', async () => {
         // Act
-        const result = await call(harness.client, 'ui_icons_list', { query: 'shopping bags cart', limit: 5 });
+        const result = await call(harness.client, 'ui_assets_search', { query: 'shopping bags cart', type: 'icon', limit: 5 });
 
         // Assert
-        const icons = result.body['icons'] as { name: string }[];
+        const icons = result.body['hits'] as { name: string }[];
         expect(icons.length).toBeGreaterThan(0);
         expect(icons.map((icon) => icon.name).some((name) => /cart|bag|shop/.test(name))).toBe(true);
     });

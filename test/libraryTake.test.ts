@@ -320,8 +320,8 @@ describe('the universal org', () => {
         await install(UNIVERSAL_OWNER_ID, async () => readSeed(seedDirOf(SEED_OWNERS.universal)));
 
         // Act
-        const linked = await ok('ui_version', { take: 'link', from: 'universal.component.universal.flowchart.decision@^1.0.0' });
-        const shape = await get('components', 'universal.flowchart.decision');
+        const linked = await ok('ui_version', { take: 'link', from: 'universal.asset.universal.flowchart.decision@^1.0.0' });
+        const shape = await get('assets', 'universal.flowchart.decision');
         await ok('ui_app_create', {
             name: 'flow',
             home: {
@@ -336,7 +336,7 @@ describe('the universal org', () => {
         const validation = await ok('ui_validate', { app: 'flow' });
 
         // Assert
-        expect(linked['parts']).toEqual([expect.objectContaining({ kind: 'components', name: 'universal.flowchart.decision', take: 'link', version: '1.2.0' })]);
+        expect(linked['parts']).toEqual([expect.objectContaining({ kind: 'assets', name: 'universal.flowchart.decision', take: 'link', version: '1.2.0' })]);
         expect(shape['link']).toEqual({ name: 'universal.flowchart.decision', range: '^1.0.0', version: '1.2.0' });
         expect((shape['value'] as { tree: { children: { body: { anchors: Record<string, unknown> } } } }).tree.children.body.anchors).toEqual({ n: [0, -40], e: [60, 0], s: [0, 40], w: [-60, 0] });
         expect(validation['valid']).toBe(true);

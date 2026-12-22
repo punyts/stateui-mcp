@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 /** The tools whose responses count as catalog reading */
-export const CATALOG_TOOLS = Object.freeze(['ui_components_list', 'ui_components_search', 'ui_patterns_search', 'ui_component_get', 'ui_icons_list', 'ui_tokens_list']);
+export const CATALOG_TOOLS = Object.freeze(['ui_components_list', 'ui_components_search', 'ui_patterns_search', 'ui_component_get', 'ui_assets_search', 'ui_tokens_list']);
 
 /** The guide tool: its answers count with the catalog tokens read, and are also given apart (K1.5 of the guide-tool epic) */
 export const GUIDE_TOOL = 'ui_guide';

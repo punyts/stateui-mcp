@@ -2,8 +2,8 @@
 // scripts/images/manifest.json. Each image is generated from its recipe (scripts/images/generate.mjs) or taken from a
 // public-domain or CC0 collection whose open API confirms its licence (scripts/images/sources.mjs), encoded as a
 // raster image in state (`encodeImage`: lossless blocks through node's zlib, lossy `webp:` blocks through a headless
-// Chromium canvas) and written as one dataset of the `image` model, keyed `image`; each pack is a bundle of the model and
-// its images. Every part has its starter id, the showcase's fixed time and release 1.0.0.
+// Chromium canvas) and written as one image asset (docs/design/assets.md) whose one record of the `image` model is keyed
+// `image`; each pack is a bundle of the model and its images. Every part has its starter id, the showcase's fixed time and release 1.0.0.
 // `npm run images:build` writes the full seed to statenet's seed/built/8 (git-ignored, installed in place of the sample);
 // `--sample` writes the manifest's sample images to seed/8 (committed, lossless, for the seed test); `--check` builds the
 // sample and fails when the committed one differs. The sample holds generated images only, so it needs no network.
@@ -137,6 +137,35 @@ export async function chromiumCodec() {
     return { codec, photo, close: () => browser.close() };
 }
 
+/** Photos that show a place or a thing rather than nature */
+const PHOTO_ROOTS = { cathedralNave: 'places', cathedralRock: 'places', applesAndGrapes: 'objects', birdTextile: 'objects', celadonVase: 'objects', flowersAndFruit: 'objects', pearlFlowerPlaque: 'objects', silkDamaskPanel: 'objects' };
+
+/** The material a texture shows, by the last word of its name */
+const MATERIALS = { Foliage: 'foliage', Metal: 'metal', Steel: 'metal', Concrete: 'concrete', Fabric: 'fabric', Stone: 'stone', sandstone: 'stone', Ground: 'ground', Wood: 'wood', Water: 'water', Tiles: 'tiles' };
+
+/** An image's taxonomy code: patterns and backgrounds, a texture by its material, a photo by what it shows */
+export function imageTaxonomy(name) {
+    const [, family, last] = name.split('.');
+    if (family === 'pattern') return 'textures.patterns';
+    if (family === 'background') return 'textures.backgrounds';
+    if (family === 'photo') return `${PHOTO_ROOTS[last] ?? 'nature'}.photos`;
+    const material = family === 'texture' ? MATERIALS[last === 'sandstone' ? last : (last.match(/[A-Z][a-z]+$/)?.[0] ?? '')] : undefined;
+    if (material === undefined) throw new Error(`No taxonomy for the image ${name}`);
+    return `textures.${material}`;
+}
+
+/** The asset an image is: its words from its record, and the record */
+function imageAsset(name, record) {
+    return {
+        type: 'image',
+        taxonomy: imageTaxonomy(name),
+        ...(typeof record.title === 'string' && { title: record.title }),
+        ...(typeof record.alt === 'string' && record.alt !== '' && { summary: record.alt }),
+        model: IMAGE_MODEL_NAME,
+        records: { [IMAGE_RECORD]: record }
+    };
+}
+
 /** The namespace of a released part */
 function released(stateui, core, kind, name, body) {
     const hash = core.partHash(kind, core.partContent(body));
@@ -184,7 +213,7 @@ export async function imageRecord(image, compressor, core, { photo, fetchPhoto =
     };
 }
 
-/** The images org as seed namespaces: the model, one dataset per image and one bundle per pack that has images */
+/** The images org as seed namespaces: the model, one asset per image and one bundle per pack that has images */
 export async function imageSeed({ sample = false, manifest } = {}) {
     const core = await import('@punyts/stateui-app/core');
     const stateui = await import('@punyts/statenet/stateui');
@@ -199,7 +228,8 @@ export async function imageSeed({ sample = false, manifest } = {}) {
         for (const image of images) {
             const record = await imageRecord(image, compressor, core, { photo: chromium?.photo });
             records.set(image.name, record);
-            seed.push(released(stateui, core, 'data', imagePartName(image, read), { model: IMAGE_MODEL_NAME, records: { [IMAGE_RECORD]: record } }));
+            const name = imagePartName(image, read);
+            seed.push(released(stateui, core, 'assets', name, imageAsset(name, record)));
         }
         for (const [pack, about] of Object.entries(read.packs)) {
             const members = images.filter((image) => image.pack === pack).map((image) => imagePartName(image, read));
@@ -209,7 +239,7 @@ export async function imageSeed({ sample = false, manifest } = {}) {
             // Images we make carry our credit; CC0 and public-domain works from a collection ask for none
             const credits = [...new Set(images.filter((image) => image.pack === pack && !isSourced(image)).map((image) => image.credit))];
             const terms = { licence: 'free', ...(credits.length > 0 && { credit: `${credits.join(', ')}, CC0-1.0` }) };
-            const body = { title: about.title, summary: about.summary, sources, parts: { models: [IMAGE_MODEL_NAME], data: members }, terms };
+            const body = { title: about.title, summary: about.summary, sources, parts: { models: [IMAGE_MODEL_NAME], assets: members }, terms };
             seed.push(released(stateui, core, 'bundles', packPartName(pack), body));
         }
         return seed;
@@ -232,7 +262,7 @@ async function main(args) {
     const started = Date.now();
     const seed = await imageSeed({ sample });
     const size = largest(seed, seedFileText);
-    for (const namespace of seed.filter(({ path }) => path.startsWith('data/universal.photo.'))) {
+    for (const namespace of seed.filter(({ path }) => path.startsWith('asset/universal.photo.'))) {
         console.log(`${namespace.path}: ${Math.round(Buffer.byteLength(seedFileText(namespace.state)) / 1024)} KiB`);
     }
     if (size > 1024 * 1024) throw new Error(`A part of the image seed is ${size} bytes, over a part's 1 MiB`);

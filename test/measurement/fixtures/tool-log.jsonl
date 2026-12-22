@@ -9,7 +9,7 @@
 {"at":"2026-11-04T10:00:06.000Z","tool":"ui_nodes_write","ok":true,"requestChars":900,"responseChars":100,"target":"a1","errorCount":0,"warningCount":1}
 
 {"at":"2026-11-04T10:00:07.000Z","tool":"ui_validate","ok":true,"requestChars":15,"responseChars":150,"target":"a1","errorCount":1,"warningCount":1}
-{"at":"2026-11-04T10:00:08.000Z","tool":"ui_icons_list","ok":true,"requestChars":2,"responseChars":200}
+{"at":"2026-11-04T10:00:08.000Z","tool":"ui_assets_search","ok":true,"requestChars":2,"responseChars":200}
 {"at":"2026-11-04T10:00:09.000Z","tool":"ui_nodes_write","ok":true,"requestChars":400,"responseChars":100,"target":"a1","errorCount":0,"warningCount":2}
 {"at":"2026-11-04T10:00:10.000Z","tool":"ui_state_set","ok":false,"errorCode":"logic-guard","requestChars":60,"responseChars":90,"target":"a1"}
 {"at":"2026-11-04T10:00:11.000Z","tool":"ui_tokens_list","ok":true,"requestChars":2,"responseChars":600}

@@ -14,9 +14,9 @@ import type { Fetcher } from '../scripts/images/sources.mjs';
 import { call, inMemoryHarness, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
 
-/** The image record of a dataset namespace */
+/** The image record of an image asset's namespace */
 function recordOf(state: Record<string, unknown>): Record<string, unknown> {
-    return ((state['data'] as { records: Record<string, Record<string, unknown>> }).records)[IMAGE_RECORD]!;
+    return (state['records'] as Record<string, Record<string, unknown>>)[IMAGE_RECORD]!;
 }
 
 describe('the images org seed', () => {
@@ -49,7 +49,7 @@ describe('the images org seed', () => {
             expect(seedReleaseProblem(namespace), namespace.path).toBeUndefined();
         }
         for (const image of samples) {
-            const namespace = seed.find(({ path }) => path === `data/${imagePartName(image, manifest)}`);
+            const namespace = seed.find(({ path }) => path === `asset/${imagePartName(image, manifest)}`);
             const record = recordOf(namespace!.state as Record<string, unknown>);
             const pixels = await decodeImage(record as unknown as RasterImage, nodeCompressor());
             expect(Buffer.from(pixels).equals(Buffer.from(generatePixels(image.make!, image.width!, image.height!))), image.name).toBe(true);
@@ -224,14 +224,14 @@ describe('the images org in the library', () => {
         await data.cleanup();
     });
 
-    it('should find an image by its alt text and tags in a library search', async () => {
+    it('should find an image by its alt text and tags in an asset search', async () => {
         // Act
-        const result = await call(harness.client, 'ui_parts_search', { need: 'black and white checkerboard', library: true });
+        const result = await call(harness.client, 'ui_assets_search', { query: 'black and white checkerboard', type: 'image' });
 
         // Assert
-        expect(result.isError).toBeFalsy();
+        expect(result.isError, JSON.stringify(result.body)).toBeFalsy();
         const hits = result.body['hits'] as Array<Record<string, unknown>>;
-        expect(hits[0]).toMatchObject({ kind: 'data', name: 'universal.pattern.checkerboard', from: 'universal.pattern.checkerboard@1.0.0' });
+        expect(hits[0]).toMatchObject({ type: 'image', taxonomy: 'textures.patterns', name: 'universal.pattern.checkerboard', source: 'library', from: 'images.asset.universal.pattern.checkerboard@1.0.0' });
     });
 
     it('should fill the places words leave with the images closest in meaning, ranked by their alt text', async () => {
@@ -250,25 +250,25 @@ describe('the images org in the library', () => {
         await (harness.services.installSeedOwner as NonNullable<typeof harness.services.installSeedOwner>)(IMAGES_OWNER_ID, async () => readSeed(seedDirOf(SEED_OWNERS.images)));
 
         // Act
-        const result = await call(harness.client, 'ui_parts_search', { need: 'spots', library: true, limit: 2 });
+        const result = await call(harness.client, 'ui_assets_search', { query: 'spots', type: 'image', limit: 2 });
 
         // Assert
         const hits = result.body['hits'] as Array<Record<string, unknown>>;
         expect(asked[0]?.kind).toBe('image');
         expect(asked[0]?.texts.some((text) => text.includes('\n'))).toBe(true);
-        expect(hits[0]).toMatchObject({ kind: 'data', name: 'universal.pattern.polkaDots', byMeaning: true });
+        expect(hits[0]).toMatchObject({ type: 'image', name: 'universal.pattern.polkaDots', byMeaning: true });
         expect(hits).toHaveLength(2);
     });
 
     it('should take a pack with its model and images', async () => {
         // Act
         const taken = await call(harness.client, 'ui_version', { take: 'copy', from: 'images.bundle.universal.patterns.bundle@^1.0.0' });
-        const image = await call(harness.client, 'ui_get', { kind: 'data', name: 'universal.pattern.polkaDots' });
+        const image = await call(harness.client, 'ui_get', { kind: 'assets', name: 'universal.pattern.polkaDots' });
 
         // Assert
         expect(taken.isError, JSON.stringify(taken.body)).toBeFalsy();
         const names = (taken.body['parts'] as Array<{ kind: string; name: string }>).map((part) => `${part.kind}/${part.name}`);
-        expect(names).toEqual(expect.arrayContaining(['bundles/universal.patterns.bundle', 'models/universal.media.image', 'data/universal.pattern.polkaDots']));
+        expect(names).toEqual(expect.arrayContaining(['bundles/universal.patterns.bundle', 'models/universal.media.image', 'assets/universal.pattern.polkaDots']));
         expect(image.isError).toBeFalsy();
         expect(taken.body['credit']).toBe('Magnetic, CC0-1.0');
     });

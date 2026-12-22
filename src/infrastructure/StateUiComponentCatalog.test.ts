@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { createStateUiAdapters, DEFAULT_ICON_LIMIT, hasSearchKeys, MAX_ICON_LIMIT, MAX_SEARCH_LIMIT, StateUiComponentCatalog, toComponentView, WEAK_SCORE_FLOOR } from '@punyts/statenet/stateui';
+import { createStateUiAdapters, hasSearchKeys, MAX_SEARCH_LIMIT, StateUiComponentCatalog, toComponentView, WEAK_SCORE_FLOOR } from '@punyts/statenet/stateui';
 import { InvalidSearchArgumentError } from '@punyts/statenet/stateui';
 import { loadCatalogFile, loadIconsFile, loadStateUiLibrary } from './componentLibrary.js';
 
@@ -46,71 +46,20 @@ describe('StateUiComponentCatalog', () => {
         });
     });
 
-    describe('searchIcons', () => {
-        it('should rank an exact name first and report the total before the limit', () => {
-            const result = catalog.searchIcons({ query: 'trash', limit: 3 });
+    describe('orgIcons', () => {
+        it("should list the icons org's icons with their taxonomy under ui", () => {
+            // Act
+            const icons = catalog.orgIcons();
 
-            expect(result.matches[0]?.name).toBe('trash');
-            expect(result.matches).toHaveLength(3);
-            expect(result.total).toBeGreaterThan(3);
+            // Assert
+            expect(icons.find((icon) => icon.name === 'trash')).toMatchObject({ taxonomy: expect.stringMatching(/^ui\./) });
+            expect(icons.every((icon) => icon.taxonomy.startsWith('ui.'))).toBe(true);
         });
 
-        it('should rank a semantic core icon first for its own name', () => {
-            const result = catalog.searchIcons({ query: 'delete' });
-
-            expect(result.matches[0]?.name).toBe('delete');
-        });
-
-        it('should filter by pack', () => {
-            const core = catalog.searchIcons({ pack: 'core', limit: MAX_ICON_LIMIT });
-
-            expect(core.total).toBe(catalog.iconPacks()['core']);
-            expect(core.matches.map((match) => match.name)).toContain('close');
-        });
-
-        it('should require every word of the query', () => {
-            const both = catalog.searchIcons({ query: 'arrow left', limit: MAX_ICON_LIMIT });
-
-            expect(both.matches.length).toBeGreaterThan(0);
-            expect(both.matches.every((match) => [match.name, match.category.toLowerCase(), ...match.tags].some((text) => text.includes('arrow')))).toBe(
-                true
-            );
-        });
-
-        it('should filter by category and by filled variant', () => {
-            const filled = catalog.searchIcons({ filled: true, limit: MAX_ICON_LIMIT });
-            const first = filled.matches[0];
-            const sameCategory = catalog.searchIcons({ category: first?.category ?? '', limit: MAX_ICON_LIMIT });
-
-            expect(filled.matches.every((match) => match.hasFilled)).toBe(true);
-            expect(sameCategory.matches.every((match) => match.category === first?.category)).toBe(true);
-        });
-
-        it('should match a word of the category after name and tag matches', () => {
-            const result = catalog.searchIcons({ query: 'weather', limit: MAX_ICON_LIMIT });
-
-            expect(result.matches.length).toBeGreaterThan(0);
-            expect(result.matches.some((match) => match.category === 'Weather')).toBe(true);
-            const firstCategoryOnly = result.matches.findIndex(
-                (match) => !match.name.includes('weather') && !match.tags.some((tag) => tag.includes('weather'))
-            );
-            const lastNameOrTag = result.matches.findLastIndex(
-                (match) => match.name.includes('weather') || match.tags.some((tag) => tag.includes('weather'))
-            );
-            if (firstCategoryOnly !== -1) expect(firstCategoryOnly).toBeGreaterThan(lastNameOrTag);
-        });
-
-        it('should default the limit to 30', () => {
-            expect(catalog.searchIcons({}).matches).toHaveLength(DEFAULT_ICON_LIMIT);
-        });
-
-        it('should cap the limit', () => {
-            expect(catalog.searchIcons({ limit: 100000 }).matches).toHaveLength(MAX_ICON_LIMIT);
-            expect(catalog.searchIcons({ limit: 0 }).matches).toHaveLength(0);
-        });
-
-        it('should return nothing for a word that matches no icon', () => {
-            expect(catalog.searchIcons({ query: 'zzzzzzzzqqqq' })).toEqual({ matches: [], total: 0 });
+        it("should give a pack's icon names, and undefined for no such pack", () => {
+            // Assert
+            expect(catalog.orgIconPack('core')).toEqual(expect.arrayContaining(['close', 'trash']));
+            expect(catalog.orgIconPack('nothing')).toBeUndefined();
         });
     });
 

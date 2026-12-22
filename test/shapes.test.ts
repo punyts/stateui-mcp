@@ -3,7 +3,7 @@ import { seedReleaseProblem, starterId } from '@punyts/statenet/stateui';
 import { partContent } from '@punyts/stateui-app/core';
 import type { JsonObject } from '@punyts/stateui-app/core';
 import { describe, expect, it } from 'vitest';
-import { shapeBundles } from '../scripts/buildShapeSeed.mjs';
+import { shapeAsset, shapeBundles } from '../scripts/buildShapeSeed.mjs';
 import { NOTATIONS, shapeParts } from '../scripts/shapes/index.mjs';
 import { ownGaps } from '../scripts/shapes/kit.mjs';
 import { OWN_COLOURS } from '../scripts/shapes/own/index.mjs';
@@ -33,10 +33,7 @@ describe('the universal org seed', () => {
 
         // Assert
         expect([...stored.keys()].sort()).toEqual([...parts, ...bundles].map((part) => part.name).sort());
-        for (const part of parts) {
-            const { name, title: _title, ...body } = part;
-            expect(stored.get(name), name).toEqual(body);
-        }
+        for (const part of parts) expect(stored.get(part.name), part.name).toEqual(shapeAsset(part));
         for (const bundle of bundles) expect(stored.get(bundle.name), bundle.name).toEqual(bundle.body);
     });
 
@@ -48,7 +45,7 @@ describe('the universal org seed', () => {
         expect(seed.length).toBeGreaterThan(300);
         for (const namespace of seed.filter((each) => !['apps', 'themes'].includes(kindOf(each.state)))) {
             const header = namespace.state['@part'] as { id: string; kind: string };
-            const kind = namespace.path.startsWith('bundle/') ? 'bundles' : 'components';
+            const kind = namespace.path.startsWith('bundle/') ? 'bundles' : 'assets';
             expect(header, namespace.path).toMatchObject({ kind, id: starterId(`${kind}/${namespace.path.split('/')[1]}`) });
             expect(seedReleaseProblem(namespace), namespace.path).toBeUndefined();
         }

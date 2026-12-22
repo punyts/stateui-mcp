@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- **The seed builds write assets.** `icons:build`, `shapes:build`, `scene:build` and `images:build` write through
+  `ui_assets_write` with a taxonomy (`shapeAsset`, `shapeTaxonomy`, `propAsset`, `clipAsset`, `PROP_TAXONOMY`, `imageAsset`,
+  `imageTaxonomy`) and bundle `parts.assets`; props drop empty `sockets`. The walker, pacer, flyer and swimmer
+  controllers read their family's clip set at `$.runtime.assets.universal.<family>.clips` and run in the browser; they no
+  longer need a `clips` binding. Tests: `test/icons.test.ts`, `test/shapes.test.ts`,
+  `test/scene.test.ts`, `test/images.test.ts`.
+- **The tests follow the asset tools.** `test/iconTools.test.ts` is `test/assetTools.test.ts`; the pinned tool list, the
+  instructions and the library take use `ui_assets_search`, `ui_assets_write` and `universal.asset.<name>`. Tests:
+  `test/assetTools.test.ts`, `test/toolSet.test.ts`, `test/tools.test.ts`, `test/libraryTake.test.ts`.
 - **The tests follow the shorter tool list.** The working loop is pinned on `ui_list` only, and the presets' description
   on its shared shadcn/ui phrase. Tests: `test/toolSet.test.ts`, `test/themePresets.test.ts`.
 - **The tests follow the archetypes.** The pattern search tests drop `kind`, the pinned topics gain `archetypes`, and

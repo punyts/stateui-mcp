@@ -36,3 +36,7 @@ export const DATASETS: readonly { readonly dataset: string; readonly model: stri
 export function components(): ScenePart[];
 
 export function sceneParts(): { readonly kind: string; readonly name: string }[];
+
+export function propAsset(part: ScenePart): Record<string, unknown>;
+
+export function clipAsset(data: { readonly model: string; readonly records: Readonly<Record<string, unknown>> }): Record<string, unknown>;

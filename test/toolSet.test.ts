@@ -12,7 +12,7 @@ const READ_ONLY_TOOLS = Object.freeze([
     'ui_guide',
     'ui_components_search',
     'ui_component_get',
-    'ui_icons_list',
+    'ui_assets_search',
     'ui_tokens_list',
     'ui_patterns_search',
     'ui_list',
@@ -51,7 +51,7 @@ const DATA_TOOLS = Object.freeze(['ui_data_write', 'ui_data_query', 'ui_model_re
 const GUIDE_TOOL = 'ui_guide';
 
 /** The catalog tools, which are neither build time nor run time */
-const UNPREFIXED_TOOLS = Object.freeze(['ui_components_search', 'ui_component_get', 'ui_icons_list', 'ui_tokens_list', 'ui_patterns_search']);
+const UNPREFIXED_TOOLS = Object.freeze(['ui_components_search', 'ui_component_get', 'ui_assets_search', 'ui_tokens_list', 'ui_patterns_search']);
 
 let data: TempData;
 let harness: InMemoryHarness;
@@ -136,7 +136,7 @@ describe('the server instructions', () => {
         const instructions = harness.client.getInstructions() ?? '';
 
         // Assert
-        for (const text of ['Build steps', 'Icon names come from ui_icons_list', 'must not be integer-like', 'A set through a missing parent fails', 'call ui_preview and open its url in a browser for the user']) {
+        for (const text of ['Build steps', 'Icon names come from ui_assets_search', 'must not be integer-like', 'A set through a missing parent fails', 'call ui_preview and open its url in a browser for the user']) {
             expect(instructions, text).toContain(text);
         }
         for (const topic of ['parts', 'paths', 'modules', 'revisions', 'live-view', 'logic']) expect(instructions, topic).toContain(`read ui_guide topic ${topic}.`);

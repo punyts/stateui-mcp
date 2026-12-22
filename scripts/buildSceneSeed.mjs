@@ -1,5 +1,5 @@
 // Builds the universal org's seed (docs/design/scene-org.md, owner 6, @punyts/statenet's seed/6 beside stateui-2d's shapes) from scripts/scene. Every
-// part is written through the tools, as an agent would, into a fresh owner: the models, the clip datasets and camera
+// part is written through the tools, as an agent would, into a fresh owner: the models, the clip sets and camera
 // moves, the controllers, the figures, props and light rigs, and the packs. Each rig family's figures are then shown
 // playing each of its clips, and each kit's props stood in a row, on a sheet app that `ui_validate` checks. A second
 // owner gets the committed seed installed; each part whose content changed is written over it and released again
@@ -14,7 +14,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BUILT_AT } from './buildShowcase.mjs';
 import { caller } from './library/author.mjs';
-import { components, controllers, DATASETS, FAMILIES, KITS, models, packs, sceneParts } from './scene/index.mjs';
+import { clipAsset, components, controllers, DATASETS, FAMILIES, KITS, models, packs, propAsset, sceneParts } from './scene/index.mjs';
 import { n } from './scene/kit.mjs';
 
 /** What a build reports: nothing, since its parts are the seed */
@@ -43,17 +43,14 @@ async function writeScene(call) {
         const operations = Object.entries(model.fields).map(([field, declaration]) => ({ op: 'set', field, ...declaration }));
         await call('ui_model_write', { model: model.name, summary: model.summary, purposes: model.purposes, operations });
     }
-    for (const data of DATASETS) {
-        const operations = Object.entries(data.records).map(([key, value]) => ({ op: 'set', path: key, value }));
-        for (let at = 0; at < operations.length; at += CHUNK) {
-            await call('ui_data_write', { dataset: data.dataset, ...(at === 0 && { model: data.model }), operations: operations.slice(at, at + CHUNK) });
-        }
-    }
     for (const logic of controllers) {
         const operations = Object.entries(logic.units).map(([unit, value]) => ({ op: 'set', unit, value }));
         await call('ui_logic_write', { module: logic.name, needs: logic.needs, params: logic.params, operations });
     }
-    for (const { kind: _kind, name, ...component } of components()) await call('ui_composed_write', { name, ...component });
+    await call('ui_assets_write', { operations: DATASETS.map((data) => ({ op: 'set', name: data.dataset, asset: clipAsset(data) })) });
+    for (let at = 0, parts = components(); at < parts.length; at += CHUNK) {
+        await call('ui_assets_write', { operations: parts.slice(at, at + CHUNK).map((part) => ({ op: 'set', name: part.name, asset: propAsset(part) })) });
+    }
     for (const pack of packs()) await call('ui_bundle_write', pack);
 }
 

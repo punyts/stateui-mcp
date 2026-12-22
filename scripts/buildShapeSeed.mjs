@@ -1,5 +1,5 @@
 // Builds the universal org's seed (docs/design/shapes-org.md, owner 6, @punyts/stateui-2d's seed/, docs/design/library-seeds.md)
-// from scripts/shapes. Every shape is written through `ui_composed_write` into an owner that has the committed seed
+// from scripts/shapes. Every shape is written as a shape asset (docs/design/assets.md) through `ui_assets_write` into an owner that has the committed seed
 // installed: a shape whose content changed is written over it and released again (`ui_version` publish picks the patch,
 // minor or major version), a new shape gets its first release, and a shape the notations dropped is deleted. Each
 // notation's pack, a bundle of its shapes, is written and released beside them. The shapes showcase board (every shape on one
@@ -26,13 +26,22 @@ async function shapesSeedDir() {
     return seedDirOf(SEED_OWNERS.universal);
 }
 
-/** The body `ui_composed_write` stores for a shape */
-function bodyOf(part) {
-    return { tree: part.tree, exposes: part.exposes, summary: part.summary, category: part.category, purposes: part.purposes };
+/** The families whose shapes are diagram notations; the rest are illustrations */
+const DIAGRAM_FAMILIES = new Set(['bpmn', 'c4', 'dataflow', 'electrical', 'er', 'floorplan', 'flowchart', 'fluidpower', 'genogram', 'lean', 'logic', 'mechanical', 'network', 'org', 'pid', 'safety', 'seating', 'statechart', 'thinking', 'uml', 'infographic', 'layouts']);
+
+/** A shape's taxonomy code: `diagrams.<family>` for a notation, `illustration.<family>` for the rest */
+export function shapeTaxonomy(name) {
+    const family = name.split('.')[1];
+    return `${DIAGRAM_FAMILIES.has(family) ? 'diagrams' : 'illustration'}.${family}`;
+}
+
+/** The asset `ui_assets_write` stores for a shape */
+export function shapeAsset(part) {
+    return { type: 'shape', taxonomy: shapeTaxonomy(part.name), summary: part.summary, purposes: part.purposes, tree: part.tree, exposes: part.exposes };
 }
 
 /** Whether a part's content is the content its release names */
-function releasedAsIs(core, body, released, kind = 'components') {
+function releasedAsIs(core, body, released, kind = 'assets') {
     const stamp = released[core.VERSION_KEY];
     if (typeof stamp !== 'object' || stamp === null) return false;
     const base = typeof stamp.base === 'string' ? stamp.base : undefined;
@@ -48,7 +57,7 @@ export function shapeBundles() {
         const names = notation.parts.map((part) => part.name);
         const scope = names[0].split('.').slice(0, 2).join('.');
         const summary = `${notation.title} shapes: ${notation.purposes.join(', ')}`;
-        return { kind: 'bundles', name: `${scope}.bundle`, body: { title: notation.title, summary, sources: [], parts: { components: names }, terms: { licence: 'free' } } };
+        return { kind: 'bundles', name: `${scope}.bundle`, body: { title: notation.title, summary, sources: [], parts: { assets: names }, terms: { licence: 'free' } } };
     });
 }
 
@@ -93,11 +102,12 @@ export async function shapeSeed({ sheets } = {}) {
             const parts = shapeParts();
             const changed = [];
             for (const part of parts) {
-                const was = await services.parts.findByName('components', part.name);
-                if (was !== undefined && releasedAsIs(core, bodyOf(part), was.body)) continue;
-                await call('ui_composed_write', { name: part.name, ...bodyOf(part), ...(was !== undefined && { expectedRevision: was.revision }) });
+                const was = await services.parts.findByName('assets', part.name);
+                if (was !== undefined && releasedAsIs(core, shapeAsset(part), was.body)) continue;
                 changed.push(part);
             }
+            // in order: a shape that draws another is written after it
+            for (let at = 0; at < changed.length; at += 50) await call('ui_assets_write', { operations: changed.slice(at, at + 50).map((part) => ({ op: 'set', name: part.name, asset: shapeAsset(part) })) });
             const bundles = shapeBundles();
             const changedBundles = [];
             for (const bundle of bundles) {
@@ -114,13 +124,13 @@ export async function shapeSeed({ sheets } = {}) {
             for (const namespace of committed) {
                 const name = namespace.path.split('/')[1];
                 const kind = namespace.state['@part'].kind;
-                if ((kind === 'components' || kind === 'bundles') && kept.has(name)) continue;
+                if ((kind === 'assets' || kind === 'bundles') && kept.has(name)) continue;
                 const part = await services.parts.findByName(kind, name);
                 const outcome = await services.parts.delete(kind, name, part.revision);
                 if (outcome.kind !== 'deleted') throw new Error(`${name} not deleted: ${outcome.kind}`);
             }
             for (const part of changed) {
-                const release = await call('ui_version', { kind: 'components', name: part.name, publish: true });
+                const release = await call('ui_version', { kind: 'assets', name: part.name, publish: true });
                 released.push({ name: part.name, version: release.version });
             }
             for (const bundle of changedBundles) {
@@ -162,7 +172,7 @@ export async function shapeSeed({ sheets } = {}) {
             await services.authorities.close();
         }
         const exported = await seedOf(fileSeedSource(join(root, 'shapes', 'state')), LOCAL_OWNER_ID);
-        const strays = exported.filter(({ path }) => !['component/', 'bundle/', 'theme/'].some((key) => path.startsWith(key))).map(({ path }) => path);
+        const strays = exported.filter(({ path }) => !['asset/', 'component/', 'bundle/', 'theme/'].some((key) => path.startsWith(key))).map(({ path }) => path);
         if (strays.length > 0) throw new Error(`The shape seed holds more than shapes, their bundles and the showcase: ${strays.join(', ')}`);
         const seed = exported.map(({ path, state }) => {
             const part = state['@part'];
@@ -180,7 +190,7 @@ async function main(check, sheets) {
     const { readSeed, seedFileText, writeSeed } = await import('@punyts/statenet');
     const dir = await shapesSeedDir();
     const { seed, released } = await shapeSeed({ sheets });
-    const releasable = new Set(['components', 'bundles']);
+    const releasable = new Set(['assets', 'bundles']);
     const unreleased = seed.filter((namespace) => releasable.has(namespace.state['@part'].kind) && namespace.state['@version'] === undefined).map(({ path }) => path);
     if (unreleased.length > 0) throw new Error(`Shapes left unreleased: ${unreleased.join(', ')}`);
     const texts = new Map(seed.map((namespace) => [namespace.path, seedFileText(namespace.state)]));

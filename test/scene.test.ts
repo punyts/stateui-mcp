@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { components, FAMILIES, KITS, sceneParts } from '../scripts/scene/index.mjs';
 
 /** The kind of a seed folder */
-const KIND_OF: Record<string, string> = { bundle: 'bundles', component: 'components', data: 'data', logic: 'logic', model: 'models' };
+const KIND_OF: Record<string, string> = { asset: 'assets', bundle: 'bundles', logic: 'logic', model: 'models' };
 
 describe('the universal org seed', () => {
     it('should hold every part the sources make, with its starter id and a release of its content (npm run scene:build)', async () => {

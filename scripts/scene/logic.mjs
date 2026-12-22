@@ -48,32 +48,34 @@ export const models = [
     }
 ];
 
-/** The animate of a bound clip, read from the clips binding by name */
-const play = (clipName) => ({
-    name: 'keyframes',
-    duration: `{{ $.data.clips.${clipName}.duration }}`,
-    loop: `{{ $.data.clips.${clipName}.loop }}`,
-    blend: `{{ $.data.clips.${clipName}.blend }}`,
-    keys: `{{ $.data.clips.${clipName}.keys }}`
-});
+/** The animate of a clip, read from the family's clip set where the runtime holds it (`$.runtime.assets`, docs/design/assets.md) */
+const play = (clipSet, clipName) => {
+    const clip = `$.runtime.assets.${clipSet}.records.${clipName}`;
+    return { name: 'keyframes', duration: `{{ ${clip}.duration }}`, loop: `{{ ${clip}.loop }}`, blend: `{{ ${clip}.blend }}`, keys: `{{ ${clip}.keys }}` };
+};
 
-/** A controller: the mode table, a rule per mode that plays its clip, and the heading toward a target */
-function controller({ name, binding, summary, inputs, rows, modes }) {
+/**
+ * A controller: the mode table, a rule per mode that plays its clip from its family's clip set, and the heading toward a
+ * target. It moves a figure on screen only, so it runs in the browser, where the clip set is
+ */
+function controller({ name, binding, family, summary, inputs, rows, modes }) {
+    const clipSet = n(family, 'clips');
     const record = `$.data.${binding}.{id}`;
     const units = {
-        'tables.mode': { inputs: Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, { path: `${record}.${input.field}`, ...input.split }])), outputs: { mode: `${record}.mode` }, rows }
+        'tables.mode': { inputs: Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, { path: `${record}.${input.field}`, ...input.split }])), outputs: { mode: `${record}.mode` }, rows, runs: 'browser' }
     };
     for (const [mode, clipName] of Object.entries(modes)) {
-        units[`rules.play${mode[0].toUpperCase()}${mode.slice(1)}`] = { when: { path: `${record}.mode`, is: mode }, do: [{ command: 'set', target: `${record}.animate`, value: play(clipName) }] };
+        units[`rules.play${mode[0].toUpperCase()}${mode.slice(1)}`] = { when: { path: `${record}.mode`, is: mode }, do: [{ command: 'set', target: `${record}.animate`, value: play(clipSet, clipName) }], runs: 'browser' };
     }
-    units['rules.face'] = { when: { path: `${record}.target`, if: `!!${record}.at` }, do: [{ command: 'set', target: `${record}.heading`, value: `{{ heading(${record}.at, $trigger) }}` }] };
-    return { name: n('motion', name), summary, needs: { [binding]: { model: MOVER_MODEL }, clips: { model: CLIP_MODEL } }, params: {}, units };
+    units['rules.face'] = { when: { path: `${record}.target`, if: `!!${record}.at` }, do: [{ command: 'set', target: `${record}.heading`, value: `{{ heading(${record}.at, $trigger) }}` }], runs: 'browser' };
+    return { name: n('motion', name), summary, needs: { [binding]: { model: MOVER_MODEL } }, params: {}, units };
 }
 
 export const controllers = [
     controller({
         name: 'walker',
         binding: 'walker',
+        family: 'biped',
         summary: 'Walks a biped: idle, walk, run, jump and fall by its speed and rise, each playing its clip',
         inputs: { airborne: { field: 'airborne', split: { values: [true, '*'] } }, rise: { field: 'vy', split: { breaks: [0] } }, speed: { field: 'speed', split: { breaks: [0.2, 3] } } },
         rows: [{ airborne: true, rise: '>=0', mode: 'jump' }, { airborne: true, rise: '<0', mode: 'fall' }, { speed: '>=3', mode: 'run' }, { speed: '>=0.2', mode: 'walk' }, { mode: 'idle' }],
@@ -82,6 +84,7 @@ export const controllers = [
     controller({
         name: 'pacer',
         binding: 'pacer',
+        family: 'quadruped',
         summary: 'Paces a quadruped: idle, walk, trot, gallop and jump by its speed, each playing its clip',
         inputs: { airborne: { field: 'airborne', split: { values: [true, '*'] } }, speed: { field: 'speed', split: { breaks: [0.2, 1.5, 4] } } },
         rows: [{ airborne: true, mode: 'jump' }, { speed: '>=4', mode: 'gallop' }, { speed: '>=1.5', mode: 'trot' }, { speed: '>=0.2', mode: 'walk' }, { mode: 'idle' }],
@@ -90,6 +93,7 @@ export const controllers = [
     controller({
         name: 'flyer',
         binding: 'flyer',
+        family: 'bird',
         summary: 'Flies a bird: idle and hop on the ground, flap rising and glide sinking, each playing its clip',
         inputs: { airborne: { field: 'airborne', split: { values: [true, '*'] } }, rise: { field: 'vy', split: { breaks: [0] } }, speed: { field: 'speed', split: { breaks: [0.1] } } },
         rows: [{ airborne: true, rise: '>=0', mode: 'flap' }, { airborne: true, rise: '<0', mode: 'glide' }, { speed: '>=0.1', mode: 'hop' }, { mode: 'idle' }],
@@ -98,6 +102,7 @@ export const controllers = [
     controller({
         name: 'swimmer',
         binding: 'swimmer',
+        family: 'chain',
         summary: 'Moves a chain: swim and sway in water, slither and coil on the ground, each playing its clip',
         inputs: { grounded: { field: 'grounded', split: { values: [true, '*'] } }, speed: { field: 'speed', split: { breaks: [0.1] } } },
         rows: [{ grounded: true, speed: '>=0.1', mode: 'slither' }, { grounded: true, mode: 'coil' }, { speed: '>=0.1', mode: 'swim' }, { mode: 'sway' }],

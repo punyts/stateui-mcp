@@ -374,7 +374,7 @@ ${START_HERE}`;
 
         // Assert
         expect(text).toContain(searchWorkflowSection(INDEX, PRESETS));
-        expect(text).toContain('Icon names come from ui_icons_list. Never guess an icon name.');
+        expect(text).toContain('Icon names come from ui_assets_search (type icon). Never guess an icon name.');
         expect(text).toContain('Token names for "theme" overrides');
         expect(text).toContain('must not be integer-like: use "o42", not "42"');
         expect(text).toContain('A set through a missing parent fails.');

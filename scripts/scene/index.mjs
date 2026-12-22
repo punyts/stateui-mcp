@@ -1,5 +1,5 @@
-// The universal org's parts (docs/design/scene-org.md), in the order the build writes them: the models, the clip datasets
-// and camera moves, the controllers, the figures, props and light rigs, then a pack (a bundle part) per rig family,
+// The universal org's parts (docs/design/scene-org.md), in the order the build writes them: the models, the controllers,
+// the clip sets and camera moves, the figures, props and light rigs (assets, docs/design/assets.md), then a pack (a bundle part) per rig family,
 // per prop kit and for staging.
 import * as arm from './arm.mjs';
 import * as biped from './biped.mjs';
@@ -35,7 +35,32 @@ export const KITS = [
     { kit: 'mechanisms', title: 'Mechanisms kit', props: mechanisms }
 ];
 
-/** The datasets: a family's clips, the mechanisms' clips and the camera moves, each `{ dataset, model, records }` */
+/** A prop's taxonomy code (docs/design/assets.md) by its family or kit */
+const PROP_TAXONOMY = {
+    biped: 'people.figures', hand: 'people.hands',
+    bird: 'nature.animals', chain: 'nature.animals', quadruped: 'nature.animals',
+    arm: 'objects.mechanisms', mechanisms: 'objects.mechanisms',
+    furniture: 'objects.furniture', play: 'objects.play',
+    outdoor: 'places.outdoor', room: 'places.rooms',
+    staging: 'scenes.staging'
+};
+
+/** The asset a figure, prop or light rig is: a prop under its family's taxonomy */
+export function propAsset(part) {
+    const taxonomy = PROP_TAXONOMY[part.name.split('.')[1]];
+    if (taxonomy === undefined) throw new Error(`No taxonomy for ${part.name}`);
+    return {
+        type: 'prop', taxonomy, summary: part.summary, purposes: part.purposes, tree: part.tree, exposes: part.exposes,
+        ...(part.rig !== undefined && { rig: part.rig }), ...(part.sockets !== undefined && Object.keys(part.sockets).length > 0 && { sockets: part.sockets })
+    };
+}
+
+/** The asset a clip set is: its records under the clip model, camera moves under scenes.camera */
+export function clipAsset(data) {
+    return { type: 'clip', taxonomy: data.model === CAMERA_CLIP_MODEL ? 'scenes.camera' : 'scenes.motion', model: data.model, records: data.records };
+}
+
+/** The clip sets: a family's clips, the mechanisms' clips and the camera moves, each `{ dataset, model, records }` */
 export const DATASETS = [
     ...FAMILIES.map(({ family, module }) => ({ dataset: n(family, 'clips'), model: CLIP_MODEL, records: module.clips })),
     { dataset: n('mechanisms', 'clips'), model: CLIP_MODEL, records: mechanismClips },
@@ -63,9 +88,8 @@ export function packs() {
             terms: TERMS,
             parts: {
                 models: controller === undefined ? [CLIP_MODEL] : [CLIP_MODEL, MOVER_MODEL],
-                data: [n(family, 'clips')],
-                ...(controller !== undefined && { logic: [n('motion', controller)] }),
-                components: module.figures.map((figure) => figure.name)
+                assets: [n(family, 'clips'), ...module.figures.map((figure) => figure.name)],
+                ...(controller !== undefined && { logic: [n('motion', controller)] })
             }
         }
     }));
@@ -76,7 +100,7 @@ export function packs() {
             summary: `The ${kit} props, made to size with their sockets${kit === 'mechanisms' ? ', and the clips that move them' : ''}`,
             sources: SOURCES,
             terms: TERMS,
-            parts: { ...(kit === 'mechanisms' && { models: [CLIP_MODEL], data: [n(kit, 'clips')] }), components: props.map((part) => part.name) }
+            parts: { ...(kit === 'mechanisms' && { models: [CLIP_MODEL] }), assets: [...(kit === 'mechanisms' ? [n(kit, 'clips')] : []), ...props.map((part) => part.name)] }
         }
     }));
     const staging = {
@@ -86,7 +110,7 @@ export function packs() {
             summary: 'Light rigs for a scene and camera moves to play on its camera',
             sources: SOURCES,
             terms: TERMS,
-            parts: { models: [CAMERA_CLIP_MODEL], data: [n('staging', 'cameraMoves')], components: lightRigs.map((part) => part.name) }
+            parts: { models: [CAMERA_CLIP_MODEL], assets: [n('staging', 'cameraMoves'), ...lightRigs.map((part) => part.name)] }
         }
     };
     return [...family, ...kits, staging];
@@ -99,9 +123,9 @@ const MAX_PURPOSE = 60;
 export function sceneParts() {
     const parts = [
         ...models.map((model) => ({ kind: 'models', name: model.name })),
-        ...DATASETS.map((data) => ({ kind: 'data', name: data.dataset })),
+        ...DATASETS.map((data) => ({ kind: 'assets', name: data.dataset })),
         ...controllers.map((logic) => ({ kind: 'logic', name: logic.name })),
-        ...components().map((part) => ({ kind: 'components', name: part.name })),
+        ...components().map((part) => ({ kind: 'assets', name: part.name })),
         ...packs().map((pack) => ({ kind: 'bundles', name: pack.name }))
     ];
     const seen = new Set();
