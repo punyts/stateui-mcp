@@ -5,7 +5,23 @@ import { buildServerInstructions, createAgentTools, fail, msSince, outcomeOf, Pa
 import type { AgentToolDependencies, PreviewBrowser, ToolCallEntry, ToolCallLog, ToolOutcome, UseCaseReport } from '@punyts/statenet/stateui';
 import type { NodeClient, NodeTools } from '../statenet/NodeClient.js';
 
-export const STATEUI_MCP_SERVER_NAME = 'stateui-mcp';
+/** The name of the local server: a client that runs it beside a node's server tells the two apart by name */
+export const STATEUI_MCP_SERVER_NAME = 'stateui-local';
+
+/**
+ * The name of the server of a node: `stateui-` and the first label of the node's host (`stateui-magnetic` for
+ * magnetic.ai-minion.com), so a client that runs several gives each its own tool prefix instead of a number
+ */
+export function nodeServerName(url: string): string {
+    const host = new URL(url).hostname;
+    // an address or localhost names no service: the port does, when there is one
+    if (host === 'localhost' || /^[\d.]+$/.test(host) || host.startsWith('[')) {
+        const port = new URL(url).port;
+        return port === '' ? 'stateui-node' : `stateui-node-${port}`;
+    }
+    const label = host.split('.')[0]?.replace(/[^a-z0-9-]/gi, '').toLowerCase() ?? '';
+    return label === '' ? 'stateui-node' : `stateui-${label}`;
+}
 export const STATEUI_MCP_VERSION = '0.1.0';
 
 /** What the server's tools run on: an agent's tools' dependencies with a headless browser, and the log of the calls */
@@ -120,8 +136,8 @@ export function createStateUiMcpServer(dependencies: StateUiToolDependencies): S
  * The MCP server of a stateui-mcp signed in to a node (docs/design/statenet-network.md, S10b): the node's tools and
  * instructions, each call run at the node as the person. It holds no apps of its own
  */
-export function createNodeMcpServer(client: Pick<NodeClient, 'call'>, node: NodeTools, report: UseCaseReport): Server {
-    const server = new Server({ name: STATEUI_MCP_SERVER_NAME, version: STATEUI_MCP_VERSION }, { capabilities: { tools: {} }, instructions: node.instructions });
+export function createNodeMcpServer(client: Pick<NodeClient, 'call'>, node: NodeTools, report: UseCaseReport, name = 'stateui-node'): Server {
+    const server = new Server({ name, version: STATEUI_MCP_VERSION }, { capabilities: { tools: {} }, instructions: node.instructions });
     const names = new Set(node.tools.map((tool) => tool.name));
     server.setRequestHandler(ListToolsRequestSchema, async () => ({
         tools: node.tools.map((tool) => ({ name: tool.name, description: tool.description, inputSchema: tool.inputSchema, ...(tool.annotations !== undefined && { annotations: tool.annotations }) }))

@@ -290,6 +290,67 @@ describe('ui_app_configure', () => {
 describe('ui_screen_create', () => {
     beforeEach(createShop);
 
+    it('should make placeholder screens a menu can navigate to at once, then fill each one keeping its title and params', async () => {
+        // Arrange
+        const menu = { component: 'button', _title: 'Cart', on: { press: { command: 'navigate', target: 'cart' } } };
+
+        // Act
+        const created = await call(harness.client, 'ui_app_create', {
+            name: 'stall',
+            home: { component: 'panel', children: { menu } },
+            screens: [{ name: 'cart', title: 'Cart' }, { name: 'product', params: { id: { type: 'string', required: true } } }]
+        });
+        const filled = await call(harness.client, 'ui_screen_create', { app: 'stall', name: 'cart', expectedRevision: 1, root: { component: 'panel', children: { lines: { component: 'text', _text: 'Lines' } } } });
+        const again = await call(harness.client, 'ui_screen_create', { app: 'stall', name: 'cart', expectedRevision: 2, root: { component: 'panel' } });
+        const body = await appBody('stall');
+
+        // Assert
+        expect(created.body).toMatchObject({ name: 'stall', revision: 1, warnings: [] });
+        expect(filled.body).toMatchObject({ app: 'stall', name: 'cart', revision: 2 });
+        expect(again.body['error']).toBe('duplicate-name');
+        expect(body['screens']).toMatchObject({
+            cart: { title: 'Cart', root: { component: 'panel', children: { lines: { component: 'text' } } } },
+            product: { params: { id: { type: 'string', required: true } }, root: { component: 'panel' } }
+        });
+    });
+
+    it('should name screen patterns that fit a bare screen, and none for a screen with content', async () => {
+        // Arrange
+        const pattern = await call(harness.client, 'ui_pattern_write', {
+            name: 'bag-checkout',
+            kind: 'screen',
+            summary: 'The lines of a shopping bag and a checkout form',
+            purposes: ['shopping bag', 'checkout form', 'cart lines and total'],
+            tree: { component: 'panel', children: { lines: { component: 'text', _text: 'Lines' } } }
+        });
+        if (pattern.isError) throw new Error(JSON.stringify(pattern.body));
+
+        // Act
+        const bare = await call(harness.client, 'ui_screen_create', { app: 'shop', name: 'bag', title: 'Shopping bag and checkout', expectedRevision: 1, root: { component: 'panel' } });
+        const full = await call(harness.client, 'ui_screen_create', { app: 'shop', name: 'help', expectedRevision: 2, root: { component: 'panel', children: { a: { component: 'text', _text: 'A' }, b: { component: 'text', _text: 'B' } } } });
+
+        // Assert
+        const hints = bare.body['patterns'] as { name: string; summary: string }[];
+        expect(hints.length).toBeGreaterThan(0);
+        expect(hints.length).toBeLessThanOrEqual(3);
+        expect(hints).toContainEqual({ name: 'bag-checkout', summary: 'The lines of a shopping bag and a checkout form' });
+        expect(full.body['patterns']).toBeUndefined();
+    });
+
+    it('should refuse placeholder screens named twice or not as screens are named', async () => {
+        // Act
+        const twice = await call(harness.client, 'ui_app_create', { name: 'stall', screens: [{ name: 'cart' }, { name: 'cart' }] });
+        const home = await call(harness.client, 'ui_app_create', { name: 'stall', screens: [{ name: 'home' }] });
+        const bad = await call(harness.client, 'ui_app_create', { name: 'stall', screens: [{ name: 'Cart Page' }] });
+        const shape = await call(harness.client, 'ui_app_create', { name: 'stall', screens: ['cart'] });
+
+        // Assert
+        expect(twice.body['error']).toBe('invalid-name');
+        expect(home.body['error']).toBe('invalid-name');
+        expect(bad.body['error']).toBe('invalid-name');
+        expect(shape.body).toMatchObject({ error: 'invalid-argument', argument: 'screens' });
+    });
+
     it('should add a screen with params that a later navigate can target, raising the app revision', async () => {
         // Act
         const product = await call(harness.client, 'ui_screen_create', {

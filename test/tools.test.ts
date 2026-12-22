@@ -213,6 +213,27 @@ describe('catalog tools', () => {
         expect(unknown.body['error']).toBe('unknown-group');
         expect(unknown.body['groups']).toContain('color');
     });
+
+    it('should list only the token names by group when neither a group nor words are given', async () => {
+        // Act
+        const listed = await call(harness.client, 'ui_tokens_list', {});
+
+        // Assert
+        const names = listed.body['names'] as Record<string, string[]>;
+        expect(listed.body['tokens']).toBeUndefined();
+        expect(names['color']).toContain('color.text.base');
+        expect(Object.values(names).flat().length).toBe(listed.body['count']);
+    });
+
+    it('should find icons by any word, those more words name first', async () => {
+        // Act
+        const result = await call(harness.client, 'ui_icons_list', { query: 'shopping bags cart', limit: 5 });
+
+        // Assert
+        const icons = result.body['icons'] as { name: string }[];
+        expect(icons.length).toBeGreaterThan(0);
+        expect(icons.map((icon) => icon.name).some((name) => /cart|bag|shop/.test(name))).toBe(true);
+    });
 });
 
 describe('live tools', () => {

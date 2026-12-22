@@ -27,7 +27,7 @@ const CATALOG: GuideContext = Object.freeze({
         )
     ),
     presets: Object.freeze(['calm', 'bold', 'warm', 'crisp']),
-    functions: Object.freeze(Array.from({ length: 60 }, (_unused, n): FunctionEntry => functionEntry(`$.functions.host.taxOfRegion${n}`)))
+    functions: Object.freeze(Array.from({ length: 200 }, (_unused, n): FunctionEntry => functionEntry(`$.functions.host.taxOfRegion${n}`)))
 });
 
 const NO_CATALOG: GuideContext = Object.freeze({ index: [], presets: [] });

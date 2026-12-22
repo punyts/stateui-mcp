@@ -65,16 +65,15 @@ describe("the theme org's themes as presets", () => {
     it.each(PRESETS)('should create a valid theme from %s with its own light and dark modes, body text passing 4.5 in every mode', async (preset) => {
         // Act
         const { created, value } = await fromPreset(preset);
-        const contrast = created['contrast'] as Pair[];
+        const contrast = created['contrast'] as { modes: string[]; failing: Pair[] };
 
         // Assert
         expect(created).toMatchObject({ theme: `my-${preset.toLowerCase()}`, revision: 1, warnings: [] });
         expect(value.overlays['light']).toMatchObject({ kind: 'mode' });
         expect(value.overlays['dark']).toMatchObject({ kind: 'mode' });
         expect(at(value.tokens, 'color')).toBeUndefined();
-        const body = contrast.filter((pair) => BODY_PAIRS.test(pair.text));
-        expect([...new Set(body.map((pair) => pair.mode))]).toEqual(['light', 'dark', 'contrast']);
-        expect(body.filter((pair) => pair.passesAA !== true)).toEqual([]);
+        expect(contrast.modes).toEqual(['light', 'dark', 'contrast']);
+        expect(contrast.failing.filter((pair) => BODY_PAIRS.test(pair.text))).toEqual([]);
     });
 
     it.each(PRESETS)('should give %s its own sans and mono fonts', async (preset) => {

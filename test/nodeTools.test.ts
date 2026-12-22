@@ -51,6 +51,66 @@ afterEach(async () => {
 });
 
 describe('ui_nodes_write', () => {
+    it('should take children as a list in its order, keyed by key or component, and report the order written', async () => {
+        // Act
+        const result = await nodes([
+            {
+                op: 'add',
+                path: 'root',
+                key: 'hero',
+                value: { component: 'panel', children: [{ '@key': 'zeta', component: 'text', _text: 'First' }, { component: 'text', _text: 'Second' }, { '@key': 'alpha', component: 'button', _title: 'Third' }] }
+            },
+            { op: 'set', path: 'root.children.box.children', value: [{ component: 'text', _text: 'B' }, { component: 'text', _text: 'A' }] }
+        ]);
+        const root = await homeRoot();
+        const hero = (root['children'] as Record<string, Record<string, unknown>>)['hero']!;
+
+        // Assert
+        expect(result.isError).toBe(false);
+        expect(childKeys(hero)).toEqual(['zeta', 'text', 'alpha']);
+        expect(hero['children']).toMatchObject({ zeta: { component: 'text', _text: 'First' }, alpha: { component: 'button' } });
+        expect((hero['children'] as Record<string, object>)['zeta']).not.toHaveProperty('@key');
+        expect(result.body['order']).toEqual([
+            { path: 'root.children', keys: ['title', 'intro', 'box', 'hero'] },
+            { path: 'root.children.box.children', keys: ['text', 'text2'] }
+        ]);
+    });
+
+    it('should refuse a children list with a key used twice or an integer-like key, writing nothing', async () => {
+        // Act
+        const twice = await nodes([{ op: 'add', path: 'root', value: { component: 'panel', children: [{ '@key': 'a', component: 'text' }, { '@key': 'a', component: 'text' }] } }]);
+        const integer = await nodes([{ op: 'add', path: 'root', value: { component: 'panel', children: [{ '@key': '42', component: 'text' }] } }]);
+
+        // Assert
+        expect(twice.body).toMatchObject({ error: 'invalid-argument' });
+        expect(twice.body['message']).toMatch(/used twice/);
+        expect(integer.body).toMatchObject({ error: 'invalid-argument' });
+        expect(childKeys(await homeRoot())).toEqual(['title', 'intro', 'box']);
+    });
+
+    it('should keep a key property of a child and take a children list merged into a node', async () => {
+        // Act
+        const result = await nodes([
+            { op: 'merge', path: 'root.children.box', value: { children: [{ '@key': 'rows', component: 'list', key: 'sku' }, { component: 'text', _text: 'After' }] } }
+        ]);
+        const box = ((await homeRoot())['children'] as Record<string, Record<string, unknown>>)['box']!;
+
+        // Assert
+        expect(result.isError, JSON.stringify(result.body)).toBe(false);
+        expect(childKeys(box)).toEqual(['rows', 'text']);
+        expect((box['children'] as Record<string, object>)['rows']).toMatchObject({ component: 'list', key: 'sku' });
+    });
+
+    it('should take a path in the stored form a part read shows', async () => {
+        // Act
+        const result = await nodes([{ op: 'set', path: 'screens.home.root.children.title._text', value: 'Hello' }]);
+        const read = await call(harness.client, 'ui_get', { kind: 'apps', name: 'shop', path: '$.screens.home.children.title' });
+
+        // Assert
+        expect(result.isError).toBe(false);
+        expect(read.body).toMatchObject({ path: 'screens.home.root.children.title', value: { component: 'text', _text: 'Hello' } });
+    });
+
     it('should add nodes under generated and given keys and return their paths', async () => {
         // Act
         const result = await nodes([
@@ -70,7 +130,8 @@ describe('ui_nodes_write', () => {
                 { index: 0, path: 'root.children.button' },
                 { index: 1, path: 'root.children.button2' },
                 { index: 2, path: 'root.children.lead' }
-            ]
+            ],
+            order: [{ path: 'root.children', keys: ['lead', 'title', 'intro', 'box', 'button', 'button2'] }]
         });
         expect(childKeys(root)).toEqual(['lead', 'title', 'intro', 'box', 'button', 'button2']);
     });

@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **The guide test of the operator's functions lists 200.** Fix: with the built-ins line shorter, 60 fit in one
+  "Also:" line and the cap was not reached. Test: `src/infrastructure/mcp/guide.test.ts`.
+- **The local and hosted servers have distinct names.** Breaking: the shared server is `stateui-local` and a node
+  server is `stateui-<first host label>` (`stateui-magnetic`; `nodeServerName`), or `stateui-node-<port>` on an address,
+  so a client with both lists them apart. Test: `test/serverName.test.ts`. Tests: `test/nodeTools.test.ts`, `test/partAppTools.test.ts`, `test/themeTools.test.ts`, `test/tools.test.ts`
+  cover the tool changes in statenet and stateui-app.
 - **The showcase's `circle` card is a 2D game.** Space starts it, a ball bounces off two circles and a paddle the
   arrow keys move; the showcase seed is rebuilt. The topic `drawing-play` is pinned. Tests: `test/showcase.test.ts`,
   `test/toolSet.test.ts`.

@@ -1,7 +1,7 @@
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import type { UseCaseReport } from '@punyts/statenet/stateui';
-import { createNodeMcpServer } from '../infrastructure/mcp/StateUiMcpServer.js';
+import { createNodeMcpServer, nodeServerName } from '../infrastructure/mcp/StateUiMcpServer.js';
 import { NodeClient, SignedOut } from '../infrastructure/statenet/NodeClient.js';
 import type { NodeTools } from '../infrastructure/statenet/NodeClient.js';
 
@@ -43,7 +43,7 @@ export async function startNodeServer(options: NodeServerOptions): Promise<Runni
         node = await client.tools();
     }
     const choice = options.transport ?? 'stdio';
-    const mcp = choice === 'none' ? undefined : createNodeMcpServer(client, node, options.report);
+    const mcp = choice === 'none' ? undefined : createNodeMcpServer(client, node, options.report, nodeServerName(options.url));
     if (mcp !== undefined) await mcp.connect(typeof choice === 'string' ? new StdioServerTransport() : choice);
     options.report.info('Server started', { node: client.origin, tools: node.tools.length });
     let stopped = false;

@@ -48,7 +48,7 @@ describe('ui_theme_create', () => {
         expect(copy['value']).toEqual(source['value']);
         expect(copy['id']).not.toBe(source['id']);
         expect(copy['revision']).toBe(1);
-        expect((created.body['contrast'] as { mode: string }[]).map((pair) => pair.mode)).toContain('night');
+        expect((created.body['contrast'] as { modes: string[] }).modes).toContain('night');
     });
 
     it('should refuse an unknown preset with the four names, and need exactly one source', async () => {
@@ -66,6 +66,15 @@ describe('ui_theme_create', () => {
         expect(both.body).toMatchObject({ error: 'invalid-argument' });
         expect(missing.body).toMatchObject({ error: 'not-found', nearest: ['store'] });
         expect(duplicate.body['error']).toBe('duplicate-name');
+    });
+
+    it('should say a preset given as from is a preset', async () => {
+        // Act
+        const result = await call(harness.client, 'ui_theme_create', { name: 'calm', from: 'stone' });
+
+        // Assert
+        expect(result.body).toMatchObject({ error: 'not-found', argument: 'from', preset: 'stone' });
+        expect(result.body['message']).toContain('give it as preset, not from');
     });
 });
 
@@ -100,7 +109,7 @@ describe('ui_theme_write', () => {
         // Assert
         expect(result.isError).toBe(false);
         expect(result.body).toMatchObject({ theme: 'store', revision: 2, warnings: [] });
-        expect(result.body['contrast']).toContainEqual({ mode: 'light', text: 'color.text.base', surface: 'color.surface.base', ratio: 1.91, passesAA: false });
+        expect((result.body['contrast'] as { failing: unknown[] }).failing).toContainEqual({ mode: 'light', text: 'color.text.base', surface: 'color.surface.base', ratio: 1.91, passesAA: false });
         const reaches = result.body['reaches'] as { token: string; components: string[] }[];
         expect(reaches.map((reach) => reach.token)).toEqual(['color.text.base', 'radius.md']);
         expect(reaches[1]!.components.length).toBeGreaterThan(0);
