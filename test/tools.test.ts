@@ -165,7 +165,7 @@ describe('catalog tools', () => {
         expect(Object.keys(drawing.body['properties'] as object)).toEqual(expect.arrayContaining(['renderer', 'viewBox', 'fit', 'paints', '_title', '_description']));
         expect(JSON.stringify((drawing.body['properties'] as Record<string, unknown>)['viewBox'])).toContain('"width"');
         expect(rect.body['tier']).toBe('shape');
-        expect(rect.body['events']).toEqual(['press', 'hover', 'dragEnd', 'drop']);
+        expect(rect.body['events']).toEqual(['press', 'hover', 'dragEnd', 'drop', 'contact']);
         expect((found.body['results'] as { name: string }[])[0]?.name).toBe('circle');
         expect((shapes.body['results'] as { name: string; tier: string }[]).map((hit) => hit.name)).toContain('drawRepeat');
         expect((shapes.body['results'] as { tier: string }[]).every((hit) => hit.tier === 'shape')).toBe(true);
