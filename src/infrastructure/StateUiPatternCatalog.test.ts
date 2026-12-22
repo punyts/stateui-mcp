@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { InvalidSearchArgumentError, StateUiPatternCatalog } from '@punyts/statenet/stateui';
+import { StateUiPatternCatalog } from '@punyts/statenet/stateui';
 import type { PatternEntry } from '@punyts/statenet/stateui';
 
 const TOP_NAV: PatternEntry = Object.freeze({
@@ -124,19 +124,6 @@ describe('StateUiPatternCatalog', () => {
             expect(result.results.every((hit) => hit.matched.length === 0)).toBe(true);
         });
 
-        it('should keep to the screen kind and refuse the kind of the old shells', () => {
-            // Arrange
-            const catalog = new StateUiPatternCatalog([TOP_NAV, ...LIBRARY]);
-
-            // Act
-            const screens = catalog.search({ need: 'site header', kind: 'screen' });
-
-            // Assert
-            expect(screens.results.length).toBeGreaterThan(0);
-            expect(screens.results.every((hit) => hit.kind === 'screen')).toBe(true);
-            expect(() => catalog.search({ need: 'app frame with a side nav', kind: 'shell' })).toThrow(InvalidSearchArgumentError);
-        });
-
         it('should mark weak a best match that holds no purpose phrase', () => {
             // Arrange
             const catalog = new StateUiPatternCatalog([TOP_NAV]);
@@ -174,14 +161,6 @@ describe('StateUiPatternCatalog', () => {
             // Assert
             expect(capped.results).toHaveLength(20);
             expect(raised.results).toHaveLength(1);
-        });
-
-        it('should throw InvalidSearchArgumentError for an unknown kind', () => {
-            // Arrange
-            const catalog = real();
-
-            // Act and Assert
-            expect(() => catalog.search({ need: 'sign in', kind: 'page' })).toThrow(InvalidSearchArgumentError);
         });
     });
 

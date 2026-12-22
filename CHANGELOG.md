@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The tests follow the archetypes.** The pattern search tests drop `kind`, the pinned topics gain `archetypes`, and
+  an unknown guide topic lists the archetypes too. Tests: `test/tools.test.ts`,
+  `src/infrastructure/StateUiPatternCatalog.test.ts`, `src/infrastructure/mcp/guide.test.ts`.
 - **The guide test of the operator's functions lists 200.** Fix: with the built-ins line shorter, 60 fit in one
   "Also:" line and the cap was not reached. Test: `src/infrastructure/mcp/guide.test.ts`.
 - **The local and hosted servers have distinct names.** Breaking: the shared server is `stateui-local` and a node

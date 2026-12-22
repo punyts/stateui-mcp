@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOGIC_FUNCTION_NAMES } from '@punyts/stateui-app/core';
+import { ARCHETYPES, LOGIC_FUNCTION_NAMES } from '@punyts/stateui-app/core';
 import type { FunctionEntry } from '@punyts/stateui-app/core';
 import type { CategoryIndexEntry } from '@punyts/statenet/stateui';
 import { EXPECTED_TOOLS } from '../../../test/expectedTools.js';
@@ -224,7 +224,7 @@ describe('ui_guide', () => {
 
         // Assert
         expect(outcome.isError).toBe(true);
-        expect(outcome.body).toMatchObject({ error: 'unknown-topic', topic: 'drawings', topics: GUIDE_TOPIC_NAMES });
+        expect(outcome.body).toMatchObject({ error: 'unknown-topic', topic: 'drawings', topics: [...GUIDE_TOPIC_NAMES, ...ARCHETYPES] });
         expect((outcome.body as { message: string }).message).toContain('No guide topic named "drawings"');
     });
 

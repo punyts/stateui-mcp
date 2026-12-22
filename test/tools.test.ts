@@ -132,17 +132,15 @@ describe('catalog tools', () => {
         expect(count).toBeLessThanOrEqual(20);
     });
 
-    it('should refuse an absent or blank pattern need and an unknown kind', async () => {
+    it('should refuse an absent or blank pattern need and an unknown archetype', async () => {
         const absent = await call(harness.client, 'ui_patterns_search', {});
         const blank = await call(harness.client, 'ui_patterns_search', { need: '   ' });
-        const kind = await call(harness.client, 'ui_patterns_search', { need: 'sign in', kind: 'page' });
+        const archetype = await call(harness.client, 'ui_patterns_search', { need: 'sign in', archetype: 'poster' });
 
         expect(absent.body['error']).toBe('invalid-argument');
         expect(blank.body['error']).toBe('invalid-argument');
-        expect(kind.body['error']).toBe('invalid-argument');
-        expect(kind.body['allowed']).toEqual(['screen']);
+        expect(archetype.body['error']).toBe('invalid-argument');
     });
-
 
     it('should return the compact entry of a component', async () => {
         const result = await call(harness.client, 'ui_component_get', { name: 'button' });
