@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The showcase's `circle` card is a 2D game.** Space starts it, a ball bounces off two circles and a paddle the
+  arrow keys move; the showcase seed is rebuilt. The topic `drawing-play` is pinned. Tests: `test/showcase.test.ts`,
+  `test/toolSet.test.ts`.
 - **A showcase example of `nodePreview`.** A sign-up card at half size in `showcase/examples/content.json`; the
   showcase seed is rebuilt. Test: `test/showcase.test.ts`.
 - **The shapes and the scene build into the universal org.** Breaking. `buildShapeSeed.mjs` and `buildSceneSeed.mjs`
