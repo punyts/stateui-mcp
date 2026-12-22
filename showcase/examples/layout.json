@@ -168,6 +168,26 @@
                     "body": { "component": "text", "element": "p", "_text": "On a desktop with an adhoc layout this window is dragged by its title bar and resized by its edge. Here it holds its content as a framed panel." }
                 }
             }
+        },
+        "repeat": {
+            "example": {
+                "component": "repeat",
+                "<-items": "$.data.people",
+                "direction": "wrap",
+                "gap": "md",
+                "align": "start",
+                "row": {
+                    "component": "panel",
+                    "bordered": true,
+                    "padding": "sm",
+                    "layout": { "type": "column", "gap": "none" },
+                    "children": {
+                        "name": { "component": "text", "textRole": "label", "<-_text": "$row.name" },
+                        "role": { "component": "text", "muted": true, "textRole": "caption", "<-_text": "$row.role" },
+                        "city": { "component": "text", "textRole": "caption", "<-_text": "$row.city" }
+                    }
+                }
+            }
         }
     }
 }

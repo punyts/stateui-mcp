@@ -213,6 +213,21 @@
         },
         "codeEditor": {
             "example": { "component": "codeEditor", "_label": "Settings as JSON", "rows": 8, "value": "{\n    \"title\": \"Settings\",\n    \"theme\": {\n        \"mode\": \"dark\"\n    },\n    \"retries\": 3\n}" }
+        },
+        "propertyInspector": {
+            "example": {
+                "component": "propertyInspector",
+                "shapes": {
+                    "_title": { "type": "string", "kind": "content", "default": "" },
+                    "size": { "type": "string", "values": ["sm", "md", "lg"], "default": "md" },
+                    "max": { "type": "integer", "default": 10 },
+                    "disabled": { "type": "boolean", "default": false },
+                    "tone": { "type": "string", "values": ["neutral", "accent", "danger"], "default": "accent" }
+                },
+                "groups": { "tone": "look" },
+                "values": { "_title": "Save", "size": "lg" },
+                "open": ["text", "settings", "look"]
+            }
         }
     }
 }
