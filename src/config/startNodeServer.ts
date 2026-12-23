@@ -1,6 +1,6 @@
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
-import type { UseCaseReport } from '@punyts/statenet/stateui';
+import type { KitMode, UseCaseReport } from '@punyts/statenet/stateui';
 import { createNodeMcpServer, nodeServerName } from '../infrastructure/mcp/StateUiMcpServer.js';
 import { NodeClient, SignedOut } from '../infrastructure/statenet/NodeClient.js';
 import type { NodeTools } from '../infrastructure/statenet/NodeClient.js';
@@ -18,6 +18,8 @@ export interface NodeServerOptions {
     /** Opens the sign-in page; default the system's browser */
     readonly openBrowser?: (url: string) => void;
     readonly signInMs?: number;
+    /** How the archetype kits are listed; default one at a time */
+    readonly kits?: KitMode;
 }
 
 export interface RunningNodeServer {
@@ -43,7 +45,7 @@ export async function startNodeServer(options: NodeServerOptions): Promise<Runni
         node = await client.tools();
     }
     const choice = options.transport ?? 'stdio';
-    const mcp = choice === 'none' ? undefined : createNodeMcpServer(client, node, options.report, nodeServerName(options.url));
+    const mcp = choice === 'none' ? undefined : createNodeMcpServer(client, node, options.report, nodeServerName(options.url), options.kits);
     if (mcp !== undefined) await mcp.connect(typeof choice === 'string' ? new StdioServerTransport() : choice);
     options.report.info('Server started', { node: client.origin, tools: node.tools.length });
     let stopped = false;

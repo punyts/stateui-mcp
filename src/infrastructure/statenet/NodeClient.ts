@@ -5,7 +5,8 @@ import { createServer, request as httpRequest } from 'node:http';
 import type { IncomingMessage } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { join } from 'node:path';
-import type { InputSchema, ToolAnnotations, ToolOutcome, UseCaseReport } from '@punyts/statenet/stateui';
+import type { InputSchema, Kit, ToolAnnotations, ToolOutcome, UseCaseReport } from '@punyts/statenet/stateui';
+import type { Archetype } from '@punyts/stateui-app/core';
 
 /** How long the person has to sign in and allow the agent in the browser; the node keeps an ask as long */
 export const NODE_SIGN_IN_MS = 10 * 60 * 1000;
@@ -26,6 +27,8 @@ export interface NodeTool {
 export interface NodeTools {
     readonly instructions: string;
     readonly tools: readonly NodeTool[];
+    /** Each archetype's kit: its tools and its instructions (docs/design/mcp-archetype-kits.md) */
+    readonly kits: Readonly<Record<Archetype, Kit<NodeTool>>>;
 }
 
 export interface NodeClientOptions {

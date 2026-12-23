@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CategoryIndexEntry } from '@punyts/statenet/stateui';
 import { EXPECTED_TOOLS } from '../../../test/expectedTools.js';
-import { buildServerInstructions, GUIDE_INTRO, graphicsSection, paintFieldSection, pointerLine, scene3dSection, searchWorkflowSection, START_HERE, GUIDE_TOPICS, guideTopic, MAX_TOPIC_CHARS } from '@punyts/statenet/stateui';
+import { buildServerInstructions, kitInstructions, GUIDE_INTRO, graphicsSection, paintFieldSection, pointerLine, scene3dSection, searchWorkflowSection, START_HERE, GUIDE_TOPICS, guideTopic, MAX_TOPIC_CHARS } from '@punyts/statenet/stateui';
 
 /** The tool names of each step, in the order the steps list them */
 const STEP_TOOLS = [
@@ -324,15 +324,14 @@ describe('scene3dSection', () => {
         expect(toolNames(text).filter((name) => !EXPECTED_TOOLS.includes(name))).toEqual([]);
     });
 
-    it('should be three pointer lines of the server instructions, after the painting one', () => {
+    it('should be left out of the server instructions, for the 3D kits to point to', () => {
         // Act
         const text = buildServerInstructions(INDEX, PRESETS);
 
         // Assert
         expect(text).not.toContain(scene3dSection().split('\n')[0]);
-        const at = ['paint-field', 'scene3d', 'scene3d-models', 'scene3d-behavior', 'scene3d-play', 'scene3d-modeling', 'scene3d-shapes', 'scene3d-staging', 'scene3d-surface', 'scene3d-character', 'scene3d-travel', 'scene3d-blocks'].map((name) => text.indexOf(`read ui_guide topic ${name}.`));
-        expect(at.every((position) => position >= 0)).toBe(true);
-        expect(at).toEqual([...at].sort((left, right) => left - right));
+        for (const name of ['scene3d', 'scene3d-models', 'scene3d-behavior', 'scene3d-play']) expect(text).not.toContain(`read ui_guide topic ${name}.`);
+        expect(kitInstructions('game3d')).toContain('read ui_guide topic scene3d-play.');
     });
 });
 
@@ -380,15 +379,15 @@ ${START_HERE}`;
         expect(text).toContain('A set through a missing parent fails.');
     });
 
-    it('should give every other topic one pointer line, in table order, as one block at the end', () => {
+    it('should give every other topic but the kits\' one pointer line, in table order, as one block at the end', () => {
         // Arrange
-        const pointed = GUIDE_TOPICS.filter((topic) => !topic.alwaysOn);
+        const pointed = GUIDE_TOPICS.filter((topic) => !topic.alwaysOn && topic.kit !== true);
 
         // Act
         const text = buildServerInstructions(INDEX, PRESETS);
 
         // Assert
-        expect(pointed.map((topic) => topic.name)).toEqual(['archetypes', 'parts', 'paths', 'links', 'revisions', 'spacing', 'modules', 'logic', 'commerce', 'saving', 'similar', 'tables', 'effects', 'functions', 'live-view', 'files', 'drawing', 'drawing-shapes', 'drawing-play', 'paint-field', 'scene3d', 'scene3d-models', 'scene3d-behavior', 'scene3d-play', 'scene3d-modeling', 'scene3d-shapes', 'scene3d-staging', 'scene3d-surface', 'scene3d-character', 'scene3d-travel', 'scene3d-blocks', 'requests', 'frames', 'slides', 'documents', 'spreadsheets', 'sheet-commands', 'shortcuts', 'texts', 'colours', 'safety']);
+        expect(pointed.map((topic) => topic.name)).toEqual(['archetypes', 'parts', 'paths', 'links', 'revisions', 'spacing', 'modules', 'logic', 'commerce', 'saving', 'similar', 'tables', 'effects', 'functions', 'live-view', 'files', 'drawing', 'paint-field', 'requests', 'frames', 'shortcuts', 'texts', 'colours', 'safety']);
         expect(text.endsWith(`\n\n${pointed.map(pointerLine).join('\n')}`)).toBe(true);
         expect(pointerLine(guideTopic('logic')!)).toBe('Before a machine or rule, read ui_guide topic logic.');
         expect(guideTopic('spacing')?.text({} as never)).toContain('Use padding: none only on a panel that just arranges others.');

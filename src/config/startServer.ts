@@ -1,7 +1,7 @@
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import { installSeedOwners, installStarters, type PreviewBrowser } from '@punyts/statenet/stateui';
-import type { UseCaseReport } from '@punyts/statenet/stateui';
+import type { KitMode, UseCaseReport } from '@punyts/statenet/stateui';
 import { createStateUiMcpServer } from '../infrastructure/mcp/StateUiMcpServer.js';
 import { StatenetViews } from '../infrastructure/statenet/StatenetViews.js';
 import { createServices } from './createServices.js';
@@ -43,6 +43,8 @@ export interface ServerOptions {
     readonly functions?: ServicesOptions['functions'];
     /** A file that gets one JSON line per tool call */
     readonly toolLog?: string;
+    /** How the archetype kits are listed over the server's stdio; default one at a time */
+    readonly kits?: KitMode;
     /** Install the starter seeds (the showcase and the demo apps) when the owner holds no part at all (the CLI does, unless --no-showcase); default false */
     readonly showcase?: boolean;
 }
@@ -97,7 +99,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     views.start();
 
     const choice = options.transport ?? 'stdio';
-    const mcp = choice === 'none' ? undefined : createStateUiMcpServer({ ...services, useCases: services.useCases });
+    const mcp = choice === 'none' ? undefined : createStateUiMcpServer({ ...services, useCases: services.useCases }, options.kits);
     if (mcp !== undefined) await mcp.connect(typeof choice === 'string' ? new StdioServerTransport() : choice);
     options.report.info('Server started', { statenet: statenetUrl, view: viewUrl, dataDir: options.dataDir });
 

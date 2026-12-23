@@ -1,8 +1,8 @@
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { isReported, report as reportArea } from '@punyts/core';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import { buildServerInstructions, createAgentTools, fail, msSince, outcomeOf, PartsUnavailableError, TOOL_CATEGORY } from '@punyts/statenet/stateui';
-import type { AgentToolDependencies, PreviewBrowser, ToolCallEntry, ToolCallLog, ToolOutcome, UseCaseReport } from '@punyts/statenet/stateui';
+import { buildServerInstructions, createAgentTools, createKits, fail, KitSession, kitNotLoaded, msSince, outcomeOf, PartsUnavailableError, TOOL_CATEGORY } from '@punyts/statenet/stateui';
+import type { AgentToolDependencies, KitMode, PreviewBrowser, ToolCallEntry, ToolCallLog, ToolOutcome, UiToolDefinition, UseCaseReport } from '@punyts/statenet/stateui';
 import type { NodeClient, NodeTools } from '../statenet/NodeClient.js';
 
 /** The name of the local server: a client that runs it beside a node's server tells the two apart by name */
@@ -85,19 +85,20 @@ export function toContent(outcome: ToolOutcome): { content: ({ type: 'text'; tex
 /**
  * The MCP server: protocol-pure, built with the vanilla SDK over the use cases. It has no caller context: it is
  * one local user's server, so there are no workspaces, users or approval steps. Tool schemas are JSON Schemas from one
- * field table that also checks the arguments (the low-level server does not enforce schemas)
+ * field table that also checks the arguments (the low-level server does not enforce schemas). The server is one MCP
+ * session: it lists the core tools and the kit of the archetype loaded last (docs/design/mcp-archetype-kits.md), and
+ * tells the client when the list changes; `kits` all lists every kit's tools from the start
  */
-export function createStateUiMcpServer(dependencies: StateUiToolDependencies): Server {
-    const tools = createAgentTools(dependencies);
-    const byName = new Map(tools.map((tool) => [tool.name, tool]));
+export function createStateUiMcpServer(dependencies: StateUiToolDependencies, kits: KitMode = 'one'): Server {
+    const session = new KitSession<UiToolDefinition>(createAgentTools(dependencies), createKits<UiToolDefinition>(), kits);
 
     const instructions = buildServerInstructions(dependencies.categoryIndex, presetNames(dependencies));
-    const server = new Server({ name: STATEUI_MCP_SERVER_NAME, version: STATEUI_MCP_VERSION }, { capabilities: { tools: {} }, instructions });
+    const server = new Server({ name: STATEUI_MCP_SERVER_NAME, version: STATEUI_MCP_VERSION }, { capabilities: { tools: { listChanged: true } }, instructions });
     // The log records the size of the served instructions once per session, so the measurement counts them once per build
     server.oninitialized = () => void dependencies.toolCallLog?.record({ at: new Date().toISOString(), instructionsChars: instructions.length });
 
     server.setRequestHandler(ListToolsRequestSchema, async () => ({
-        tools: tools.map((tool) => ({
+        tools: session.tools().map((tool) => ({
             name: tool.name,
             description: tool.description,
             inputSchema: tool.inputSchema,
@@ -108,7 +109,9 @@ export function createStateUiMcpServer(dependencies: StateUiToolDependencies): S
     server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const { name } = request.params;
         const args = request.params.arguments ?? {};
-        const outcome = await runTool(name, args);
+        const { outcome, changed } = session.afterCall(name, args, await runTool(name, args));
+        // Sent while the call is open, so a client that lists the tools again has the kit's before its next call
+        if (changed) await server.sendToolListChanged();
         const content = toContent(outcome);
         // Not awaited: the log never slows or fails a call (a failed append is reported by the adapter)
         void dependencies.toolCallLog?.record(logEntry(name, args, outcome, content));
@@ -116,10 +119,11 @@ export function createStateUiMcpServer(dependencies: StateUiToolDependencies): S
     });
 
     async function runTool(name: string, args: Readonly<Record<string, unknown>>): Promise<ToolOutcome> {
-        const tool = byName.get(name);
-        if (tool === undefined) return fail('unknown-tool', `Unknown tool: ${name}`);
+        const found = session.find(name);
+        if (found === undefined) return fail('unknown-tool', `Unknown tool: ${name}`);
+        if ('notLoaded' in found) return kitNotLoaded(name, found.notLoaded);
         try {
-            return await tool.run(args);
+            return await found.tool.run(args);
         } catch (error) {
             // a part held elsewhere or not saved: the message names no address, and a later call may succeed
             if (error instanceof PartsUnavailableError) return fail('unavailable', error.message);
@@ -134,21 +138,26 @@ export function createStateUiMcpServer(dependencies: StateUiToolDependencies): S
 
 /**
  * The MCP server of a stateui-mcp signed in to a node (docs/design/statenet-network.md, S10b): the node's tools and
- * instructions, each call run at the node as the person. It holds no apps of its own
+ * instructions, each call run at the node as the person. It holds no apps of its own. It keeps the kit loaded as the
+ * local server does, from the node's kits
  */
-export function createNodeMcpServer(client: Pick<NodeClient, 'call'>, node: NodeTools, report: UseCaseReport, name = 'stateui-node'): Server {
-    const server = new Server({ name, version: STATEUI_MCP_VERSION }, { capabilities: { tools: {} }, instructions: node.instructions });
-    const names = new Set(node.tools.map((tool) => tool.name));
+export function createNodeMcpServer(client: Pick<NodeClient, 'call'>, node: NodeTools, report: UseCaseReport, name = 'stateui-node', kits: KitMode = 'one'): Server {
+    const server = new Server({ name, version: STATEUI_MCP_VERSION }, { capabilities: { tools: { listChanged: true } }, instructions: node.instructions });
+    const session = new KitSession(node.tools, node.kits, kits);
     server.setRequestHandler(ListToolsRequestSchema, async () => ({
-        tools: node.tools.map((tool) => ({ name: tool.name, description: tool.description, inputSchema: tool.inputSchema, ...(tool.annotations !== undefined && { annotations: tool.annotations }) }))
+        tools: session.tools().map((tool) => ({ name: tool.name, description: tool.description, inputSchema: tool.inputSchema, ...(tool.annotations !== undefined && { annotations: tool.annotations }) }))
     }));
     server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const { name } = request.params;
-        if (!names.has(name)) return toContent(fail('unknown-tool', `Unknown tool: ${name}`));
+        const found = session.find(name);
+        if (found === undefined) return toContent(fail('unknown-tool', `Unknown tool: ${name}`));
+        if ('notLoaded' in found) return toContent(kitNotLoaded(name, found.notLoaded));
+        const args = request.params.arguments ?? {};
         const start = performance.now();
         try {
-            const outcome = await client.call(name, request.params.arguments ?? {});
+            const { outcome, changed } = session.afterCall(name, args, await client.call(name, args));
             if (isReported(TOOL_CATEGORY)) reportArea(TOOL_CATEGORY, 'Tool call at the node', { tool: name, ms: msSince(start), ...outcomeOf(outcome) });
+            if (changed) await server.sendToolListChanged();
             return toContent(outcome);
         } catch (error) {
             if (isReported(TOOL_CATEGORY)) reportArea(TOOL_CATEGORY, 'Tool call at the node', { tool: name, ms: msSince(start), outcome: 'failed' });

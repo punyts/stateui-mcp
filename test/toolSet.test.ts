@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { MAX_TOPIC_CHARS, START_HERE } from '@punyts/statenet/stateui';
+import { kitInstructions, MAX_TOPIC_CHARS, START_HERE } from '@punyts/statenet/stateui';
 import { EXPECTED_TOOLS } from './expectedTools.js';
 import { call, inMemoryHarness, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
@@ -145,12 +145,12 @@ describe('the server instructions', () => {
         }
     });
 
-    it('should point to the graphics topics instead of giving them in full (K1.4 of the guide-tool epic)', async () => {
+    it('should point to the graphics topics of the core instead of giving them in full (K1.4 of the guide-tool epic)', async () => {
         // Act
         const instructions = harness.client.getInstructions() ?? '';
 
-        // Assert: one pointer line per graphics topic, and none of their texts
-        for (const topic of ['drawing', 'drawing-shapes', 'drawing-play', 'paint-field', 'scene3d', 'scene3d-models', 'scene3d-behavior', 'scene3d-play', 'scene3d-modeling', 'scene3d-shapes', 'scene3d-staging', 'scene3d-surface', 'scene3d-character', 'scene3d-travel', 'scene3d-blocks']) {
+        // Assert: one pointer line per graphics topic of the core, and none of their texts; the others are the kits'
+        for (const topic of ['drawing', 'paint-field']) {
             const guide = await call(harness.client, GUIDE_TOOL, { topic });
             expect(instructions, topic).toContain(`read ui_guide topic ${topic}.`);
             expect(instructions, topic).not.toContain(String(guide.body['text']));
@@ -245,5 +245,35 @@ describe('a call to a removed tool', () => {
 
         expect(result.isError).toBe(true);
         expect(result.body['error']).toBe('unknown-tool');
+    });
+});
+
+describe('the archetype kits', () => {
+    it('should advertise that the tool list changes and answer the kit with an app made as an archetype', async () => {
+        // Arrange
+        const deck = kitInstructions('deck');
+
+        // Act
+        const created = await call(harness.client, 'ui_app_create', { name: 'pitch', title: 'Pitch', archetype: 'deck', home: { component: 'text', _text: 'Hello' } });
+        const guided = await call(harness.client, 'ui_guide', { topic: 'deck' });
+        const plain = await call(harness.client, 'ui_list', { kind: 'apps' });
+
+        // Assert
+        expect(harness.client.getServerCapabilities()?.tools?.listChanged).toBe(true);
+        expect(created.isError, JSON.stringify(created.body)).toBe(false);
+        expect(created.body).toMatchObject({ kit: { archetype: 'deck', instructions: deck } });
+        expect(guided.body).toMatchObject({ topic: 'deck', text: deck });
+        expect(plain.body).not.toHaveProperty('kit');
+    });
+
+    it('should leave the kit topics out of the core instructions, which ui_guide still answers', async () => {
+        // Act
+        const instructions = harness.client.getInstructions() ?? '';
+        const slides = await call(harness.client, 'ui_guide', { topic: 'slides' });
+
+        // Assert
+        expect(instructions).not.toContain('ui_guide topic slides.');
+        expect(instructions).not.toContain('ui_guide topic scene3d-play.');
+        expect(slides.isError).toBe(false);
     });
 });

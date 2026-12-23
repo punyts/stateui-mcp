@@ -9,7 +9,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import type { JSONRPCMessage, JSONRPCRequest } from '@modelcontextprotocol/sdk/types.js';
-import type { UseCaseReport } from '@punyts/statenet/stateui';
+import type { KitMode, UseCaseReport } from '@punyts/statenet/stateui';
 import { createStateUiMcpServer } from '../infrastructure/mcp/StateUiMcpServer.js';
 import { startServer } from './startServer.js';
 import { MEDIA_ROUTE, mediaRoute } from './mediaRoute.js';
@@ -157,7 +157,9 @@ export async function startSharedServer(options: SharedServerOptions): Promise<R
         transport.onclose = () => {
             if (transport.sessionId !== undefined) sessions.delete(transport.sessionId);
         };
-        await createStateUiMcpServer({ ...server.services, useCases: server.services.useCases }).connect(transport);
+        // Each session lists the kits as its client asked: /mcp?kits=all for one that does not list the tools again
+        const kits: KitMode = new URL(request.url ?? '/', 'http://127.0.0.1').searchParams.get('kits') === 'all' ? 'all' : 'one';
+        await createStateUiMcpServer({ ...server.services, useCases: server.services.useCases }, kits).connect(transport);
         await transport.handleRequest(request, response, body);
     }
 
@@ -228,6 +230,8 @@ export interface BridgeOptions {
     readonly client?: Transport;
     /** How long to wait for a started server to answer; default two minutes */
     readonly startTimeoutMs?: number;
+    /** How the session lists the archetype kits; default one at a time */
+    readonly kits?: KitMode;
 }
 
 export interface RunningBridge {
@@ -277,7 +281,7 @@ export async function runBridge(options: BridgeOptions): Promise<RunningBridge> 
     const started = await reachServer();
 
     const client = options.client ?? new StdioServerTransport();
-    const url = new URL(`http://127.0.0.1:${options.port}/mcp`);
+    const url = new URL(`http://127.0.0.1:${options.port}/mcp${options.kits === 'all' ? '?kits=all' : ''}`);
     let stopped = false;
     let markClosed: () => void = () => undefined;
     const closed = new Promise<void>((done) => {

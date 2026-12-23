@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+import type { KitMode } from '@punyts/statenet/stateui';
 import { DEFAULT_MCP_PORT, MCP_HOSTS } from './sharedServer.js';
 import { DEFAULT_STATENET_URL, DEFAULT_VIEW_URL } from './startServer.js';
 
@@ -25,6 +26,8 @@ export interface CliOptions {
     readonly mcpPort: number;
     /** The address the shared server listens on: 127.0.0.1, or 0.0.0.0 or :: for other computers too (`daemon`) */
     readonly mcpHost: string;
+    /** How the archetype kits are listed: one at a time (the default), or all from the start for a client that does not list the tools again */
+    readonly kits: KitMode;
     readonly help: boolean;
 }
 
@@ -63,6 +66,10 @@ Options:
                        "Authorization: Bearer <token>", the token being the file shared-token
                        in the data folder (made at the first start). Clients on this
                        computer need no token
+  --kits <one|all>     How the archetype kits' tools are listed (env STATEUI_MCP_KITS): one,
+                       the default, lists the core tools and the kit of the app's archetype,
+                       and tells the client when that changes; all lists every kit's tools
+                       from the start, for a client that does not list the tools again
   --stdio              Accepted for older client configurations: stdio is the only transport
   --secret-key-file <file>
                        The key that encrypts $.server at rest: 32 raw bytes, 64 hex
@@ -129,6 +136,12 @@ function mcpHostOf(text: string): string {
     return text;
 }
 
+/** How the kits are listed: one or all */
+function kitModeOf(text: string): KitMode {
+    if (text !== 'one' && text !== 'all') throw new UsageError(`Invalid --kits: ${text} (one or all)`);
+    return text;
+}
+
 /** The values of STATEUI_MCP_SHOWCASE that turn the showcase off */
 const SHOWCASE_OFF: readonly string[] = Object.freeze(['off', 'false', 'no', '0']);
 
@@ -143,6 +156,7 @@ export function parseOptions(argv: readonly string[], env: Readonly<Record<strin
     let showcase = !SHOWCASE_OFF.includes((env['STATEUI_MCP_SHOWCASE'] ?? '').trim().toLowerCase());
     let mcpPort = port(env['STATEUI_MCP_PORT'] ?? String(DEFAULT_MCP_PORT));
     let mcpHost = mcpHostOf(env['STATEUI_MCP_HOST'] ?? '127.0.0.1');
+    let kits = kitModeOf(env['STATEUI_MCP_KITS'] ?? 'one');
     let help = false;
 
     for (let index = 0; index < argv.length; index++) {
@@ -179,6 +193,9 @@ export function parseOptions(argv: readonly string[], env: Readonly<Record<strin
             case '--mcp-host':
                 mcpHost = mcpHostOf(value());
                 break;
+            case '--kits':
+                kits = kitModeOf(value());
+                break;
             case '--stdio':
                 break;
             case '--no-showcase':
@@ -204,6 +221,7 @@ export function parseOptions(argv: readonly string[], env: Readonly<Record<strin
         showcase,
         mcpPort,
         mcpHost,
+        kits,
         help
     };
 }

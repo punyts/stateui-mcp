@@ -17,6 +17,7 @@ describe('parseOptions', () => {
             showcase: true,
             mcpPort: 4205,
             mcpHost: '127.0.0.1',
+            kits: 'one',
             help: false
         });
     });
@@ -34,6 +35,20 @@ describe('parseOptions', () => {
         expect(fromFlag).toBe(4400);
         expect(() => parseOptions(['--mcp-port', '0'], {})).toThrow(UsageError);
         expect(() => parseOptions(['--mcp-port=abc'], {})).toThrow('Invalid port: abc');
+    });
+
+    it('should read how the kits are listed from the flag or the environment and refuse another value', () => {
+        // Arrange
+        const env = { STATEUI_MCP_KITS: 'all' };
+
+        // Act
+        const fromEnv = parseOptions([], env).kits;
+        const fromFlag = parseOptions(['--kits', 'one'], env).kits;
+
+        // Assert
+        expect(fromEnv).toBe('all');
+        expect(fromFlag).toBe('one');
+        expect(() => parseOptions(['--kits=some'], {})).toThrow('Invalid --kits: some (one or all)');
     });
 
     it('should read the secret key from flags or the environment', () => {

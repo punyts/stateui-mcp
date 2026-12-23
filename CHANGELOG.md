@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **The server loads one archetype kit at a time.** The local server and the node's server keep a kit session per MCP
+  session: they list the core tools and the loaded kit's, advertise `tools.listChanged` and send
+  `notifications/tools/list_changed` while the call that changed the list is open. `--kits all` (env
+  `STATEUI_MCP_KITS`) lists every kit's tools from the start, for a client that does not list the tools again; the
+  shared server takes it per session as `/mcp?kits=all`, which the bridge sends. The node's kits come with its tools
+  (`NodeTools.kits`). Tests: `test/toolSet.test.ts`, `src/config/options.test.ts`,
+  `src/infrastructure/mcp/guide.test.ts`, `src/infrastructure/mcp/instructions.test.ts`.
 - **The seed builds write assets.** `icons:build`, `shapes:build`, `scene:build` and `images:build` write through
   `ui_assets_write` with a taxonomy (`shapeAsset`, `shapeTaxonomy`, `propAsset`, `clipAsset`, `PROP_TAXONOMY`, `imageAsset`,
   `imageTaxonomy`) and bundle `parts.assets`; props drop empty `sockets`. The walker, pacer, flyer and swimmer

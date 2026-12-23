@@ -84,7 +84,7 @@ async function main(): Promise<void> {
     listenToLibraries();
     if (isNodeUrl(options.statenet)) {
         const reporter = createStderrReporter();
-        const node = await startNodeServer({ url: options.statenet, dataDir: options.dataDir, report: reporter.report, ...(options.statenetCa !== undefined && { ca: await readFile(options.statenetCa, 'utf8') }) });
+        const node = await startNodeServer({ url: options.statenet, dataDir: options.dataDir, report: reporter.report, kits: options.kits, ...(options.statenetCa !== undefined && { ca: await readFile(options.statenetCa, 'utf8') }) });
         process.stderr.write(`stateui-mcp: MCP on stdio, the tools run at ${node.client.origin}\n`);
         stopOn(() => node.stop());
         return;
@@ -92,7 +92,7 @@ async function main(): Promise<void> {
 
     if (command === 'shared') {
         const reporter = createStderrReporter();
-        const bridge = await runBridge({ port: options.mcpPort, dataDir: options.dataDir, report: reporter.report, startServer: () => spawnDaemon(args, options.dataDir) });
+        const bridge = await runBridge({ port: options.mcpPort, dataDir: options.dataDir, report: reporter.report, kits: options.kits, startServer: () => spawnDaemon(args, options.dataDir) });
         process.stderr.write(`stateui-mcp: MCP on stdio, passed to the shared server on port ${options.mcpPort}${bridge.started ? ' (started now)' : ''}
 `);
         stopOn(() => bridge.stop());
@@ -129,7 +129,8 @@ async function main(): Promise<void> {
         report: reporter.report,
         ...(serverKey !== undefined && { serverKey }),
         ...(options.toolLog !== undefined && { toolLog: options.toolLog }),
-        showcase: options.showcase
+        showcase: options.showcase,
+        kits: options.kits
     });
     // Always stderr: in stdio mode stdout is the protocol
     process.stderr.write(`stateui-mcp: MCP on stdio, state to ${server.statenetUrl}, views at ${server.viewUrl}\n`);

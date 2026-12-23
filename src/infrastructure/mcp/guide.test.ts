@@ -162,7 +162,7 @@ describe('buildServerInstructions from the topics', () => {
         expect(text.match(/read ui_guide topic/g)).toHaveLength(1);
     });
 
-    it('should hold every rule once: each topic is in full or one pointer line, never both', () => {
+    it('should hold every rule once: each topic is in full or one pointer line, never both, and a kit topic neither', () => {
         // Act
         const text = buildServerInstructions(CATALOG.index, CATALOG.presets);
 
@@ -170,7 +170,7 @@ describe('buildServerInstructions from the topics', () => {
         for (const topic of GUIDE_TOPICS) {
             const full = text.split(topic.text(CATALOG)).length - 1;
             const pointed = text.split(`read ui_guide topic ${topic.name}.`).length - 1;
-            expect([full, pointed], topic.name).toEqual(topic.alwaysOn ? [1, 0] : [0, 1]);
+            expect([full, pointed], topic.name).toEqual(topic.alwaysOn ? [1, 0] : topic.kit === true ? [0, 0] : [0, 1]);
         }
     });
 });

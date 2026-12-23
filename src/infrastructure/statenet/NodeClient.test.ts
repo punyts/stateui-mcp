@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { createKits } from '@punyts/statenet/stateui';
 import { startNodeServer } from '../../config/startNodeServer.js';
 import { NODE_TOKENS_FILE } from './NodeClient.js';
 
@@ -61,7 +62,7 @@ function standInNode(): { server: Server; origin: () => string; expireAccess: ()
             }
             const bearer = (request.headers.authorization ?? '').replace('Bearer ', '');
             if (!access.has(bearer)) return json(401, { error: 'invalid_token' });
-            if (url.pathname === '/agent/tools') return json(200, { instructions: 'The node\'s instructions', tools: [{ name: 'ui_list', description: 'Lists parts', inputSchema: { type: 'object', properties: { kind: { type: 'string' } } } }] });
+            if (url.pathname === '/agent/tools') return json(200, { instructions: 'The node\'s instructions', tools: [{ name: 'ui_list', description: 'Lists parts', inputSchema: { type: 'object', properties: { kind: { type: 'string' } } } }], kits: createKits() });
             const call = JSON.parse(body) as { name: string; arguments: Record<string, unknown> };
             calls.push(call.name);
             cookies.push(request.headers.cookie);

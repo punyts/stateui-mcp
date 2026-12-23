@@ -45,6 +45,7 @@ node dist/cli.js --data-dir ./data
 | `--secret-key-file <file>` | `STATEUI_MCP_SECRET_KEY_FILE`, or the key itself in `STATEUI_MCP_SECRET_KEY` | none: an app that keeps `$.server` is refused |
 | `--tool-log <file>` | `STATEUI_MCP_TOOL_LOG` | none: no tool calls are logged |
 | `--no-showcase` | `STATEUI_MCP_SHOWCASE=off` (or `false`, `no`, `0`) | on: the starter apps (the showcase and the demo apps) are installed in an owner with no parts, and the library in its seed owner, brought up to its seed at each start |
+| `--kits <one\|all>` | `STATEUI_MCP_KITS` | one: the core tools and the kit of the app's archetype, loaded by `ui_app_create` or `ui_app_configure` with `archetype`, or `ui_guide <archetype>`; the server sends `tools/list_changed` when the list changes. `all` lists every kit's tools from the start, for a client that does not list the tools again (`docs/design/mcp-archetype-kits.md` in the workspace has which clients do). The shared server takes it per session as `/mcp?kits=all` |
 
 `--port`, `--runtime-port`, `--host` and `--runtime-dir` are gone with the web server; passing one says what replaced it.
 
