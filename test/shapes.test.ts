@@ -33,7 +33,7 @@ describe('the universal org seed', () => {
 
         // Assert
         expect([...stored.keys()].sort()).toEqual([...parts, ...bundles].map((part) => part.name).sort());
-        for (const part of parts) expect(stored.get(part.name), part.name).toEqual(shapeAsset(part));
+        for (const part of parts) expect(stored.get(part.name), part.name).toEqual(shapeAsset({ ...part, tree: part.tree as JsonObject }));
         for (const bundle of bundles) expect(stored.get(bundle.name), bundle.name).toEqual(bundle.body);
     });
 
