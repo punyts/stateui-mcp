@@ -213,12 +213,13 @@ describe('StateUiAppValidator', () => {
     });
 
     describe('resolveNode', () => {
-        it('should return the node merged with its component defaults', () => {
+        it('should return the node merged with its component defaults, leaving out the defaults a theme sets', () => {
             const node = validator.resolveNode(SAMPLE_FORM_AND_LIST_APP, ['app', 'children', 'footer', 'children', 'save']);
 
             expect(node?.['component']).toBe('button');
             expect(node?.['_title']).toBe('Save');
-            expect(node?.['variant']).toBe('solid');
+            expect(node?.['disabled']).toBe(false);
+            expect(node?.['variant']).toBeUndefined();
         });
 
         it('should return undefined for a missing path, a non-node and an unknown component', () => {

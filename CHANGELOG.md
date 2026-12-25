@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **The library keeps its button variants.** `library:build` writes each composed and pattern part with `fixed` naming
+  every `button`, `toggleButton` and `buttonGroup` `variant`, so a theme's presentation leaves a dialog's main action
+  solid; the library's other look values become suggestions. `StateUiAppValidator.resolveNode` leaves a themed
+  default out. Test: `src/infrastructure/StateUiAppValidator.test.ts`.
 - **The server loads one archetype kit at a time.** The local server and the node's server keep a kit session per MCP
   session: they list the core tools and the loaded kit's, advertise `tools.listChanged` and send
   `notifications/tools/list_changed` while the call that changed the list is open. `--kits all` (env

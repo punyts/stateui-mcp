@@ -109,11 +109,36 @@ async function writeBundle(call, bundle) {
         await call('ui_logic_write', { module: logic.name, needs: logic.needs, params, operations });
     }
     for (const { name, ...component } of bundle.components ?? []) {
-        await call('ui_composed_write', { name, ...component });
+        await call('ui_composed_write', { name, ...component, ...fixedOf(component.tree) });
     }
     for (const { name, preview: _preview, ...pattern } of bundle.patterns ?? []) {
-        await call('ui_pattern_write', { name, kind: 'screen', ...pattern });
+        await call('ui_pattern_write', { name, kind: 'screen', ...pattern, ...fixedOf(pattern.tree) });
     }
+}
+
+/** The components whose `variant` says how much an action matters (solid for the main one, ghost beside it) */
+const EMPHASIS = new Set(['button', 'toggleButton', 'buttonGroup']);
+
+/**
+ * The `fixed` of a library part's tree (docs/design/theme-presentation.md): the path of every button's `variant`, so
+ * a dialog's main action stays solid and its cancel ghost under any theme. The part's other look values stay
+ * suggestions the app's theme overrides. A node of a composed component (a dotted name) is not opened: its keys are
+ * overrides of its own tree, which keeps its own `fixed`
+ */
+function fixedOf(tree) {
+    const paths = [];
+    const visit = (value, path) => {
+        if (typeof value !== 'object' || value === null || Array.isArray(value)) return;
+        const node = typeof value.component === 'string';
+        if (node && value.component.includes('.')) return;
+        for (const [key, child] of Object.entries(value)) {
+            const at = path === '' ? key : `${path}.${key}`;
+            if (node && key === 'variant' && EMPHASIS.has(value.component)) paths.push(at);
+            else visit(child, at);
+        }
+    };
+    visit(tree, '');
+    return paths.length > 0 ? { fixed: paths } : {};
 }
 
 /** A screen name for a pattern: the last segment of its name in lower case with dashes */
