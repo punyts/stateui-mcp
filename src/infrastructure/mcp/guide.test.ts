@@ -105,7 +105,7 @@ describe('the guide topics', () => {
         // Assert
         expect(listed).toContain('- $.functions.host.tax (compute, server and browser): Works out the tax of an order total (inputs total, region; outputs tax)');
         expect(many.length).toBeLessThan(MAX_TOPIC_CHARS);
-        expect(many).toMatch(/and \d+ more$/);
+        expect(many).toMatch(/and \d+ more: \$\.functions\.host\.\* \(\d+\)$/);
         expect(none).toContain('This server runs no functions.');
     });
 
