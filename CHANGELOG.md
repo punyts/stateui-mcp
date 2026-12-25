@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **The theme org has presentation facets.** `themes:build` writes twelve: Material, Cupertino and Fluent, named by
+  their platform themes, and nine hand-made ones, each for a kind of app (`editorial`, `denseData`, `playful`,
+  `nativeForm`, `compactForm`, `minimal`, `classic`, `roomy`, `stage`), in a new Presentations pack. Those that
+  put titles beside fields put them on top while the app is narrow. None sets the shared `variant`, which would recolour
+  every button. Source: `scripts/themes/presentations.mjs`. Test: `npm run themes:check`.
 - **The library keeps its button variants.** `library:build` writes each composed and pattern part with `fixed` naming
   every `button`, `toggleButton` and `buttonGroup` `variant`, so a theme's presentation leaves a dialog's main action
   solid; the library's other look values become suggestions. `StateUiAppValidator.resolveNode` leaves a themed

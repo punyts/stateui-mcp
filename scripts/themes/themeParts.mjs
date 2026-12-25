@@ -1,5 +1,6 @@
 import { FACET_KINDS, facetOfPath } from '@punyts/stateui-app/core';
 import { HANDMADE_FACETS, SHARED_FACETS } from './facets.mjs';
+import { HANDMADE_PRESENTATIONS, PLATFORM_PRESENTATIONS } from './presentations.mjs';
 import { THEMES } from './sources.mjs';
 
 /** Text needs 4.5:1, chart colours 3:1; each target carries a small margin so rounding never drops a pair below */
@@ -231,6 +232,13 @@ function splitTheme(theme) {
         facets.push({ kind: 'themes', name, body });
         named[kind] = name;
     }
+    const platform = PLATFORM_PRESENTATIONS[short];
+    if (subject === 'platform' && platform !== undefined) {
+        const { kind, ...body } = platform;
+        const name = `universal.${kind}.${short}`;
+        facets.push({ kind: 'themes', name, body: { ...body, facet: kind } });
+        named[kind] = name;
+    }
     const leftover = Object.fromEntries(Object.entries(overlays).filter(([, split]) => split.theme !== undefined).map(([name, split]) => [name, { kind: flat.overlays[name].kind, tokens: split.theme }]));
     const body = { summary: flat.summary, facets: named, tokens: base.theme ?? {}, ...(Object.keys(leftover).length > 0 && { overlays: leftover }) };
     return { facets, theme: { kind: 'themes', name: theme.name, body } };
@@ -243,6 +251,7 @@ function splitTheme(theme) {
  */
 export function themeParts() {
     const facets = new Map(HANDMADE_FACETS.map(({ name, kind, summary, tokens }) => [name, { kind: 'themes', name, body: { summary, facet: kind, tokens } }]));
+    for (const { name, kind, ...body } of HANDMADE_PRESENTATIONS) facets.set(name, { kind: 'themes', name, body: { ...body, facet: kind } });
     const themes = [];
     for (const source of THEMES) {
         const split = splitTheme(source);
@@ -255,7 +264,8 @@ export function themeParts() {
     }
     const seen = new Map();
     for (const facet of facets.values()) {
-        const values = JSON.stringify({ kind: facet.body.facet, tokens: facet.body.tokens, overlays: facet.body.overlays });
+        const { summary: _summary, ...values_ } = facet.body;
+        const values = JSON.stringify(values_);
         const same = seen.get(values);
         if (same !== undefined) throw new Error(`The facets ${same} and ${facet.name} hold the same values: share them in SHARED_FACETS`);
         seen.set(values, facet.name);
