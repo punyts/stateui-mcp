@@ -39,7 +39,7 @@
                                     "cx": 200,
                                     "cy": 50,
                                     "r": 34,
-                                    "fill": "none",
+                                    "fill": "transparent",
                                     "stroke": "{color.border.strong}"
                                 },
                                 "body": {
@@ -49,7 +49,7 @@
                                     "width": 120,
                                     "height": 180,
                                     "radius": 40,
-                                    "fill": "none",
+                                    "fill": "transparent",
                                     "stroke": "{color.border.strong}"
                                 },
                                 "legs": {
@@ -76,7 +76,7 @@
                                             270
                                         ]
                                     ],
-                                    "fill": "none",
+                                    "fill": "transparent",
                                     "stroke": "{color.border.strong}"
                                 }
                             }

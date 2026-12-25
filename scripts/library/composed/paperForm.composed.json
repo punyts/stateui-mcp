@@ -63,7 +63,7 @@
                                         "component": "rect",
                                         "<-width": "$row.w",
                                         "height": 44,
-                                        "fill": "none",
+                                        "fill": "transparent",
                                         "stroke": "{color.border.strong}"
                                     },
                                     "label": {

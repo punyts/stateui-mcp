@@ -35,7 +35,7 @@
                 }
             }
         },
-        "chart": {
+        "plot": {
             "component": "chart",
             "type": "bar",
             "_title": "Chart",
@@ -51,13 +51,13 @@
         "children.data.sheets": "The workbook the chart reads: link it to a workbook record (<-sheets: $.data.<binding>.<id>.sheets) so it follows the editor",
         "children.data.dataRange": "The range charted, such as A1:C7 or Costs!A1:C7: its first column the categories, each other column a series",
         "children.data.dataHeader": "false when the range's first row is data rather than the series labels",
-        "children.chart.type": "The kind of chart: bar, line, area, donut, scatter or radar",
-        "children.chart.stacked": "true stacks the series in a bar or area chart",
-        "children.chart.format": "How the values show: number, percent, currency or duration",
-        "children.chart.currency": "The ISO 4217 code for a currency format, such as EUR",
-        "children.chart.legend": "Where the legend sits: below, end or none",
-        "children.chart._title": "The chart's title, read by screen readers",
-        "children.chart.placement": "The chart's size: a height, or grow 1 in a column",
+        "children.plot.type": "The kind of chart: bar, line, area, donut, scatter or radar",
+        "children.plot.stacked": "true stacks the series in a bar or area chart",
+        "children.plot.format": "How the values show: number, percent, currency or duration",
+        "children.plot.currency": "The ISO 4217 code for a currency format, such as EUR",
+        "children.plot.legend": "Where the legend sits: below, end or none",
+        "children.plot._title": "The chart's title, read by screen readers",
+        "children.plot.placement": "The chart's size: a height, or grow 1 in a column",
         "placement": "Where the chart sits in its parent: give it grow 1 in a column, or a height"
     }
 }

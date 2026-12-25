@@ -62,7 +62,7 @@
                                     "width": 620,
                                     "height": 280,
                                     "radius": 12,
-                                    "fill": "none",
+                                    "fill": "transparent",
                                     "stroke": "{color.border.base}"
                                 }
                             }

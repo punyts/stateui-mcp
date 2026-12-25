@@ -61,8 +61,7 @@
             "_label": "Comment",
             "_placeholder": "Add a comment for the requester",
             "rows": 3,
-            "maxLength": 500,
-            "<-value": "#approvalPanel.children.decision.record.note"
+            "maxLength": 500
         },
         "actions": {
             "component": "toolbar",
@@ -124,11 +123,16 @@
                         "required": true,
                         "rows": 3,
                         "maxLength": 500,
-                        "<-value": "#approvalPanel.children.decision.record.note"
+                        "<-value": "#approvalPanel.children.comment.value"
                     }
                 },
                 "on": {
                     "submitted": [
+                        {
+                            "command": "set",
+                            "target": "#approvalPanel.children.decision.record.note",
+                            "from": "#approvalPanel.children.rejectDialog.body.children.note.value"
+                        },
                         {
                             "command": "request.reject",
                             "from": "#approvalPanel.children.decision.record"
@@ -176,7 +180,7 @@
     },
     "exposes": {
         "children.heading._text": "The panel title, such as the kind of request",
-        "children.decision.record": "What approve and reject act on: { id, note }. Set id to the request's id, or link it with <-record to an object holding id (a pending request at $.runtime.requests.<id> holds one); both comment fields write note into it, and request.reject sends { id, note }",
+        "children.decision.record": "What approve and reject act on: { id, note }. Set id to the request's id, or link it with <-record to an object holding id (a pending request at $.runtime.requests.<id> holds one); rejecting sets note in it from the reason (which starts as the comment), and request.reject sends { id, note }",
         "children.facts.record": "The request shown: link it with <-record to the request's record in $.data",
         "children.facts.items": "The facts listed, keyed by name, each { _term, field, format }: replace the map to show other fields of the record",
         "children.amount.value": "The amount or key figure: link it with <-value to a number in the request's record",

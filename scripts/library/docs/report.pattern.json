@@ -9,6 +9,9 @@
     "tree": {
         "component": "document",
         "@id": "doc",
+        "<-font": "#fontPick.value",
+        "<-fontSize": "#fontSizePick.value",
+        "<-margins": "#marginsPick.value",
         "_title": "The title of the report",
         "_exportName": "Report",
         "toolbar": {
@@ -39,7 +42,8 @@
                             "_label": "Mono"
                         }
                     },
-                    "<-value": "#doc.font"
+                    "@id": "fontPick",
+                    "value": "theme"
                 },
                 "fontSize": {
                     "component": "select",
@@ -56,7 +60,8 @@
                             "_label": "12 pt"
                         }
                     },
-                    "<-value": "#doc.fontSize"
+                    "@id": "fontSizePick",
+                    "value": "medium"
                 },
                 "margins": {
                     "component": "select",
@@ -73,7 +78,8 @@
                             "_label": "Wide margins"
                         }
                     },
-                    "<-value": "#doc.margins"
+                    "@id": "marginsPick",
+                    "value": "normal"
                 },
                 "spacer": {
                     "component": "panel",

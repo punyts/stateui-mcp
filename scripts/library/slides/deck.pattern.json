@@ -9,6 +9,8 @@
     "tree": {
         "component": "slideDeck",
         "@id": "deck",
+        "aspect": "16:9",
+        "<-accent": "#accentPick.value",
         "header": {
             "component": "panel",
             "padding": "sm",
@@ -55,8 +57,8 @@
                             "fit": "box",
                             "elevation": "overlay",
                             "<-slide": "#deck.shownSlide",
-                            "<-aspect": "#deck.aspect",
-                            "<-accent": "#deck.accent",
+                            "aspect": "16:9",
+                            "<-accent": "#accentPick.value",
                             "placement": {
                                 "grow": 3
                             },
@@ -78,8 +80,7 @@
                                 "notes": {
                                     "component": "deckNotes",
                                     "<-slideKey": "#deck.shown",
-                                    "<-slide": "#deck.shownSlide",
-                                    "<-narration": "#deck.narration"
+                                    "<-slide": "#deck.shownSlide"
                                 },
                                 "look": {
                                     "component": "panel",
@@ -182,7 +183,8 @@
                                                     "size": "sm",
                                                     "iconOnly": true,
                                                     "_label": "Accent",
-                                                    "<-value": "#deck.accent",
+                                                    "@id": "accentPick",
+                                                    "value": "theme",
                                                     "options": {
                                                         "theme": {
                                                             "_label": "The theme accent",
@@ -253,8 +255,8 @@
                                     "elevation": "flat",
                                     "bordered": true,
                                     "<-slide": "#deck.precedingSlide",
-                                    "<-aspect": "#deck.aspect",
-                                    "<-accent": "#deck.accent",
+                                    "aspect": "16:9",
+                                    "<-accent": "#accentPick.value",
                                     "placement": {
                                         "grow": 1
                                     },
@@ -287,8 +289,8 @@
                                     "elevation": "flat",
                                     "bordered": true,
                                     "<-slide": "#deck.followingSlide",
-                                    "<-aspect": "#deck.aspect",
-                                    "<-accent": "#deck.accent",
+                                    "aspect": "16:9",
+                                    "<-accent": "#accentPick.value",
                                     "placement": {
                                         "grow": 1
                                     },
@@ -472,6 +474,17 @@
                 "children.title.children.subtitle._text"
             ],
             "description": "The line under it"
+        },
+        "aspect": {
+            "type": "string",
+            "default": "16:9",
+            "paths": [
+                "aspect",
+                "presenter.children.top.children.shown.aspect",
+                "presenter.children.bottom.children.before.children.preceding.aspect",
+                "presenter.children.bottom.children.after.children.following.aspect"
+            ],
+            "description": "The proportions of every slide: 16:9, 4:3 or 16:10"
         }
     }
 }

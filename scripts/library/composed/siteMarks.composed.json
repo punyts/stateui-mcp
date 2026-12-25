@@ -41,7 +41,7 @@
                                     "width": 600,
                                     "height": 320,
                                     "radius": 4,
-                                    "fill": "none",
+                                    "fill": "transparent",
                                     "stroke": "{color.border.strong}",
                                     "dash": [
                                         8,
