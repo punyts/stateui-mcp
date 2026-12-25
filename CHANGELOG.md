@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **The theme build gives each colour a text that reads on its soft fill.** `scripts/themes/themeParts.mjs`: a tone's `text` is its base moved toward the page's text until it reaches 4.6:1 on its soft fill, the page and a raised surface, and the build throws when any family's text falls below 4.5:1 on its soft fill or the page. The theme, showcase and demo seeds are rebuilt. Tests: `test/showcase.test.ts`, `test/themes.test.ts`.
 - **Presentations underline open fields and set no shared elevation; neutral tones show text on soft.** `scripts/themes/presentations.mjs`: editorial, nativeForm, stage and Cupertino fields are `underline`; the shared `elevation` is gone (editorial and minimal set `card: { elevation: 'flat' }`). `scripts/themes/sources.mjs`: the shadcn, zinc, Fluent and Cupertino neutral tones get a strong `base`, which was the same as `soft`. The theme, showcase and demo seeds are rebuilt. Tests: `test/showcase.test.ts`, `test/themes.test.ts`.
 - **The library, showcase, demo and shape sources use the renamed look properties.** Every source node (`indicator`,
   `justify`, `variant: outline`, `shape`, `iconPosition`, `canvasWidth`, `underline`, `titlePosition`) and the

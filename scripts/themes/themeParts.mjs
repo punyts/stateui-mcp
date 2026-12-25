@@ -84,13 +84,16 @@ function rankedOf(source) {
     return ranked;
 }
 
-/** Throws when a colour's text falls below 4.5:1 on it or the theme's text below 4.5:1 on its fill */
+/** Throws when a colour's text falls below 4.5:1 on it, the theme's text below 4.5:1 on its fill, or its own text on its fill or the page */
 function checkPairs(name, color) {
     const families = [...TONES, ...RANKED].map((tone) => [tone, color[tone]]);
     for (const [n, family] of Object.entries(color.data.categorical)) families.push([`data.categorical.${n}`, family]);
     for (const [path, family] of families) {
         if (contrast(family.base, family.on) < 4.5) throw new Error(`${name}: color.${path}.on is below 4.5:1 on its base`);
         if (contrast(color.text.base, family.soft) < 4.5) throw new Error(`${name}: color.text.base is below 4.5:1 on color.${path}.soft`);
+        for (const background of [family.soft, color.surface.base]) {
+            if (contrast(family.text, background) < 4.5) throw new Error(`${name}: color.${path}.text is below 4.5:1 on its soft fill or the page`);
+        }
     }
 }
 
@@ -112,7 +115,10 @@ function ensureAll(color, backgrounds, ratio) {
     return result;
 }
 
-/** A tone's base, on and soft colours: the text on it is the given one, else the best of the theme's own */
+/**
+ * A tone's base, on, soft and text colours: the text on it is the given one, else the best of the theme's own; its own
+ * text (a soft chip's, a link's) is its base moved toward the page's text until it reads on its soft fill and the page
+ */
 function tone(spec, surface, text, isDark) {
     const given = typeof spec === 'string' ? { base: spec } : spec;
     const candidates = isDark ? [surface.base, '#000000', text.base, '#ffffff'] : ['#ffffff', surface.base, text.base, '#000000'];
@@ -121,7 +127,8 @@ function tone(spec, surface, text, isDark) {
     // The fill moves toward the page until the theme's text reads on it
     let soft = given.soft ?? mix(surface.base, base, isDark ? 0.24 : 0.14);
     for (let step = 1; step <= 20 && contrast(text.base, soft) < TEXT; step += 1) soft = mix(given.soft ?? soft, surface.base, step / 20);
-    return { base, soft, on };
+    const own = given.text ?? ensureAll(base, [soft, surface.base, surface.raised], TEXT);
+    return { base, soft, on, text: own };
 }
 
 /** The `color` tree and the elevation of one mode of a theme source */
