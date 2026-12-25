@@ -9,7 +9,7 @@
         "choose cash or card to settle a sale",
         "point of sale number pad"
     ],
-    "bordered": true,
+    "variant": "outline",
     "layout": {
         "type": "column",
         "gap": "sm"

@@ -112,8 +112,8 @@
         "sign": {
             "component": "paintField",
             "_label": "Insured signature",
-            "width": 480,
-            "height": 140,
+            "canvasWidth": 480,
+            "canvasHeight": 140,
             "tools": [
                 "brush",
                 "eraser"
@@ -129,7 +129,7 @@
         },
         "actions": {
             "component": "toolbar",
-            "align": "end",
+            "justify": "end",
             "overflow": "wrap",
             "children": {
                 "send": {

@@ -46,10 +46,10 @@ export function adminApp(brand) {
             padding: 'none',
             layout: { type: 'grid', cols: 4, collapseBelow: 'sm' },
             children: {
-                orders: { component: 'panel', bordered: true, children: { stat: { component: 'stat', _label: 'Orders', '<-value': `${DESK}.orders` } } },
-                revenue: { component: 'panel', bordered: true, children: { stat: { component: 'stat', _label: 'Revenue', ...usd, '<-value': `${DESK}.revenue` } } },
-                open: { component: 'panel', bordered: true, children: { stat: { component: 'stat', _label: 'To ship', '<-value': `${DESK}.open` } } },
-                low: { component: 'panel', bordered: true, children: { stat: { component: 'stat', _label: 'Running low', '<-value': `${DESK}.lowStockCount` } } }
+                orders: { component: 'panel', variant: 'outline', children: { stat: { component: 'stat', _label: 'Orders', '<-value': `${DESK}.orders` } } },
+                revenue: { component: 'panel', variant: 'outline', children: { stat: { component: 'stat', _label: 'Revenue', ...usd, '<-value': `${DESK}.revenue` } } },
+                open: { component: 'panel', variant: 'outline', children: { stat: { component: 'stat', _label: 'To ship', '<-value': `${DESK}.open` } } },
+                low: { component: 'panel', variant: 'outline', children: { stat: { component: 'stat', _label: 'Running low', '<-value': `${DESK}.lowStockCount` } } }
             }
         },
         lists: {
@@ -59,13 +59,13 @@ export function adminApp(brand) {
             children: {
                 latest: {
                     component: 'panel',
-                    bordered: true,
+                    variant: 'outline',
                     layout: { type: 'column' },
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'Latest orders' }, table: { component: 'table', placement: { height: '300px' }, _empty: 'No orders yet.', '<-items': `${DESK}.latest.records`, columns: orderColumns } }
                 },
                 stock: {
                     component: 'panel',
-                    bordered: true,
+                    variant: 'outline',
                     layout: { type: 'column' },
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'Running low' }, description: { component: 'text', textRole: 'caption', muted: true, _text: 'Fewer than six left' },
                         table: {
@@ -100,7 +100,7 @@ export function adminApp(brand) {
                 },
                 detail: {
                     component: 'panel',
-                    bordered: true,
+                    variant: 'outline',
                     placement: { span: 2 },
                     layout: { type: 'column' },
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'The order' }, description: { component: 'text', textRole: 'caption', muted: true, _text: 'Pick an order to see it and move it along' },
@@ -157,7 +157,7 @@ export function adminApp(brand) {
                 },
                 editor: {
                     component: 'panel',
-                    bordered: true,
+                    variant: 'outline',
                     placement: { span: 2 },
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'The piece' }, sectionNote: { component: 'text', textRole: 'caption', muted: true, _text: 'Pick a piece to change it. Every change is live in the store at once' },
                         picture: { component: 'image', ratio: '16:9', corners: 'rounded', fit: 'cover', '<-src': '#catalog.current.image', _alt: 'The picked piece' },

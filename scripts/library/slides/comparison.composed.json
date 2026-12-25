@@ -17,7 +17,7 @@
         },
         "before": {
             "component": "panel",
-            "bordered": true,
+            "variant": "outline",
             "padding": "lg",
             "layout": {
                 "type": "column",
@@ -42,7 +42,7 @@
         },
         "after": {
             "component": "panel",
-            "bordered": true,
+            "variant": "outline",
             "padding": "lg",
             "layout": {
                 "type": "column",

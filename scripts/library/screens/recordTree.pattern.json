@@ -35,7 +35,7 @@
                     },
                     "detail": {
                         "component": "panel",
-                        "bordered": true,
+                        "variant": "outline",
                         "placement": {
                             "span": 2
                         },

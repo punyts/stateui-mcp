@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **The library, showcase, demo and shape sources use the renamed look properties.** Every source node (`indicator`,
+  `justify`, `variant: outline`, `shape`, `iconPosition`, `canvasWidth`, `underline`, `titlePosition`) and the
+  rebuilt seeds: `library:build` released 720 parts at a new major version. Tests: `test/library.test.ts`,
+  `test/showcase.integration.test.ts`.
+- **The theme org's presentations set the new settings.** Required marks, help in tips, error styles, filled icons,
+  where actions sit, media controls, timeline markers, and components' own settings (heading rules, table headers,
+  calendar events, window title bars and more), per presentation. Test: `themes:check`.
 - **The instructions point to the `presentation` topic.** Test: `src/infrastructure/mcp/instructions.test.ts`.
 - **The theme org has presentation facets.** `themes:build` writes twelve: Material, Cupertino and Fluent, named by
   their platform themes, and nine hand-made ones, each for a kind of app (`editorial`, `denseData`, `playful`,

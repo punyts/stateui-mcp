@@ -9,7 +9,7 @@
         "send back a request with a reason",
         "see who has approved a request so far"
     ],
-    "bordered": true,
+    "variant": "outline",
     "layout": {
         "type": "column",
         "gap": "md"
@@ -65,7 +65,7 @@
         },
         "actions": {
             "component": "toolbar",
-            "align": "end",
+            "justify": "end",
             "children": {
                 "reject": {
                     "component": "button",
@@ -146,7 +146,7 @@
             },
             "footer": {
                 "component": "toolbar",
-                "align": "end",
+                "justify": "end",
                 "children": {
                     "cancel": {
                         "component": "button",

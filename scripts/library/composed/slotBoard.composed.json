@@ -15,7 +15,7 @@
     "children": {
         "tools": {
             "component": "toolbar",
-            "align": "start",
+            "justify": "start",
             "overflow": "wrap",
             "children": {
                 "open": {

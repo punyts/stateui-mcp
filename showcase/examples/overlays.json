@@ -19,7 +19,7 @@
                     },
                     "footer": {
                         "component": "toolbar",
-                        "align": "end",
+                        "justify": "end",
                         "children": {
                             "cancel": { "component": "button", "variant": "ghost", "_title": "Cancel", "on": { "press": { "command": "close", "target": "$card.children.dialog" } } },
                             "send": { "component": "button", "icon": "send", "_title": "Send invite", "on": { "press": [{ "command": "close", "target": "$card.children.dialog" }, { "command": "show", "target": "$.app.toasts", "value": "sent" }] } }

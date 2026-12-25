@@ -264,7 +264,7 @@ function boardScreen(notations, total) {
                 children: {
                     bar: {
                         component: 'toolbar',
-                        align: 'between',
+                        justify: 'between',
                         children: {
                             title: { component: 'text', textRole: 'title', _text: 'Shapes' },
                             ...pickers(true),
@@ -402,7 +402,7 @@ export function shapeShowcase(notations) {
         children: {
             header: {
                 component: 'toolbar',
-                align: 'between',
+                justify: 'between',
                 children: {
                     title: { component: 'text', textRole: 'title', _text: 'Drawing controls' },
                     ...pickers(false),

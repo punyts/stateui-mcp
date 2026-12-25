@@ -316,7 +316,7 @@ const changeOrder_ = bundle('changeOrder', {
                 flow: section('Approval', {
                     steps: stepper({ superintendent: 'Superintendent', architect: 'Architect', owner: 'Owner',
                         executed: 'Executed' }, 'owner', ['superintendent', 'architect']),
-                    actions: { component: 'toolbar', align: 'end', children: {
+                    actions: { component: 'toolbar', justify: 'end', children: {
                         reject: { component: 'button', variant: 'ghost', icon: 'x', _title: 'Reject' },
                         approve: { component: 'button', icon: 'check', _title: 'Approve' } } } }),
                 impact: section('Impact', {

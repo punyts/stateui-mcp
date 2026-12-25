@@ -125,7 +125,7 @@
         },
         "actions": {
             "component": "toolbar",
-            "align": "end",
+            "justify": "end",
             "children": {
                 "cancel": {
                     "component": "button",

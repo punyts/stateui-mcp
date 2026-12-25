@@ -42,7 +42,7 @@
             },
             "row": {
                 "component": "panel",
-                "bordered": true,
+                "variant": "outline",
                 "padding": "md",
                 "layout": {
                     "type": "column",

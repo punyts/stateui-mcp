@@ -258,7 +258,7 @@
         },
         "actions": {
             "component": "toolbar",
-            "align": "end",
+            "justify": "end",
             "overflow": "wrap",
             "children": {
                 "send": {

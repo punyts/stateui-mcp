@@ -460,7 +460,7 @@ const grade_ = bundle('grade', {
                     gpa: { component: 'stat', _label: 'Grade point average', value: 3.25 } }),
                 courses: section('Courses', { table: miniTable('$.data.transcriptLines', { courseTitle: 'Course',
                     term: 'Term', letter: ['Grade', { options: options(LETTER), align: 'center' }],
-                    credits: ['Credits', { align: 'end' }] }, { where: { student: 'amaraOsei' } }), actions: { component: 'toolbar', align: 'end',
+                    credits: ['Credits', { align: 'end' }] }, { where: { student: 'amaraOsei' } }), actions: { component: 'toolbar', justify: 'end',
                     children: { print: { component: 'button', variant: 'soft', icon: 'copy', _title: 'Copy transcript' } } }
                 }, { placement: { span: 2 } })
             } } } },

@@ -105,7 +105,7 @@
                     "children": {
                         "desktop": {
                             "component": "panel",
-                            "bordered": true,
+                            "variant": "outline",
                             "placement": {
                                 "maxWidth": "28rem"
                             },
@@ -128,7 +128,7 @@
                         },
                         "phone": {
                             "component": "panel",
-                            "bordered": true,
+                            "variant": "outline",
                             "placement": {
                                 "maxWidth": "20rem"
                             },
@@ -155,7 +155,7 @@
         },
         "actions": {
             "component": "toolbar",
-            "align": "end",
+            "justify": "end",
             "overflow": "wrap",
             "children": {
                 "test": {

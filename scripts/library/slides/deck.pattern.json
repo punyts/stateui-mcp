@@ -84,7 +84,7 @@
                                 },
                                 "look": {
                                     "component": "panel",
-                                    "bordered": true,
+                                    "variant": "outline",
                                     "padding": "md",
                                     "layout": {
                                         "type": "column",
@@ -181,7 +181,7 @@
                                                 "pick": {
                                                     "component": "segmented",
                                                     "size": "sm",
-                                                    "iconOnly": true,
+                                                    "iconPosition": "only",
                                                     "_label": "Accent",
                                                     "@id": "accentPick",
                                                     "value": "theme",
@@ -253,7 +253,7 @@
                                     "fit": "box",
                                     "preview": true,
                                     "elevation": "flat",
-                                    "bordered": true,
+                                    "variant": "outline",
                                     "<-slide": "#deck.precedingSlide",
                                     "aspect": "16:9",
                                     "<-accent": "#accentPick.value",
@@ -287,7 +287,7 @@
                                     "fit": "box",
                                     "preview": true,
                                     "elevation": "flat",
-                                    "bordered": true,
+                                    "variant": "outline",
                                     "<-slide": "#deck.followingSlide",
                                     "aspect": "16:9",
                                     "<-accent": "#accentPick.value",
@@ -380,7 +380,7 @@
                         },
                         "view": {
                             "component": "segmented",
-                            "iconOnly": true,
+                            "iconPosition": "only",
                             "_label": "View",
                             "<-value": "#deck.view",
                             "options": {

@@ -12,7 +12,7 @@
     "_exportName": "Rabies vaccination certificate",
     "toolbar": {
         "component": "toolbar",
-        "align": "end",
+        "justify": "end",
         "children": {
             "print": {
                 "component": "button",

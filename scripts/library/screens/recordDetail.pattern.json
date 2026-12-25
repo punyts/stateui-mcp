@@ -23,7 +23,7 @@
                 "children": {
                     "record": {
                         "component": "panel",
-                        "bordered": true,
+                        "variant": "outline",
                         "placement": {
                             "span": 2
                         },
@@ -42,7 +42,7 @@
                     },
                     "related": {
                         "component": "panel",
-                        "bordered": true,
+                        "variant": "outline",
                         "children": {
                             "heading": { "component": "text", "textRole": "heading", "_text": "Related" }
                         }

@@ -57,7 +57,7 @@
         },
         "day": {
             "component": "toolbar",
-            "align": "between",
+            "justify": "between",
             "overflow": "wrap",
             "children": {
                 "date": {
@@ -279,7 +279,7 @@
                 },
                 "actions": {
                     "component": "toolbar",
-                    "align": "end",
+                    "justify": "end",
                     "overflow": "wrap",
                     "children": {
                         "skip": {

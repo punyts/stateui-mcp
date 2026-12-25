@@ -40,7 +40,7 @@
                     "field": "expected"
                 }
             },
-            "orientation": "vertical",
+            "titlePosition": "top",
             "columns": 4,
             "stackBelow": "sm"
         },
@@ -185,13 +185,13 @@
                     "field": "damaged"
                 }
             },
-            "orientation": "vertical",
+            "titlePosition": "top",
             "columns": 4,
             "stackBelow": "sm"
         },
         "actions": {
             "component": "toolbar",
-            "align": "end",
+            "justify": "end",
             "overflow": "wrap",
             "children": {
                 "claim": {

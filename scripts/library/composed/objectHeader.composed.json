@@ -31,7 +31,7 @@
                 "status": { "component": "badge", "_text": "Active", "tone": "success" },
                 "actions": {
                     "component": "toolbar",
-                    "align": "end",
+                    "justify": "end",
                     "overflow": "collapse",
                     "children": {
                         "edit": { "component": "button", "variant": "outline", "icon": "pencil", "_title": "Edit" },
@@ -42,7 +42,7 @@
         },
         "facts": {
             "component": "descriptionList",
-            "orientation": "vertical",
+            "titlePosition": "top",
             "columns": 4,
             "items": {
                 "owner": { "_term": "Owner", "field": "owner" },

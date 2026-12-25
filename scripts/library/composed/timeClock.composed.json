@@ -8,7 +8,7 @@
         "start and end a break at work",
         "show today's hours worked"
     ],
-    "bordered": true,
+    "variant": "outline",
     "layout": {
         "type": "column",
         "gap": "md"
@@ -165,7 +165,7 @@
                     "field": "week"
                 }
             },
-            "orientation": "vertical",
+            "titlePosition": "top",
             "columns": 3
         }
     },

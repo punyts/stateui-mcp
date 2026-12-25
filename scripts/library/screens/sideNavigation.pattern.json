@@ -14,7 +14,7 @@
         "children": {
             "header": {
                 "component": "toolbar",
-                "align": "between",
+                "justify": "between",
                 "children": {
                     "title": {
                         "component": "text",
@@ -23,7 +23,7 @@
                     },
                     "actions": {
                         "component": "toolbar",
-                        "align": "end",
+                        "justify": "end",
                         "children": {}
                     }
                 }

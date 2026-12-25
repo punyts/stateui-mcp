@@ -135,7 +135,7 @@
                 "<-records": "$.data.sales",
                 "row": {
                     "component": "toolbar",
-                    "align": "between",
+                    "justify": "between",
                     "children": {
                         "month": { "component": "text", "<-_text": "$row.month" },
                         "revenue": { "component": "text", "textRole": "label", "<-_text": "$row.revenue" }

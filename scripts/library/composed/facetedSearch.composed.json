@@ -113,7 +113,7 @@
                     "children": {
                         "bar": {
                             "component": "toolbar",
-                            "align": "between",
+                            "justify": "between",
                             "overflow": "wrap",
                             "children": {
                                 "count": {

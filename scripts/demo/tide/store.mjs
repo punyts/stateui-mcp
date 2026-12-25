@@ -79,7 +79,7 @@ export function storeApp(brand) {
         exposes: [{ path: 'children.bag.children.count.count', description: 'The number of items in the bag: link it to the totals' }],
         tree: {
             component: 'panel',
-            bordered: true,
+            variant: 'outline',
             padding: 'sm',
             layout: { type: 'row', align: 'center', gap: 'md' },
             children: {
@@ -97,7 +97,7 @@ export function storeApp(brand) {
                 },
                 bag: {
                     component: 'toolbar',
-                    align: 'end',
+                    justify: 'end',
                     children: {
                         count: { component: 'badge', tone: 'accent', variant: 'solid', count: 0 },
                         open: { component: 'button', variant: 'soft', icon: 'shopping-bag', _title: 'Bag', on: { press: { command: 'navigate', target: 'bag' } } }
@@ -218,7 +218,7 @@ export function storeApp(brand) {
                 },
                 buy: {
                     component: 'panel',
-                    bordered: true,
+                    variant: 'outline',
                     layout: { type: 'row', align: 'end', wrap: true },
                     children: {
                         // The field fills the row beside the button (no width of its own, which would be a count of characters)
@@ -269,7 +269,7 @@ export function storeApp(brand) {
                 },
                 summary: {
                     component: 'panel',
-                    bordered: true,
+                    variant: 'outline',
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'Summary' },
                         totals: totalsList,
                         note: { component: 'text', textRole: 'caption', _text: `Delivery is free over $${brand.freeShippingFrom}.` },
@@ -291,7 +291,7 @@ export function storeApp(brand) {
             children: {
                 details: {
                     component: 'panel',
-                    bordered: true,
+                    variant: 'outline',
                     placement: { span: 2 },
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'Where should it go?' },
                         ...addressFields(CHECKOUT),
@@ -303,7 +303,7 @@ export function storeApp(brand) {
                 },
                 summary: {
                     component: 'panel',
-                    bordered: true,
+                    variant: 'outline',
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'Your order' },
                         totals: totalsList,
                         place: { component: 'button', size: 'lg', width: 'fill', _title: 'Place order', '<-busy': `${CHECKOUT}.busy`, '<-disabled': '$.data.totals.empty', on: { press: { command: 'submit', target: '$parent' } } },
@@ -344,7 +344,7 @@ export function storeApp(brand) {
             component: 'form',
             validateOn: 'submit',
             children: {
-                box: { component: 'panel', bordered: true, children: { heading: { component: 'text', textRole: 'heading', _text: 'Your details' }, description: { component: 'text', textRole: 'caption', muted: true, _text: 'Used to fill in the checkout and to find your orders' }, ...addressFields('$.data.account') } }
+                box: { component: 'panel', variant: 'outline', children: { heading: { component: 'text', textRole: 'heading', _text: 'Your details' }, description: { component: 'text', textRole: 'caption', muted: true, _text: 'Used to fill in the checkout and to find your orders' }, ...addressFields('$.data.account') } }
             },
             actions: {
                 component: 'toolbar',
@@ -356,7 +356,7 @@ export function storeApp(brand) {
         },
         orders: {
             component: 'panel',
-            bordered: true,
+            variant: 'outline',
             layout: { type: 'column' },
             children: { heading: { component: 'text', textRole: 'heading', _text: 'Your orders' }, description: { component: 'text', textRole: 'caption', muted: true, _text: 'Orders placed with the email address above' },
                 table: {

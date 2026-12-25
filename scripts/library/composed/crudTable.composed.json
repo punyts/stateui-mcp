@@ -7,7 +7,7 @@
     "children": {
         "header": {
             "component": "toolbar",
-            "align": "end",
+            "justify": "end",
             "children": {
                 "actions": {
                     "component": "toolbar",

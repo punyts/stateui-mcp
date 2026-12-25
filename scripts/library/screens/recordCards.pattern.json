@@ -12,7 +12,7 @@
             "heading": { "component": "text", "textRole": "heading", "_text": "Records" },
             "tools": {
                 "component": "toolbar",
-                "align": "end",
+                "justify": "end",
                 "overflow": "wrap",
                 "children": {
                     "search": {

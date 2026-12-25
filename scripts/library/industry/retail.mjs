@@ -199,7 +199,7 @@ const cart_ = bundle('cart', {
                 summary: section('Summary', {
                     terms: terms('$.data.carts.c2201', { itemCount: 'Items',
                         subtotal: ['Subtotal', { format: 'currency', currency: 'USD' }] }),
-                    actions: { component: 'toolbar', align: 'end', children: {
+                    actions: { component: 'toolbar', justify: 'end', children: {
                         checkout: { component: 'button', icon: 'check', _title: 'Check out' } } } })
             } } } },
             params: { title: str('Your cart', ['children.heading._text'], 'The heading'),

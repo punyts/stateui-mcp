@@ -15,7 +15,7 @@
         "children": {
             "box": {
                 "component": "panel",
-                "bordered": true,
+                "variant": "outline",
                 "placement": {
                     "col": 2
                 },

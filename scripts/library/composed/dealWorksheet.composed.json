@@ -39,7 +39,7 @@
                     "field": "miles"
                 }
             },
-            "orientation": "vertical",
+            "titlePosition": "top",
             "columns": 4,
             "stackBelow": "sm"
         },
@@ -218,7 +218,7 @@
         },
         "actions": {
             "component": "toolbar",
-            "align": "end",
+            "justify": "end",
             "overflow": "wrap",
             "children": {
                 "print": {

@@ -29,7 +29,7 @@
                 },
                 "actions": {
                     "component": "toolbar",
-                    "align": "end",
+                    "justify": "end",
                     "children": {
                         "reset": { "component": "button", "variant": "ghost", "_title": "Reset", "on": { "press": { "command": "reset", "target": "$card.children.example" } } },
                         "send": { "component": "button", "icon": "send", "_title": "Send", "on": { "press": { "command": "submit", "target": "$card.children.example" } } }
@@ -139,7 +139,7 @@
             }
         },
         "editableText": {
-            "example": { "component": "editableText", "level": "title", "_label": "Board name", "value": "Spring launch", "required": true }
+            "example": { "component": "editableText", "textRole": "title", "_label": "Board name", "value": "Spring launch", "required": true }
         },
         "timeField": {
             "example": { "component": "timeField", "_label": "Pickup time", "value": "09:30", "min": "08:00", "max": "18:00", "_help": "Between 8 in the morning and 6 in the evening" }
@@ -160,7 +160,7 @@
             }
         },
         "paintField": {
-            "example": { "component": "paintField", "_label": "Signature", "width": 360, "height": 140, "tools": ["brush", "eraser", "line"] }
+            "example": { "component": "paintField", "_label": "Signature", "canvasWidth": 360, "canvasHeight": 140, "tools": ["brush", "eraser", "line"] }
         },
         "searchBox": {
             "example": { "component": "searchBox", "_placeholder": "Search people", "value": "Ada" }
@@ -168,7 +168,7 @@
         "segmented": {
             "children": {
                 "view": { "component": "segmented", "_label": "View", "value": "month", "options": { "day": { "_label": "Day" }, "week": { "_label": "Week" }, "month": { "_label": "Month" } } },
-                "align": { "component": "segmented", "_label": "Text alignment", "iconOnly": true, "value": "left", "options": { "left": { "_label": "Align left", "icon": "align-left" }, "center": { "_label": "Center", "icon": "align-center" }, "right": { "_label": "Align right", "icon": "align-right" } } }
+                "align": { "component": "segmented", "_label": "Text alignment", "iconPosition": "only", "value": "left", "options": { "left": { "_label": "Align left", "icon": "align-left" }, "center": { "_label": "Center", "icon": "align-center" }, "right": { "_label": "Align right", "icon": "align-right" } } }
             }
         },
         "input": {

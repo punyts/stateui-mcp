@@ -26,7 +26,7 @@ const checklist = (records, labelField, labelTitle = 'Item', checkField = 'check
 /** An expression of the days from today to the date `date` (an expression); negative once it has passed */
 const daysUntil = (date) => `(${daysOf(date)} - ${daysOf('today()')})`;
 /** A bordered section holding one chart, titled by the chart itself */
-const chartSection = (title, node, extra = {}) => ({ component: 'panel', bordered: true,
+const chartSection = (title, node, extra = {}) => ({ component: 'panel', variant: 'outline',
     children: { chart: { ...node, _title: title } }, ...extra });
 
 // ---- contacts
@@ -100,7 +100,7 @@ const contacts_ = bundle('contacts', {
         { name: n('contacts', 'contact-list'), summary: 'Contacts as cards with their avatar, phone and email',
             purposes: ['my contacts with avatars', 'address book', 'find a friend’s number'],
             tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Contacts' },
-                tools: { component: 'toolbar', align: 'end', overflow: 'wrap', children: {
+                tools: { component: 'toolbar', justify: 'end', overflow: 'wrap', children: {
                     add: { component: 'button', icon: 'plus', _title: 'Add contact' } } },
                 cards: cardGrid('$.data.contacts', { component: 'card', children: {
                     who: { component: 'toolbar', children: {
@@ -839,7 +839,7 @@ const recipes_ = bundle('recipes', {
                     steps: { soften: { _label: 'Soften' }, simmer: { _label: 'Simmer' }, blend: { _label: 'Blend' } } },
                 step: { component: 'card', _title: 'Step 2 of 3', _subtitle: '20 minutes', children: {
                     text: { component: 'text', textRole: 'title', '<-_text': '$.data.recipes.soup.steps.simmer.text' } } },
-                nav: { component: 'toolbar', align: 'end', children: {
+                nav: { component: 'toolbar', justify: 'end', children: {
                     back: { component: 'button', variant: 'ghost', _title: 'Back' },
                     next: { component: 'button', _title: 'Next step' } } }
             } },
@@ -1434,7 +1434,7 @@ const records_ = bundle('records', {
                     { holder: 'Holder', issuer: 'Issued by', issuedOn: 'Issued on', expires: 'Expires', kept: 'Kept at' }) }),
                 note: section('Renewal', { alert: { component: 'alert', tone: 'warning',
                     _text: 'This licence expires within three months.' },
-                actions: { component: 'toolbar', align: 'end', children: {
+                actions: { component: 'toolbar', justify: 'end', children: {
                     remind: { component: 'button', variant: 'soft', icon: 'bell', _title: 'Remind me' } } } })
             } } } },
             params: { record: path('$.data.records.rc2', ['children.body.children.details.children.terms.<-record'],

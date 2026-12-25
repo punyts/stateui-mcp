@@ -97,7 +97,7 @@
                 },
                 "preview": {
                     "component": "panel",
-                    "bordered": true,
+                    "variant": "outline",
                     "placement": {
                         "basis": "22rem",
                         "shrink": 0

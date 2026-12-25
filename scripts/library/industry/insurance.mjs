@@ -361,7 +361,7 @@ const underwriting_ = bundle('underwriting', {
                     premium: { component: 'numberField', _label: 'Premium', '<-value': '$.data.riskAssessments.ra81.premium' },
                     conditions: { component: 'textareaField', placement: { span: 2 }, _label: 'Conditions', rows: 3,
                         '<-value': '$.data.riskAssessments.ra81.conditions' }
-                }, actions: { component: 'toolbar', align: 'end', children: {
+                }, actions: { component: 'toolbar', justify: 'end', children: {
                     refer: { component: 'button', variant: 'soft', _title: 'Refer' },
                     save: { component: 'button', icon: 'check', _title: 'Decide',
                         on: { press: { command: 'submit', target: '$parent' } } } } } } }, { placement: { span: 2 } })

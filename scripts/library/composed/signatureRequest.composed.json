@@ -262,7 +262,7 @@
         },
         "nav": {
             "component": "toolbar",
-            "align": "between",
+            "justify": "between",
             "overflow": "wrap",
             "children": {
                 "back": {

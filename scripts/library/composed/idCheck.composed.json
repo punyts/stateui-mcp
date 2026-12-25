@@ -9,7 +9,7 @@
         "refuse an alcohol or tobacco sale and record why",
         "verify age when handing over a delivery"
     ],
-    "bordered": true,
+    "variant": "outline",
     "layout": {
         "type": "column",
         "gap": "md"
@@ -121,7 +121,7 @@
         "actions": {
             "component": "toolbar",
             "overflow": "wrap",
-            "align": "end",
+            "justify": "end",
             "children": {
                 "refuse": {
                     "component": "button",

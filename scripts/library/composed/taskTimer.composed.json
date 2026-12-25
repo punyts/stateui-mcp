@@ -8,7 +8,7 @@
         "start and stop a timer against a project",
         "see the time entries recorded today"
     ],
-    "bordered": true,
+    "variant": "outline",
     "layout": {
         "type": "column",
         "gap": "md"
@@ -111,7 +111,7 @@
         },
         "actions": {
             "component": "toolbar",
-            "align": "end",
+            "justify": "end",
             "overflow": "wrap",
             "children": {
                 "discard": {

@@ -6,12 +6,12 @@
         "panel": {
             "example": {
                 "component": "panel",
-                "bordered": true,
+                "variant": "outline",
                 "layout": { "type": "column", "gap": "sm" },
                 "children": {
                     "header": {
                         "component": "toolbar",
-                        "align": "between",
+                        "justify": "between",
                         "children": {
                             "heading": { "component": "text", "textRole": "heading", "_text": "Shipping address" },
                             "edit": { "component": "button", "variant": "ghost", "size": "sm", "icon": "edit", "_title": "Edit" }
@@ -28,13 +28,13 @@
             "children": {
                 "orders": {
                     "component": "toolbar",
-                    "align": "between",
+                    "justify": "between",
                     "overflow": "wrap",
                     "children": {
                         "search": { "component": "searchBox", "_placeholder": "Filter orders" },
                         "actions": {
                             "component": "toolbar",
-                            "align": "end",
+                            "justify": "end",
                             "children": {
                                 "export": { "component": "button", "variant": "outline", "icon": "download", "_title": "Export" },
                                 "add": { "component": "button", "icon": "plus", "_title": "New order" }
@@ -59,7 +59,7 @@
         "accordion": {
             "example": {
                 "component": "accordion",
-                "bordered": true,
+                "variant": "outline",
                 "open": "shipping",
                 "children": {
                     "shipping": {
@@ -178,7 +178,7 @@
                 "align": "start",
                 "row": {
                     "component": "panel",
-                    "bordered": true,
+                    "variant": "outline",
                     "padding": "sm",
                     "layout": { "type": "column", "gap": "none" },
                     "children": {

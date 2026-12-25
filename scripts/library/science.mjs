@@ -497,7 +497,7 @@ const sample_ = bundle('sample', {
                 facts: section('Printed', { terms: terms('$.data.samples.rlA1a',
                     { identifier: 'Sample ID', material: coded('Material', SAMPLE_MATERIAL),
                         storage: coded('Storage', STORAGE), box: 'Box', position: 'Position' }),
-                    print: { component: 'toolbar', align: 'end',
+                    print: { component: 'toolbar', justify: 'end',
                         children: { print: { component: 'button', icon: 'printer', _title: 'Print' } } } })
             } } } },
             params: { title: str('Label', ['children.heading._text'], 'The heading'),
@@ -677,7 +677,7 @@ const occurrence_ = bundle('occurrence', {
                     { scientificName: 'Name', locality: 'Locality', eventDate: 'Date', recordedBy: 'Collector',
                         catalogNumber: 'Catalogue number', institutionName: 'Institution' }) }),
                 code: section('Code', { qr: { component: 'qrCode', value: 'FL-H-00412', _label: 'FL-H-00412' },
-                    print: { component: 'toolbar', align: 'end',
+                    print: { component: 'toolbar', justify: 'end',
                         children: { print: { component: 'button', icon: 'printer', _title: 'Print' } } } })
             } } } },
             params: { title: str('Specimen label', ['children.heading._text'], 'The heading'),
@@ -955,7 +955,7 @@ const material_ = bundle('material', {
                         irritant: { component: 'badge', variant: 'soft', tone: 'warning', _text: 'Irritant' } } } }),
                 facts: section('Storage', { terms: terms('$.data.materials.ethanol',
                     { casNumber: 'CAS number', storageGroup: 'Storage group' }),
-                    sheet: { component: 'toolbar', align: 'end', children: { open: { component: 'button',
+                    sheet: { component: 'toolbar', justify: 'end', children: { open: { component: 'button',
                         variant: 'soft', icon: 'download', _title: 'Safety data sheet' } } } })
             } } } },
             params: { title: str('Ethanol, absolute', ['children.heading._text'], 'The heading'),
@@ -1036,7 +1036,7 @@ const protocol_ = bundle('protocol', {
                         filter: { _label: 'Filter', _description: 'Filter 500 mL through a 0.45 µm membrane' },
                         fold: { _label: 'Fold', _description: 'Fold the membrane into a tube with buffer' },
                         store: { _label: 'Store', _description: 'Freeze at −80 °C' } } },
-                actions: { component: 'toolbar', align: 'end', children: {
+                actions: { component: 'toolbar', justify: 'end', children: {
                     back: { component: 'button', variant: 'ghost', _title: 'Back' },
                     done: { component: 'button', _title: 'Step done' } } }
             } },
@@ -1249,7 +1249,7 @@ const experimentDesign_ = bundle('experimentDesign', {
                     replicates: { component: 'numberField', _label: 'Replicates', min: 1,
                         '<-value': '$.data.designs.warming.replicates' },
                     seed: { component: 'numberField', _label: 'Seed', '<-value': '$.data.designs.warming.seed' }
-                }, actions: { component: 'toolbar', align: 'end', children: {
+                }, actions: { component: 'toolbar', justify: 'end', children: {
                     back: { component: 'button', variant: 'ghost', _title: 'Back' },
                     next: { component: 'button', _title: 'Next' } } } }
             } } } },

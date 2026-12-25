@@ -139,7 +139,7 @@
                         },
                         "controls": {
                             "component": "toolbar",
-                            "align": "center",
+                            "justify": "center",
                             "overflow": "wrap",
                             "children": {
                                 "mute": {

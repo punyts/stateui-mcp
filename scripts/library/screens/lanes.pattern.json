@@ -15,7 +15,7 @@
         "children": {
             "header": {
                 "component": "toolbar",
-                "align": "between",
+                "justify": "between",
                 "children": {
                     "title": {
                         "component": "text",
@@ -24,7 +24,7 @@
                     },
                     "actions": {
                         "component": "toolbar",
-                        "align": "end",
+                        "justify": "end",
                         "children": {}
                     }
                 }
@@ -41,7 +41,7 @@
                 "children": {
                     "first": {
                         "component": "panel",
-                        "bordered": true,
+                        "variant": "outline",
                         "placement": {
                             "basis": "18rem",
                             "shrink": 0
@@ -56,7 +56,7 @@
                     },
                     "second": {
                         "component": "panel",
-                        "bordered": true,
+                        "variant": "outline",
                         "placement": {
                             "basis": "18rem",
                             "shrink": 0
@@ -71,7 +71,7 @@
                     },
                     "third": {
                         "component": "panel",
-                        "bordered": true,
+                        "variant": "outline",
                         "placement": {
                             "basis": "18rem",
                             "shrink": 0

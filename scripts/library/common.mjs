@@ -14,11 +14,11 @@ const rules = (units) => Object.fromEntries(Object.entries(units).map(([k, v]) =
 function bundle(subject, def) {
     return { scope: S, subject, key: `${S}.${subject}`, fits: fitsAll, preview: n(subject, 'preview'), ...def };
 }
-const ok = (title) => ({ component: 'toolbar', align: 'end',
+const ok = (title) => ({ component: 'toolbar', justify: 'end',
     children: { cancel: { component: 'button', variant: 'ghost', _title: 'Cancel' },
         ok: { component: 'button', _title: title, on: { press: { command: 'submit', target: '$parent' } } } } });
 const grid = (cols = 2) => ({ type: 'grid', cols, collapseBelow: cols > 2 ? 'md' : 'sm', gap: cols > 2 ? 'lg' : 'md' });
-const section = (title, children, { layout, ...extra } = {}) => ({ component: 'panel', bordered: true, ...extra,
+const section = (title, children, { layout, ...extra } = {}) => ({ component: 'panel', variant: 'outline', ...extra,
     ...titled(title, children, layout) });
 const terms = (record,
     items) => ({ component: 'descriptionList', '<-record': record,
@@ -192,7 +192,7 @@ const party_ = bundle('party', {
                         { terms: terms('$.data.parties.ben',
                             { displayName: 'Name', jobTitle: 'Job title', parent: 'Part of' }) })
                 } },
-                actions: { component: 'toolbar', align: 'end',
+                actions: { component: 'toolbar', justify: 'end',
                     children: { back: { component: 'button', variant: 'ghost', _title: 'Back' },
                         merge: { component: 'button', tone: 'danger', _title: 'Merge' } } }
             } },
@@ -647,7 +647,7 @@ const citation_ = bundle('citation', {
                 form: { component: 'form',
                     children: { doi: { component: 'textField', _label: 'DOI', _placeholder: '10.1000/xyz123',
                         '<-value': '$.data.citations.c3.doi' } },
-                    actions: { component: 'toolbar', align: 'end',
+                    actions: { component: 'toolbar', justify: 'end',
                         children: { find: { component: 'button', icon: 'search', _title: 'Look up' } } } },
                 found: section('Found',
                     { terms: terms('$.data.citations.c3',
@@ -968,7 +968,7 @@ const identity_ = bundle('identity', {
                 email: { component: 'textField', _label: 'Email', inputType: 'email', required: true },
                 terms: { component: 'checkField', _label: 'I agree to the terms' }
             },
-            actions: { component: 'toolbar', align: 'end',
+            actions: { component: 'toolbar', justify: 'end',
                 children: { create: { component: 'button', _title: 'Create account',
                     on: { press: { command: 'submit', target: '$parent' } } } } } } } },
             params: { title: str('Create an account', ['children.heading._text'], 'The heading') }, slots: {} },

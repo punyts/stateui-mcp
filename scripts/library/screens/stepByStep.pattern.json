@@ -15,7 +15,7 @@
         "children": {
             "card": {
                 "component": "panel",
-                "bordered": true,
+                "variant": "outline",
                 "padding": "lg",
                 "placement": {
                     "grow": 1,
@@ -58,7 +58,7 @@
                     },
                     "footer": {
                         "component": "toolbar",
-                        "align": "between",
+                        "justify": "between",
                         "children": {
                             "back": {
                                 "component": "button",

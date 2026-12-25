@@ -12,7 +12,7 @@
     "_exportName": "Agreement",
     "toolbar": {
         "component": "toolbar",
-        "align": "end",
+        "justify": "end",
         "overflow": "wrap",
         "children": {
             "print": {

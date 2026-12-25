@@ -10,10 +10,10 @@
         "children": {
             "header": {
                 "component": "toolbar",
-                "align": "between",
+                "justify": "between",
                 "children": {
                     "heading": { "component": "text", "textRole": "heading", "_text": "Products" },
-                    "actions": { "component": "toolbar", "align": "end", "children": {} }
+                    "actions": { "component": "toolbar", "justify": "end", "children": {} }
                 }
             },
             "grid": {

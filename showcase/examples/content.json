@@ -214,7 +214,7 @@
                                         },
                                         "look": {
                                             "component": "panel",
-                                            "bordered": true,
+                                            "variant": "outline",
                                             "padding": "md",
                                             "layout": {
                                                 "type": "column",
@@ -311,7 +311,7 @@
                                                         "pick": {
                                                             "component": "segmented",
                                                             "size": "sm",
-                                                            "iconOnly": true,
+                                                            "iconPosition": "only",
                                                             "_label": "Accent",
                                                             "<-value": "$.data.decks.talk.accent",
                                                             "options": {
@@ -382,7 +382,7 @@
                                             "fit": "box",
                                             "preview": true,
                                             "elevation": "flat",
-                                            "bordered": true,
+                                            "variant": "outline",
                                             "<-slide": "#deck.precedingSlide",
                                             "<-aspect": "$.data.decks.talk.aspect",
                                             "<-accent": "$.data.decks.talk.accent",
@@ -416,7 +416,7 @@
                                             "fit": "box",
                                             "preview": true,
                                             "elevation": "flat",
-                                            "bordered": true,
+                                            "variant": "outline",
                                             "<-slide": "#deck.followingSlide",
                                             "<-aspect": "$.data.decks.talk.aspect",
                                             "<-accent": "$.data.decks.talk.accent",
@@ -509,7 +509,7 @@
                                 },
                                 "view": {
                                     "component": "segmented",
-                                    "iconOnly": true,
+                                    "iconPosition": "only",
                                     "_label": "View",
                                     "<-value": "#deck.view",
                                     "options": {

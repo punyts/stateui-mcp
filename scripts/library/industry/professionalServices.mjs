@@ -252,7 +252,7 @@ const rateCard_ = bundle('rateCard', {
                         margin: ['Margin (%)', { align: 'end' }],
                         unit: ['Unit', { options: options(RATE_UNIT), hideBelow: 'sm' }] },
                     { where: { rateCard: 'standard2026' } }),
-                    actions: { component: 'toolbar', align: 'end', children: {
+                    actions: { component: 'toolbar', justify: 'end', children: {
                         add: { component: 'button', variant: 'soft', icon: 'plus', _title: 'Add role' } } }
                 }, { placement: { span: 2 } })
             } } } },

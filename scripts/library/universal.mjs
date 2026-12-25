@@ -86,7 +86,7 @@ const collection = bundle('collection', {
                 layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Details' }, body: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 3, collapseBelow: 'md', gap: 'lg' }, children: {
                 list: { component: 'list', placement: { span: 1 }, selectable: 'single', divided: true,
                     '<-items': '$.data.records', row: { component: 'text', '<-_text': '$row.title' } },
-                view: { component: 'panel', bordered: true, placement: { span: 2 }, 
+                view: { component: 'panel', variant: 'outline', placement: { span: 2 }, 
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'Record' }, terms: { component: 'descriptionList', '<-record': '#list.current',
                         items: { title: { _term: 'Title', field: 'title' },
                             description: { _term: 'Description', field: 'description' },
@@ -107,7 +107,7 @@ const collection = bundle('collection', {
                 amount: { component: 'numberField', _label: 'Amount', '<-value': '$.data.records.r1.amount' },
                 updated: { component: 'dateField', _label: 'Updated', '<-value': '$.data.records.r1.updated' }
             },
-            actions: { component: 'toolbar', align: 'end',
+            actions: { component: 'toolbar', justify: 'end',
                 children: { cancel: { component: 'button', variant: 'ghost', _title: 'Cancel' },
                     save: { component: 'button', _title: 'Save',
                         on: { press: { command: 'submit', target: '$parent' } } } } } } } },
@@ -134,12 +134,12 @@ const collection = bundle('collection', {
                 'upload a spreadsheet of records'],
             tree: { component: 'panel', 
                 layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Import and export' }, body: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 2, collapseBelow: 'md', gap: 'lg' }, children: {
-                import: { component: 'panel', bordered: true, 
+                import: { component: 'panel', variant: 'outline', 
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'Import' }, file: { component: 'fileField', _label: 'CSV or JSON file',
                         accept: ['.csv', '.json', 'text/csv', 'application/json'], maxFiles: 1 },
                         note: { component: 'text', muted: true,
                             _text: 'The first row of a CSV file names the fields. Records that do not fit the model are listed before anything is written.' } } },
-                export: { component: 'panel', bordered: true, 
+                export: { component: 'panel', variant: 'outline', 
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'Export' }, format: { component: 'segmented', _label: 'Format', value: 'csv',
                         options: { csv: { _label: 'CSV' }, json: { _label: 'JSON' } } },
                         go: { component: 'toolbar',
@@ -346,7 +346,7 @@ const hierarchy = bundle('hierarchy', {
                 layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Tree' }, body: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 3, collapseBelow: 'md', gap: 'lg' }, children: {
                 tree: { component: 'tree', placement: { span: 1 }, '<-records': '$.data.nodes', parentField: 'parent',
                     labelField: 'label', selectable: 'single', expanded: ['acme', 'sales', 'ops'] },
-                detail: { component: 'panel', bordered: true, placement: { span: 2 }, 
+                detail: { component: 'panel', variant: 'outline', placement: { span: 2 }, 
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'Node' }, terms: { component: 'descriptionList', '<-record': '$.data.nodes.sales',
                         items: { label: { _term: 'Label', field: 'label' },
                             kind: { _term: 'Kind', field: 'kind' } } } } }
@@ -391,7 +391,7 @@ const hierarchy = bundle('hierarchy', {
                 parent: { component: 'treeSelectField', _label: 'New parent', '<-options': '$.data.nodes',
                     parentField: 'parent', labelField: 'label', showPath: true, required: true }
             },
-            actions: { component: 'toolbar', align: 'end',
+            actions: { component: 'toolbar', justify: 'end',
                 children: { cancel: { component: 'button', variant: 'ghost', _title: 'Cancel' },
                     move: { component: 'button', _title: 'Move here',
                         on: { press: { command: 'submit', target: '$parent' } } } } } } } },
@@ -470,7 +470,7 @@ const classification = bundle('classification', {
             purposes: ['filter records by category', 'facets with counts', 'narrow a list by codes'],
             tree: { component: 'panel', 
                 layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Filter' }, body: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 4, collapseBelow: 'md', gap: 'lg' }, children: {
-                facets: { component: 'panel', bordered: true, placement: { span: 1 }, 
+                facets: { component: 'panel', variant: 'outline', placement: { span: 1 }, 
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'Category' }, codes: { component: 'list', selectable: 'multi', '<-items': '$.data.codes',
                         row: { component: 'chip', '<-_text': '$row.label', '<-count': '$row.count',
                             variant: 'ghost' } } } },
@@ -715,11 +715,11 @@ const rule = bundle('rule', {
             purposes: ['test a rule with inputs', 'see who would approve an amount', 'check a decision before saving'],
             tree: { component: 'panel', 
                 layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Rule tester' }, body: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 2, collapseBelow: 'md', gap: 'lg' }, children: {
-                inputs: { component: 'panel', bordered: true, 
+                inputs: { component: 'panel', variant: 'outline', 
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'Inputs' }, form: { component: 'form',
                         children: { amount: { component: 'numberField', _label: 'Amount', format: 'currency',
                             currency: 'USD', '<-value': '$.data.requests.q1.amount' } } } } },
-                outcome: { component: 'panel', bordered: true, 
+                outcome: { component: 'panel', variant: 'outline', 
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'Outcome' }, terms: { component: 'descriptionList', '<-record': '$.data.requests.q1',
                         items: { level: { _term: 'Approver', field: 'level' },
                             overLimit: { _term: 'Over the alert threshold', field: 'overLimit' } } } } }
@@ -738,7 +738,7 @@ const rule = bundle('rule', {
                     items: { amount: { _term: 'Amount', field: 'amount', format: 'number' },
                         currency: { _term: 'Currency', field: 'currency' },
                         level: { _term: 'Approver', field: 'level' } } },
-                decide: { component: 'toolbar', align: 'end',
+                decide: { component: 'toolbar', justify: 'end',
                     children: { reject: { component: 'button', size: 'sm', variant: 'ghost', tone: 'danger',
                         _title: 'Reject' },
                         approve: { component: 'button', size: 'sm', variant: 'soft', tone: 'success',
@@ -860,9 +860,9 @@ const quantity = bundle('quantity', {
             purposes: ['convert units of length or mass', 'unit converter', 'show a value in another unit'],
             tree: { component: 'panel', 
                 layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Unit converter' }, body: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 2, collapseBelow: 'md', gap: 'lg' }, children: {
-                input: { component: 'panel', bordered: true, 
+                input: { component: 'panel', variant: 'outline', 
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'From' }, q: { component: n('quantity', 'quantity-field') } } },
-                output: { component: 'panel', bordered: true, 
+                output: { component: 'panel', variant: 'outline', 
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'To' }, unit: { component: 'selectField', _label: 'Unit', value: 'centimetre',
                         options: { metre: { _label: 'metre' }, centimetre: { _label: 'centimetre' },
                             inch: { _label: 'inch' }, foot: { _label: 'foot' } } },
@@ -981,7 +981,7 @@ const timePeriod = bundle('timePeriod', {
             purposes: ['set up fiscal periods', 'fiscal year start and quarters', '4-4-5 calendar setup'],
             tree: { component: 'panel', 
                 layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Fiscal calendar' }, body: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 3, collapseBelow: 'md', gap: 'lg' }, children: {
-                settings: { component: 'panel', bordered: true, placement: { span: 1 }, 
+                settings: { component: 'panel', variant: 'outline', placement: { span: 1 }, 
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'Year' }, form: { component: 'form',
                         children: { start: { component: 'dateField', _label: 'Year starts', value: '2026-01-01' },
                             pattern: { component: 'selectField', _label: 'Split into', value: 'calendarMonths',
@@ -1218,7 +1218,7 @@ const contactMechanism = bundle('contactMechanism', {
                 postalCode: { component: 'textField', _label: 'Postal code',
                     '<-value': '$.data.contactMechanisms.a1.postalCode' }
             },
-            actions: { component: 'toolbar', align: 'end',
+            actions: { component: 'toolbar', justify: 'end',
                 children: { save: { component: 'button', _title: 'Save address',
                     on: { press: { command: 'submit', target: '$parent' } } } } } } } },
             params: { title: str('Address', ['children.heading._text'], 'The heading') }, slots: {} },
@@ -1300,7 +1300,7 @@ const note = bundle('note', {
                             text: { component: 'text', truncate: 1, '<-_text': '$row.text' } } } },
                 add: { component: 'form',
                     children: { text: { component: 'textareaField', _label: 'Add a note', rows: 3 } },
-                    actions: { component: 'toolbar', align: 'end',
+                    actions: { component: 'toolbar', justify: 'end',
                         children: { post: { component: 'button', _title: 'Add note',
                             on: { press: { command: 'submit', target: '$parent' } } } } } }
             } },
@@ -1391,10 +1391,10 @@ const provenance = bundle('provenance', {
             purposes: ['where did this come from', 'sources of a record', 'how a figure was made'],
             tree: { component: 'panel', 
                 layout: { type: 'column', gap: 'md' }, children: { heading: { component: 'text', textRole: 'heading', _text: 'Where this came from' }, body: { component: 'panel', padding: 'none', layout: { type: 'grid', cols: 2, collapseBelow: 'md', gap: 'lg' }, children: {
-                sources: { component: 'panel', bordered: true, 
+                sources: { component: 'panel', variant: 'outline', 
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'Derived from' }, table: { component: 'table', stackBelow: 'sm', '<-items': '$.data.derivations',
                         columns: columns({ from: 'Record', to: 'Source', kind: 'How' }) } } },
-                steps: { component: 'panel', bordered: true, 
+                steps: { component: 'panel', variant: 'outline', 
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'Made by' }, list: { component: 'list', divided: true, '<-items': '$.data.activities',
                         row: { component: 'text', '<-_text': '$row.name' } } } }
             } } } },

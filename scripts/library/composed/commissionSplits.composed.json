@@ -15,7 +15,7 @@
     "children": {
         "tools": {
             "component": "toolbar",
-            "align": "start",
+            "justify": "start",
             "overflow": "wrap",
             "children": {
                 "period": {
@@ -143,7 +143,7 @@
         },
         "actions": {
             "component": "toolbar",
-            "align": "end",
+            "justify": "end",
             "overflow": "wrap",
             "children": {
                 "export": {

@@ -8,7 +8,7 @@
         "email or print a customer receipt",
         "reprint an earlier receipt"
     ],
-    "bordered": true,
+    "variant": "outline",
     "layout": {
         "type": "column",
         "gap": "sm"
@@ -152,7 +152,7 @@
         },
         "actions": {
             "component": "toolbar",
-            "align": "center",
+            "justify": "center",
             "children": {
                 "print": {
                     "component": "button",

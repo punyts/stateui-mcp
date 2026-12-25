@@ -65,7 +65,7 @@
         },
         "editor": {
             "component": "panel",
-            "bordered": true,
+            "variant": "outline",
             "layout": {
                 "type": "column",
                 "gap": "md"
@@ -270,7 +270,7 @@
                 },
                 "save": {
                     "component": "toolbar",
-                    "align": "end",
+                    "justify": "end",
                     "overflow": "wrap",
                     "children": {
                         "save": {

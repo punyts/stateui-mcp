@@ -28,7 +28,7 @@
                 "children": {
                     "header": {
                         "component": "toolbar",
-                        "align": "between",
+                        "justify": "between",
                         "children": {
                             "title": {
                                 "component": "text",
@@ -37,7 +37,7 @@
                             },
                             "actions": {
                                 "component": "toolbar",
-                                "align": "end",
+                                "justify": "end",
                                 "children": {}
                             }
                         }
@@ -54,7 +54,7 @@
             },
             "context": {
                 "component": "panel",
-                "bordered": true,
+                "variant": "outline",
                 "placement": {
                     "basis": "20rem",
                     "shrink": 0

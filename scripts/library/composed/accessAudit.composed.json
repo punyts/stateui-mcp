@@ -15,7 +15,7 @@
     "children": {
         "filters": {
             "component": "toolbar",
-            "align": "start",
+            "justify": "start",
             "overflow": "wrap",
             "children": {
                 "patient": {
@@ -181,7 +181,7 @@
         },
         "actions": {
             "component": "toolbar",
-            "align": "end",
+            "justify": "end",
             "overflow": "wrap",
             "children": {
                 "export": {

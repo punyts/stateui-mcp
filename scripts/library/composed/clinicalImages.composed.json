@@ -15,7 +15,7 @@
     "children": {
         "tools": {
             "component": "toolbar",
-            "align": "start",
+            "justify": "start",
             "overflow": "wrap",
             "children": {
                 "kind": {
@@ -112,7 +112,7 @@
             ],
             "row": {
                 "component": "panel",
-                "bordered": true,
+                "variant": "outline",
                 "padding": "sm",
                 "layout": {
                     "type": "column",

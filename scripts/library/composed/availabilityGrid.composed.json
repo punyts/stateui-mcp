@@ -182,7 +182,7 @@
         },
         "save": {
             "component": "toolbar",
-            "align": "end",
+            "justify": "end",
             "children": {
                 "save": {
                     "component": "button",

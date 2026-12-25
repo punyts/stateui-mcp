@@ -295,12 +295,12 @@ function headerPart() {
         purposes: ['header of every showcase screen', 'switch the theme preset and the mode'],
         tree: {
             component: 'toolbar',
-            align: 'between',
+            justify: 'between',
             children: {
                 title: { component: 'text', textRole: 'title', _text: 'Component showcase' },
                 actions: {
                     component: 'toolbar',
-                    align: 'end',
+                    justify: 'end',
                     children: {
                         theme: {
                             component: 'segmented',
@@ -313,7 +313,7 @@ function headerPart() {
                         mode: {
                             component: 'segmented',
                             size: 'sm',
-                            iconOnly: true,
+                            iconPosition: 'only',
                             _label: 'Light or dark',
                             options: { light: { _label: 'Light', icon: 'sun' }, dark: { _label: 'Dark', icon: 'moon' } },
                             '<-value': '$.data.preferences.current.mode',

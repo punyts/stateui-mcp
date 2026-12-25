@@ -347,7 +347,7 @@ const timeBilling_ = bundle('timeBilling', {
                         periodThru: 'Thru', fees: ['Fees', { format: 'currency' }],
                         expenses: ['Expenses', { format: 'currency' }], total: ['Total', { format: 'currency' }],
                         status: codedTerm('Status', INVOICE_STATUS), format: 'Format' }),
-                    actions: { component: 'toolbar', align: 'end', children: {
+                    actions: { component: 'toolbar', justify: 'end', children: {
                         submit: { component: 'button', icon: 'upload', _title: 'Submit LEDES file' } } } }),
                 time: section('Time', { table: miniTable('$.data.legalTime', { timekeeperName: 'Timekeeper',
                     date: 'Date', taskCode: ['Task', { options: options(TASK), hideBelow: 'sm' }],
@@ -445,7 +445,7 @@ const conflictCheck_ = bundle('conflictCheck', {
                     search: section('Search', {
                         terms: terms('$.data.conflictSearches.northwind', { requestedBy: 'Requested by',
                             requestedOn: 'Requested', hitCount: 'Hits', status: codedTerm('Status', SEARCH_STATUS) }),
-                        actions: { component: 'toolbar', align: 'end', children: {
+                        actions: { component: 'toolbar', justify: 'end', children: {
                             refuse: { component: 'button', variant: 'ghost', icon: 'x', _title: 'Conflict' },
                             clear: { component: 'button', icon: 'check', _title: 'Clear' } } } }),
                     hits: section('Hits', { table: miniTable('$.data.conflictHits', { matchedName: 'Name',

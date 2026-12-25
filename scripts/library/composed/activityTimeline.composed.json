@@ -13,7 +13,7 @@
     "children": {
         "header": {
             "component": "toolbar",
-            "align": "between",
+            "justify": "between",
             "children": {
                 "heading": { "component": "text", "textRole": "heading", "_text": "Activity" },
                 "actions": {

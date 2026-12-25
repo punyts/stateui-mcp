@@ -10,7 +10,7 @@
         "icon": { "component": "icon", "name": "inbox", "size": "lg", "decorative": true },
         "title": { "component": "text", "element": "p", "textRole": "heading", "align": "center", "_text": "Nothing here yet" },
         "text": { "component": "text", "element": "p", "muted": true, "align": "center", "_text": "Add the first one to see it here.", "placement": { "maxWidth": "36rem" } },
-        "actions": { "component": "toolbar", "align": "center", "overflow": "wrap", "children": {} }
+        "actions": { "component": "toolbar", "justify": "center", "overflow": "wrap", "children": {} }
     },
     "exposes": {
         "children.icon.name": "The icon shown above the title",

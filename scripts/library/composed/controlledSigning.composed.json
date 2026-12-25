@@ -104,7 +104,7 @@
         },
         "verify": {
             "component": "panel",
-            "bordered": true,
+            "variant": "outline",
             "padding": "md",
             "layout": {
                 "type": "column",
@@ -136,7 +136,7 @@
         },
         "nav": {
             "component": "toolbar",
-            "align": "between",
+            "justify": "between",
             "overflow": "wrap",
             "children": {
                 "back": {

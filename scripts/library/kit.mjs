@@ -64,7 +64,7 @@ export const sumInto = (parents, total, lines, amount, ref) => rollupInto(parent
 export const countInto = (parents, count, lines, ref) => rollupInto(parents, count, lines, ref);
 
 /** A form's action row: a ghost Cancel and a submitting primary button */
-export const ok = (title) => ({ component: 'toolbar', align: 'end',
+export const ok = (title) => ({ component: 'toolbar', justify: 'end',
     children: { cancel: { component: 'button', variant: 'ghost', _title: 'Cancel' },
         ok: { component: 'button', _title: title, on: { press: { command: 'submit', target: '$parent' } } } } });
 
@@ -83,7 +83,7 @@ export const titled = (title, children, layout) => (layout !== undefined && layo
     : { ...(layout === undefined ? {} : { layout }), children: { heading: heading(title), ...children } });
 
 /** A bordered, titled section */
-export const section = (title, children, { layout, ...extra } = {}) => ({ component: 'panel', bordered: true, ...extra,
+export const section = (title, children, { layout, ...extra } = {}) => ({ component: 'panel', variant: 'outline', ...extra,
     ...titled(title, children, layout) });
 
 /** A description list over a record: items `{ field: 'Term' | ['Term', { format, ... }] }` */

@@ -166,7 +166,7 @@ describe.skipIf(!installed)('headless browser flow (Chromium through Playwright)
 
         // Act
         await writeShell(harness, 'swap', 1, [
-            { op: 'set', path: 'root.children.k', value: { component: 'panel', bordered: true, children: { v: { component: 'stat', _label: 'Boxed', value: 3 } } } }
+            { op: 'set', path: 'root.children.k', value: { component: 'panel', variant: 'outline', children: { v: { component: 'stat', _label: 'Boxed', value: 3 } } } }
         ]);
         await eventually(harness, 'ui_state_get', { app: 'swap' }, (result) => renderedRevision(result) === 2);
         await new Promise((resolve) => setTimeout(resolve, 500));
@@ -1140,7 +1140,7 @@ describe.skipIf(!installed)('paintField painting into raster state through the l
     let data: TempData;
     let harness: HttpHarness;
     let browser: Browser;
-    const SIGN = { component: 'paintField', _label: 'Signature', width: 200, height: 100, colors: ['#ff0000'], sizes: [8] };
+    const SIGN = { component: 'paintField', _label: 'Signature', canvasWidth: 200, canvasHeight: 100, colors: ['#ff0000'], sizes: [8] };
     /** zlib's deflate in Node, the format the browser's `CompressionStream('deflate')` writes */
     const nodeCompressor: BlockCompressor = {
         deflate: async (bytes) => new Uint8Array(deflateSync(bytes)),

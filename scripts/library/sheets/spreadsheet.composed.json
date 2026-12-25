@@ -99,7 +99,7 @@
                 "align": {
                     "component": "segmented",
                     "_label": "Alignment",
-                    "iconOnly": true,
+                    "iconPosition": "only",
                     "options": {
                         "start": {
                             "_label": "Align left",
@@ -122,7 +122,7 @@
                 "valign": {
                     "component": "segmented",
                     "_label": "Vertical alignment",
-                    "iconOnly": true,
+                    "iconPosition": "only",
                     "options": {
                         "top": {
                             "_label": "Align top",

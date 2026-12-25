@@ -117,7 +117,7 @@ const partCatalog_ = bundle('partCatalog', {
         { name: n('part-catalog', 'your-apps'), summary: 'The apps a person has, as tiles with their owner and version',
             purposes: ['your apps tiles', 'apps I can open', 'home of installed apps'],
             tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Your apps' },
-                tools: { component: 'toolbar', align: 'end', overflow: 'wrap', children: {
+                tools: { component: 'toolbar', justify: 'end', overflow: 'wrap', children: {
                     search: { component: 'searchBox', '@id': 'yourAppsSearch', _label: 'Search', _placeholder: 'Search apps' },
                     add: { component: 'button', icon: 'plus', _title: 'New app' } } },
                 tiles: cardGrid('$.data.listings', { component: 'card', '<-_title': '$row.title',
@@ -153,7 +153,7 @@ const partCatalog_ = bundle('partCatalog', {
                     terms: terms('$.data.listings.tideStore', { address: 'Address', version: 'Version',
                         ownerName: 'Owner', visibility: codedTerm('Visibility', VISIBILITY),
                         installs: ['Installs', { format: 'number' }] }),
-                    actions: { component: 'toolbar', align: 'end', children: {
+                    actions: { component: 'toolbar', justify: 'end', children: {
                         copy: { component: 'button', variant: 'soft', _title: 'Copy' },
                         link: { component: 'button', icon: 'plus', _title: 'Install' } } }
                 }),
@@ -243,7 +243,7 @@ const connection_ = bundle('connection', {
                     table: miniTable('$.data.connections.crm.endpoints', {
                         method: ['Method', { edit: 'select', options: options(METHOD), width: '110px' }],
                         path: ['Path', { edit: 'text' }] }),
-                    actions: { component: 'toolbar', align: 'end', children: {
+                    actions: { component: 'toolbar', justify: 'end', children: {
                         add: { component: 'button', variant: 'soft', icon: 'plus', _title: 'Add endpoint' } } }
                 }, { placement: { span: 2 } })
             } } } },
@@ -257,7 +257,7 @@ const connection_ = bundle('connection', {
                     endpoint: { component: 'selectField', _label: 'Endpoint', value: 'contacts',
                         options: options({ contacts: 'GET /contacts', addContact: 'POST /contacts' }) },
                     body: { component: 'textareaField', _label: 'Body', rows: 4, _placeholder: '{ }' }
-                }, actions: { component: 'toolbar', align: 'end', children: {
+                }, actions: { component: 'toolbar', justify: 'end', children: {
                     send: { component: 'button', icon: 'player-play', _title: 'Send' } } } } }),
                 calls: section('Last calls', { table: miniTable('$.data.testCalls', { endpoint: 'Endpoint',
                     statusCode: ['Status', { align: 'end' }], ms: ['Time (ms)', { align: 'end' }], at: ['At', { hideBelow: 'sm' }] },
@@ -404,7 +404,7 @@ const editor_ = bundle('editor', {
         { name: n('editor', 'screens-board'), summary: 'An app’s screens as cards on a pannable, zoomable board',
             purposes: ['screens board of an app', 'pan and zoom the screens', 'see how screens connect'],
             tree: { component: 'panel', children: { heading: { component: 'text', textRole: 'heading', _text: 'Screens' },
-                tools: { component: 'toolbar', align: 'end', children: {
+                tools: { component: 'toolbar', justify: 'end', children: {
                     zoomOut: { component: 'button', variant: 'ghost', icon: 'zoom-out', _title: 'Zoom out',
                         on: { press: { command: 'zoomOut', target: '#screensBoard' } } },
                     zoomIn: { component: 'button', variant: 'ghost', icon: 'zoom-in', _title: 'Zoom in',

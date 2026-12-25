@@ -24,7 +24,7 @@
                         "children": {
                             "header": {
                                 "component": "toolbar",
-                                "align": "end",
+                                "justify": "end",
                                 "children": {
                                     "actions": {
                                         "component": "button",
@@ -67,7 +67,7 @@
                         },
                         "actions": {
                             "component": "toolbar",
-                            "align": "end",
+                            "justify": "end",
                             "children": {
                                 "back": {
                                     "component": "button",
@@ -99,7 +99,7 @@
                         },
                         "actions": {
                             "component": "toolbar",
-                            "align": "end",
+                            "justify": "end",
                             "children": {
                                 "back": {
                                     "component": "button",

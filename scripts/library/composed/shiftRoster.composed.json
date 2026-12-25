@@ -15,7 +15,7 @@
     "children": {
         "tools": {
             "component": "toolbar",
-            "align": "between",
+            "justify": "between",
             "overflow": "wrap",
             "children": {
                 "hours": {

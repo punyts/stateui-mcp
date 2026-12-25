@@ -91,7 +91,7 @@ const room_ = bundle('room', {
                     terms: terms('$.data.rooms.r302', { number: 'Number', floor: 'Floor',
                         housekeeping: codedTerm('Housekeeping', HOUSEKEEPING), occupancy: codedTerm('Occupancy', OCCUPANCY),
                         attendant: 'Attendant' }),
-                    actions: { component: 'toolbar', align: 'end', children: {
+                    actions: { component: 'toolbar', justify: 'end', children: {
                         clean: { component: 'button', icon: 'circle-check', _title: 'Mark clean' } } } }),
                 tasks: section('Tasks', { table: miniTable('$.data.housekeepingTasks', { kind: 'Task', on: 'On',
                     attendant: ['Attendant', { hideBelow: 'sm' }], done: ['Done', { align: 'end' }] }, { where: { room: 'r302' } }) },
@@ -210,7 +210,7 @@ const stay_ = bundle('stay', {
                         arrival: ['Arrival', { format: 'date' }], departure: ['Departure', { format: 'date' }],
                         status: codedTerm('Status', STAY_STATUS),
                         balance: ['Balance', { format: 'currency', currency: 'USD' }] }),
-                    actions: { component: 'toolbar', align: 'end', children: {
+                    actions: { component: 'toolbar', justify: 'end', children: {
                         post: { component: 'button', variant: 'soft', icon: 'plus', _title: 'Post charge' },
                         settle: { component: 'button', icon: 'check', _title: 'Settle' } } } }),
                 charges: section('Folio', { table: miniTable('$.data.folioCharges', { description: 'Charge',
@@ -388,7 +388,7 @@ const reservation_ = bundle('reservation', {
                     terms: terms('$.data.reservations.rv501', { number: 'Number', kind: codedTerm('Kind', RES_KIND),
                         fromDate: ['From', { format: 'date' }], thruDate: ['Until', { format: 'date' }], party: 'Party',
                         status: codedTerm('Status', RES_STATUS), deposit: ['Deposit', { format: 'currency', currency: 'USD' }] }),
-                    actions: { component: 'toolbar', align: 'end', children: {
+                    actions: { component: 'toolbar', justify: 'end', children: {
                         cancel: { component: 'button', variant: 'ghost', icon: 'x', _title: 'Cancel' },
                         confirm: { component: 'button', icon: 'check', _title: 'Confirm' } } } }),
                 history: section('History', { timeline: timeline('History', {

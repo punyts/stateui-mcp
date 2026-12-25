@@ -150,7 +150,7 @@
                     "currency": "EUR"
                 }
             },
-            "orientation": "vertical",
+            "titlePosition": "top",
             "columns": 3
         },
         "note": {
@@ -161,7 +161,7 @@
         },
         "actions": {
             "component": "toolbar",
-            "align": "end",
+            "justify": "end",
             "children": {
                 "save": {
                     "component": "button",

@@ -190,7 +190,7 @@ const product_ = bundle('product', {
         purposes: ['product tile in a shop grid', 'show a product with its price', 'product card with a photo'],
         tree: { component: 'card', _title: 'Wool rug', _subtitle: 'Textiles', children: {
             price: { component: 'stat', _label: 'Price', format: 'currency', currency: 'USD', value: 380 },
-            buy: { component: 'toolbar', align: 'end', children: {
+            buy: { component: 'toolbar', justify: 'end', children: {
                 add: { component: 'button', size: 'sm', variant: 'soft', icon: 'plus', _title: 'Add to bag' } } } } },
         exposes: exposing({ _title: 'The product name', _subtitle: 'The category', 'children.price.value': 'The price',
             'children.price.currency': 'The currency of the price', 'children.buy.children.add._title': 'The button text' }) }],
@@ -219,7 +219,7 @@ const product_ = bundle('product', {
                         size: { component: 'selectField', _label: 'Size', value: 'v2',
                             options: options({ v1: '120 × 170', v2: '160 × 230', v4: '200 × 300' }) },
                         quantity: { component: 'numberField', _label: 'Quantity', value: 1, min: 1, max: 20 }
-                    }, actions: { component: 'toolbar', align: 'end', children: {
+                    }, actions: { component: 'toolbar', justify: 'end', children: {
                         add: { component: 'button', icon: 'plus', _title: 'Add to bag' } } } }
                 })
             } } } },
@@ -911,7 +911,7 @@ const order_ = bundle('order', {
                         subtotal: ['Subtotal', { format: 'number' }], adjustments: ['Adjustments', { format: 'number' }] }),
                     total: { component: 'stat', _label: 'Total', format: 'currency', currency: 'USD',
                         '<-value': '$.data.orders.so1044.total' },
-                    go: { component: 'toolbar', align: 'end', children: {
+                    go: { component: 'toolbar', justify: 'end', children: {
                         checkout: { component: 'button', _title: 'Check out' } } }
                 })
             } } } },
@@ -940,7 +940,7 @@ const order_ = bundle('order', {
                 done: { component: 'alert', tone: 'success', _text: 'Your order is placed. We will email you when it ships.' },
                 order: section('Order', { terms: terms('$.data.orders.so1043', { number: 'Number',
                     itemCount: 'Items', total: ['Total', { format: 'number' }], status: 'Status' }) }),
-                next: { component: 'toolbar', align: 'end', children: {
+                next: { component: 'toolbar', justify: 'end', children: {
                     shop: { component: 'button', variant: 'ghost', _title: 'Keep shopping' },
                     orders: { component: 'button', _title: 'See my orders' } } }
             } },
@@ -1513,7 +1513,7 @@ const finUsd = (title, field, more = {}) => [title, field, { align: 'end', forma
 const finNum = (title, field, more = {}) => [title, field, { align: 'end', format: 'number', ...more }];
 const finCode = (title, field, labels, more = {}) => [title, field, { options: options(labels), ...more }];
 /** A bordered box around a chart, the chart carrying the heading */
-const finChartBox = (title, children, extra = {}) => ({ component: 'panel', bordered: true,
+const finChartBox = (title, children, extra = {}) => ({ component: 'panel', variant: 'outline',
     children: Object.fromEntries(Object.entries(children).map(([k, v]) => [k, { ...v, _title: title }])), ...extra });
 const finCards = { recordgrid: { itemmin: 'calc({size.control.md} * 9)' } };
 const finPeriod = u('time-period', 'period');
@@ -1722,7 +1722,7 @@ const invoice_ = bundle('invoice', {
                             currency: 'USD', hideBelow: 'sm' },
                         amount: { _title: 'Amount', field: 'amount', align: 'end', format: 'currency',
                             currency: 'USD', total: 'sum' } } } }),
-                actions: { component: 'toolbar', align: 'end',
+                actions: { component: 'toolbar', justify: 'end',
                     children: { print: { component: 'button', variant: 'ghost', icon: 'printer', _title: 'Print' },
                         send: { component: 'button', icon: 'send', _title: 'Send' } } }
             } },
@@ -1870,7 +1870,7 @@ const subscription_ = bundle('subscription', {
         tree: { component: 'card', _title: 'Team', _subtitle: 'API calls', children: {
             price: { component: 'stat', _label: 'Per month', format: 'currency', currency: 'USD', value: 49 },
             allowance: { component: 'stat', size: 'sm', _label: 'Included', format: 'number', value: 50000 },
-            choose: { component: 'toolbar', align: 'end', children: { pick: { component: 'button',
+            choose: { component: 'toolbar', justify: 'end', children: { pick: { component: 'button',
                 size: 'sm', variant: 'soft', _title: 'Choose' } } } } },
         exposes: exposing({ _title: 'The plan', _subtitle: 'What its allowance counts',
             'children.price.value': 'The price per month', 'children.allowance.value': 'How much is included',
@@ -2951,7 +2951,7 @@ const payroll_ = bundle('payroll', {
                         currency: 'USD', hideBelow: 'sm', total: 'sum' },
                     net: { _title: 'Net', field: 'net', align: 'end', format: 'currency', currency: 'USD',
                         total: 'sum' } } },
-                actions: { component: 'toolbar', align: 'end', children: {
+                actions: { component: 'toolbar', justify: 'end', children: {
                     back: { component: 'button', variant: 'ghost', _title: 'Back' },
                     approve: { component: 'button', icon: 'check', _title: 'Approve' } } }
                 }, { placement: { span: 2 } })
