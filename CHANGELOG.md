@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Presentations underline open fields and set no shared elevation; neutral tones show text on soft.** `scripts/themes/presentations.mjs`: editorial, nativeForm, stage and Cupertino fields are `underline`; the shared `elevation` is gone (editorial and minimal set `card: { elevation: 'flat' }`). `scripts/themes/sources.mjs`: the shadcn, zinc, Fluent and Cupertino neutral tones get a strong `base`, which was the same as `soft`. The theme, showcase and demo seeds are rebuilt. Tests: `test/showcase.test.ts`, `test/themes.test.ts`.
 - **The library, showcase, demo and shape sources use the renamed look properties.** Every source node (`indicator`,
   `justify`, `variant: outline`, `shape`, `iconPosition`, `canvasWidth`, `underline`, `titlePosition`) and the
   rebuilt seeds: `library:build` released 720 parts at a new major version. Tests: `test/library.test.ts`,

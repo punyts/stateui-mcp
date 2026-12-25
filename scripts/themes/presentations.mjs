@@ -2,7 +2,8 @@
  * The theme org's presentation facets (docs/design/theme-presentation.md): how components are drawn where a node leaves
  * a `themed` property unset. The platform themes name their own (`PLATFORM_PRESENTATIONS`); the hand-made ones give the
  * mix, each described by the kind of app it suits. A facet's name is its part name, `universal.presentation.<name>`.
- * Shared `variant` is never set: it would recolour every button, whose variant says how much its action matters.
+ * Shared `variant` is never set: it would recolour every button, whose variant says how much its action matters. A
+ * shared `elevation` is refused (it would lift every layout panel and flatten menus): a card takes it instead.
  */
 
 /** The fields whose title position a theme may set */
@@ -14,7 +15,7 @@ const FIELDS = [
 /** The fields that take no title inside them: they take `top` where the others take `inner` */
 const NO_INNER = ['pinField', 'rating', 'richTextField'];
 
-/** The fields drawn as a box, whose `variant` is outline, soft or ghost */
+/** The fields drawn as a box, whose `variant` is outline, soft, underline or ghost */
 const BOXED = [
     'colorField', 'comboboxField', 'dateField', 'dateRangeField', 'dateTimeField', 'multiSelectField', 'numberField', 'richTextField', 'selectField', 'textField',
     'textareaField', 'timeField', 'treeSelectField'
@@ -49,7 +50,7 @@ export const PLATFORM_PRESENTATIONS = {
         components: merged(fields('inner', 'soft'), { toastRegion: { position: 'bottomCenter' }, list: { divided: false }, tabs: { iconPosition: 'top' } }, { disclosure: { iconPosition: 'end' }, table: { headerStyle: 'plain' }, skeleton: { animation: 'pulse' } })
     }),
     cupertino: presentation('Cupertino: titles beside bare fields in divided lists, tab icons above their labels, buttons that share their row and a toast at the top, as iOS draws them', {
-        components: merged(fields('left', 'ghost'), { actionConfirm: { actionAlign: 'stretch' }, list: { divided: true }, tabs: { iconPosition: 'top' }, toastRegion: { position: 'topCenter' } }, { switch: { thumb: 'flush' }, window: { controlsSide: 'start', titlebar: 'plain' }, disclosure: { iconPosition: 'end' }, skeleton: { animation: 'pulse' } }),
+        components: merged(fields('left', 'underline'), { actionConfirm: { actionAlign: 'stretch' }, list: { divided: true }, tabs: { iconPosition: 'top' }, toastRegion: { position: 'topCenter' } }, { switch: { thumb: 'flush' }, window: { controlsSide: 'start', titlebar: 'plain' }, disclosure: { iconPosition: 'end' }, skeleton: { animation: 'pulse' } }),
         narrow: NARROW_TOP
     }),
     fluent: presentation('Fluent: outlined fields with the title above, starred required fields, actions at the end, divided lists and a toast at the bottom end, as Windows draws them', {
@@ -63,8 +64,8 @@ export const HANDMADE_PRESENTATIONS = [
     {
         name: 'universal.presentation.editorial',
         ...presentation('Editorial: open, unboxed fields under their titles with optional ones named, roomy spacing, dashed chips and slow fades, for publishing, blogs and long reading', {
-            shared: { density: 'spacious', elevation: 'flat', requiredMark: 'optionalText' },
-            components: merged(fields('top', 'ghost'), { chip: { edge: 'dashed' }, badge: { edge: 'dashed' }, list: { divided: true }, document: { font: 'heading' }, slideDeck: { transition: 'fade' } }, { heading: { decoration: 'rule', numberStyle: 'accent' }, markdown: { quoteStyle: 'indent' }, richText: { quoteStyle: 'indent' }, divider: { labelAlign: 'start' }, breadcrumb: { separator: 'slash' }, card: { mediaInset: 'bleed' } })
+            shared: { density: 'spacious', requiredMark: 'optionalText' },
+            components: merged(fields('top', 'underline'), { card: { elevation: 'flat' }, chip: { edge: 'dashed' }, badge: { edge: 'dashed' }, list: { divided: true }, document: { font: 'heading' }, slideDeck: { transition: 'fade' } }, { heading: { decoration: 'rule', numberStyle: 'accent' }, markdown: { quoteStyle: 'indent' }, richText: { quoteStyle: 'indent' }, divider: { labelAlign: 'start' }, breadcrumb: { separator: 'slash' }, card: { mediaInset: 'bleed' } })
         })
     },
     {
@@ -78,14 +79,14 @@ export const HANDMADE_PRESENTATIONS = [
     {
         name: 'universal.presentation.playful',
         ...presentation('Playful: pill corners, soft filled fields, filled icons, outlined chips, dotted steps and slides that slide in, for games, kids, hobbies and social apps', {
-            shared: { corners: 'pill', elevation: 'raised', iconStyle: 'filled', actionAlign: 'stretch' },
+            shared: { corners: 'pill', iconStyle: 'filled', actionAlign: 'stretch' },
             components: merged(fields('top', 'soft'), { carousel: { controls: 'overlay' }, chip: { edge: 'solid' }, badge: { edge: 'solid' }, stepper: { markers: 'dots' }, slideDeck: { transition: 'slide' }, toastRegion: { position: 'topCenter' } }, { heading: { decoration: 'bar' }, calendar: { eventStyle: 'solid' }, stat: { align: 'center' }, skeleton: { animation: 'pulse' }, avatarGroup: { overlap: 'md' } })
         })
     },
     {
         name: 'universal.presentation.nativeForm',
         ...presentation('Native form: titles beside bare fields in divided lists, as a phone settings screen draws them, for settings, profiles and long forms', {
-            components: merged(fields('left', 'ghost'), { list: { divided: true }, table: { striped: false }, actionConfirm: { actionAlign: 'stretch' } }, { switch: { thumb: 'flush' }, descriptionList: { divided: true, termAlign: 'end' }, disclosure: { iconPosition: 'end' } }),
+            components: merged(fields('left', 'underline'), { list: { divided: true }, table: { striped: false }, actionConfirm: { actionAlign: 'stretch' } }, { switch: { thumb: 'flush' }, descriptionList: { divided: true, termAlign: 'end' }, disclosure: { iconPosition: 'end' } }),
             narrow: NARROW_TOP
         })
     },
@@ -99,14 +100,14 @@ export const HANDMADE_PRESENTATIONS = [
     {
         name: 'universal.presentation.minimal',
         ...presentation('Minimal: flat surfaces, square corners, outlined fields that name the optional ones and show errors as text, plain chips and no slide animation, for portfolios, tools and calm product UIs', {
-            shared: { elevation: 'flat', corners: 'square', requiredMark: 'optionalText', errorStyle: 'text', markers: 'dots' },
-            components: merged(fields('top', 'outline'), { chip: { edge: 'none' }, badge: { edge: 'none' }, stepper: { markers: 'dots' }, slideDeck: { transition: 'none' }, slide: { dim: 'light' } }, { table: { headerStyle: 'plain' }, skeleton: { animation: 'none' }, breadcrumb: { separator: 'slash' }, markdown: { quoteStyle: 'plain' }, richText: { quoteStyle: 'plain' }, calendar: { todayMarker: 'underline', eventStyle: 'outline' }, board: { columnStyle: 'plain' }, avatarGroup: { overlap: 'none' } })
+            shared: { corners: 'square', requiredMark: 'optionalText', errorStyle: 'text', markers: 'dots' },
+            components: merged(fields('top', 'outline'), { card: { elevation: 'flat' }, chip: { edge: 'none' }, badge: { edge: 'none' }, stepper: { markers: 'dots' }, slideDeck: { transition: 'none' }, slide: { dim: 'light' } }, { table: { headerStyle: 'plain' }, skeleton: { animation: 'none' }, breadcrumb: { separator: 'slash' }, markdown: { quoteStyle: 'plain' }, richText: { quoteStyle: 'plain' }, calendar: { todayMarker: 'underline', eventStyle: 'outline' }, board: { columnStyle: 'plain' }, avatarGroup: { overlap: 'none' } })
         })
     },
     {
         name: 'universal.presentation.classic',
         ...presentation('Classic: outlined fields with titles above and starred required ones, actions at the end, striped and divided tables and lists, solid-edged chips and numbered steps and events, for business, finance and government apps', {
-            shared: { corners: 'rounded', elevation: 'raised', requiredMark: 'asterisk', actionAlign: 'end' },
+            shared: { corners: 'rounded', requiredMark: 'asterisk', actionAlign: 'end' },
             components: merged(fields('top', 'outline'), { table: { striped: true }, list: { divided: true }, chip: { edge: 'solid' }, badge: { edge: 'solid' }, stepper: { markers: 'numbers' }, timeline: { markers: 'numbers' } }, { table: { headerStyle: 'sunken' }, card: { dividers: true }, modal: { divided: true }, heading: { numberStyle: 'muted' }, descriptionList: { divided: true }, board: { columnStyle: 'outline' }, stepper: { labelPlacement: 'below' } })
         })
     },
@@ -119,9 +120,9 @@ export const HANDMADE_PRESENTATIONS = [
     },
     {
         name: 'universal.presentation.stage',
-        ...presentation('Stage: slides on a sunken backdrop that slide in, strongly dimmed pictures, controls over the media, filled icons, the chart legend at the side and ghost fields, for decks, keynotes and showcases', {
-            shared: { elevation: 'overlay', controls: 'overlay', iconStyle: 'filled' },
-            components: merged(fields('top', 'ghost'), { slide: { background: 'sunken', dim: 'strong' }, slideDeck: { transition: 'slide' }, chart: { legend: 'end' } }, { heading: { decoration: 'eyebrow' }, card: { mediaInset: 'bleed' }, slideDeck: { progress: 'line' }, stat: { labelPosition: 'bottom', align: 'center' } })
+        ...presentation('Stage: slides on a sunken backdrop that slide in, strongly dimmed pictures, controls over the media, filled icons, the chart legend at the side and underlined fields, for decks, keynotes and showcases', {
+            shared: { controls: 'overlay', iconStyle: 'filled' },
+            components: merged(fields('top', 'underline'), { slide: { background: 'sunken', dim: 'strong' }, slideDeck: { transition: 'slide' }, chart: { legend: 'end' } }, { heading: { decoration: 'eyebrow' }, card: { mediaInset: 'bleed' }, slideDeck: { progress: 'line' }, stat: { labelPosition: 'bottom', align: 'center' } })
         })
     }
 ];
