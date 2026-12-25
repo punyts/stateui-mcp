@@ -32,13 +32,13 @@
                 "children": {
                     "picture": {
                         "component": "image",
-                        "<-src": "$.data.products.0.image",
-                        "<-_alt": "$.data.products.0.title",
+                        "<-src": "$.data.products.p1.image",
+                        "<-_alt": "$.data.products.p1.title",
                         "ratio": "4:3"
                     },
                     "detail": {
                         "component": "descriptionList",
-                        "<-record": "$.data.products.0",
+                        "<-record": "$.data.products.p1",
                         "items": {
                             "title": {
                                 "_term": "Name",
@@ -81,7 +81,7 @@
         },
         "product": {
             "type": "path",
-            "default": "$.data.products.0",
+            "default": "$.data.products.p1",
             "paths": [
                 "children.body.children.detail.<-record"
             ],
@@ -89,7 +89,7 @@
         },
         "picture": {
             "type": "path",
-            "default": "$.data.products.0.image",
+            "default": "$.data.products.p1.image",
             "paths": [
                 "children.body.children.picture.<-src"
             ],
@@ -97,7 +97,7 @@
         },
         "pictureText": {
             "type": "path",
-            "default": "$.data.products.0.title",
+            "default": "$.data.products.p1.title",
             "paths": [
                 "children.body.children.picture.<-_alt"
             ],

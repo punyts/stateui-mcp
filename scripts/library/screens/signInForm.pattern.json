@@ -30,7 +30,7 @@
                                 "inputType": "email",
                                 "pattern": "email",
                                 "required": true,
-                                "<-value": "$.data.signIn.email"
+                                "<-value": "$.data.signIn.current.email"
                             },
                             "password": {
                                 "component": "textField",
@@ -75,7 +75,7 @@
         },
         "email": {
             "type": "path",
-            "default": "$.data.signIn.email",
+            "default": "$.data.signIn.current.email",
             "paths": [
                 "children.box.children.form.children.email.<-value"
             ],

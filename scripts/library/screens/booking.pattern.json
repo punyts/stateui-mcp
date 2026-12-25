@@ -105,7 +105,7 @@
                                 "component": "dateRangeField",
                                 "_label": "Dates",
                                 "required": true,
-                                "<-value": "$.data.booking.dates"
+                                "<-value": "$.data.booking.current.dates"
                             },
                             "name": {
                                 "component": "textField",
@@ -131,7 +131,7 @@
                                 "_label": "Guests",
                                 "min": 1,
                                 "required": true,
-                                "<-value": "$.data.booking.guests"
+                                "<-value": "$.data.booking.current.guests"
                             }
                         },
                         "actions": {
@@ -154,7 +154,7 @@
                         "children": {
                             "stay": {
                                 "component": "descriptionList",
-                                "<-record": "$.data.booking.dates",
+                                "<-record": "$.data.booking.current.dates",
                                 "items": {
                                     "start": {
                                         "_term": "Check in",
@@ -170,7 +170,7 @@
                                 "component": "stat",
                                 "_label": "Guests",
                                 "format": "number",
-                                "<-value": "$.data.booking.guests"
+                                "<-value": "$.data.booking.current.guests"
                             },
                             "total": {
                                 "component": "stat",
@@ -240,7 +240,7 @@
         },
         "dates": {
             "type": "path",
-            "default": "$.data.booking.dates",
+            "default": "$.data.booking.current.dates",
             "paths": [
                 "children.body.children.details.children.dates.<-value",
                 "children.body.children.summary.children.stay.<-record"
@@ -249,7 +249,7 @@
         },
         "guests": {
             "type": "path",
-            "default": "$.data.booking.guests",
+            "default": "$.data.booking.current.guests",
             "paths": [
                 "children.body.children.details.children.guests.<-value",
                 "children.body.children.summary.children.guestCount.<-value"

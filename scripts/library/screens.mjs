@@ -29,6 +29,49 @@ const COMPOSED_KEYS = ['summary', 'category', 'purposes', 'exposes', 'package'];
 /** 1 when a composed file places another composed part of the library, so it is written after the ones it places */
 const placesComposed = ({ json }) => (JSON.stringify(json).includes('"universal.composed.') ? 1 : 0);
 
+/** A picture for the sample products: a framed shape as an SVG data URL, so the preview needs no network */
+const picture = (fill) => `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f1ede6"/><rect x="120" y="70" width="160" height="160" rx="24" fill="${fill}"/></svg>`)}`;
+
+const m = (name) => partName(S, 'screen', name);
+
+/** The models of the screens' sample records: what the patterns' default paths read */
+const screenModels = [
+    { name: m('product'), summary: 'A product as a shop screen shows it: its name, price, description and picture',
+        purposes: ['show a product on a detail screen', 'list products beside a bag', 'sample products for a shop screen'],
+        fields: { title: F.str('Name', { required: true }), price: F.num('Price'), description: F.str('Description'),
+            image: F.url('Picture', { description: 'An https: or data: picture URL' }) } },
+    { name: m('bag-line'), summary: 'A line of a shopping bag: what is in it and how many',
+        purposes: ['list what is in a shopping bag', 'the lines of a cart before checkout'],
+        fields: { title: F.str('Item', { required: true }), quantity: F.int('Quantity', { default: 1 }), price: F.num('Price') } },
+    { name: m('booking'), summary: 'A booking being made: the dates of the stay and the number of guests',
+        purposes: ['hold the dates and guests of a booking form', 'the stay a booking screen is making'],
+        fields: { dates: F.obj('Dates', { description: 'The stay { start, end }, as a date range field writes it' }),
+            guests: F.int('Guests', { default: 1 }) } },
+    { name: m('sign-in'), summary: 'What a sign-in form holds: the email address typed',
+        purposes: ['hold the email address of a sign-in form'],
+        fields: { email: F.str('Email address') } },
+    { name: m('sale'), summary: 'The sales of one month, as a dashboard chart draws them',
+        purposes: ['chart sales by month on a dashboard', 'sample figures over time'],
+        fields: { month: F.str('Month', { required: true }), amount: F.num('Amount') } }
+];
+
+/** The sample datasets, under the bindings the patterns' default paths name */
+const screenData = [
+    { binding: 'products', dataset: m('sample-products'), model: m('product'), records: {
+        p1: { title: 'Walnut desk', price: 640, description: 'A writing desk in oiled walnut with one drawer.', image: picture('#8a5a3b') },
+        p2: { title: 'Brass lamp', price: 129, description: 'A table lamp in brushed brass with a linen shade.', image: picture('#c9a227') },
+        p3: { title: 'Wool rug', price: 380, description: 'A flat-woven rug in undyed wool.', image: picture('#b8b0a2') } } },
+    { binding: 'bag', dataset: m('sample-bag'), model: m('bag-line'), records: {
+        l1: { title: 'Oak chair', quantity: 2, price: 240 }, l2: { title: 'Linen cushion', quantity: 1, price: 60 } } },
+    { binding: 'booking', dataset: m('sample-booking'), model: m('booking'), records: {
+        current: { dates: { start: '2026-12-18', end: '2026-12-21' }, guests: 2 } } },
+    { binding: 'signIn', dataset: m('sample-sign-in'), model: m('sign-in'), records: { current: { email: '' } } },
+    { binding: 'sales', dataset: m('sample-sales'), model: m('sale'), records: {
+        jul: { month: 'Jul', amount: 18200 }, aug: { month: 'Aug', amount: 19650 }, sep: { month: 'Sep', amount: 17900 },
+        oct: { month: 'Oct', amount: 21400 }, nov: { month: 'Nov', amount: 23800 }, dec: { month: 'Dec', amount: 26100 } } }
+];
+
 const screen = {
     scope: S, subject: 'screen', key: `${S}.screen`, fits: fitsAll, preview: partName(S, 'screen', 'preview'),
     title: 'Screens and shells',
@@ -36,6 +79,9 @@ const screen = {
         + 'navigation, three panes), dashboards, lists with a detail, feeds, settings, sign-in, checkout and booking',
     sources: [],
     terms: { licence: 'free' },
+    // the records the patterns' default paths read, so each pattern's preview screen shows something
+    models: screenModels,
+    data: screenData,
     patterns: filesOf('screens', '.pattern.json').map(({ name, json }) => ({ name: partName(S, 'screen', name), ...json }))
 };
 

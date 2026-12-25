@@ -8,7 +8,7 @@ import { loadStateUiLibrary } from '../src/infrastructure/componentLibrary.js';
 import { installLibraryScreens, SCREENS } from './libraryScreens.js';
 
 /** A model loose enough for the records every pattern's fixture datasets hold */
-const ITEM = { fields: { title: { type: 'string' }, price: { type: 'number' }, description: { type: 'string' }, image: { type: 'string' } } } as unknown as UiPartBodies['models'];
+const ITEM = { fields: { title: { type: 'string' }, price: { type: 'number' }, description: { type: 'string' }, image: { type: 'string' }, email: { type: 'string' }, dates: { type: 'object' }, guests: { type: 'integer' } } } as unknown as UiPartBodies['models'];
 
 let data: TempData;
 let harness: InMemoryHarness;
@@ -20,7 +20,7 @@ async function write<K extends PartKind>(kind: K, name: string, body: UiPartBodi
 
 /**
  * The `$.data` names the path params of the patterns point at by default, each with the record keys the paths name:
- * `signIn` with `email` for `$.data.signIn.email`. `values` replaces the default of the params it names
+ * `signIn` with `current` for `$.data.signIn.current.email`. `values` replaces the default of the params it names
  */
 function dataNames(patterns: readonly PatternEntry[], values: Readonly<Record<string, string>> = {}): Record<string, string[]> {
     const names: Record<string, string[]> = {};
