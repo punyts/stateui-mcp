@@ -387,7 +387,7 @@ ${START_HERE}`;
         const text = buildServerInstructions(INDEX, PRESETS);
 
         // Assert
-        expect(pointed.map((topic) => topic.name)).toEqual(['archetypes', 'parts', 'paths', 'links', 'revisions', 'spacing', 'modules', 'logic', 'commerce', 'saving', 'similar', 'tables', 'effects', 'functions', 'live-view', 'files', 'drawing', 'paint-field', 'requests', 'frames', 'shortcuts', 'texts', 'colours', 'safety']);
+        expect(pointed.map((topic) => topic.name)).toEqual(['archetypes', 'parts', 'paths', 'links', 'revisions', 'spacing', 'modules', 'logic', 'commerce', 'saving', 'similar', 'tables', 'effects', 'functions', 'live-view', 'files', 'drawing', 'paint-field', 'requests', 'frames', 'shortcuts', 'texts', 'presentation', 'colours', 'safety']);
         expect(text.endsWith(`\n\n${pointed.map(pointerLine).join('\n')}`)).toBe(true);
         expect(pointerLine(guideTopic('logic')!)).toBe('Before a machine or rule, read ui_guide topic logic.');
         expect(guideTopic('spacing')?.text({} as never)).toContain('Use padding: none only on a panel that just arranges others.');

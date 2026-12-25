@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **The instructions point to the `presentation` topic.** Test: `src/infrastructure/mcp/instructions.test.ts`.
 - **The theme org has presentation facets.** `themes:build` writes twelve: Material, Cupertino and Fluent, named by
   their platform themes, and nine hand-made ones, each for a kind of app (`editorial`, `denseData`, `playful`,
   `nativeForm`, `compactForm`, `minimal`, `classic`, `roomy`, `stage`), in a new Presentations pack. Those that
