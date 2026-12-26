@@ -7,18 +7,25 @@
     ],
     "tree": {
         "component": "panel",
-        "layout": {
-            "type": "grid",
-            "cols": 3,
-            "collapseBelow": "lg"
-        },
+        "layout": { "type": "grid", "cols": 3, "collapseBelow": "lg" },
         "children": {
+            "intro": {
+                "component": "panel",
+                "padding": "lg",
+                "layout": { "type": "column", "gap": "sm" },
+                "children": {
+                    "heading": { "component": "text", "textRole": "display", "_text": "Welcome back" },
+                    "note": {
+                        "component": "text",
+                        "textRole": "body",
+                        "_text": "Sign in to pick up where you left off."
+                    }
+                }
+            },
             "box": {
                 "component": "panel",
                 "variant": "outline",
-                "placement": {
-                    "col": 2
-                },
+                "placement": { "col": 2 },
                 "children": {
                     "heading": { "component": "text", "textRole": "heading", "_text": "Sign in" },
                     "form": {
@@ -42,12 +49,7 @@
                         "actions": {
                             "component": "button",
                             "_title": "Sign in",
-                            "on": {
-                                "press": {
-                                    "command": "submit",
-                                    "target": "$parent"
-                                }
-                            }
+                            "on": { "press": { "command": "submit", "target": "$parent" } }
                         }
                     }
                 }
@@ -68,18 +70,62 @@
         "title": {
             "type": "string",
             "default": "Sign in",
-            "paths": [
-                "children.box.children.heading._text"
-            ],
+            "paths": ["children.box.children.heading._text"],
             "description": "The heading of the form"
         },
         "email": {
             "type": "path",
             "default": "$.data.signIn.current.email",
-            "paths": [
-                "children.box.children.form.children.email.<-value"
-            ],
+            "paths": ["children.box.children.form.children.email.<-value"],
             "description": "Where the email address is read from and written to"
+        },
+        "welcome": {
+            "type": "string",
+            "default": "Welcome back",
+            "paths": ["children.intro.children.heading._text"],
+            "description": "The welcome beside or over the form, when the arrangement shows one"
+        },
+        "note": {
+            "type": "string",
+            "default": "Sign in to pick up where you left off.",
+            "paths": ["children.intro.children.note._text"],
+            "description": "The line under the welcome"
+        }
+    },
+    "arrangements": {
+        "centred-card": {
+            "summary": "The form alone in a box centred on the screen",
+            "purposes": [
+                "plain sign-in box in the middle",
+                "sign in with nothing else on the screen",
+                "small centred login form"
+            ],
+            "writes": { "children.intro": null }
+        },
+        "split-with-welcome": {
+            "summary": "A large welcome on one half of the screen and the form on the other",
+            "purposes": [
+                "sign-in page with a welcome beside the form",
+                "split screen login with a big greeting",
+                "branded sign in with a message"
+            ],
+            "writes": {
+                "layout": { "type": "grid", "cols": 2, "collapseBelow": "md", "gap": "lg" },
+                "children.box.placement": {}
+            }
+        },
+        "welcome-over": {
+            "summary": "The welcome across the top and the form under it, in one narrow column",
+            "purposes": [
+                "welcome message above the login form",
+                "friendly sign in with a greeting on top",
+                "sign in with a short introduction first"
+            ],
+            "writes": {
+                "layout": { "type": "column", "gap": "lg" },
+                "children.intro.placement": { "maxWidth": "32rem" },
+                "children.box.placement": { "maxWidth": "32rem" }
+            }
         }
     }
 }

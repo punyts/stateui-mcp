@@ -105,6 +105,13 @@
                 "band": { "children.header.elevation": "raised", "children.header.padding": "md" },
                 "display": { "children.header.children.heading.textRole": "display" }
             }
+        },
+        "cards": {
+            "type": "choice",
+            "default": "fit",
+            "paths": [],
+            "options": { "fit": {}, "pairs": { "children.cards.columns": 2 }, "rows": { "children.cards.columns": 1 } },
+            "description": "How many cards a row holds: fit (as many as the width allows), pairs (two) or rows (one card a row, for long text)"
         }
     }
 }

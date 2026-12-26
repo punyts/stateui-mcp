@@ -139,22 +139,26 @@ describe('creating from every screen pattern of the library', () => {
 });
 
 describe('arrangements and header choices of the library screen patterns', () => {
-    /** Each library screen pattern with each of its arrangements, and each heading-led one with each header option */
+    /** Each library screen pattern with each of its arrangements, and with each option of each of its choice params */
     const CASES = SCREENS.flatMap((pattern) => [
-        ...Object.keys(pattern.arrangements ?? {}).map((arrangement) => [pattern.name, arrangement, undefined] as const),
-        ...Object.keys(pattern.params['header']?.options ?? {}).map((header) => [pattern.name, undefined, header] as const)
+        ...Object.keys(pattern.arrangements ?? {}).map((arrangement) => [pattern.name, arrangement, {}] as const),
+        ...Object.entries(pattern.params).flatMap(([name, param]) => Object.keys(param.options ?? {}).map((option) => [pattern.name, undefined, { [name]: option }] as const))
     ]);
 
-    it('should give the heading-led patterns a header choice and ten patterns two or more arrangements', () => {
+    it('should give the heading-led patterns a header choice and twelve patterns two or more arrangements', () => {
         // Assert
-        expect(SCREENS.filter((pattern) => pattern.arrangements !== undefined).length).toBeGreaterThanOrEqual(10);
+        expect(SCREENS.filter((pattern) => pattern.arrangements !== undefined).length).toBeGreaterThanOrEqual(12);
         expect(SCREENS.filter((pattern) => pattern.params['header']?.type === 'choice').length).toBeGreaterThanOrEqual(14);
     });
 
-    it.each(CASES)('should create %s as %s, header %s, keeping its slots, and validate with no errors', async (name, arrangement, header) => {
+    it.each(CASES)('should create %s as %s with %o, keeping the slots it shows, and validate with no errors', async (name, arrangement, choices) => {
         // Arrange
         const pattern = SCREENS.find((entry) => entry.name === name) as PatternEntry;
-        const values = { ...recordPaths(pattern), ...(header !== undefined && { header }) };
+        const values = { ...recordPaths(pattern), ...choices };
+        const leftOut = Object.entries(pattern.arrangements?.[arrangement ?? Object.keys(pattern.arrangements ?? {})[0] ?? '']?.writes ?? {})
+            .filter(([, write]) => write === null)
+            .map(([path]) => path);
+        const shown = Object.entries(pattern.slots).filter(([, slot]) => !leftOut.some((path) => slot.path === path || slot.path.startsWith(`${path}.`)));
         const created = await call(harness.client, 'ui_app_create', { name: 'shop', data: await bindAll(dataNames([pattern], values)) });
         expect(created.isError, JSON.stringify(created.body)).toBeFalsy();
 
@@ -171,7 +175,7 @@ describe('arrangements and header choices of the library screen patterns', () =>
 
         // Assert
         expect(screen.isError, JSON.stringify(screen.body)).toBeFalsy();
-        expect((screen.body['slots'] as { name: string }[]).map((slot) => slot.name)).toEqual(Object.keys(pattern.slots));
+        expect((screen.body['slots'] as { name: string }[]).map((slot) => slot.name)).toEqual(shown.map(([slot]) => slot));
         expect(validated.body['errors']).toEqual([]);
     });
 

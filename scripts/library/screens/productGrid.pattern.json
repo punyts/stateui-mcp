@@ -22,12 +22,7 @@
                 "row": {
                     "component": "card",
                     "<-_title": "$row.title",
-                    "media": {
-                        "component": "image",
-                        "<-src": "$row.image",
-                        "<-_alt": "$row.title",
-                        "ratio": "4:3"
-                    },
+                    "media": { "component": "image", "<-src": "$row.image", "<-_alt": "$row.title", "ratio": "4:3" },
                     "children": {
                         "price": {
                             "component": "descriptionList",
@@ -41,11 +36,7 @@
                                 }
                             }
                         },
-                        "description": {
-                            "component": "text",
-                            "<-_text": "$row.description",
-                            "truncate": 3
-                        }
+                        "description": { "component": "text", "<-_text": "$row.description", "truncate": 3 }
                     }
                 }
             }
@@ -65,18 +56,21 @@
         "title": {
             "type": "string",
             "default": "Products",
-            "paths": [
-                "children.header.children.heading._text"
-            ],
+            "paths": ["children.header.children.heading._text"],
             "description": "The heading over the grid"
         },
         "products": {
             "type": "path",
             "default": "$.data.products",
-            "paths": [
-                "children.grid.<-records"
-            ],
+            "paths": ["children.grid.<-records"],
             "description": "The dataset of products: records with id, title, price, description and image (an https: or data: picture URL; empty shows no picture)"
+        },
+        "cards": {
+            "type": "choice",
+            "default": "fit",
+            "paths": [],
+            "options": { "fit": {}, "pairs": { "children.grid.columns": 2 }, "rows": { "children.grid.columns": 1 } },
+            "description": "How many cards a row holds: fit (as many as the width allows), pairs (two) or rows (one card a row, for long text)"
         }
     }
 }
