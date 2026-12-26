@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync, readdirSync, readFileSync, existsSync } from 
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { runDir, startBuildServer } from './common.mjs';
+import { partsOf, runDir, startBuildServer } from './common.mjs';
 
 const [phase, request, n, port = '4500'] = process.argv.slice(2);
 if (!phase || !request || !n) throw new Error('usage: shots.mjs <phase> <request> <n> [port]');
@@ -33,8 +33,7 @@ async function shoot(target, file, extra = {}) {
 }
 
 try {
-    const parts = (kind) =>
-        existsSync(join(data, kind)) ? readdirSync(join(data, kind)).map((f) => JSON.parse(readFileSync(join(data, kind, f), 'utf8'))) : [];
+    const parts = (kind) => partsOf(data, kind);
     const firstIds = parts('data').flatMap((d) => Object.keys(d.body?.records ?? {}));
     for (const { name, body } of parts('apps')) {
         const screens = Object.entries(body.screens ?? {});

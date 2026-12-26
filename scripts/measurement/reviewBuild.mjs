@@ -4,7 +4,7 @@
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, createWriteStream, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { CLAUDE, readRequest, runDir, startBuildServer } from './common.mjs';
+import { CLAUDE, partsOf, readRequest, runDir, startBuildServer } from './common.mjs';
 
 const MODEL = process.env.REVIEW_MODEL ?? 'claude-sonnet-5-5';
 const TOOLS = ['ui_list', 'ui_get', 'ui_app_list', 'ui_app_get', 'ui_tree', 'ui_outline', 'ui_validate', 'ui_preview', 'ui_screenshot', 'ui_interact', 'ui_state_get', 'ui_state_reset', 'ui_events_read', 'ui_component_get', 'ui_data_query'];
@@ -19,7 +19,7 @@ const { prompt, checklist, rules } = readRequest(request);
 
 // The apps the build made: app parts by name, single-document apps by id
 const data = join(run, 'data');
-const parts = existsSync(join(data, 'apps')) ? readdirSync(join(data, 'apps')).map((f) => JSON.parse(readFileSync(join(data, 'apps', f), 'utf8')).name) : [];
+const parts = partsOf(data, 'apps').map((part) => part.name);
 const old = readdirSync(data)
     .filter((d) => existsSync(join(data, d, 'app.json')))
     .map((d) => `${d} (${JSON.parse(readFileSync(join(data, d, 'app.json'), 'utf8')).name ?? 'unnamed'})`);

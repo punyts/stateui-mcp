@@ -4,11 +4,11 @@
 // (screenSignature of @punyts/stateui-app: components and layout types three levels deep). It prints, per phase, the
 // screens, the distinct signatures among them, the signatures more than one build shares, and the pairs of screens
 // one app has alike. Screens of composed components the app part alone does not hold are read as they are.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { libraryFromCatalog, screenSignature } from '@punyts/stateui-app/core';
 import { loadCatalogFile } from '../../dist/index.js';
-import { LIB } from './common.mjs';
+import { LIB, partsOf } from './common.mjs';
 
 const phases = process.argv.slice(2);
 if (phases.length === 0) throw new Error('usage: signatures.mjs <phase>...');
@@ -16,10 +16,7 @@ const library = libraryFromCatalog(loadCatalogFile());
 
 /** Every screen of every app part of one build: { build, app, screen, signature } */
 function screensOf(phase, build) {
-    const apps = join(LIB, '.measurements', phase, build, 'data', 'apps');
-    if (!existsSync(apps)) return [];
-    return readdirSync(apps).flatMap((file) => {
-        const part = JSON.parse(readFileSync(join(apps, file), 'utf8'));
+    return partsOf(join(LIB, '.measurements', phase, build, 'data'), 'apps').flatMap((part) => {
         return Object.entries(part.body?.screens ?? {})
             .filter(([, screen]) => typeof screen?.root?.component === 'string')
             .map(([screen, { root }]) => ({ build, app: part.name, screen, ...screenSignature(root, library) }));
