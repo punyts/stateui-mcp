@@ -83,5 +83,9 @@
             ],
             "description": "The name of the app in the header"
         }
+    },
+    "frame": {
+        "content": "content",
+        "menu": "menu"
     }
 }

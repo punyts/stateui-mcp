@@ -54,5 +54,9 @@
             "paths": ["children.header.children.title._text"],
             "description": "The name of the site in the header"
         }
+    },
+    "frame": {
+        "content": "content",
+        "menu": "menu"
     }
 }

@@ -90,5 +90,9 @@
             ],
             "writes": { "children.column.placement": { "grow": 1 } }
         }
+    },
+    "frame": {
+        "content": "content",
+        "menu": "menu"
     }
 }

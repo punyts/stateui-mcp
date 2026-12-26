@@ -330,3 +330,70 @@ describe('a copied pattern is ordinary nodes', () => {
         expect((stored?.body as unknown as { screens: Record<string, { root: unknown }> }).screens['note']?.root).toEqual({ component: 'panel', padding: 'sm' });
     });
 });
+
+describe('framed screens', () => {
+    it('should copy a shell once into the app frame, list the plan in its menu and place home and the placeholders in it', async () => {
+        // Act
+        const created = await call(harness.client, 'ui_app_create', {
+            name: 'shop',
+            data: await bindAll({ sales: [] }),
+            frame: { pattern: 'universal.screen.topNavigation', params: { title: 'Shop' } },
+            home: { pattern: 'universal.screen.dashboard' },
+            screens: [{ name: 'orders', title: 'Orders' }, { name: 'checkout', title: 'Checkout', menu: false }]
+        });
+
+        // Assert
+        expect(created.isError, JSON.stringify(created.body)).toBeFalsy();
+        expect(created.body['frame']).toMatchObject({ name: 'shop-frame', slots: expect.arrayContaining([{ name: 'headerActions', path: 'children.header.children.actions.children', description: expect.any(String) }]) });
+        const frame = await call(harness.client, 'ui_get', { kind: 'components', name: 'shop-frame' });
+        const body = frame.body['value'] as { frame: unknown; tree: { children: { header: { children: { menu: { children: Record<string, unknown> } } } } } };
+        expect(body.frame).toEqual({ content: 'children.content.children', menu: 'children.header.children.menu.children' });
+        expect(body.tree.children.header.children.menu.children).toEqual({
+            home: { component: 'menuItem', _label: 'Home', screen: 'home' },
+            orders: { component: 'menuItem', _label: 'Orders', screen: 'orders' }
+        });
+        expect(await screenRoot('shop', 'home')).toMatchObject({ component: 'shop-frame', children: { content: { children: { main: { component: 'panel' } } } } });
+        expect(await screenRoot('shop', 'orders')).toEqual({ component: 'shop-frame' });
+        expect((created.body['slots'] as { path: string }[])[0]?.path).toMatch(/^\$\.screens\.home\.children\.content\.children\.main/);
+        const validated = await call(harness.client, 'ui_validate', { app: 'shop' });
+        expect(validated.body['errors']).toEqual([]);
+    });
+
+    it('should put a new screen in the start screen\'s frame, and leave one out with frame false', async () => {
+        // Arrange
+        await call(harness.client, 'ui_app_create', {
+            name: 'shop',
+            data: await bindAll({ sales: [] }),
+            frame: { pattern: 'universal.screen.topNavigation' },
+            screens: [{ name: 'orders', title: 'Orders' }]
+        });
+
+        // Act
+        const filled = await call(harness.client, 'ui_screen_create', { app: 'shop', name: 'orders', expectedRevision: 1, pattern: 'universal.screen.dashboard' });
+        const added = await call(harness.client, 'ui_screen_create', { app: 'shop', name: 'report', expectedRevision: 2, root: { component: 'panel', children: { note: { component: 'text', _text: 'Report' } } } });
+        const bare = await call(harness.client, 'ui_screen_create', { app: 'shop', name: 'sign-in', expectedRevision: 3, frame: false, root: { component: 'panel' } });
+
+        // Assert
+        expect(filled.isError, JSON.stringify(filled.body)).toBeFalsy();
+        expect(filled.body).toMatchObject({ frame: 'shop-frame', menu: { listed: true } });
+        expect((filled.body['slots'] as { path: string }[])[0]?.path).toMatch(/^\$\.screens\.orders\.children\.content\.children\.main/);
+        expect(await screenRoot('shop', 'orders')).toMatchObject({ component: 'shop-frame', children: { content: { children: { main: { component: 'panel' } } } } });
+        expect(added.body).toMatchObject({ frame: 'shop-frame', menu: { listed: false, component: 'shop-frame', path: 'children.header.children.menu.children' } });
+        expect(await screenRoot('shop', 'report')).toMatchObject({ component: 'shop-frame', children: { content: { children: { main: { children: { note: { _text: 'Report' } } } } } } });
+        expect(bare.body['frame']).toBeUndefined();
+        expect(await screenRoot('shop', 'sign-in')).toEqual({ component: 'panel' });
+        const validated = await call(harness.client, 'ui_validate', { app: 'shop' });
+        expect(validated.body['errors']).toEqual([]);
+    });
+
+    it('should refuse a frame pattern that is not a shell, naming those that are, and create nothing', async () => {
+        // Act
+        const result = await call(harness.client, 'ui_app_create', { name: 'shop', frame: { pattern: 'universal.screen.dashboard' } });
+
+        // Assert
+        expect(result.body).toMatchObject({ error: 'invalid-argument', argument: 'frame' });
+        expect(result.body['frames']).toEqual(expect.arrayContaining(['universal.screen.topNavigation', 'universal.screen.bottomTabs']));
+        const listed = await call(harness.client, 'ui_list', { kind: 'apps' });
+        expect(JSON.stringify(listed.body)).not.toContain('"shop"');
+    });
+});
