@@ -4,7 +4,7 @@
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, createWriteStream, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { CLAUDE, readRequest, runDir, serverArgs } from './common.mjs';
+import { CLAUDE, readRequest, runDir, startBuildServer } from './common.mjs';
 
 const MODEL = process.env.REVIEW_MODEL ?? 'claude-sonnet-5-5';
 const TOOLS = ['ui_list', 'ui_get', 'ui_app_list', 'ui_app_get', 'ui_tree', 'ui_outline', 'ui_validate', 'ui_preview', 'ui_screenshot', 'ui_interact', 'ui_state_get', 'ui_state_reset', 'ui_events_read', 'ui_component_get', 'ui_data_query'];
@@ -12,7 +12,7 @@ const TOOLS = ['ui_list', 'ui_get', 'ui_app_list', 'ui_app_get', 'ui_tree', 'ui_
 // Tools that change a definition or set state by hand: removed, so the review cannot fix what it judges
 const DENY = ['ui_app_configure', 'ui_app_create', 'ui_app_delete', 'ui_app_write', 'ui_call_answer', 'ui_command', 'ui_composed_write', 'ui_data_write', 'ui_delete', 'ui_locale_write', 'ui_logic_write', 'ui_model_write', 'ui_nodes_write', 'ui_pattern_write', 'ui_rename', 'ui_screen_create', 'ui_state_set', 'ui_theme_create', 'ui_theme_write'];
 
-const [phase, request, n, port = '4300'] = process.argv.slice(2);
+const [phase, request, n, port = '4500'] = process.argv.slice(2);
 if (!phase || !request || !n) throw new Error('usage: reviewBuild.mjs <phase> <request> <n> [port]');
 const run = runDir(phase, request, n);
 const { prompt, checklist, rules } = readRequest(request);
@@ -47,7 +47,8 @@ End with exactly one fenced json block, nothing after it:
 const review = join(run, 'review');
 mkdirSync(review, { recursive: true });
 const mcpConfig = join(review, 'mcp.json');
-writeFileSync(mcpConfig, JSON.stringify({ mcpServers: { stateui: { type: 'stdio', command: process.execPath, args: serverArgs(port, data) } } }, null, 2));
+const views = await startBuildServer(port, run);
+writeFileSync(mcpConfig, JSON.stringify({ mcpServers: { stateui: views.mcpServer } }, null, 2));
 const args = [
     '-p',
     '--model',
@@ -95,4 +96,5 @@ child.on('close', (code) => {
     const out = { phase, request, n: Number(n), reviewer: MODEL, cost: result?.total_cost_usd, ...verdict };
     writeFileSync(join(run, 'review.json'), JSON.stringify(out, null, 2));
     console.log(JSON.stringify({ run: `${request}-${n}`, app: out.app, met: out.met, of: out.of, error: out.error }));
+    void views.close().then(() => process.exit(0));
 });

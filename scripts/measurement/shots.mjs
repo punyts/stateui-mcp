@@ -4,15 +4,16 @@ import { mkdirSync, writeFileSync, readdirSync, readFileSync, existsSync } from 
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { runDir, serverArgs } from './common.mjs';
+import { runDir, startBuildServer } from './common.mjs';
 
-const [phase, request, n, port = '4300'] = process.argv.slice(2);
+const [phase, request, n, port = '4500'] = process.argv.slice(2);
 if (!phase || !request || !n) throw new Error('usage: shots.mjs <phase> <request> <n> [port]');
 const run = runDir(phase, request, n);
-const data = join(run, 'data');
 
+const data = join(run, 'data');
 const client = new Client({ name: 'measurement-shots', version: '1.0.0' });
-await client.connect(new StdioClientTransport({ command: process.execPath, args: serverArgs(port, data), stderr: 'ignore' }));
+const server = await startBuildServer(port, run);
+await client.connect(new StdioClientTransport({ ...server.mcpServer, stderr: 'ignore' }));
 const text = (r) =>
     r.content
         .filter((c) => c.type === 'text')
@@ -57,6 +58,7 @@ try {
     }
 } finally {
     await client.close();
+    await server.close();
 }
 writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report));

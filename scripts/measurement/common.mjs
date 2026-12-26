@@ -1,6 +1,7 @@
 // Shared pieces of the measurement scripts: where the library is, how to start claude, and the requests
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { spawn } from 'node:child_process';
+import { mkdirSync, openSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const LIB = fileURLToPath(new URL('../..', import.meta.url));
@@ -31,17 +32,46 @@ export function readRequest(request) {
     return { prompt, checklist, rules };
 }
 
-/** Arguments that start this library's server over stdio on its own ports and data folder */
-export function serverArgs(port, dataDir, toolLog) {
-    return [
-        join(LIB, 'dist/cli.js'),
-        '--stdio',
-        '--port',
-        String(port),
-        '--runtime-port',
-        String(Number(port) + 1),
-        '--data-dir',
-        dataDir,
-        ...(toolLog ? ['--tool-log', toolLog] : [])
-    ];
+/**
+ * Starts what one build's session talks to, on ports of its own: a statenet on `port` (its data in
+ * `<run>/statenet-data`), the view page on `port + 1` (its runtime frame on `port + 2`) and this library's server as
+ * the shared server on `port + 3`, holding `<run>/data` and logging its tool calls to `toolLog`. It waits until that
+ * server answers, since a new data folder takes it most of a minute to seed and a session does not wait for a server.
+ * Returns the stdio MCP server the session starts (the bridge to it) and `close`
+ */
+export async function startBuildServer(port, run, toolLog) {
+    const { startStatenet } = await import('@punyts/statenet');
+    const { createServer } = await import('vite');
+    const viewPort = Number(port) + 1;
+    const mcpPort = String(Number(port) + 3);
+    const dataDir = join(run, 'data');
+    mkdirSync(dataDir, { recursive: true });
+    process.env.STATEUI_VIEW_PORT = String(viewPort);
+    process.env.STATEUI_VIEW_RUNTIME_PORT = String(viewPort + 1);
+    process.env.STATEUI_MCP_PORT = mcpPort;
+    const statenet = await startStatenet({ dataDir: join(run, 'statenet-data'), port: Number(port), allowedOrigins: [`http://127.0.0.1:${viewPort}`, `http://localhost:${viewPort}`] });
+    const vite = await createServer({ configFile: resolve(LIB, 'view/vite.config.ts'), server: { port: viewPort }, logLevel: 'error' });
+    await vite.listen();
+    const cli = join(LIB, 'dist/cli.js');
+    const daemon = spawn(
+        process.execPath,
+        [cli, 'daemon', '--mcp-port', mcpPort, '--statenet', statenet.url, '--view-url', `http://127.0.0.1:${viewPort}/`, '--data-dir', dataDir, ...(toolLog ? ['--tool-log', toolLog] : [])],
+        { stdio: ['ignore', 'ignore', openSync(join(run, 'server.log'), 'a')], windowsHide: true }
+    );
+    const deadline = Date.now() + 180_000;
+    for (;;) {
+        if (daemon.exitCode !== null) throw new Error(`The server stopped with code ${daemon.exitCode}; see ${join(run, 'server.log')}`);
+        if (Date.now() > deadline) throw new Error(`The server did not answer on port ${mcpPort}`);
+        const ok = await fetch(`http://127.0.0.1:${mcpPort}/health`, { signal: AbortSignal.timeout(1000) }).then((r) => r.ok, () => false);
+        if (ok) break;
+        await new Promise((done) => setTimeout(done, 500));
+    }
+    return {
+        mcpServer: { type: 'stdio', command: process.execPath, args: [cli, 'shared', '--mcp-port', mcpPort, '--data-dir', dataDir] },
+        close: async () => {
+            const stopped = new Promise((done) => daemon.once('exit', done));
+            daemon.kill();
+            await Promise.allSettled([stopped, vite.close(), statenet.close()]);
+        }
+    };
 }
