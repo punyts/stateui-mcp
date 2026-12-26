@@ -138,6 +138,73 @@ describe('creating from every screen pattern of the library', () => {
     });
 });
 
+describe('arrangements and header choices of the library screen patterns', () => {
+    /** Each library screen pattern with each of its arrangements, and each heading-led one with each header option */
+    const CASES = SCREENS.flatMap((pattern) => [
+        ...Object.keys(pattern.arrangements ?? {}).map((arrangement) => [pattern.name, arrangement, undefined] as const),
+        ...Object.keys(pattern.params['header']?.options ?? {}).map((header) => [pattern.name, undefined, header] as const)
+    ]);
+
+    it('should give the heading-led patterns a header choice and ten patterns two or more arrangements', () => {
+        // Assert
+        expect(SCREENS.filter((pattern) => pattern.arrangements !== undefined).length).toBeGreaterThanOrEqual(10);
+        expect(SCREENS.filter((pattern) => pattern.params['header']?.type === 'choice').length).toBeGreaterThanOrEqual(14);
+    });
+
+    it.each(CASES)('should create %s as %s, header %s, keeping its slots, and validate with no errors', async (name, arrangement, header) => {
+        // Arrange
+        const pattern = SCREENS.find((entry) => entry.name === name) as PatternEntry;
+        const values = { ...recordPaths(pattern), ...(header !== undefined && { header }) };
+        const created = await call(harness.client, 'ui_app_create', { name: 'shop', data: await bindAll(dataNames([pattern], values)) });
+        expect(created.isError, JSON.stringify(created.body)).toBeFalsy();
+
+        // Act
+        const screen = await call(harness.client, 'ui_screen_create', {
+            app: 'shop',
+            name: 'start',
+            expectedRevision: 1,
+            pattern: name,
+            patternParams: values,
+            ...(arrangement !== undefined && { arrangement })
+        });
+        const validated = await call(harness.client, 'ui_validate', { app: 'shop' });
+
+        // Assert
+        expect(screen.isError, JSON.stringify(screen.body)).toBeFalsy();
+        expect((screen.body['slots'] as { name: string }[]).map((slot) => slot.name)).toEqual(Object.keys(pattern.slots));
+        expect(validated.body['errors']).toEqual([]);
+    });
+
+    it('should lay out the named arrangement and the header option, and refuse an arrangement the pattern lacks', async () => {
+        // Arrange
+        const created = await call(harness.client, 'ui_app_create', { name: 'shop', data: await bindAll({ sales: [] }) });
+        expect(created.isError).toBeFalsy();
+
+        // Act
+        const screen = await call(harness.client, 'ui_screen_create', {
+            app: 'shop',
+            name: 'start',
+            expectedRevision: 1,
+            pattern: 'universal.screen.dashboard',
+            arrangement: 'hero-figure',
+            patternParams: { header: 'display' }
+        });
+        const wrong = await call(harness.client, 'ui_screen_create', { app: 'shop', name: 'other', expectedRevision: 2, pattern: 'universal.screen.dashboard', arrangement: 'sideways' });
+
+        // Assert
+        expect(screen.isError, JSON.stringify(screen.body)).toBeFalsy();
+        expect(await screenRoot('shop', 'start')).toMatchObject({
+            children: {
+                header: { children: { heading: { textRole: 'display' } } },
+                body: { layout: { type: 'grid', cols: 2 }, children: { first: { placement: { span: 2 } } } }
+            }
+        });
+        expect(wrong.isError).toBe(true);
+        expect(wrong.body['argument']).toBe('arrangement');
+        expect(wrong.body['message']).toContain('"cards-over-chart", "hero-figure", "figure-strip"');
+    });
+});
+
 describe('pattern params and errors', () => {
     beforeEach(async () => {
         const created = await call(harness.client, 'ui_app_create', { name: 'shop', data: await bindAll({ products: [] }) });

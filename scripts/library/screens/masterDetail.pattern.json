@@ -10,35 +10,28 @@
         "component": "panel",
         "layout": { "type": "column", "gap": "md" },
         "children": {
-            "heading": { "component": "text", "textRole": "heading", "_text": "Records" },
+            "header": {
+                "component": "panel",
+                "padding": "none",
+                "layout": { "type": "row", "align": "center", "gap": "md" },
+                "children": { "heading": { "component": "text", "textRole": "heading", "_text": "Records" } }
+            },
             "body": {
                 "component": "panel",
                 "padding": "none",
-                "layout": {
-                    "type": "grid",
-                    "cols": 3,
-                    "collapseBelow": "md",
-                    "gap": "lg"
-                },
+                "layout": { "type": "grid", "cols": 3, "collapseBelow": "md", "gap": "lg" },
                 "children": {
                     "list": {
                         "component": "list",
-                        "placement": {
-                            "span": 1
-                        },
+                        "placement": { "span": 1 },
                         "selectable": "single",
                         "divided": true,
                         "<-items": "$.data.items",
-                        "row": {
-                            "component": "text",
-                            "<-_text": "$row.title"
-                        }
+                        "row": { "component": "text", "<-_text": "$row.title" }
                     },
                     "detail": {
                         "component": "panel",
-                        "placement": {
-                            "span": 2
-                        },
+                        "placement": { "span": 2 },
                         "children": {
                             "header": {
                                 "component": "toolbar",
@@ -51,11 +44,7 @@
                                         "_title": "Edit",
                                         "on": {
                                             "press": [
-                                                {
-                                                    "command": "set",
-                                                    "target": "#view.hidden",
-                                                    "value": true
-                                                },
+                                                { "command": "set", "target": "#view.hidden", "value": true },
                                                 {
                                                     "command": "set",
                                                     "target": "#editor.hidden",
@@ -70,14 +59,8 @@
                                 "component": "descriptionList",
                                 "<-record": "#list.current",
                                 "items": {
-                                    "title": {
-                                        "_term": "Title",
-                                        "field": "title"
-                                    },
-                                    "description": {
-                                        "_term": "Description",
-                                        "field": "description"
-                                    }
+                                    "title": { "_term": "Title", "field": "title" },
+                                    "description": { "_term": "Description", "field": "description" }
                                 }
                             },
                             "editor": {
@@ -99,25 +82,12 @@
                                 "actions": {
                                     "component": "button",
                                     "_title": "Done",
-                                    "on": {
-                                        "press": {
-                                            "command": "submit",
-                                            "target": "$parent"
-                                        }
-                                    }
+                                    "on": { "press": { "command": "submit", "target": "$parent" } }
                                 },
                                 "on": {
                                     "submitted": [
-                                        {
-                                            "command": "set",
-                                            "target": "#editor.hidden",
-                                            "value": true
-                                        },
-                                        {
-                                            "command": "set",
-                                            "target": "#view.hidden",
-                                            "value": false
-                                        }
+                                        { "command": "set", "target": "#editor.hidden", "value": true },
+                                        { "command": "set", "target": "#view.hidden", "value": false }
                                     ]
                                 }
                             }
@@ -141,18 +111,61 @@
         "title": {
             "type": "string",
             "default": "Records",
-            "paths": [
-                "children.heading._text"
-            ],
+            "paths": ["children.header.children.heading._text"],
             "description": "The heading of the screen"
         },
         "items": {
             "type": "path",
             "default": "$.data.items",
-            "paths": [
-                "children.body.children.list.<-items"
-            ],
+            "paths": ["children.body.children.list.<-items"],
             "description": "The dataset listed: records with title and description"
+        },
+        "header": {
+            "type": "choice",
+            "default": "plain",
+            "paths": [],
+            "description": "How the screen opens: plain, its heading on the page; band, the heading on a raised strip; display, the heading in the large display type",
+            "options": {
+                "plain": {},
+                "band": { "children.header.elevation": "raised", "children.header.padding": "md" },
+                "display": { "children.header.children.heading.textRole": "display" }
+            }
+        }
+    },
+    "arrangements": {
+        "list-beside": {
+            "summary": "The list in a third of the width beside the details",
+            "purposes": [
+                "list on the left with details on the right",
+                "pick a record from a side list",
+                "classic list and detail"
+            ],
+            "writes": {}
+        },
+        "list-narrow": {
+            "summary": "A narrow list beside wide details",
+            "purposes": [
+                "slim list with a wide detail view",
+                "details get most of the room",
+                "narrow index beside a record"
+            ],
+            "writes": {
+                "children.body.layout": { "type": "grid", "cols": 4, "collapseBelow": "md", "gap": "lg" },
+                "children.body.children.detail.placement": { "span": 3 }
+            }
+        },
+        "list-over": {
+            "summary": "The list across the width over the details",
+            "purposes": [
+                "list above the details",
+                "stacked list then record",
+                "records listed on top"
+            ],
+            "writes": {
+                "children.body.layout": { "type": "column", "gap": "lg" },
+                "children.body.children.list.placement": {},
+                "children.body.children.detail.placement": {}
+            }
         }
     }
 }

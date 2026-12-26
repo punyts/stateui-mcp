@@ -9,7 +9,12 @@
     "tree": {
         "component": "panel",
         "children": {
-            "heading": { "component": "text", "textRole": "heading", "_text": "Calendar" },
+            "header": {
+                "component": "panel",
+                "padding": "none",
+                "layout": { "type": "row", "align": "center", "gap": "md" },
+                "children": { "heading": { "component": "text", "textRole": "heading", "_text": "Calendar" } }
+            },
             "calendar": {
                 "component": "calendar",
                 "view": "week",
@@ -25,17 +30,13 @@
         "title": {
             "type": "string",
             "default": "Calendar",
-            "paths": [
-                "children.heading._text"
-            ],
+            "paths": ["children.header.children.heading._text"],
             "description": "The heading of the screen"
         },
         "records": {
             "type": "path",
             "default": "$.data.records",
-            "paths": [
-                "children.calendar.<-records"
-            ],
+            "paths": ["children.calendar.<-records"],
             "description": "The records, a dataset bound in uses.data"
         },
         "start": {
@@ -43,9 +44,7 @@
             "of": "records",
             "pick": "date",
             "default": "start",
-            "paths": [
-                "children.calendar.startField"
-            ],
+            "paths": ["children.calendar.startField"],
             "description": "The date or time a record starts"
         },
         "end": {
@@ -53,9 +52,7 @@
             "of": "records",
             "pick": "end",
             "default": "end",
-            "paths": [
-                "children.calendar.endField"
-            ],
+            "paths": ["children.calendar.endField"],
             "description": "The date or time a record ends"
         },
         "label": {
@@ -63,18 +60,25 @@
             "of": "records",
             "pick": "label",
             "default": "title",
-            "paths": [
-                "children.calendar.titleField"
-            ],
+            "paths": ["children.calendar.titleField"],
             "description": "The field each entry is titled by"
         },
         "view": {
             "type": "string",
             "default": "week",
-            "paths": [
-                "children.calendar.view"
-            ],
+            "paths": ["children.calendar.view"],
             "description": "The view the calendar opens on: day, week or month"
+        },
+        "header": {
+            "type": "choice",
+            "default": "plain",
+            "paths": [],
+            "description": "How the screen opens: plain, its heading on the page; band, the heading on a raised strip; display, the heading in the large display type",
+            "options": {
+                "plain": {},
+                "band": { "children.header.elevation": "raised", "children.header.padding": "md" },
+                "display": { "children.header.children.heading.textRole": "display" }
+            }
         }
     }
 }

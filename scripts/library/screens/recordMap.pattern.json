@@ -10,22 +10,20 @@
         "component": "panel",
         "layout": { "type": "column", "gap": "md" },
         "children": {
-            "heading": { "component": "text", "textRole": "heading", "_text": "Map" },
+            "header": {
+                "component": "panel",
+                "padding": "none",
+                "layout": { "type": "row", "align": "center", "gap": "md" },
+                "children": { "heading": { "component": "text", "textRole": "heading", "_text": "Map" } }
+            },
             "body": {
                 "component": "panel",
                 "padding": "none",
-                "layout": {
-                    "type": "grid",
-                    "cols": 3,
-                    "collapseBelow": "md",
-                    "gap": "lg"
-                },
+                "layout": { "type": "grid", "cols": 3, "collapseBelow": "md", "gap": "lg" },
                 "children": {
                     "map": {
                         "component": "map",
-                        "placement": {
-                            "span": 2
-                        },
+                        "placement": { "span": 2 },
                         "_label": "Map",
                         "lat": 40,
                         "lng": -95,
@@ -36,10 +34,7 @@
                         "component": "list",
                         "divided": true,
                         "<-items": "$.data.records",
-                        "row": {
-                            "component": "text",
-                            "<-_text": "$row.name"
-                        }
+                        "row": { "component": "text", "<-_text": "$row.name" }
                     }
                 }
             }
@@ -50,18 +45,13 @@
         "title": {
             "type": "string",
             "default": "Map",
-            "paths": [
-                "children.heading._text"
-            ],
+            "paths": ["children.header.children.heading._text"],
             "description": "The heading of the screen"
         },
         "records": {
             "type": "path",
             "default": "$.data.records",
-            "paths": [
-                "children.body.children.map.<-markers",
-                "children.body.children.list.<-items"
-            ],
+            "paths": ["children.body.children.map.<-markers", "children.body.children.list.<-items"],
             "description": "The records, each with lat and lng"
         },
         "label": {
@@ -70,34 +60,37 @@
             "pick": "label",
             "default": "name",
             "paths": [],
-            "rows": [
-                "children.body.children.list.row.<-_text"
-            ],
+            "rows": ["children.body.children.list.row.<-_text"],
             "description": "The field each listed record shows"
         },
         "lat": {
             "type": "number",
             "default": 40,
-            "paths": [
-                "children.body.children.map.lat"
-            ],
+            "paths": ["children.body.children.map.lat"],
             "description": "The latitude the map opens on"
         },
         "lng": {
             "type": "number",
             "default": -95,
-            "paths": [
-                "children.body.children.map.lng"
-            ],
+            "paths": ["children.body.children.map.lng"],
             "description": "The longitude the map opens on"
         },
         "zoom": {
             "type": "number",
             "default": 4,
-            "paths": [
-                "children.body.children.map.zoom"
-            ],
+            "paths": ["children.body.children.map.zoom"],
             "description": "The zoom the map opens at"
+        },
+        "header": {
+            "type": "choice",
+            "default": "plain",
+            "paths": [],
+            "description": "How the screen opens: plain, its heading on the page; band, the heading on a raised strip; display, the heading in the large display type",
+            "options": {
+                "plain": {},
+                "band": { "children.header.elevation": "raised", "children.header.padding": "md" },
+                "display": { "children.header.children.heading.textRole": "display" }
+            }
         }
     }
 }

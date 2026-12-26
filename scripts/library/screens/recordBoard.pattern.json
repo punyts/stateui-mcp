@@ -9,27 +9,20 @@
     "tree": {
         "component": "panel",
         "children": {
-            "heading": { "component": "text", "textRole": "heading", "_text": "Board" },
+            "header": {
+                "component": "panel",
+                "padding": "none",
+                "layout": { "type": "row", "align": "center", "gap": "md" },
+                "children": { "heading": { "component": "text", "textRole": "heading", "_text": "Board" } }
+            },
             "board": {
                 "component": "board",
                 "<-records": "$.data.records",
                 "columnField": "status",
                 "labelField": "name",
                 "movable": true,
-                "columns": {
-                    "open": {
-                        "_title": "Open"
-                    },
-                    "done": {
-                        "_title": "Done"
-                    }
-                },
-                "card": {
-                    "component": "card",
-                    "padding": "sm",
-                    "<-_title": "$row.name",
-                    "<-_subtitle": "$row.code"
-                }
+                "columns": { "open": { "_title": "Open" }, "done": { "_title": "Done" } },
+                "card": { "component": "card", "padding": "sm", "<-_title": "$row.name", "<-_subtitle": "$row.code" }
             }
         }
     },
@@ -38,17 +31,13 @@
         "title": {
             "type": "string",
             "default": "Board",
-            "paths": [
-                "children.heading._text"
-            ],
+            "paths": ["children.header.children.heading._text"],
             "description": "The heading of the screen"
         },
         "records": {
             "type": "path",
             "default": "$.data.records",
-            "paths": [
-                "children.board.<-records"
-            ],
+            "paths": ["children.board.<-records"],
             "description": "The records, a dataset bound in uses.data"
         },
         "column": {
@@ -56,24 +45,15 @@
             "of": "records",
             "pick": "code",
             "default": "status",
-            "paths": [
-                "children.board.columnField"
-            ],
+            "paths": ["children.board.columnField"],
             "description": "The code field whose values are the columns"
         },
         "columns": {
             "type": "codes",
             "of": "column",
-            "default": [
-                "open",
-                "done"
-            ],
-            "each": {
-                "_title": "{label}"
-            },
-            "paths": [
-                "children.board.columns"
-            ],
+            "default": ["open", "done"],
+            "each": { "_title": "{label}" },
+            "paths": ["children.board.columns"],
             "description": "The codes shown as columns, in order"
         },
         "label": {
@@ -81,12 +61,8 @@
             "of": "records",
             "pick": "label",
             "default": "name",
-            "paths": [
-                "children.board.labelField"
-            ],
-            "rows": [
-                "children.board.card.<-_title"
-            ],
+            "paths": ["children.board.labelField"],
+            "rows": ["children.board.card.<-_title"],
             "description": "The field each card is titled by"
         },
         "subtitle": {
@@ -95,10 +71,19 @@
             "pick": "text",
             "default": "code",
             "paths": [],
-            "rows": [
-                "children.board.card.<-_subtitle"
-            ],
+            "rows": ["children.board.card.<-_subtitle"],
             "description": "The field under each card's title"
+        },
+        "header": {
+            "type": "choice",
+            "default": "plain",
+            "paths": [],
+            "description": "How the screen opens: plain, its heading on the page; band, the heading on a raised strip; display, the heading in the large display type",
+            "options": {
+                "plain": {},
+                "band": { "children.header.elevation": "raised", "children.header.padding": "md" },
+                "display": { "children.header.children.heading.textRole": "display" }
+            }
         }
     }
 }

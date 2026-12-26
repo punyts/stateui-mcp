@@ -1,10 +1,19 @@
 {
     "summary": "The bag and a three-step checkout: the lines of the bag, the buyer's details and payment, with a stepper",
-    "purposes": ["review the shopping bag and check out", "pay for the items in a cart", "collect delivery and payment details in steps"],
+    "purposes": [
+        "review the shopping bag and check out",
+        "pay for the items in a cart",
+        "collect delivery and payment details in steps"
+    ],
     "tree": {
         "component": "panel",
         "children": {
-            "heading": { "component": "text", "textRole": "heading", "_text": "Checkout" },
+            "header": {
+                "component": "panel",
+                "padding": "none",
+                "layout": { "type": "row", "align": "center", "gap": "md" },
+                "children": { "heading": { "component": "text", "textRole": "heading", "_text": "Checkout" } }
+            },
             "steps": {
                 "component": "stepper",
                 "active": "bag",
@@ -32,8 +41,16 @@
                                         "on": {
                                             "press": [
                                                 { "command": "complete", "target": "#steps", "value": "bag" },
-                                                { "command": "set", "target": "#steps.active", "value": "details" },
-                                                { "command": "select", "target": "#pages", "value": "details" }
+                                                {
+                                                    "command": "set",
+                                                    "target": "#steps.active",
+                                                    "value": "details"
+                                                },
+                                                {
+                                                    "command": "select",
+                                                    "target": "#pages",
+                                                    "value": "details"
+                                                }
                                             ]
                                         }
                                     }
@@ -47,7 +64,11 @@
                             "suggestions": {
                                 "component": "panel",
                                 "children": {
-                                    "heading": { "component": "text", "textRole": "heading", "_text": "You may also like" },
+                                    "heading": {
+                                        "component": "text",
+                                        "textRole": "heading",
+                                        "_text": "You may also like"
+                                    },
                                     "products": {
                                         "component": "recordList",
                                         "<-records": "$.data.products",
@@ -62,7 +83,13 @@
                         "placement": { "_tab": "Details" },
                         "children": {
                             "name": { "component": "textField", "_label": "Full name", "required": true },
-                            "email": { "component": "textField", "_label": "Email address", "inputType": "email", "pattern": "email", "required": true },
+                            "email": {
+                                "component": "textField",
+                                "_label": "Email address",
+                                "inputType": "email",
+                                "pattern": "email",
+                                "required": true
+                            },
                             "address": { "component": "textareaField", "_label": "Delivery address", "required": true }
                         },
                         "actions": {
@@ -80,7 +107,11 @@
                                         ]
                                     }
                                 },
-                                "next": { "component": "button", "_title": "Next", "on": { "press": { "command": "submit", "target": "$parent" } } }
+                                "next": {
+                                    "component": "button",
+                                    "_title": "Next",
+                                    "on": { "press": { "command": "submit", "target": "$parent" } }
+                                }
                             }
                         },
                         "on": {
@@ -107,12 +138,20 @@
                                     "_title": "Back",
                                     "on": {
                                         "press": [
-                                            { "command": "set", "target": "#steps.active", "value": "details" },
+                                            {
+                                                "command": "set",
+                                                "target": "#steps.active",
+                                                "value": "details"
+                                            },
                                             { "command": "select", "target": "#pages", "value": "details" }
                                         ]
                                     }
                                 },
-                                "place": { "component": "button", "_title": "Place order", "on": { "press": { "command": "submit", "target": "$parent" } } }
+                                "place": {
+                                    "component": "button",
+                                    "_title": "Place order",
+                                    "on": { "press": { "command": "submit", "target": "$parent" } }
+                                }
                             }
                         },
                         "on": { "submitted": { "command": "complete", "target": "#steps", "value": "payment" } }
@@ -122,12 +161,26 @@
         }
     },
     "slots": {
-        "line": { "path": "children.pages.children.bag.children.lines.row", "description": "The row of one bag line: link its content to $row fields, such as the quantity and price" },
-        "summary": { "path": "children.pages.children.bag.children", "description": "Views beside the bag lines, such as the total" },
-        "payment": { "path": "children.pages.children.payment.children", "description": "The payment fields; the order is placed when this form is submitted" }
+        "line": {
+            "path": "children.pages.children.bag.children.lines.row",
+            "description": "The row of one bag line: link its content to $row fields, such as the quantity and price"
+        },
+        "summary": {
+            "path": "children.pages.children.bag.children",
+            "description": "Views beside the bag lines, such as the total"
+        },
+        "payment": {
+            "path": "children.pages.children.payment.children",
+            "description": "The payment fields; the order is placed when this form is submitted"
+        }
     },
     "params": {
-        "title": { "type": "string", "default": "Checkout", "paths": ["children.heading._text"], "description": "The heading of the checkout" },
+        "title": {
+            "type": "string",
+            "default": "Checkout",
+            "paths": ["children.header.children.heading._text"],
+            "description": "The heading of the checkout"
+        },
         "bag": {
             "type": "path",
             "default": "$.data.bag",
@@ -139,6 +192,17 @@
             "default": "$.data.products",
             "paths": ["children.pages.children.bag.children.suggestions.children.products.<-records"],
             "description": "The dataset of products suggested below the bag: records with id and title"
+        },
+        "header": {
+            "type": "choice",
+            "default": "plain",
+            "paths": [],
+            "description": "How the screen opens: plain, its heading on the page; band, the heading on a raised strip; display, the heading in the large display type",
+            "options": {
+                "plain": {},
+                "band": { "children.header.elevation": "raised", "children.header.padding": "md" },
+                "display": { "children.header.children.heading.textRole": "display" }
+            }
         }
     }
 }

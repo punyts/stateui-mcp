@@ -9,16 +9,16 @@
         "component": "panel",
         "layout": { "type": "column", "gap": "md" },
         "children": {
-            "heading": { "component": "text", "textRole": "heading", "_text": "Settings" },
+            "header": {
+                "component": "panel",
+                "padding": "none",
+                "layout": { "type": "row", "align": "center", "gap": "md" },
+                "children": { "heading": { "component": "text", "textRole": "heading", "_text": "Settings" } }
+            },
             "body": {
                 "component": "panel",
                 "padding": "none",
-                "layout": {
-                    "type": "row",
-                    "collapseBelow": "md",
-                    "gap": "lg",
-                    "align": "start"
-                },
+                "layout": { "type": "row", "collapseBelow": "md", "gap": "lg", "align": "start" },
                 "children": {
                     "menu": {
                         "component": "nav",
@@ -98,9 +98,7 @@
                     "sections": {
                         "component": "panel",
                         "padding": "none",
-                        "placement": {
-                            "grow": 1
-                        },
+                        "placement": { "grow": 1 },
                         "children": {
                             "generalSection": {
                                 "component": "panel",
@@ -114,20 +112,12 @@
                                                 "_label": "Display name",
                                                 "required": true
                                             },
-                                            "email": {
-                                                "component": "textField",
-                                                "_label": "Email address"
-                                            }
+                                            "email": { "component": "textField", "_label": "Email address" }
                                         },
                                         "actions": {
                                             "component": "button",
                                             "_title": "Save",
-                                            "on": {
-                                                "press": {
-                                                    "command": "submit",
-                                                    "target": "$parent"
-                                                }
-                                            }
+                                            "on": { "press": { "command": "submit", "target": "$parent" } }
                                         }
                                     }
                                 }
@@ -153,12 +143,7 @@
                                         "actions": {
                                             "component": "button",
                                             "_title": "Save",
-                                            "on": {
-                                                "press": {
-                                                    "command": "submit",
-                                                    "target": "$parent"
-                                                }
-                                            }
+                                            "on": { "press": { "command": "submit", "target": "$parent" } }
                                         }
                                     }
                                 }
@@ -176,24 +161,15 @@
                                                 "_label": "Theme",
                                                 "value": "light",
                                                 "options": {
-                                                    "light": {
-                                                        "_label": "Light"
-                                                    },
-                                                    "dark": {
-                                                        "_label": "Dark"
-                                                    }
+                                                    "light": { "_label": "Light" },
+                                                    "dark": { "_label": "Dark" }
                                                 }
                                             }
                                         },
                                         "actions": {
                                             "component": "button",
                                             "_title": "Save",
-                                            "on": {
-                                                "press": {
-                                                    "command": "submit",
-                                                    "target": "$parent"
-                                                }
-                                            }
+                                            "on": { "press": { "command": "submit", "target": "$parent" } }
                                         }
                                     }
                                 }
@@ -222,10 +198,19 @@
         "title": {
             "type": "string",
             "default": "Settings",
-            "paths": [
-                "children.heading._text"
-            ],
+            "paths": ["children.header.children.heading._text"],
             "description": "The heading of the settings screen"
+        },
+        "header": {
+            "type": "choice",
+            "default": "plain",
+            "paths": [],
+            "description": "How the screen opens: plain, its heading on the page; band, the heading on a raised strip; display, the heading in the large display type",
+            "options": {
+                "plain": {},
+                "band": { "children.header.elevation": "raised", "children.header.padding": "md" },
+                "display": { "children.header.children.heading.textRole": "display" }
+            }
         }
     }
 }

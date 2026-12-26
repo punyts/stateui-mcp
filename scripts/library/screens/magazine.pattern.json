@@ -8,69 +8,33 @@
     ],
     "tree": {
         "component": "panel",
-        "layout": {
-            "type": "column",
-            "gap": "lg"
-        },
+        "layout": { "type": "column", "gap": "lg" },
         "children": {
             "header": {
                 "component": "panel",
                 "padding": "none",
-                "layout": {
-                    "type": "grid",
-                    "cols": 3,
-                    "collapseBelow": "md"
-                },
+                "layout": { "type": "grid", "cols": 3, "collapseBelow": "md" },
                 "children": {
-                    "title": {
-                        "component": "text",
-                        "textRole": "title",
-                        "_text": "The magazine"
-                    },
+                    "title": { "component": "text", "textRole": "title", "_text": "The magazine" },
                     "menu": {
                         "component": "nav",
                         "orientation": "horizontal",
                         "collapseBelow": "md",
-                        "children": {
-                            "home": {
-                                "component": "menuItem",
-                                "_label": "Home",
-                                "screen": "home"
-                            }
-                        }
+                        "children": { "home": { "component": "menuItem", "_label": "Home", "screen": "home" } }
                     },
-                    "actions": {
-                        "component": "toolbar",
-                        "justify": "end",
-                        "children": {}
-                    }
+                    "actions": { "component": "toolbar", "justify": "end", "children": {} }
                 }
             },
             "feature": {
                 "component": "panel",
                 "padding": "none",
-                "layout": {
-                    "type": "grid",
-                    "cols": 3,
-                    "gap": "lg",
-                    "collapseBelow": "md"
-                },
+                "layout": { "type": "grid", "cols": 3, "gap": "lg", "collapseBelow": "md" },
                 "children": {
-                    "lead": {
-                        "component": "panel",
-                        "padding": "none",
-                        "placement": {
-                            "span": 2
-                        },
-                        "children": {}
-                    },
+                    "lead": { "component": "panel", "padding": "none", "placement": { "span": 2 }, "children": {} },
                     "side": {
                         "component": "panel",
                         "padding": "none",
-                        "layout": {
-                            "type": "column",
-                            "gap": "md"
-                        },
+                        "layout": { "type": "column", "gap": "md" },
                         "children": {}
                     }
                 }
@@ -78,12 +42,7 @@
             "stories": {
                 "component": "panel",
                 "padding": "none",
-                "layout": {
-                    "type": "grid",
-                    "cols": 3,
-                    "gap": "md",
-                    "collapseBelow": "md"
-                },
+                "layout": { "type": "grid", "cols": 3, "gap": "md", "collapseBelow": "md" },
                 "children": {}
             }
         }
@@ -114,10 +73,31 @@
         "title": {
             "type": "string",
             "default": "The magazine",
-            "paths": [
-                "children.header.children.title._text"
-            ],
+            "paths": ["children.header.children.title._text"],
             "description": "The name of the site in the header"
+        }
+    },
+    "arrangements": {
+        "lead-beside": {
+            "summary": "The lead story in two thirds beside two smaller ones, three stories a row",
+            "purposes": [
+                "lead story beside side stories",
+                "classic front page",
+                "big story with a sidebar"
+            ],
+            "writes": {}
+        },
+        "lead-over": {
+            "summary": "The lead story across the width over the side stories, four stories a row",
+            "purposes": [
+                "lead story across the top",
+                "banner story then a grid",
+                "front page with a wide lead"
+            ],
+            "writes": {
+                "children.feature.layout": { "type": "grid", "cols": 2, "gap": "lg", "collapseBelow": "md" },
+                "children.stories.layout": { "type": "grid", "cols": 4, "gap": "md", "collapseBelow": "md" }
+            }
         }
     }
 }

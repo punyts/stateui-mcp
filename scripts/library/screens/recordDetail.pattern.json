@@ -10,42 +10,33 @@
         "component": "panel",
         "layout": { "type": "column", "gap": "md" },
         "children": {
-            "heading": { "component": "text", "textRole": "heading", "_text": "Record" },
+            "header": {
+                "component": "panel",
+                "padding": "none",
+                "layout": { "type": "row", "align": "center", "gap": "md" },
+                "children": { "heading": { "component": "text", "textRole": "heading", "_text": "Record" } }
+            },
             "body": {
                 "component": "panel",
                 "padding": "none",
-                "layout": {
-                    "type": "grid",
-                    "cols": 3,
-                    "collapseBelow": "md",
-                    "gap": "lg"
-                },
+                "layout": { "type": "grid", "cols": 3, "collapseBelow": "md", "gap": "lg" },
                 "children": {
                     "record": {
                         "component": "panel",
                         "variant": "outline",
-                        "placement": {
-                            "span": 2
-                        },
+                        "placement": { "span": 2 },
                         "children": {
                             "terms": {
                                 "component": "descriptionList",
                                 "<-record": "$.data.records.r1",
-                                "items": {
-                                    "name": {
-                                        "_term": "Name",
-                                        "field": "name"
-                                    }
-                                }
+                                "items": { "name": { "_term": "Name", "field": "name" } }
                             }
                         }
                     },
                     "related": {
                         "component": "panel",
                         "variant": "outline",
-                        "children": {
-                            "heading": { "component": "text", "textRole": "heading", "_text": "Related" }
-                        }
+                        "children": { "heading": { "component": "text", "textRole": "heading", "_text": "Related" } }
                     }
                 }
             }
@@ -61,35 +52,69 @@
         "title": {
             "type": "string",
             "default": "Record",
-            "paths": [
-                "children.heading._text"
-            ],
+            "paths": ["children.header.children.heading._text"],
             "description": "The heading of the screen"
         },
         "record": {
             "type": "path",
             "default": "$.data.records.r1",
-            "paths": [
-                "children.body.children.record.children.terms.<-record"
-            ],
+            "paths": ["children.body.children.record.children.terms.<-record"],
             "description": "The record shown, a record of a dataset bound in uses.data"
         },
         "terms": {
             "type": "fields",
             "of": "record",
             "count": 8,
-            "default": [
-                "name"
-            ],
-            "each": {
-                "_term": "{label}",
-                "field": "{field}",
-                "options": "{options}"
-            },
-            "paths": [
-                "children.body.children.record.children.terms.items"
-            ],
+            "default": ["name"],
+            "each": { "_term": "{label}", "field": "{field}", "options": "{options}" },
+            "paths": ["children.body.children.record.children.terms.items"],
             "description": "The fields described, in order"
+        },
+        "header": {
+            "type": "choice",
+            "default": "plain",
+            "paths": [],
+            "description": "How the screen opens: plain, its heading on the page; band, the heading on a raised strip; display, the heading in the large display type",
+            "options": {
+                "plain": {},
+                "band": { "children.header.elevation": "raised", "children.header.padding": "md" },
+                "display": { "children.header.children.heading.textRole": "display" }
+            }
+        }
+    },
+    "arrangements": {
+        "fields-with-related": {
+            "summary": "The fields wide beside a narrow column of related records",
+            "purposes": [
+                "record fields with related items beside",
+                "details and a side list of links",
+                "a record with a related column"
+            ],
+            "writes": {}
+        },
+        "stacked": {
+            "summary": "The fields across the width, the related records under them",
+            "purposes": [
+                "record fields then related below",
+                "one column record page",
+                "details over related records"
+            ],
+            "writes": {
+                "children.body.layout": { "type": "column", "gap": "lg" },
+                "children.body.children.record.placement": {}
+            }
+        },
+        "even": {
+            "summary": "The fields and the related records in two equal columns",
+            "purposes": [
+                "record and related side by side in halves",
+                "two equal columns of details",
+                "balanced record and related"
+            ],
+            "writes": {
+                "children.body.layout": { "type": "grid", "cols": 2, "collapseBelow": "md", "gap": "lg" },
+                "children.body.children.record.placement": {}
+            }
         }
     }
 }

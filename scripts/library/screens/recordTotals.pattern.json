@@ -9,26 +9,20 @@
     "tree": {
         "component": "panel",
         "children": {
-            "heading": { "component": "text", "textRole": "heading", "_text": "Totals" },
+            "header": {
+                "component": "panel",
+                "padding": "none",
+                "layout": { "type": "row", "align": "center", "gap": "md" },
+                "children": { "heading": { "component": "text", "textRole": "heading", "_text": "Totals" } }
+            },
             "figures": {
                 "component": "panel",
                 "padding": "none",
-                "layout": {
-                    "type": "grid",
-                    "cols": 3,
-                    "collapseBelow": "md",
-                    "gap": "md"
-                },
+                "layout": { "type": "grid", "cols": 3, "collapseBelow": "md", "gap": "md" },
                 "children": {
                     "first": {
                         "component": "card",
-                        "children": {
-                            "stat": {
-                                "component": "stat",
-                                "_label": "Total",
-                                "value": 0
-                            }
-                        }
+                        "children": { "stat": { "component": "stat", "_label": "Total", "value": 0 } }
                     }
                 }
             },
@@ -37,23 +31,13 @@
                 "type": "bar",
                 "<-records": "$.data.records",
                 "x": "name",
-                "series": {
-                    "amount": {
-                        "field": "amount",
-                        "_label": "Amount"
-                    }
-                }
+                "series": { "amount": { "field": "amount", "_label": "Amount" } }
             },
             "table": {
                 "component": "table",
                 "stackBelow": "sm",
                 "<-items": "$.data.records",
-                "columns": {
-                    "name": {
-                        "_title": "Name",
-                        "field": "name"
-                    }
-                }
+                "columns": { "name": { "_title": "Name", "field": "name" } }
             }
         }
     },
@@ -67,18 +51,13 @@
         "title": {
             "type": "string",
             "default": "Totals",
-            "paths": [
-                "children.heading._text"
-            ],
+            "paths": ["children.header.children.heading._text"],
             "description": "The heading of the screen"
         },
         "records": {
             "type": "path",
             "default": "$.data.records",
-            "paths": [
-                "children.chart.<-records",
-                "children.table.<-items"
-            ],
+            "paths": ["children.chart.<-records", "children.table.<-items"],
             "description": "The records, a dataset bound in uses.data"
         },
         "x": {
@@ -86,9 +65,7 @@
             "of": "records",
             "pick": "label",
             "default": "name",
-            "paths": [
-                "children.chart.x"
-            ],
+            "paths": ["children.chart.x"],
             "description": "The field the chart groups by"
         },
         "series": {
@@ -96,35 +73,54 @@
             "of": "records",
             "pick": "number",
             "count": 2,
-            "default": [
-                "amount"
-            ],
-            "each": {
-                "field": "{field}",
-                "_label": "{label}"
-            },
-            "paths": [
-                "children.chart.series"
-            ],
+            "default": ["amount"],
+            "each": { "field": "{field}", "_label": "{label}" },
+            "paths": ["children.chart.series"],
             "description": "The number fields charted"
         },
         "columns": {
             "type": "fields",
             "of": "records",
             "count": 5,
-            "default": [
-                "name"
-            ],
-            "each": {
-                "_title": "{label}",
-                "field": "{field}",
-                "sortable": true,
-                "options": "{options}"
-            },
-            "paths": [
-                "children.table.columns"
-            ],
+            "default": ["name"],
+            "each": { "_title": "{label}", "field": "{field}", "sortable": true, "options": "{options}" },
+            "paths": ["children.table.columns"],
             "description": "The fields of the table"
+        },
+        "header": {
+            "type": "choice",
+            "default": "plain",
+            "paths": [],
+            "description": "How the screen opens: plain, its heading on the page; band, the heading on a raised strip; display, the heading in the large display type",
+            "options": {
+                "plain": {},
+                "band": { "children.header.elevation": "raised", "children.header.padding": "md" },
+                "display": { "children.header.children.heading.textRole": "display" }
+            }
+        }
+    },
+    "arrangements": {
+        "figures-chart-table": {
+            "summary": "The figures, then the chart, then the table, each across the width",
+            "purposes": [
+                "totals then chart then table",
+                "stacked report of figures and records",
+                "figures over a full width chart"
+            ],
+            "writes": {}
+        },
+        "chart-beside-table": {
+            "summary": "The figures across the top, the chart and the table side by side under them",
+            "purposes": [
+                "chart and table side by side under totals",
+                "compare a chart with its rows",
+                "two column report under figures"
+            ],
+            "writes": {
+                "layout": { "type": "grid", "cols": 2, "collapseBelow": "md", "gap": "md" },
+                "children.header.placement": { "span": 2 },
+                "children.figures.placement": { "span": 2 }
+            }
         }
     }
 }

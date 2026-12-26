@@ -10,35 +10,28 @@
         "component": "panel",
         "layout": { "type": "column", "gap": "md" },
         "children": {
-            "heading": { "component": "text", "textRole": "heading", "_text": "Chart" },
+            "header": {
+                "component": "panel",
+                "padding": "none",
+                "layout": { "type": "row", "align": "center", "gap": "md" },
+                "children": { "heading": { "component": "text", "textRole": "heading", "_text": "Chart" } }
+            },
             "body": {
                 "component": "panel",
                 "padding": "none",
-                "layout": {
-                    "type": "grid",
-                    "cols": 3,
-                    "collapseBelow": "md",
-                    "gap": "lg"
-                },
+                "layout": { "type": "grid", "cols": 3, "collapseBelow": "md", "gap": "lg" },
                 "children": {
                     "chart": {
                         "component": "panel",
                         "variant": "outline",
-                        "placement": {
-                            "span": 2
-                        },
+                        "placement": { "span": 2 },
                         "children": {
                             "chart": {
                                 "component": "chart",
                                 "type": "line",
                                 "<-records": "$.data.records",
                                 "x": "date",
-                                "series": {
-                                    "amount": {
-                                        "field": "amount",
-                                        "_label": "Amount"
-                                    }
-                                }
+                                "series": { "amount": { "field": "amount", "_label": "Amount" } }
                             }
                         }
                     },
@@ -50,12 +43,7 @@
                                 "component": "table",
                                 "stackBelow": "sm",
                                 "<-items": "$.data.records",
-                                "columns": {
-                                    "date": {
-                                        "_title": "Date",
-                                        "field": "date"
-                                    }
-                                }
+                                "columns": { "date": { "_title": "Date", "field": "date" } }
                             }
                         }
                     }
@@ -68,9 +56,7 @@
         "title": {
             "type": "string",
             "default": "Chart",
-            "paths": [
-                "children.heading._text"
-            ],
+            "paths": ["children.header.children.heading._text"],
             "description": "The heading of the screen"
         },
         "records": {
@@ -85,9 +71,7 @@
         "type": {
             "type": "string",
             "default": "line",
-            "paths": [
-                "children.body.children.chart.children.chart.type"
-            ],
+            "paths": ["children.body.children.chart.children.chart.type"],
             "description": "The chart type: line, bar, area or pie"
         },
         "x": {
@@ -95,9 +79,7 @@
             "of": "records",
             "pick": "date",
             "default": "date",
-            "paths": [
-                "children.body.children.chart.children.chart.x"
-            ],
+            "paths": ["children.body.children.chart.children.chart.x"],
             "description": "The field along the axis"
         },
         "series": {
@@ -105,35 +87,66 @@
             "of": "records",
             "pick": "number",
             "count": 2,
-            "default": [
-                "amount"
-            ],
-            "each": {
-                "field": "{field}",
-                "_label": "{label}"
-            },
-            "paths": [
-                "children.body.children.chart.children.chart.series"
-            ],
+            "default": ["amount"],
+            "each": { "field": "{field}", "_label": "{label}" },
+            "paths": ["children.body.children.chart.children.chart.series"],
             "description": "The number fields charted"
         },
         "columns": {
             "type": "fields",
             "of": "records",
             "count": 3,
-            "default": [
-                "date"
-            ],
-            "each": {
-                "_title": "{label}",
-                "field": "{field}",
-                "sortable": true,
-                "options": "{options}"
-            },
-            "paths": [
-                "children.body.children.table.children.table.columns"
-            ],
+            "default": ["date"],
+            "each": { "_title": "{label}", "field": "{field}", "sortable": true, "options": "{options}" },
+            "paths": ["children.body.children.table.children.table.columns"],
             "description": "The fields of the table"
+        },
+        "header": {
+            "type": "choice",
+            "default": "plain",
+            "paths": [],
+            "description": "How the screen opens: plain, its heading on the page; band, the heading on a raised strip; display, the heading in the large display type",
+            "options": {
+                "plain": {},
+                "band": { "children.header.elevation": "raised", "children.header.padding": "md" },
+                "display": { "children.header.children.heading.textRole": "display" }
+            }
+        }
+    },
+    "arrangements": {
+        "chart-beside-table": {
+            "summary": "The chart wide beside a narrow table of the records",
+            "purposes": [
+                "chart wide with a table beside it",
+                "records charted with their rows aside",
+                "side by side chart and list"
+            ],
+            "writes": {}
+        },
+        "chart-over-table": {
+            "summary": "The chart across the width over the table",
+            "purposes": [
+                "chart above a table",
+                "full width chart then the rows",
+                "stacked chart and records"
+            ],
+            "writes": {
+                "children.body.layout": { "type": "column", "gap": "lg" },
+                "children.body.children.chart.placement": {}
+            }
+        },
+        "chart-only": {
+            "summary": "The chart alone across the width, no table",
+            "purposes": [
+                "just a large chart",
+                "chart without a table",
+                "one big graph of a dataset"
+            ],
+            "writes": {
+                "children.body.layout": { "type": "column", "gap": "lg" },
+                "children.body.children.chart.placement": {},
+                "children.body.children.table": null
+            }
         }
     }
 }

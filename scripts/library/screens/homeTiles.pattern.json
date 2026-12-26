@@ -8,54 +8,28 @@
     ],
     "tree": {
         "component": "panel",
-        "layout": {
-            "type": "column",
-            "gap": "lg"
-        },
+        "layout": { "type": "column", "gap": "lg" },
         "children": {
             "header": {
                 "component": "toolbar",
                 "justify": "between",
                 "children": {
-                    "title": {
-                        "component": "text",
-                        "textRole": "title",
-                        "_text": "My app"
-                    },
-                    "actions": {
-                        "component": "toolbar",
-                        "justify": "end",
-                        "children": {}
-                    }
+                    "title": { "component": "text", "textRole": "title", "_text": "My app" },
+                    "actions": { "component": "toolbar", "justify": "end", "children": {} }
                 }
             },
-            "intro": {
-                "component": "text",
-                "element": "p",
-                "muted": true,
-                "_text": "Pick what you want to do."
-            },
+            "intro": { "component": "text", "element": "p", "muted": true, "_text": "Pick what you want to do." },
             "tiles": {
                 "component": "panel",
                 "padding": "none",
-                "layout": {
-                    "type": "grid",
-                    "cols": 3,
-                    "gap": "md",
-                    "collapseBelow": "md"
-                },
+                "layout": { "type": "grid", "cols": 3, "gap": "md", "collapseBelow": "md" },
                 "children": {
                     "home": {
                         "component": "card",
                         "interactive": true,
                         "_title": "Home",
                         "_subtitle": "What this part of the app is for",
-                        "on": {
-                            "press": {
-                                "command": "navigate",
-                                "target": "home"
-                            }
-                        },
+                        "on": { "press": { "command": "navigate", "target": "home" } },
                         "children": {}
                     }
                 }
@@ -76,18 +50,43 @@
         "title": {
             "type": "string",
             "default": "My app",
-            "paths": [
-                "children.header.children.title._text"
-            ],
+            "paths": ["children.header.children.title._text"],
             "description": "The name of the app in the header"
         },
         "intro": {
             "type": "string",
             "default": "Pick what you want to do.",
-            "paths": [
-                "children.intro._text"
-            ],
+            "paths": ["children.intro._text"],
             "description": "One line under the title about what the app does"
+        }
+    },
+    "arrangements": {
+        "three-a-row": {
+            "summary": "Three tiles a row",
+            "purposes": [
+                "three tiles in each row",
+                "a home screen of tiles",
+                "pick a section from tiles"
+            ],
+            "writes": {}
+        },
+        "two-a-row": {
+            "summary": "Two large tiles a row",
+            "purposes": [
+                "large tiles two at a time",
+                "a few big choices",
+                "kiosk with big buttons"
+            ],
+            "writes": { "children.tiles.layout": { "type": "grid", "cols": 2, "gap": "lg", "collapseBelow": "sm" } }
+        },
+        "four-a-row": {
+            "summary": "Four small tiles a row",
+            "purposes": [
+                "many small tiles",
+                "a dense launcher of sections",
+                "four tiles in each row"
+            ],
+            "writes": { "children.tiles.layout": { "type": "grid", "cols": 4, "gap": "sm", "collapseBelow": "md" } }
         }
     }
 }

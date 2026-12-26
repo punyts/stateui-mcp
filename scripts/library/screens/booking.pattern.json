@@ -11,42 +11,31 @@
         "component": "panel",
         "layout": { "type": "column", "gap": "md" },
         "children": {
-            "heading": { "component": "text", "textRole": "heading", "_text": "Book a stay" },
+            "header": {
+                "component": "panel",
+                "padding": "none",
+                "layout": { "type": "row", "align": "center", "gap": "md" },
+                "children": { "heading": { "component": "text", "textRole": "heading", "_text": "Book a stay" } }
+            },
             "body": {
                 "component": "panel",
                 "padding": "none",
-                "layout": {
-                    "type": "grid",
-                    "cols": 3,
-                    "collapseBelow": "md"
-                },
+                "layout": { "type": "grid", "cols": 3, "collapseBelow": "md" },
                 "children": {
                     "steps": {
                         "component": "stepper",
-                        "placement": {
-                            "span": 3
-                        },
+                        "placement": { "span": 3 },
                         "steps": {
-                            "dates": {
-                                "_label": "Dates"
-                            },
-                            "room": {
-                                "_label": "Room"
-                            },
-                            "details": {
-                                "_label": "Details"
-                            },
-                            "confirm": {
-                                "_label": "Confirm"
-                            }
+                            "dates": { "_label": "Dates" },
+                            "room": { "_label": "Room" },
+                            "details": { "_label": "Details" },
+                            "confirm": { "_label": "Confirm" }
                         },
                         "active": "dates"
                     },
                     "rooms": {
                         "component": "panel",
-                        "placement": {
-                            "span": 3
-                        },
+                        "placement": { "span": 3 },
                         "children": {
                             "heading": { "component": "text", "textRole": "heading", "_text": "Rooms" },
                             "grid": {
@@ -76,10 +65,7 @@
                                                 }
                                             }
                                         },
-                                        "description": {
-                                            "component": "text",
-                                            "<-_text": "$row.description"
-                                        }
+                                        "description": { "component": "text", "<-_text": "$row.description" }
                                     }
                                 }
                             }
@@ -87,16 +73,9 @@
                     },
                     "availability": {
                         "component": "card",
-                        "placement": {
-                            "span": 2
-                        },
+                        "placement": { "span": 2 },
                         "_title": "Availability",
-                        "children": {
-                            "calendar": {
-                                "component": "calendar",
-                                "<-records": "$.data.availability"
-                            }
-                        }
+                        "children": { "calendar": { "component": "calendar", "<-records": "$.data.availability" } }
                     },
                     "details": {
                         "component": "form",
@@ -107,11 +86,7 @@
                                 "required": true,
                                 "<-value": "$.data.booking.current.dates"
                             },
-                            "name": {
-                                "component": "textField",
-                                "_label": "Full name",
-                                "required": true
-                            },
+                            "name": { "component": "textField", "_label": "Full name", "required": true },
                             "email": {
                                 "component": "textField",
                                 "_label": "Email address",
@@ -137,33 +112,20 @@
                         "actions": {
                             "component": "button",
                             "_title": "Book",
-                            "on": {
-                                "press": {
-                                    "command": "submit",
-                                    "target": "$parent"
-                                }
-                            }
+                            "on": { "press": { "command": "submit", "target": "$parent" } }
                         }
                     },
                     "summary": {
                         "component": "card",
-                        "placement": {
-                            "span": 3
-                        },
+                        "placement": { "span": 3 },
                         "_title": "Your booking",
                         "children": {
                             "stay": {
                                 "component": "descriptionList",
                                 "<-record": "$.data.booking.current.dates",
                                 "items": {
-                                    "start": {
-                                        "_term": "Check in",
-                                        "field": "start"
-                                    },
-                                    "end": {
-                                        "_term": "Check out",
-                                        "field": "end"
-                                    }
+                                    "start": { "_term": "Check in", "field": "start" },
+                                    "end": { "_term": "Check out", "field": "end" }
                                 }
                             },
                             "guestCount": {
@@ -186,10 +148,7 @@
                                     "list": {
                                         "component": "recordList",
                                         "<-records": "$.data.bookings",
-                                        "row": {
-                                            "component": "text",
-                                            "<-_text": "$row.title"
-                                        }
+                                        "row": { "component": "text", "<-_text": "$row.title" }
                                     }
                                 }
                             }
@@ -217,25 +176,19 @@
         "title": {
             "type": "string",
             "default": "Book a stay",
-            "paths": [
-                "children.heading._text"
-            ],
+            "paths": ["children.header.children.heading._text"],
             "description": "The heading of the screen"
         },
         "rooms": {
             "type": "path",
             "default": "$.data.rooms",
-            "paths": [
-                "children.body.children.rooms.children.grid.<-records"
-            ],
+            "paths": ["children.body.children.rooms.children.grid.<-records"],
             "description": "The dataset of rooms: records with id, title, price per night, description and image (an https: or data: picture URL)"
         },
         "availability": {
             "type": "path",
             "default": "$.data.availability",
-            "paths": [
-                "children.body.children.availability.children.calendar.<-records"
-            ],
+            "paths": ["children.body.children.availability.children.calendar.<-records"],
             "description": "The dataset the calendar shows: records with id, start and end dates and a title, such as 3 rooms free"
         },
         "dates": {
@@ -259,10 +212,19 @@
         "bookings": {
             "type": "path",
             "default": "$.data.bookings",
-            "paths": [
-                "children.body.children.summary.children.booked.children.list.<-records"
-            ],
+            "paths": ["children.body.children.summary.children.booked.children.list.<-records"],
             "description": "The dataset of bookings listed under the summary: records with id and title"
+        },
+        "header": {
+            "type": "choice",
+            "default": "plain",
+            "paths": [],
+            "description": "How the screen opens: plain, its heading on the page; band, the heading on a raised strip; display, the heading in the large display type",
+            "options": {
+                "plain": {},
+                "band": { "children.header.elevation": "raised", "children.header.padding": "md" },
+                "display": { "children.header.children.heading.textRole": "display" }
+            }
         }
     }
 }

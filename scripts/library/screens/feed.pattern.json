@@ -8,58 +8,32 @@
     ],
     "tree": {
         "component": "panel",
-        "layout": {
-            "type": "row",
-            "justify": "center"
-        },
+        "layout": { "type": "row", "justify": "center" },
         "children": {
             "column": {
                 "component": "panel",
                 "padding": "none",
-                "placement": {
-                    "grow": 1,
-                    "maxWidth": "42rem"
-                },
-                "layout": {
-                    "type": "column",
-                    "gap": "lg"
-                },
+                "placement": { "grow": 1, "maxWidth": "42rem" },
+                "layout": { "type": "column", "gap": "lg" },
                 "children": {
                     "header": {
                         "component": "toolbar",
                         "justify": "between",
                         "children": {
-                            "title": {
-                                "component": "text",
-                                "textRole": "title",
-                                "_text": "My app"
-                            },
-                            "actions": {
-                                "component": "toolbar",
-                                "justify": "end",
-                                "children": {}
-                            }
+                            "title": { "component": "text", "textRole": "title", "_text": "My app" },
+                            "actions": { "component": "toolbar", "justify": "end", "children": {} }
                         }
                     },
                     "menu": {
                         "component": "nav",
                         "orientation": "horizontal",
                         "overflow": "scroll",
-                        "children": {
-                            "home": {
-                                "component": "menuItem",
-                                "_label": "Home",
-                                "screen": "home"
-                            }
-                        }
+                        "children": { "home": { "component": "menuItem", "_label": "Home", "screen": "home" } }
                     },
                     "content": {
                         "component": "panel",
                         "padding": "none",
-                        "layout": {
-                            "type": "column",
-                            "gap": "md"
-                        },
+                        "layout": { "type": "column", "gap": "md" },
                         "children": {}
                     }
                 }
@@ -84,10 +58,37 @@
         "title": {
             "type": "string",
             "default": "My app",
-            "paths": [
-                "children.column.children.header.children.title._text"
-            ],
+            "paths": ["children.column.children.header.children.title._text"],
             "description": "The name of the app in the header"
+        }
+    },
+    "arrangements": {
+        "narrow": {
+            "summary": "One column of at most 42rem",
+            "purposes": [
+                "narrow reading column",
+                "a calm feed in the middle",
+                "short lines easy to read"
+            ],
+            "writes": {}
+        },
+        "wide": {
+            "summary": "One column of at most 60rem",
+            "purposes": [
+                "wide feed column",
+                "feed with room for pictures",
+                "broad stream of entries"
+            ],
+            "writes": { "children.column.placement": { "grow": 1, "maxWidth": "60rem" } }
+        },
+        "full": {
+            "summary": "The column across the whole width",
+            "purposes": [
+                "feed across the full width",
+                "edge to edge stream",
+                "entries using all the room"
+            ],
+            "writes": { "children.column.placement": { "grow": 1 } }
         }
     }
 }

@@ -9,7 +9,12 @@
     "tree": {
         "component": "panel",
         "children": {
-            "heading": { "component": "text", "textRole": "heading", "_text": "Records" },
+            "header": {
+                "component": "panel",
+                "padding": "none",
+                "layout": { "type": "row", "align": "center", "gap": "md" },
+                "children": { "heading": { "component": "text", "textRole": "heading", "_text": "Records" } }
+            },
             "tools": {
                 "component": "toolbar",
                 "justify": "end",
@@ -21,22 +26,14 @@
                         "_label": "Search",
                         "_placeholder": "Search"
                     },
-                    "add": {
-                        "component": "button",
-                        "icon": "plus",
-                        "_title": "Add"
-                    }
+                    "add": { "component": "button", "icon": "plus", "_title": "Add" }
                 }
             },
             "cards": {
                 "component": "recordGrid",
                 "<-records": "$.data.records",
                 "<-where": "#cardsSearch.value",
-                "theme": {
-                    "recordgrid": {
-                        "itemmin": "calc({size.control.md} * 8)"
-                    }
-                },
+                "theme": { "recordgrid": { "itemmin": "calc({size.control.md} * 8)" } },
                 "row": {
                     "component": "card",
                     "<-_title": "$row.name",
@@ -45,12 +42,7 @@
                         "terms": {
                             "component": "descriptionList",
                             "<-record": "$row",
-                            "items": {
-                                "status": {
-                                    "_term": "Status",
-                                    "field": "status"
-                                }
-                            }
+                            "items": { "status": { "_term": "Status", "field": "status" } }
                         }
                     }
                 }
@@ -67,17 +59,13 @@
         "title": {
             "type": "string",
             "default": "Records",
-            "paths": [
-                "children.heading._text"
-            ],
+            "paths": ["children.header.children.heading._text"],
             "description": "The heading of the screen"
         },
         "records": {
             "type": "path",
             "default": "$.data.records",
-            "paths": [
-                "children.cards.<-records"
-            ],
+            "paths": ["children.cards.<-records"],
             "description": "The records, a dataset bound in uses.data"
         },
         "label": {
@@ -86,9 +74,7 @@
             "pick": "label",
             "default": "name",
             "paths": [],
-            "rows": [
-                "children.cards.row.<-_title"
-            ],
+            "rows": ["children.cards.row.<-_title"],
             "description": "The field each card is titled by"
         },
         "subtitle": {
@@ -97,27 +83,28 @@
             "pick": "text",
             "default": "code",
             "paths": [],
-            "rows": [
-                "children.cards.row.<-_subtitle"
-            ],
+            "rows": ["children.cards.row.<-_subtitle"],
             "description": "The field under each card's title"
         },
         "terms": {
             "type": "fields",
             "of": "records",
             "count": 3,
-            "default": [
-                "status"
-            ],
-            "each": {
-                "_term": "{label}",
-                "field": "{field}",
-                "options": "{options}"
-            },
-            "paths": [
-                "children.cards.row.children.terms.items"
-            ],
+            "default": ["status"],
+            "each": { "_term": "{label}", "field": "{field}", "options": "{options}" },
+            "paths": ["children.cards.row.children.terms.items"],
             "description": "The fields listed on each card"
+        },
+        "header": {
+            "type": "choice",
+            "default": "plain",
+            "paths": [],
+            "description": "How the screen opens: plain, its heading on the page; band, the heading on a raised strip; display, the heading in the large display type",
+            "options": {
+                "plain": {},
+                "band": { "children.header.elevation": "raised", "children.header.padding": "md" },
+                "display": { "children.header.children.heading.textRole": "display" }
+            }
         }
     }
 }

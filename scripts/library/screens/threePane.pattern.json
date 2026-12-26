@@ -8,69 +8,36 @@
     ],
     "tree": {
         "component": "panel",
-        "layout": {
-            "type": "column",
-            "gap": "md"
-        },
+        "layout": { "type": "column", "gap": "md" },
         "children": {
             "header": {
                 "component": "toolbar",
                 "justify": "between",
                 "children": {
-                    "title": {
-                        "component": "text",
-                        "textRole": "title",
-                        "_text": "My app"
-                    },
-                    "actions": {
-                        "component": "toolbar",
-                        "justify": "end",
-                        "children": {}
-                    }
+                    "title": { "component": "text", "textRole": "title", "_text": "My app" },
+                    "actions": { "component": "toolbar", "justify": "end", "children": {} }
                 }
             },
             "body": {
                 "component": "panel",
                 "padding": "none",
-                "layout": {
-                    "type": "row",
-                    "gap": "md",
-                    "align": "stretch",
-                    "collapseBelow": "md"
-                },
-                "placement": {
-                    "grow": 1
-                },
+                "layout": { "type": "row", "gap": "md", "align": "stretch", "collapseBelow": "md" },
+                "placement": { "grow": 1 },
                 "children": {
                     "menu": {
                         "component": "nav",
                         "collapseBelow": "md",
-                        "children": {
-                            "home": {
-                                "component": "menuItem",
-                                "_label": "Home",
-                                "screen": "home"
-                            }
-                        }
+                        "children": { "home": { "component": "menuItem", "_label": "Home", "screen": "home" } }
                     },
                     "list": {
                         "component": "panel",
                         "variant": "outline",
                         "padding": "sm",
                         "overflow": "scroll",
-                        "placement": {
-                            "basis": "20rem",
-                            "shrink": 0
-                        },
+                        "placement": { "basis": "20rem", "shrink": 0 },
                         "children": {}
                     },
-                    "reader": {
-                        "component": "panel",
-                        "placement": {
-                            "grow": 1
-                        },
-                        "children": {}
-                    }
+                    "reader": { "component": "panel", "placement": { "grow": 1 }, "children": {} }
                 }
             }
         }
@@ -97,10 +64,37 @@
         "title": {
             "type": "string",
             "default": "My app",
-            "paths": [
-                "children.header.children.title._text"
-            ],
+            "paths": ["children.header.children.title._text"],
             "description": "The name of the app in the header"
+        }
+    },
+    "arrangements": {
+        "list-medium": {
+            "summary": "The menu, a list of medium width and the reader",
+            "purposes": [
+                "mail style three panes",
+                "folders list and reader",
+                "inbox with a reader"
+            ],
+            "writes": {}
+        },
+        "list-narrow": {
+            "summary": "The menu, a narrow list and a wide reader",
+            "purposes": [
+                "reading first with a slim list",
+                "wide reader pane",
+                "compact message list"
+            ],
+            "writes": { "children.body.children.list.placement": { "basis": "15rem", "shrink": 0 } }
+        },
+        "list-wide": {
+            "summary": "The menu, a wide list and a narrower reader",
+            "purposes": [
+                "list first with a smaller reader",
+                "wide list of items to scan",
+                "triage many items at once"
+            ],
+            "writes": { "children.body.children.list.placement": { "basis": "30rem", "shrink": 0 } }
         }
     }
 }

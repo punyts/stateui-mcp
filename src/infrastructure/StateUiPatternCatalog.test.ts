@@ -181,4 +181,20 @@ describe('StateUiPatternCatalog', () => {
             expect(result.weak).toBe(false);
         });
     });
+
+    describe('arrangements', () => {
+        it('should find a pattern by the purposes of one of its arrangements, naming it and listing them all', () => {
+            // Arrange
+            const catalog = real();
+
+            // Act
+            const { results } = catalog.search({ need: 'dashboard led by one big number' });
+
+            // Assert
+            expect(results[0]?.name).toBe('universal.screen.dashboard');
+            expect(results[0]?.arrangement).toBe('hero-figure');
+            expect(Object.keys(results[0]?.arrangements ?? {})).toEqual(['cards-over-chart', 'hero-figure', 'figure-strip']);
+            expect(results[0]?.params['header']?.options).toEqual(['plain', 'band', 'display']);
+        });
+    });
 });

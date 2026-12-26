@@ -65,7 +65,7 @@ export const HANDMADE_PRESENTATIONS = [
         name: 'universal.presentation.editorial',
         ...presentation('Editorial: open, unboxed fields under their titles with optional ones named, roomy spacing, dashed chips and slow fades, for publishing, blogs and long reading', {
             shared: { density: 'spacious', requiredMark: 'optionalText' },
-            components: merged(fields('top', 'underline'), { card: { elevation: 'flat' }, chip: { edge: 'dashed' }, badge: { edge: 'dashed' }, list: { divided: true }, document: { font: 'heading' }, slideDeck: { transition: 'fade' } }, { heading: { decoration: 'rule', numberStyle: 'accent' }, markdown: { quoteStyle: 'indent' }, richText: { quoteStyle: 'indent' }, divider: { labelAlign: 'start' }, breadcrumb: { separator: 'slash' }, card: { mediaInset: 'bleed' } })
+            components: merged(fields('top', 'underline'), { card: { elevation: 'flat' }, chip: { edge: 'dashed' }, badge: { edge: 'dashed' }, list: { divided: true }, document: { font: 'heading' }, slideDeck: { transition: 'fade' } }, { heading: { decoration: 'rule', numberStyle: 'accent' }, markdown: { quoteStyle: 'indent' }, richText: { quoteStyle: 'indent' }, divider: { labelAlign: 'start' }, breadcrumb: { separator: 'slash' }, card: { mediaInset: 'bleed' }, panel: { sections: 'divided' } })
         })
     },
     {
@@ -101,7 +101,7 @@ export const HANDMADE_PRESENTATIONS = [
         name: 'universal.presentation.minimal',
         ...presentation('Minimal: flat surfaces, square corners, outlined fields that name the optional ones and show errors as text, plain chips and no slide animation, for portfolios, tools and calm product UIs', {
             shared: { corners: 'square', requiredMark: 'optionalText', errorStyle: 'text', markers: 'dots' },
-            components: merged(fields('top', 'outline'), { card: { elevation: 'flat' }, chip: { edge: 'none' }, badge: { edge: 'none' }, stepper: { markers: 'dots' }, slideDeck: { transition: 'none' }, slide: { dim: 'light' } }, { table: { headerStyle: 'plain' }, skeleton: { animation: 'none' }, breadcrumb: { separator: 'slash' }, markdown: { quoteStyle: 'plain' }, richText: { quoteStyle: 'plain' }, calendar: { todayMarker: 'underline', eventStyle: 'outline' }, board: { columnStyle: 'plain' }, avatarGroup: { overlap: 'none' } })
+            components: merged(fields('top', 'outline'), { card: { elevation: 'flat' }, chip: { edge: 'none' }, badge: { edge: 'none' }, stepper: { markers: 'dots' }, slideDeck: { transition: 'none' }, slide: { dim: 'light' } }, { table: { headerStyle: 'plain' }, skeleton: { animation: 'none' }, breadcrumb: { separator: 'slash' }, markdown: { quoteStyle: 'plain' }, richText: { quoteStyle: 'plain' }, calendar: { todayMarker: 'underline', eventStyle: 'outline' }, board: { columnStyle: 'plain' }, avatarGroup: { overlap: 'none' }, panel: { sections: 'plain' } })
         })
     },
     {
@@ -115,7 +115,7 @@ export const HANDMADE_PRESENTATIONS = [
         name: 'universal.presentation.roomy',
         ...presentation('Roomy: large controls, spacious layouts, soft filled fields with titles above and buttons that share their row, for health, education and apps for everyone, on touch screens first', {
             shared: { density: 'spacious', size: 'lg', actionAlign: 'stretch' },
-            components: merged(fields('top', 'soft'), { list: { divided: true }, tabs: { iconPosition: 'top' }, toastRegion: { position: 'bottomCenter' } }, { stepper: { labelPlacement: 'below' }, stat: { align: 'center' }, avatarGroup: { overlap: 'none' }, alert: { actionPosition: 'below' } })
+            components: merged(fields('top', 'soft'), { list: { divided: true }, tabs: { iconPosition: 'top' }, toastRegion: { position: 'bottomCenter' } }, { stepper: { labelPlacement: 'below' }, stat: { align: 'center' }, avatarGroup: { overlap: 'none' }, alert: { actionPosition: 'below' }, panel: { sections: 'plain' } })
         })
     },
     {

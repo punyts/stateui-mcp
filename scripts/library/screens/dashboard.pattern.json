@@ -10,69 +10,48 @@
         "component": "panel",
         "layout": { "type": "column", "gap": "md" },
         "children": {
-            "heading": { "component": "text", "textRole": "heading", "_text": "Overview" },
+            "header": {
+                "component": "panel",
+                "padding": "none",
+                "layout": { "type": "row", "align": "center", "gap": "md" },
+                "children": { "heading": { "component": "text", "textRole": "heading", "_text": "Overview" } }
+            },
             "body": {
                 "component": "panel",
                 "padding": "none",
-                "layout": {
-                    "type": "grid",
-                    "cols": 3,
-                    "collapseBelow": "md"
-                },
+                "layout": { "type": "grid", "cols": 3, "collapseBelow": "md" },
                 "children": {
                     "first": {
                         "component": "card",
                         "_title": "Revenue",
                         "children": {
-                            "stat": {
-                                "component": "stat",
-                                "_label": "This month",
-                                "format": "number",
-                                "value": 0
-                            }
+                            "stat": { "component": "stat", "_label": "This month", "format": "number", "value": 0 }
                         }
                     },
                     "second": {
                         "component": "card",
                         "_title": "Orders",
                         "children": {
-                            "stat": {
-                                "component": "stat",
-                                "_label": "This month",
-                                "format": "number",
-                                "value": 0
-                            }
+                            "stat": { "component": "stat", "_label": "This month", "format": "number", "value": 0 }
                         }
                     },
                     "third": {
                         "component": "card",
                         "_title": "Customers",
                         "children": {
-                            "stat": {
-                                "component": "stat",
-                                "_label": "Active",
-                                "format": "number",
-                                "value": 0
-                            }
+                            "stat": { "component": "stat", "_label": "Active", "format": "number", "value": 0 }
                         }
                     },
                     "trend": {
                         "component": "card",
-                        "placement": {
-                            "span": 3
-                        },
+                        "placement": { "span": 3 },
                         "children": {
                             "chart": {
                                 "component": "chart",
                                 "type": "line",
                                 "_title": "Amount by month",
                                 "x": "month",
-                                "series": {
-                                    "amount": {
-                                        "field": "amount",
-                                        "_label": "Amount"
-                                    }
-                                },
+                                "series": { "amount": { "field": "amount", "_label": "Amount" } },
                                 "<-records": "$.data.sales"
                             }
                         }
@@ -95,34 +74,73 @@
         "title": {
             "type": "string",
             "default": "Overview",
-            "paths": [
-                "children.heading._text"
-            ],
+            "paths": ["children.header.children.heading._text"],
             "description": "The heading of the dashboard"
         },
         "records": {
             "type": "path",
             "default": "$.data.sales",
-            "paths": [
-                "children.body.children.trend.children.chart.<-records"
-            ],
+            "paths": ["children.body.children.trend.children.chart.<-records"],
             "description": "The dataset the chart draws: records with the x field and the value field"
         },
         "x": {
             "type": "string",
             "default": "month",
-            "paths": [
-                "children.body.children.trend.children.chart.x"
-            ],
+            "paths": ["children.body.children.trend.children.chart.x"],
             "description": "The field of each record along the x axis, such as month"
         },
         "value": {
             "type": "string",
             "default": "amount",
-            "paths": [
-                "children.body.children.trend.children.chart.series.amount.field"
-            ],
+            "paths": ["children.body.children.trend.children.chart.series.amount.field"],
             "description": "The number field of each record the chart draws"
+        },
+        "header": {
+            "type": "choice",
+            "default": "plain",
+            "paths": [],
+            "description": "How the screen opens: plain, its heading on the page; band, the heading on a raised strip; display, the heading in the large display type",
+            "options": {
+                "plain": {},
+                "band": { "children.header.elevation": "raised", "children.header.padding": "md" },
+                "display": { "children.header.children.heading.textRole": "display" }
+            }
+        }
+    },
+    "arrangements": {
+        "cards-over-chart": {
+            "summary": "Three figures in a row over the chart, which spans them",
+            "purposes": [
+                "figures in a row above a chart",
+                "equal key figures over a trend",
+                "balanced dashboard of cards"
+            ],
+            "writes": {}
+        },
+        "hero-figure": {
+            "summary": "The first figure across the width, the others in a pair under it, then the chart",
+            "purposes": [
+                "dashboard led by one big number",
+                "one headline figure first",
+                "a main figure with smaller ones under it"
+            ],
+            "writes": {
+                "children.body.layout": { "type": "grid", "cols": 2, "collapseBelow": "md", "gap": "md" },
+                "children.body.children.first.placement": { "span": 2 },
+                "children.body.children.trend.placement": { "span": 2 }
+            }
+        },
+        "figure-strip": {
+            "summary": "A tight strip of figures over a tall chart",
+            "purposes": [
+                "dense strip of small figures",
+                "chart first dashboard with compact totals",
+                "tall trend with a row of numbers"
+            ],
+            "writes": {
+                "children.body.layout": { "type": "grid", "cols": 3, "collapseBelow": "sm", "gap": "sm" },
+                "children.body.children.trend.placement": { "span": 3, "height": "26rem" }
+            }
         }
     }
 }

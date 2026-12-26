@@ -8,67 +8,38 @@
     ],
     "tree": {
         "component": "panel",
-        "layout": {
-            "type": "row",
-            "justify": "center"
-        },
+        "layout": { "type": "row", "justify": "center" },
         "children": {
             "card": {
                 "component": "panel",
                 "variant": "outline",
                 "padding": "lg",
-                "placement": {
-                    "grow": 1,
-                    "maxWidth": "36rem"
-                },
-                "layout": {
-                    "type": "column",
-                    "gap": "lg"
-                },
+                "placement": { "grow": 1, "maxWidth": "36rem" },
+                "layout": { "type": "column", "gap": "lg" },
                 "children": {
-                    "title": {
-                        "component": "text",
-                        "textRole": "title",
-                        "_text": "Get started"
-                    },
+                    "title": { "component": "text", "textRole": "title", "_text": "Get started" },
                     "steps": {
                         "component": "stepper",
                         "linear": true,
                         "overflow": "shrink",
                         "steps": {
-                            "first": {
-                                "_label": "About you"
-                            },
-                            "second": {
-                                "_label": "Details"
-                            },
-                            "done": {
-                                "_label": "Done"
-                            }
+                            "first": { "_label": "About you" },
+                            "second": { "_label": "Details" },
+                            "done": { "_label": "Done" }
                         }
                     },
                     "content": {
                         "component": "panel",
                         "padding": "none",
-                        "layout": {
-                            "type": "column",
-                            "gap": "md"
-                        },
+                        "layout": { "type": "column", "gap": "md" },
                         "children": {}
                     },
                     "footer": {
                         "component": "toolbar",
                         "justify": "between",
                         "children": {
-                            "back": {
-                                "component": "button",
-                                "variant": "ghost",
-                                "_title": "Back"
-                            },
-                            "next": {
-                                "component": "button",
-                                "_title": "Next"
-                            }
+                            "back": { "component": "button", "variant": "ghost", "_title": "Back" },
+                            "next": { "component": "button", "_title": "Next" }
                         }
                     }
                 }
@@ -89,10 +60,28 @@
         "title": {
             "type": "string",
             "default": "Get started",
-            "paths": [
-                "children.card.children.title._text"
-            ],
+            "paths": ["children.card.children.title._text"],
             "description": "What the steps are for, at the top of the card"
+        }
+    },
+    "arrangements": {
+        "centred-card": {
+            "summary": "One centred card of at most 36rem",
+            "purposes": [
+                "a focused centred step card",
+                "narrow wizard in the middle",
+                "one task at a time in a card"
+            ],
+            "writes": {}
+        },
+        "full-width": {
+            "summary": "The steps across the whole width",
+            "purposes": [
+                "wide wizard with room for forms",
+                "steps across the screen",
+                "a step form that uses the full width"
+            ],
+            "writes": { "children.card.placement": { "grow": 1 } }
         }
     }
 }
