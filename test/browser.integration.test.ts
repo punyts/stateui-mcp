@@ -1875,6 +1875,151 @@ describe.skipIf(!installed)('press on a 3D node through its proxy with the agent
     });
 });
 
+describe.skipIf(!installed)("the live app shown in another language by an app with the window (the `live` ask's view, Chromium through Playwright)", () => {
+    let data: TempData;
+    let harness: HttpHarness;
+    let browser: Browser;
+    let appId = '';
+    /** An app beside the live app with the window, as an editor is: it asks the live app for a language by its `live` effect */
+    const ASKER = {
+        app: { component: 'panel', children: {} },
+        data: { ask: {} },
+        logic: { effects: { liveLocale: { request: '$.data.ask.request', browser: 'live', status: '$.data.ask.status', value: '$.data.ask.value', runs: 'browser' } } }
+    };
+
+    beforeAll(async () => {
+        data = await tempData();
+        harness = await httpHarness(data.dir);
+        appId = (await createApp(harness.client, 'speaking')).id;
+        await step(harness, 'ui_locale_write', {
+            app: 'speaking',
+            screen: 'home',
+            language: 'de',
+            expectedRevision: 1,
+            operations: [{ op: 'set', path: 'root.children.form.children.save._title', value: 'Speichern' }]
+        });
+        browser = await chromium.launch();
+    });
+
+    afterAll(async () => {
+        await browser.close();
+        await harness.close();
+        await data.cleanup();
+    });
+
+    /** Opens the app in the page itself and mounts the asker beside it, ready */
+    async function open(): Promise<Page> {
+        const page = await browser.newPage();
+        await page.goto(`${harness.server.origin}/apps/${appId}?surface=page`);
+        await page.waitForSelector('body[data-status="ready"]');
+        await page.evaluate(
+            (asker) =>
+                new Promise<void>((resolve) => {
+                    const element = document.createElement('div');
+                    document.body.append(element);
+                    element.addEventListener('stateui:ready', () => resolve(), { once: true });
+                    const host = (window as unknown as { stateuiHost: { mount(e: HTMLElement, a: object): unknown } }).stateuiHost;
+                    (window as unknown as { asker: unknown }).asker = host.mount(element, { document: asker, inPage: true, window: true });
+                }),
+            ASKER
+        );
+        return page;
+    }
+
+    /** Asks the live app to show `locale`, as the editor's Locale view does, and waits for the answer */
+    async function ask(page: Page, locale: string): Promise<void> {
+        await page.evaluate((code) => {
+            const w = window as unknown as { asks?: number; asker: { write(writes: object[], options: object): void } };
+            w.asks = (w.asks ?? 0) + 1;
+            w.asker.write([{ path: '$.data.ask.request', value: { view: { locale: code }, at: w.asks } }], { logic: true });
+        }, locale);
+        await page.waitForFunction(() => {
+            const w = window as unknown as { asks: number; asker: { read(path: string): unknown } };
+            const status = w.asker.read('$.data.ask.status') as { state?: string } | undefined;
+            return status?.state === 'ready' && w.asker.read('$.data.ask.value') === true;
+        });
+    }
+
+    function button(page: Page, name: string) {
+        return page.locator('[data-app-frame]').getByRole('button', { name, exact: true });
+    }
+
+    async function shown(page: Page): Promise<string | undefined> {
+        return page.evaluate(() => (window as unknown as { stateuiHost: { snapshot(): { locale?: string } | undefined } }).stateuiHost.snapshot()?.locale);
+    }
+
+    /** Translates the save button into `language`, a change of locales the live app takes as a new load, and waits for that load */
+    async function translate(page: Page, language: string, text: string): Promise<number> {
+        const before = await page.evaluate(() => document.body.dataset['revision'] ?? '');
+        const read = await step(harness, 'ui_get', { kind: 'apps', name: 'speaking' });
+        await step(harness, 'ui_locale_write', {
+            app: 'speaking',
+            screen: 'home',
+            language,
+            expectedRevision: read.body['revision'],
+            operations: [{ op: 'set', path: 'root.children.form.children.save._title', value: text }]
+        });
+        await page.waitForSelector(`body[data-status="ready"]:not([data-revision="${before}"])`);
+        return Number(await page.evaluate(() => document.body.dataset['revision']));
+    }
+
+    it('should show the live app in the language asked for, keep it through a new load, and show its own again', async () => {
+        // Arrange
+        const page = await open();
+        await button(page, 'Save').waitFor();
+
+        // Act
+        await ask(page, 'de');
+        await button(page, 'Speichern').waitFor();
+        await translate(page, 'fr', 'Enregistrer');
+        const afterLoad = await button(page, 'Speichern').count();
+        const shownAfterLoad = await shown(page);
+        await ask(page, 'en');
+        await button(page, 'Save').waitFor();
+
+        // Assert
+        expect(afterLoad).toBe(1);
+        expect(shownAfterLoad).toBe('de');
+        expect(await button(page, 'Speichern').count()).toBe(0);
+        await page.close();
+    });
+
+    it('should ignore text that is not a language code and show the app in its own language', async () => {
+        // Arrange
+        const page = await open();
+        await button(page, 'Save').waitFor();
+
+        // Act
+        await ask(page, 'German');
+        const afterText = await shown(page);
+        await ask(page, 'de');
+        await button(page, 'Speichern').waitFor();
+
+        // Assert: the text changed nothing, and a code asked next is shown
+        expect(afterText).toBeUndefined();
+        expect(await shown(page)).toBe('de');
+        await page.close();
+    });
+
+    it('should keep the language it shows when the runtime refuses one, and record no preview error for it', async () => {
+        // Arrange
+        const page = await open();
+        await ask(page, 'de');
+        await button(page, 'Speichern').waitFor();
+
+        // Act
+        await ask(page, 'ja');
+        const revision = await translate(page, 'es', 'Guardar');
+        const state = await eventually(harness, 'ui_state_get', { app: 'speaking' }, (result) => renderedRevision(result) === revision);
+
+        // Assert: German still shown, and the snapshot says so
+        expect(JSON.stringify((state.body['preview'] as { errors: unknown[] }).errors)).toBe('[]');
+        expect(await shown(page)).toBe('de');
+        expect(await button(page, 'Speichern').count()).toBe(1);
+        await page.close();
+    });
+});
+
 describe.skipIf(!installed)('the host script serving an editor over the page (stateuiHost)', () => {
     let data: TempData;
     let harness: HttpHarness;
