@@ -237,6 +237,19 @@
                 "children.body.layout": { "type": "column", "gap": "lg" },
                 "children.body.children.sections.placement": { "maxWidth": "48rem" }
             }
+        },
+        "tabs": {
+            "summary": "The sections under a row of tabs, one shown at a time",
+            "purposes": [
+                "settings in tabs across the top",
+                "tabbed preferences",
+                "sections switched by a tab row"
+            ],
+            "writes": {
+                "children.body.layout": { "type": "column", "gap": "md" },
+                "children.body.children.menu.orientation": "horizontal",
+                "children.body.children.sections.placement": {}
+            }
         }
     }
 }

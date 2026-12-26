@@ -190,7 +190,7 @@ describe('arrangements and header choices of the library screen patterns', () =>
             name: 'start',
             expectedRevision: 1,
             pattern: 'universal.screen.dashboard',
-            arrangement: 'hero-figure',
+            arrangement: 'figures-beside-chart',
             patternParams: { header: 'display' }
         });
         const wrong = await call(harness.client, 'ui_screen_create', { app: 'shop', name: 'other', expectedRevision: 2, pattern: 'universal.screen.dashboard', arrangement: 'sideways' });
@@ -200,12 +200,15 @@ describe('arrangements and header choices of the library screen patterns', () =>
         expect(await screenRoot('shop', 'start')).toMatchObject({
             children: {
                 header: { children: { heading: { textRole: 'display' } } },
-                body: { layout: { type: 'grid', cols: 2 }, children: { first: { placement: { span: 2 } } } }
+                body: {
+                    layout: { type: 'row' },
+                    children: { figures: { layout: { type: 'column' }, children: { first: { component: 'card' } } }, trend: { placement: { grow: 1 } } }
+                }
             }
         });
         expect(wrong.isError).toBe(true);
         expect(wrong.body['argument']).toBe('arrangement');
-        expect(wrong.body['message']).toContain('"cards-over-chart", "hero-figure", "figure-strip"');
+        expect(wrong.body['message']).toContain('"cards-over-chart", "hero-figure", "figure-strip", "figures-beside-chart"');
     });
 });
 

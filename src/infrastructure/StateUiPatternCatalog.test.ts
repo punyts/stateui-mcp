@@ -189,12 +189,14 @@ describe('StateUiPatternCatalog', () => {
 
             // Act
             const { results } = catalog.search({ need: 'dashboard led by one big number' });
+            const rail = catalog.search({ need: 'dashboard with the chart beside a column of totals' }).results;
 
             // Assert
             expect(results[0]?.name).toBe('universal.screen.dashboard');
             expect(results[0]?.arrangement).toBe('hero-figure');
-            expect(Object.keys(results[0]?.arrangements ?? {})).toEqual(['cards-over-chart', 'hero-figure', 'figure-strip']);
+            expect(Object.keys(results[0]?.arrangements ?? {})).toEqual(['cards-over-chart', 'hero-figure', 'figure-strip', 'figures-beside-chart']);
             expect(results[0]?.params['header']?.options).toEqual(['plain', 'band', 'display']);
+            expect(rail[0]?.arrangement).toBe('figures-beside-chart');
         });
     });
 });
