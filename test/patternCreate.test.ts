@@ -210,6 +210,25 @@ describe('arrangements and header choices of the library screen patterns', () =>
         expect(wrong.body['argument']).toBe('arrangement');
         expect(wrong.body['message']).toContain('"cards-over-chart", "hero-figure", "figure-strip", "figures-beside-chart"');
     });
+
+    it('should lay out a pattern without an arrangement as the latest search matched it, and as its first before any search', async () => {
+        // Arrange
+        const created = await call(harness.client, 'ui_app_create', { name: 'shop', data: await bindAll({ sales: [] }) });
+        expect(created.isError).toBeFalsy();
+        const first = await call(harness.client, 'ui_screen_create', { app: 'shop', name: 'other', expectedRevision: 1, pattern: 'universal.screen.dashboard' });
+        await call(harness.client, 'ui_patterns_search', { need: 'dashboard with the chart beside a column of totals' });
+
+        // Act
+        const followed = await call(harness.client, 'ui_screen_create', { app: 'shop', name: 'start', expectedRevision: 2, pattern: 'universal.screen.dashboard' });
+
+        // Assert
+        expect(first.isError, JSON.stringify(first.body)).toBeFalsy();
+        expect(first.body['arrangement']).toBeUndefined();
+        expect(await screenRoot('shop', 'other')).toMatchObject({ children: { body: { layout: { type: 'column' } } } });
+        expect(followed.isError, JSON.stringify(followed.body)).toBeFalsy();
+        expect(followed.body['arrangement']).toBe('figures-beside-chart');
+        expect(await screenRoot('shop', 'start')).toMatchObject({ children: { body: { layout: { type: 'row' } } } });
+    });
 });
 
 describe('pattern params and errors', () => {
