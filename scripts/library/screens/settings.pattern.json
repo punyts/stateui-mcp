@@ -22,6 +22,8 @@
                 "children": {
                     "menu": {
                         "component": "nav",
+                        "collapseBelow": "md",
+                        "active": "general",
                         "children": {
                             "general": {
                                 "component": "menuItem",
@@ -92,8 +94,7 @@
                                     ]
                                 }
                             }
-                        },
-                        "collapseBelow": "md"
+                        }
                     },
                     "sections": {
                         "component": "panel",

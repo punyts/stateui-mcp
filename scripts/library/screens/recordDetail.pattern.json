@@ -74,6 +74,15 @@
             "paths": ["children.body.children.record.children.terms.<-record", "children.key.children.terms.<-record"],
             "description": "The record shown, a record of a dataset bound in uses.data"
         },
+        "key": {
+            "type": "fields",
+            "of": "record",
+            "count": 4,
+            "default": ["name"],
+            "each": { "_term": "{label}", "field": "{field}", "options": "{options}" },
+            "paths": ["children.key.children.terms.items"],
+            "description": "The key fields in the band over the record, in order (the key-band arrangement); the fields described then start after them"
+        },
         "terms": {
             "type": "fields",
             "of": "record",
@@ -82,15 +91,6 @@
             "each": { "_term": "{label}", "field": "{field}", "options": "{options}" },
             "paths": ["children.body.children.record.children.terms.items"],
             "description": "The fields described, in order"
-        },
-        "key": {
-            "type": "fields",
-            "of": "record",
-            "count": 4,
-            "default": ["name"],
-            "each": { "_term": "{label}", "field": "{field}", "options": "{options}" },
-            "paths": ["children.key.children.terms.items"],
-            "description": "The key fields in the band over the record, in order (the key-band arrangement)"
         },
         "header": {
             "type": "choice",
