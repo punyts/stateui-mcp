@@ -109,7 +109,7 @@ describe('ui_state_set, ui_state_get and ui_state_reset on an instance', () => {
         expect(await partRevision()).toBe(1);
     });
 
-    it('should read a node property the instance has not changed from the definition, and name the closest node for one that is nowhere', async () => {
+    it('should read a node property the instance has not changed from the definition, and name the closest node and what it holds for one that is nowhere', async () => {
         // Arrange
         const welcome = '$.screens.home.children.welcome';
         await call(harness.client, 'ui_state_set', { app: 'shop', path: SEARCH, value: 'lamp' });
@@ -128,6 +128,8 @@ describe('ui_state_set, ui_state_get and ui_state_reset on an instance', () => {
         expect(changed.body).toMatchObject({ source: 'instance', value: 'lamp' });
         expect(missing.body).toMatchObject({ error: 'unknown-path', path: `${welcome}.tone`, closest: welcome });
         expect(noScreen.body).toMatchObject({ error: 'unknown-path', closest: '$.screens' });
+        expect(noScreen.body['holds']).toEqual(expect.arrayContaining(['home']));
+        expect(noScreen.body['message']).toContain('which holds ');
         expect(whole.body['source']).toBe('instance');
         expect(JSON.stringify(whole.body['state'])).not.toContain('Welcome home');
     });
