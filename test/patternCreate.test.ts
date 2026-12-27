@@ -386,6 +386,28 @@ describe('framed screens', () => {
         expect(validated.body['errors']).toEqual([]);
     });
 
+    it('should let the frame link the data of its app, which a component of no app cannot', async () => {
+        // Arrange
+        await call(harness.client, 'ui_app_create', {
+            name: 'shop',
+            data: { ...(await bindAll({ sales: [] })), me: { model: 'item', scope: 'person' } },
+            frame: { pattern: 'universal.screen.topNavigation' }
+        });
+        const frame = await call(harness.client, 'ui_get', { kind: 'components', name: 'shop-frame' });
+        const tree = structuredClone((frame.body['value'] as { tree: { children: { header: { children: Record<string, unknown> } } } }).tree);
+        tree.children.header.children['greeting'] = { component: 'text', '<-_text': '$.data.me.title' };
+
+        // Act
+        const written = await call(harness.client, 'ui_composed_write', { name: 'shop-frame', expectedRevision: frame.body['revision'], tree });
+        const loose = await call(harness.client, 'ui_composed_write', { name: 'loose-header', tree: { component: 'text', '<-_text': '$.data.me.title' } });
+
+        // Assert
+        expect(written.isError, JSON.stringify(written.body)).toBeFalsy();
+        expect(JSON.stringify(loose.body)).toContain('SUI-LINK-MISSING');
+        const validated = await call(harness.client, 'ui_validate', { app: 'shop' });
+        expect(validated.body['errors']).toEqual([]);
+    });
+
     it('should refuse a frame pattern that is not a shell, naming those that are, and create nothing', async () => {
         // Act
         const result = await call(harness.client, 'ui_app_create', { name: 'shop', frame: { pattern: 'universal.screen.dashboard' } });
