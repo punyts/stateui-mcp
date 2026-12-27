@@ -42,7 +42,7 @@ function merged(...maps) {
  * `checkLooksDiffer` refuses a pair that differs in fewer than `MIN_LOOK_DIFFERENCES` of them.
  */
 const LOOKS = {
-    material: { button: { elevation: 'raised', hover: 'tint' }, card: { hover: 'lift', variant: 'soft', titleStyle: 'title' }, stat: { appearance: 'boxed', deltaStyle: 'badge' }, table: { hover: 'row', selectedStyle: 'soft' }, list: { hover: 'row', selectedStyle: 'soft', dividerInset: 'inset' }, tree: { hover: 'row', selectedStyle: 'soft' }, nav: { variant: 'soft', indicator: 'pill' }, modal: { closeStyle: 'filled' } },
+    material: { button: { elevation: 'raised', hover: 'tint' }, card: { hover: 'lift', variant: 'soft', titleStyle: 'title' }, stat: { appearance: 'boxed', deltaStyle: 'badge' }, table: { hover: 'row', selectedStyle: 'soft' }, list: { hover: 'row', selectedStyle: 'soft' }, tree: { hover: 'row', selectedStyle: 'soft' }, nav: { variant: 'soft', indicator: 'pill' }, modal: { closeStyle: 'filled' } },
     cupertino: { card: { variant: 'soft' }, stat: { appearance: 'boxed' }, alert: { titleLayout: 'inline' }, list: { variant: 'soft', dividerInset: 'inset' }, nav: { variant: 'soft', divided: true }, tabs: { indicator: 'soft' }, modal: { headerAlign: 'center', backdrop: 'blur' }, commandPalette: { backdrop: 'blur' } },
     fluent: { button: { hover: 'tint' }, card: { hover: 'outline' }, stat: { appearance: 'boxed' }, alert: { accent: 'start' }, table: { hover: 'row', selectedStyle: 'bar' }, list: { hover: 'row', selectedStyle: 'bar' }, tree: { hover: 'row', selectedStyle: 'bar', guides: 'lines' }, nav: { variant: 'soft', indicator: 'line' }, modal: { footerStyle: 'sunken', variant: 'outline' } },
     editorial: { button: { caps: true }, card: { variant: 'ghost', titleStyle: 'title' }, alert: { accent: 'start' }, table: { headerCase: 'upper' }, list: { dividerInset: 'inset' }, nav: { divided: true, indicator: 'line' }, tabs: { indicator: 'enclosed' }, modal: { headerAlign: 'center' } },
@@ -87,7 +87,7 @@ export const PLATFORM_PRESENTATIONS = {
     }),
     cupertino: presentation('Cupertino: titles beside bare fields in divided lists, tab icons above their labels, buttons that share their row and a toast at the top, as iOS draws them', {
         components: merged(fields('left', 'underline'), { actionConfirm: { actionAlign: 'stretch' }, list: { divided: true }, tabs: { iconPosition: 'top' }, toastRegion: { position: 'topCenter' } }, { switch: { thumb: 'flush' }, window: { controlsSide: 'start', titlebar: 'plain' }, disclosure: { iconPosition: 'end' }, skeleton: { animation: 'pulse' } }, LOOKS.cupertino),
-        narrow: NARROW_TOP
+        narrow: { components: merged(fields('top'), { modal: { side: 'bottom' } }) }
     }),
     fluent: presentation('Fluent: outlined fields with the title above, starred required fields, actions at the end, divided lists and a toast at the bottom end, as Windows draws them', {
         shared: { requiredMark: 'asterisk', actionAlign: 'end' },

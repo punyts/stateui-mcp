@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Material lists drop an inset that drew nothing, and cupertino opens modals as bottom sheets on a phone.** `dividerInset` needs `divided`, which material turns off. Test: `themes:check`.
 - **Each presentation draws buttons, cards, stats, alerts, tables, lists, trees, the nav, tabs and modals its own way.** `LOOKS` in `scripts/themes/presentations.mjs` gives the 12 presentations the new looks of docs/design/component-looks.md, and `checkLooksDiffer`, run by `themes:build`, refuses two presentations that differ in fewer than six of them. The theme seed is rebuilt. Test: `themes:check` and stateui-components `test/catalog.test.ts`.
 - **Three measurement requests that each suit a shell.** `habits` (a phone app), `clinic` (a desk tool with seven sections) and `news` (stories read in turn) join `test/measurement/requests.md`, and `runBuild.mjs` takes them.
 - **A record grid's cards keep their description lists and take a click after the records shrink.** Test: `test/browser.integration.test.ts` ("should fill the description list of each card in a record grid, and click a card after its records shrink").
