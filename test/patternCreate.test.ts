@@ -408,16 +408,18 @@ describe('framed screens', () => {
         expect(validated.body['errors']).toEqual([]);
     });
 
-    it('should give an owner component by its name, with the app it belongs to', async () => {
+    it('should give an owner component by its name or a dotted name ending in it, with the app it belongs to', async () => {
         // Arrange
         await call(harness.client, 'ui_app_create', { name: 'shop', data: await bindAll({ sales: [] }), frame: { pattern: 'universal.screen.topNavigation' } });
 
         // Act
         const own = await call(harness.client, 'ui_component_get', { name: 'shop-frame' });
+        const dotted = await call(harness.client, 'ui_component_get', { name: 'universal.composed.shop-frame' });
 
         // Assert
         expect(own.isError, JSON.stringify(own.body)).toBeFalsy();
         expect(own.body).toMatchObject({ name: 'shop-frame', tier: 'composed', source: 'owner', app: 'shop', tree: { component: expect.any(String) } });
+        expect(dotted.body).toMatchObject({ name: 'shop-frame' });
     });
 
     it('should delete the frame with its app, so an app of that name can be framed again', async () => {

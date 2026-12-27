@@ -169,7 +169,7 @@
         },
         "summary": {
             "path": "children.body.children.summary.children",
-            "description": "The summary of the choice: link the total with <-value to a value logic works out from the dates and guests; a booking that is cancelled should be removed from the bookings dataset (or marked), after a universal.composed.confirmDialog"
+            "description": "The summary of the choice: link the total with <-value to a value logic works out from the dates and guests; a booking that is cancelled should be removed from the bookings dataset (or marked), after a confirmDialog"
         }
     },
     "params": {

@@ -72,7 +72,7 @@
         },
         "conversation": {
             "path": "children.main.children.conversation.children",
-            "description": "The conversation: one universal.composed.chatView, or a messageList over a composer"
+            "description": "The conversation: one chatView, or a messageList over a composer"
         },
         "context": {
             "path": "children.context.children",
