@@ -1,6 +1,6 @@
 import { FACET_KINDS, facetOfPath } from '@punyts/stateui-app/core';
 import { HANDMADE_FACETS, SHARED_FACETS } from './facets.mjs';
-import { HANDMADE_PRESENTATIONS, PLATFORM_PRESENTATIONS } from './presentations.mjs';
+import { checkLooksDiffer, HANDMADE_PRESENTATIONS, PLATFORM_PRESENTATIONS } from './presentations.mjs';
 import { THEMES } from './sources.mjs';
 
 /** Text needs 4.5:1, chart colours 3:1; each target carries a small margin so rounding never drops a pair below */
@@ -257,6 +257,7 @@ function splitTheme(theme) {
  * hold the same values
  */
 export function themeParts() {
+    checkLooksDiffer();
     const facets = new Map(HANDMADE_FACETS.map(({ name, kind, summary, tokens }) => [name, { kind: 'themes', name, body: { summary, facet: kind, tokens } }]));
     for (const { name, kind, ...body } of HANDMADE_PRESENTATIONS) facets.set(name, { kind: 'themes', name, body: { ...body, facet: kind } });
     const themes = [];

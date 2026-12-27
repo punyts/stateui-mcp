@@ -36,6 +36,42 @@ function merged(...maps) {
     return into;
 }
 
+/**
+ * How each presentation draws buttons, cards, stats, alerts, tables, lists, trees, the nav, tabs and modals
+ * (docs/design/component-looks.md), laid over its other settings. No two presentations draw these alike:
+ * `checkLooksDiffer` refuses a pair that differs in fewer than `MIN_LOOK_DIFFERENCES` of them.
+ */
+const LOOKS = {
+    material: { button: { elevation: 'raised', hover: 'tint' }, card: { hover: 'lift', variant: 'soft', titleStyle: 'title' }, stat: { appearance: 'boxed', deltaStyle: 'badge' }, table: { hover: 'row', selectedStyle: 'soft' }, list: { hover: 'row', selectedStyle: 'soft', dividerInset: 'inset' }, tree: { hover: 'row', selectedStyle: 'soft' }, nav: { variant: 'soft', indicator: 'pill' }, modal: { closeStyle: 'filled' } },
+    cupertino: { card: { variant: 'soft' }, stat: { appearance: 'boxed' }, alert: { titleLayout: 'inline' }, list: { variant: 'soft', dividerInset: 'inset' }, nav: { variant: 'soft', divided: true }, tabs: { indicator: 'soft' }, modal: { headerAlign: 'center', backdrop: 'blur' }, commandPalette: { backdrop: 'blur' } },
+    fluent: { button: { hover: 'tint' }, card: { hover: 'outline' }, stat: { appearance: 'boxed' }, alert: { accent: 'start' }, table: { hover: 'row', selectedStyle: 'bar' }, list: { hover: 'row', selectedStyle: 'bar' }, tree: { hover: 'row', selectedStyle: 'bar', guides: 'lines' }, nav: { variant: 'soft', indicator: 'line' }, modal: { footerStyle: 'sunken', variant: 'outline' } },
+    editorial: { button: { caps: true }, card: { variant: 'ghost', titleStyle: 'title' }, alert: { accent: 'start' }, table: { headerCase: 'upper' }, list: { dividerInset: 'inset' }, nav: { divided: true, indicator: 'line' }, tabs: { indicator: 'enclosed' }, modal: { headerAlign: 'center' } },
+    denseData: { card: { titleStyle: 'label' }, stat: { appearance: 'accentBar', deltaStyle: 'badge' }, alert: { accent: 'start', titleLayout: 'inline' }, table: { rowRules: 'grid', variant: 'outline', headerCase: 'upper', hover: 'row', selectedStyle: 'bar' }, list: { hover: 'row', selectedStyle: 'bar' }, tree: { hover: 'row', selectedStyle: 'bar', guides: 'lines' }, nav: { variant: 'solid', divided: true }, modal: { footerStyle: 'sunken', variant: 'outline' } },
+    playful: { button: { elevation: 'raised', hover: 'lift' }, card: { hover: 'lift', accent: 'top', variant: 'soft' }, stat: { appearance: 'boxed', iconPosition: 'chipTop', deltaStyle: 'badge' }, alert: { accent: 'top' }, table: { rowRules: 'none', hover: 'row', selectedStyle: 'soft' }, list: { variant: 'soft', hover: 'row', selectedStyle: 'soft' }, nav: { variant: 'solid', indicator: 'pill' }, tabs: { indicator: 'soft' }, modal: { headerAlign: 'center', closeStyle: 'filled' } },
+    nativeForm: { card: { hover: 'outline' }, stat: { appearance: 'accentBar' }, alert: { titleLayout: 'inline' }, table: { hover: 'row', selectedStyle: 'bar' }, list: { variant: 'soft', dividerInset: 'inset' }, nav: { divided: true }, tabs: { indicator: 'pill' }, modal: { footerStyle: 'sunken' } },
+    compactForm: { button: { caps: true }, card: { titleStyle: 'label', hover: 'outline' }, stat: { appearance: 'accentBar' }, alert: { accent: 'start', titleLayout: 'inline' }, table: { rowRules: 'grid', variant: 'outline' }, list: { hover: 'row' }, nav: { indicator: 'line' }, tabs: { indicator: 'enclosed' }, modal: { closeStyle: 'outline', footerStyle: 'sunken' } },
+    minimal: { button: { hover: 'tint' }, card: { hover: 'outline' }, alert: { accent: 'start' }, table: { rowRules: 'none', hover: 'row' }, list: { hover: 'row', selectedStyle: 'bar' }, tree: { guides: 'lines' }, nav: { divided: true, indicator: 'line' }, modal: { variant: 'outline', closeStyle: 'outline' } },
+    classic: { card: { accent: 'start' }, stat: { appearance: 'boxed', deltaStyle: 'badge' }, alert: { accent: 'start' }, table: { rowRules: 'grid', variant: 'outline' }, list: { variant: 'outline' }, nav: { variant: 'solid', elevation: 'raised' }, tabs: { indicator: 'enclosed' }, modal: { footerStyle: 'sunken', variant: 'outline', closeStyle: 'outline' } },
+    roomy: { button: { elevation: 'raised', hover: 'lift' }, card: { hover: 'lift', titleStyle: 'title', variant: 'soft' }, stat: { appearance: 'boxed', iconPosition: 'chipTop' }, alert: { accent: 'top' }, list: { variant: 'soft', hover: 'row', selectedStyle: 'soft' }, nav: { variant: 'soft', indicator: 'pill' }, tabs: { indicator: 'soft' }, modal: { headerAlign: 'center', closeStyle: 'filled' } },
+    stage: { button: { caps: true, elevation: 'raised' }, card: { hover: 'lift', accent: 'top' }, stat: { appearance: 'accentBar' }, table: { rowRules: 'none' }, nav: { variant: 'solid' }, tabs: { indicator: 'pill' }, modal: { headerAlign: 'center', backdrop: 'blur' }, commandPalette: { backdrop: 'blur' } }
+};
+
+/** The fewest of the looks above in which two presentations must differ */
+const MIN_LOOK_DIFFERENCES = 6;
+
+/** Refuses two presentations that draw the looks above too much alike; an unset look counts as the component default */
+export function checkLooksDiffer() {
+    const keys = [...new Set(Object.values(LOOKS).flatMap((looks) => Object.entries(looks).flatMap(([component, settings]) => Object.keys(settings).map((name) => `${component}.${name}`))))];
+    const value = (looks, key) => { const [component, name] = key.split('.'); return looks[component]?.[name]; };
+    const names = Object.keys(LOOKS);
+    for (const [i, a] of names.entries()) {
+        for (const b of names.slice(i + 1)) {
+            const differences = keys.filter((key) => value(LOOKS[a], key) !== value(LOOKS[b], key)).length;
+            if (differences < MIN_LOOK_DIFFERENCES) throw new Error(`The presentations ${a} and ${b} differ in ${differences} looks, fewer than ${MIN_LOOK_DIFFERENCES}`);
+        }
+    }
+}
+
 /** Titles beside the fields on a wide screen and above them on a phone, where two columns do not fit */
 const NARROW_TOP = { components: fields('top') };
 
@@ -47,15 +83,15 @@ function presentation(summary, { shared, components, narrow }) {
 export const PLATFORM_PRESENTATIONS = {
     material: presentation('Material: filled fields with the title inside, starred required fields, filled icons, a toast at the bottom centre and undivided lists, as Android draws them', {
         shared: { requiredMark: 'asterisk', iconStyle: 'filled' },
-        components: merged(fields('inner', 'soft'), { toastRegion: { position: 'bottomCenter' }, list: { divided: false }, tabs: { iconPosition: 'top' } }, { disclosure: { iconPosition: 'end' }, table: { headerStyle: 'plain' }, skeleton: { animation: 'pulse' } })
+        components: merged(fields('inner', 'soft'), { toastRegion: { position: 'bottomCenter' }, list: { divided: false }, tabs: { iconPosition: 'top' } }, { disclosure: { iconPosition: 'end' }, table: { headerStyle: 'plain' }, skeleton: { animation: 'pulse' } }, LOOKS.material)
     }),
     cupertino: presentation('Cupertino: titles beside bare fields in divided lists, tab icons above their labels, buttons that share their row and a toast at the top, as iOS draws them', {
-        components: merged(fields('left', 'underline'), { actionConfirm: { actionAlign: 'stretch' }, list: { divided: true }, tabs: { iconPosition: 'top' }, toastRegion: { position: 'topCenter' } }, { switch: { thumb: 'flush' }, window: { controlsSide: 'start', titlebar: 'plain' }, disclosure: { iconPosition: 'end' }, skeleton: { animation: 'pulse' } }),
+        components: merged(fields('left', 'underline'), { actionConfirm: { actionAlign: 'stretch' }, list: { divided: true }, tabs: { iconPosition: 'top' }, toastRegion: { position: 'topCenter' } }, { switch: { thumb: 'flush' }, window: { controlsSide: 'start', titlebar: 'plain' }, disclosure: { iconPosition: 'end' }, skeleton: { animation: 'pulse' } }, LOOKS.cupertino),
         narrow: NARROW_TOP
     }),
     fluent: presentation('Fluent: outlined fields with the title above, starred required fields, actions at the end, divided lists and a toast at the bottom end, as Windows draws them', {
         shared: { requiredMark: 'asterisk', actionAlign: 'end' },
-        components: merged(fields('top', 'outline'), { list: { divided: true }, toastRegion: { position: 'bottomEnd' } }, { window: { titlebar: 'plain' }, table: { headerStyle: 'plain' }, modal: { divided: true } })
+        components: merged(fields('top', 'outline'), { list: { divided: true }, toastRegion: { position: 'bottomEnd' } }, { window: { titlebar: 'plain' }, table: { headerStyle: 'plain' }, modal: { divided: true } }, LOOKS.fluent)
     })
 };
 
@@ -65,14 +101,14 @@ export const HANDMADE_PRESENTATIONS = [
         name: 'universal.presentation.editorial',
         ...presentation('Editorial: open, unboxed fields under their titles with optional ones named, roomy spacing, dashed chips and slow fades, for publishing, blogs and long reading', {
             shared: { density: 'spacious', requiredMark: 'optionalText' },
-            components: merged(fields('top', 'underline'), { card: { elevation: 'flat' }, chip: { edge: 'dashed' }, badge: { edge: 'dashed' }, list: { divided: true }, document: { font: 'heading' }, slideDeck: { transition: 'fade' } }, { heading: { decoration: 'rule', numberStyle: 'accent' }, markdown: { quoteStyle: 'indent' }, richText: { quoteStyle: 'indent' }, divider: { labelAlign: 'start' }, breadcrumb: { separator: 'slash' }, card: { mediaInset: 'bleed' }, panel: { sections: 'divided' } })
+            components: merged(fields('top', 'underline'), { card: { elevation: 'flat' }, chip: { edge: 'dashed' }, badge: { edge: 'dashed' }, list: { divided: true }, document: { font: 'heading' }, slideDeck: { transition: 'fade' } }, { heading: { decoration: 'rule', numberStyle: 'accent' }, markdown: { quoteStyle: 'indent' }, richText: { quoteStyle: 'indent' }, divider: { labelAlign: 'start' }, breadcrumb: { separator: 'slash' }, card: { mediaInset: 'bleed' }, panel: { sections: 'divided' } }, LOOKS.editorial)
         })
     },
     {
         name: 'universal.presentation.denseData',
         ...presentation('Dense data: compact rows, striped tables, titles beside small fields with help in tips, the chart legend at the side, for admin tools, ledgers and dashboards full of numbers', {
             shared: { density: 'compact', size: 'sm', helpPosition: 'tip', requiredMark: 'asterisk' },
-            components: merged(fields('left', 'outline'), { table: { striped: true }, list: { divided: true }, chart: { legend: 'end' }, toastRegion: { position: 'bottomEnd' } }, { table: { headerStyle: 'sunken' }, descriptionList: { divided: true, termAlign: 'end' }, meter: { valuePosition: 'end' }, progress: { valuePosition: 'end' }, numberField: { stepperLayout: 'end' }, calendar: { eventStyle: 'bar' }, pagination: { stepLabels: 'icon' }, card: { headerActions: 'inline' } }),
+            components: merged(fields('left', 'outline'), { table: { striped: true }, list: { divided: true }, chart: { legend: 'end' }, toastRegion: { position: 'bottomEnd' } }, { table: { headerStyle: 'sunken' }, descriptionList: { divided: true, termAlign: 'end' }, meter: { valuePosition: 'end' }, progress: { valuePosition: 'end' }, numberField: { stepperLayout: 'end' }, calendar: { eventStyle: 'bar' }, pagination: { stepLabels: 'icon' }, card: { headerActions: 'inline' } }, LOOKS.denseData),
             narrow: NARROW_TOP
         })
     },
@@ -80,13 +116,13 @@ export const HANDMADE_PRESENTATIONS = [
         name: 'universal.presentation.playful',
         ...presentation('Playful: pill corners, soft filled fields, filled icons, outlined chips, dotted steps and slides that slide in, for games, kids, hobbies and social apps', {
             shared: { corners: 'pill', iconStyle: 'filled', actionAlign: 'stretch' },
-            components: merged(fields('top', 'soft'), { carousel: { controls: 'overlay' }, chip: { edge: 'solid' }, badge: { edge: 'solid' }, stepper: { markers: 'dots' }, slideDeck: { transition: 'slide' }, toastRegion: { position: 'topCenter' } }, { heading: { decoration: 'bar' }, calendar: { eventStyle: 'solid' }, stat: { align: 'center' }, skeleton: { animation: 'pulse' }, avatarGroup: { overlap: 'md' } })
+            components: merged(fields('top', 'soft'), { carousel: { controls: 'overlay' }, chip: { edge: 'solid' }, badge: { edge: 'solid' }, stepper: { markers: 'dots' }, slideDeck: { transition: 'slide' }, toastRegion: { position: 'topCenter' } }, { heading: { decoration: 'bar' }, calendar: { eventStyle: 'solid' }, stat: { align: 'center' }, skeleton: { animation: 'pulse' }, avatarGroup: { overlap: 'md' } }, LOOKS.playful)
         })
     },
     {
         name: 'universal.presentation.nativeForm',
         ...presentation('Native form: titles beside bare fields in divided lists, as a phone settings screen draws them, for settings, profiles and long forms', {
-            components: merged(fields('left', 'underline'), { list: { divided: true }, table: { striped: false }, actionConfirm: { actionAlign: 'stretch' } }, { switch: { thumb: 'flush' }, descriptionList: { divided: true, termAlign: 'end' }, disclosure: { iconPosition: 'end' } }),
+            components: merged(fields('left', 'underline'), { list: { divided: true }, table: { striped: false }, actionConfirm: { actionAlign: 'stretch' } }, { switch: { thumb: 'flush' }, descriptionList: { divided: true, termAlign: 'end' }, disclosure: { iconPosition: 'end' } }, LOOKS.nativeForm),
             narrow: NARROW_TOP
         })
     },
@@ -94,35 +130,35 @@ export const HANDMADE_PRESENTATIONS = [
         name: 'universal.presentation.compactForm',
         ...presentation('Compact form: the title inside each filled field, help in tips, starred required fields and tight spacing, for checkout, sign-up and quick entry where a form must fit one screen', {
             shared: { density: 'compact', helpPosition: 'tip', requiredMark: 'asterisk' },
-            components: merged(fields('inner', 'soft'), { stepper: { markers: 'dots' } }, { numberField: { stepperLayout: 'end' }, fileField: { appearance: 'button' }, sliderField: { valuePosition: 'top' }, stepper: { labelPlacement: 'beside' } })
+            components: merged(fields('inner', 'soft'), { stepper: { markers: 'dots' } }, { numberField: { stepperLayout: 'end' }, fileField: { appearance: 'button' }, sliderField: { valuePosition: 'top' }, stepper: { labelPlacement: 'beside' } }, LOOKS.compactForm)
         })
     },
     {
         name: 'universal.presentation.minimal',
         ...presentation('Minimal: flat surfaces, square corners, outlined fields that name the optional ones and show errors as text, plain chips and no slide animation, for portfolios, tools and calm product UIs', {
             shared: { corners: 'square', requiredMark: 'optionalText', errorStyle: 'text', markers: 'dots' },
-            components: merged(fields('top', 'outline'), { card: { elevation: 'flat' }, chip: { edge: 'none' }, badge: { edge: 'none' }, stepper: { markers: 'dots' }, slideDeck: { transition: 'none' }, slide: { dim: 'light' } }, { table: { headerStyle: 'plain' }, skeleton: { animation: 'none' }, breadcrumb: { separator: 'slash' }, markdown: { quoteStyle: 'plain' }, richText: { quoteStyle: 'plain' }, calendar: { todayMarker: 'underline', eventStyle: 'outline' }, board: { columnStyle: 'plain' }, avatarGroup: { overlap: 'none' }, panel: { sections: 'plain' } })
+            components: merged(fields('top', 'outline'), { card: { elevation: 'flat' }, chip: { edge: 'none' }, badge: { edge: 'none' }, stepper: { markers: 'dots' }, slideDeck: { transition: 'none' }, slide: { dim: 'light' } }, { table: { headerStyle: 'plain' }, skeleton: { animation: 'none' }, breadcrumb: { separator: 'slash' }, markdown: { quoteStyle: 'plain' }, richText: { quoteStyle: 'plain' }, calendar: { todayMarker: 'underline', eventStyle: 'outline' }, board: { columnStyle: 'plain' }, avatarGroup: { overlap: 'none' }, panel: { sections: 'plain' } }, LOOKS.minimal)
         })
     },
     {
         name: 'universal.presentation.classic',
         ...presentation('Classic: outlined fields with titles above and starred required ones, actions at the end, striped and divided tables and lists, solid-edged chips and numbered steps and events, for business, finance and government apps', {
             shared: { corners: 'rounded', requiredMark: 'asterisk', actionAlign: 'end' },
-            components: merged(fields('top', 'outline'), { table: { striped: true }, list: { divided: true }, chip: { edge: 'solid' }, badge: { edge: 'solid' }, stepper: { markers: 'numbers' }, timeline: { markers: 'numbers' } }, { table: { headerStyle: 'sunken' }, card: { dividers: true }, modal: { divided: true }, heading: { numberStyle: 'muted' }, descriptionList: { divided: true }, board: { columnStyle: 'outline' }, stepper: { labelPlacement: 'below' } })
+            components: merged(fields('top', 'outline'), { table: { striped: true }, list: { divided: true }, chip: { edge: 'solid' }, badge: { edge: 'solid' }, stepper: { markers: 'numbers' }, timeline: { markers: 'numbers' } }, { table: { headerStyle: 'sunken' }, card: { dividers: true }, modal: { divided: true }, heading: { numberStyle: 'muted' }, descriptionList: { divided: true }, board: { columnStyle: 'outline' }, stepper: { labelPlacement: 'below' } }, LOOKS.classic)
         })
     },
     {
         name: 'universal.presentation.roomy',
         ...presentation('Roomy: large controls, spacious layouts, soft filled fields with titles above and buttons that share their row, for health, education and apps for everyone, on touch screens first', {
             shared: { density: 'spacious', size: 'lg', actionAlign: 'stretch' },
-            components: merged(fields('top', 'soft'), { list: { divided: true }, tabs: { iconPosition: 'top' }, toastRegion: { position: 'bottomCenter' } }, { stepper: { labelPlacement: 'below' }, stat: { align: 'center' }, avatarGroup: { overlap: 'none' }, alert: { actionPosition: 'below' }, panel: { sections: 'plain' } })
+            components: merged(fields('top', 'soft'), { list: { divided: true }, tabs: { iconPosition: 'top' }, toastRegion: { position: 'bottomCenter' } }, { stepper: { labelPlacement: 'below' }, stat: { align: 'center' }, avatarGroup: { overlap: 'none' }, alert: { actionPosition: 'below' }, panel: { sections: 'plain' } }, LOOKS.roomy)
         })
     },
     {
         name: 'universal.presentation.stage',
         ...presentation('Stage: slides on a sunken backdrop that slide in, strongly dimmed pictures, controls over the media, filled icons, the chart legend at the side and underlined fields, for decks, keynotes and showcases', {
             shared: { controls: 'overlay', iconStyle: 'filled' },
-            components: merged(fields('top', 'underline'), { slide: { background: 'sunken', dim: 'strong' }, slideDeck: { transition: 'slide' }, chart: { legend: 'end' } }, { heading: { decoration: 'eyebrow' }, card: { mediaInset: 'bleed' }, slideDeck: { progress: 'line' }, stat: { labelPosition: 'bottom', align: 'center' } })
+            components: merged(fields('top', 'underline'), { slide: { background: 'sunken', dim: 'strong' }, slideDeck: { transition: 'slide' }, chart: { legend: 'end' } }, { heading: { decoration: 'eyebrow' }, card: { mediaInset: 'bleed' }, slideDeck: { progress: 'line' }, stat: { labelPosition: 'bottom', align: 'center' } }, LOOKS.stage)
         })
     }
 ];
