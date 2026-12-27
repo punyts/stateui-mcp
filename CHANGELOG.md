@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **`ui_interact` diagnoses the option a choose clicks.** A choose that times out on its option says why that option took no click; a control inside a disabled element across shadow roots reads as disabled, and a node's own parts over its control are not called a cover. Test: `test/browser.integration.test.ts`.
 - **`ui_interact` says why a control took no action.** When a click, fill, press or select is not taken within 5 seconds, the error says the control is disabled (a submit button waits for a valid form), not shown (hidden, closed, of no size, or in a folded menu), covered by another node (named by its path), or was drawn again, instead of the browser's timeout. Test: `test/browser.integration.test.ts` ("should say that a disabled button takes no click, not that it timed out").
 - **The top navigation and website shells have arrangements and a header choice.** `topNavigation` and `marketing` offer `bar`, `brand-led` and `centred`, and a `header` choice of `plain` or `band`. `settings`'s `tabs` sets the menu's `collapseBelow` to `none` and `overflow` to `scroll`, so its tabs stay a scrolling row on a phone. The library seed is rebuilt. Tests: `test/patternCreate.test.ts` (every arrangement and choice of every library pattern).
 - **The showcase install test has five minutes.** It installs every seed owner and passed 120 s under a full parallel run. Test: `test/showcase.test.ts`.

@@ -420,6 +420,43 @@ describe('framed screens', () => {
         expect(own.body).toMatchObject({ name: 'shop-frame', tier: 'composed', source: 'owner', app: 'shop', tree: { component: expect.any(String) } });
     });
 
+    it('should delete the frame with its app, so an app of that name can be framed again', async () => {
+        // Arrange
+        const data = await bindAll({ sales: [] });
+        await call(harness.client, 'ui_app_create', { name: 'shop', data, frame: { pattern: 'universal.screen.topNavigation' } });
+        const app = await call(harness.client, 'ui_get', { kind: 'apps', name: 'shop' });
+
+        // Act
+        const deleted = await call(harness.client, 'ui_delete', { kind: 'apps', name: 'shop', expectedRevision: app.body['revision'] });
+        const frame = await call(harness.client, 'ui_get', { kind: 'components', name: 'shop-frame' });
+        const again = await call(harness.client, 'ui_app_create', { name: 'shop', data, frame: { pattern: 'universal.screen.topNavigation' } });
+
+        // Assert
+        expect(deleted.isError, JSON.stringify(deleted.body)).toBeFalsy();
+        expect(frame.isError).toBe(true);
+        expect(again.isError, JSON.stringify(again.body)).toBeFalsy();
+    });
+
+    it('should refuse a frame write that drops its content path, and keep a whole component screen from being made again', async () => {
+        // Arrange
+        await call(harness.client, 'ui_composed_write', { name: 'order-board', tree: { component: 'panel', children: { note: { component: 'text', _text: 'Orders' } } } });
+        await call(harness.client, 'ui_app_create', { name: 'shop', data: await bindAll({ sales: [] }), frame: { pattern: 'universal.screen.topNavigation' } });
+        const frame = await call(harness.client, 'ui_get', { kind: 'components', name: 'shop-frame' });
+        const tree = structuredClone((frame.body['value'] as { tree: { children: Record<string, unknown> } }).tree);
+        tree.children['main'] = tree.children['content'];
+        delete tree.children['content'];
+        const board = await call(harness.client, 'ui_screen_create', { app: 'shop', name: 'board', root: { component: 'order-board' }, frame: false, expectedRevision: (await call(harness.client, 'ui_get', { kind: 'apps', name: 'shop' })).body['revision'] });
+
+        // Act
+        const written = await call(harness.client, 'ui_composed_write', { name: 'shop-frame', expectedRevision: frame.body['revision'], tree });
+        const twice = await call(harness.client, 'ui_screen_create', { app: 'shop', name: 'board', root: { component: 'panel' }, expectedRevision: (await call(harness.client, 'ui_get', { kind: 'apps', name: 'shop' })).body['revision'] });
+
+        // Assert
+        expect(JSON.stringify(written.body)).toContain('the frame\'s content');
+        expect(board.isError, JSON.stringify(board.body)).toBeFalsy();
+        expect(twice.body).toMatchObject({ error: 'duplicate-name' });
+    });
+
     it('should refuse a frame pattern that is not a shell, naming those that are, and create nothing', async () => {
         // Act
         const result = await call(harness.client, 'ui_app_create', { name: 'shop', frame: { pattern: 'universal.screen.dashboard' } });

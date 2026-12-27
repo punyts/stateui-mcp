@@ -736,10 +736,17 @@ export class BrowserPreview implements PreviewBrowser {
                         if (listed) {
                             const select = (await chosen.evaluateHandle((node: HTMLElement) => node.closest('select'))).asElement() as ElementHandle<HTMLSelectElement> | null;
                             const value = await chosen.evaluate((node: HTMLElement) => (node as HTMLOptionElement).value);
-                            await select?.selectOption(value, { timeout });
-                            await select?.dispose();
+                            try {
+                                await select?.selectOption(value, { timeout });
+                            } finally {
+                                await select?.dispose();
+                            }
                         } else {
-                            await chosen.click({ timeout });
+                            // A timeout here is the option's, so say why the option took no click
+                            await chosen.click({ timeout }).catch(async (error: unknown) => {
+                                if (error instanceof Error && error.name === 'TimeoutError') throw new InteractionError(await notActionableMessage(chosen, statePath, 'choose'));
+                                throw error;
+                            });
                         }
                     } finally {
                         await chosen.dispose();
@@ -897,8 +904,11 @@ function behindModalMessage(statePath: string): string {
  */
 async function notActionableMessage(control: ElementHandle<HTMLElement>, statePath: string, action: string): Promise<string> {
     const reason = await control
-        .evaluate((node: HTMLElement) => {
-            if ((node as HTMLButtonElement).disabled === true || node.getAttribute('aria-disabled') === 'true' || node.closest('[disabled]') !== null) return 'disabled';
+        .evaluate((node: HTMLElement, own: string) => {
+            // Disabled itself, or inside a disabled element, across the shadow roots on the way up
+            for (let current: Node | null = node; current !== null; current = current.parentNode ?? (current as ShadowRoot).host ?? null) {
+                if (current instanceof HTMLElement && ((current as HTMLButtonElement).disabled === true || current.hasAttribute('disabled') || current.getAttribute('aria-disabled') === 'true')) return 'disabled';
+            }
             const box = node.getBoundingClientRect();
             if (box.width === 0 || box.height === 0 || !node.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return 'hidden';
             const x = box.left + box.width / 2;
@@ -915,10 +925,12 @@ async function notActionableMessage(control: ElementHandle<HTMLElement>, statePa
             }
             for (let current: Node | null = hit; current !== null; current = current.parentNode ?? (current as ShadowRoot).host ?? null) {
                 const path = (current as { scope?: { basePath?: unknown } }).scope?.basePath;
+                // A part of the node's own element lies over the control: nothing else covers it
+                if (path === own) return 'slow';
                 if (typeof path === 'string') return `covered:${path}`;
             }
             return `covered:<${hit.localName}>`;
-        })
+        }, statePath)
         .catch(() => 'gone');
     if (reason === 'disabled') return `${statePath} is disabled, so it takes no ${action}: a submit button stays disabled until its form is valid, so fill the required fields first`;
     if (reason === 'hidden') return `${statePath} is not shown, so it takes no ${action}: it is hidden, closed or of no size (a menu folded into a Menu button on a narrow page hides its items until it is opened)`;
