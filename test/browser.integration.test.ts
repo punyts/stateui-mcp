@@ -211,6 +211,35 @@ describe.skipIf(!installed)('headless browser flow (Chromium through Playwright)
         expect(after).toEqual(['gamma', 'alpha', 'beta']);
     });
 
+    it('should fill the description list of each card in a record grid, and click a card after its records shrink', async () => {
+        // Arrange
+        await step(harness, 'ui_model_write', { model: 'plant', operations: [{ op: 'set', field: 'title', type: 'string', required: true }, { op: 'set', field: 'price', type: 'number' }] });
+        await step(harness, 'ui_data_write', { dataset: 'plants', model: 'plant', operations: ['a', 'b', 'c', 'd', 'e'].map((key, i) => ({ op: 'set', path: key, value: { title: 'Plant ' + key, price: 10 + i } })) });
+        await step(harness, 'ui_model_write', { model: 'finder', operations: [{ op: 'set', field: 'results', type: 'array' }] });
+        const row = { component: 'card', '<-_title': '$row.title', children: { price: { component: 'descriptionList', '<-record': '$row', items: { price: { _term: 'Price', field: 'price' } } } }, on: { press: [{ command: 'set', target: '$.data.chosen', value: 'yes' }] } };
+        await createApp(harness.client, 'plantgrid', rootOf({ grid: { component: 'recordGrid', '<-records': '$.data.session.results', row } }), { data: { plants: { dataset: 'plants' }, session: { model: 'finder', scope: 'person' } } });
+        const all = ['a', 'b', 'c', 'd', 'e'].map((key, i) => ({ id: key, title: 'Plant ' + key, price: 10 + i }));
+        const set = await call(harness.client, 'ui_state_set', { app: 'plantgrid', path: '$.data.session.results', value: all });
+        expect(set.isError, JSON.stringify(set.body)).toBe(false);
+        const preview = await call(harness.client, 'ui_preview', { app: 'plantgrid' });
+        const browser = await chromium.launch();
+        const page = await browser.newPage();
+        await page.goto(String(preview.body['url']));
+        await page.frameLocator('iframe').getByText('Plant e').waitFor();
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        const prices = await page.frameLocator('iframe').getByText('Price').count();
+        await call(harness.client, 'ui_state_set', { app: 'plantgrid', path: '$.data.session.results', value: all.slice(3) });
+        await browser.close();
+        await eventually(harness, 'ui_tree', { app: 'plantgrid', screen: 'home', rendered: true }, (result) => !JSON.stringify(result.body).includes('slots.2'));
+
+        // Act
+        const clicked = await call(harness.client, 'ui_interact', { app: 'plantgrid', actions: [{ action: 'click', path: '$.screens.home.children.grid.slots.0' }] });
+
+        // Assert
+        expect(prices).toBe(5);
+        expect(clicked.isError, JSON.stringify(clicked.body)).toBe(false);
+    });
+
     it('should re-point a changed link in the open page', async () => {
         // Arrange
         await seedItems(harness, { i1: 'first-value', i2: 'second-value' });

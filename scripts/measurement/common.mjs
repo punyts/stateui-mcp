@@ -11,7 +11,7 @@ export const CLAUDE =
     process.env.CLAUDE_BIN ??
     (process.platform === 'win32' ? join(process.env.APPDATA ?? '', 'npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe') : 'claude');
 
-export const HEADINGS = { store: 'Store', finance: 'Finance dashboard', booking: 'Booking app', drawing: 'Floor plan' };
+export const HEADINGS = { store: 'Store', finance: 'Finance dashboard', booking: 'Booking app', drawing: 'Floor plan', habits: 'Habit tracker', clinic: 'Clinic back office', news: 'Neighbourhood news' };
 
 export function runDir(phase, request, n) {
     return join(LIB, '.measurements', phase, `${request}-${n}`);

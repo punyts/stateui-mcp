@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **Three measurement requests that each suit a shell.** `habits` (a phone app), `clinic` (a desk tool with seven sections) and `news` (stories read in turn) join `test/measurement/requests.md`, and `runBuild.mjs` takes them.
+- **A record grid's cards keep their description lists and take a click after the records shrink.** Test: `test/browser.integration.test.ts` ("should fill the description list of each card in a record grid, and click a card after its records shrink").
 - **Pattern slot texts name components as the tools do.** `booking` and `chatFirst` say `confirmDialog` and `chatView`, not their library part names, which agents passed to `ui_component_get`. The library seed is rebuilt. Test: `test/patternCreate.test.ts`.
 - **`ui_interact` diagnoses the option a choose clicks.** A choose that times out on its option says why that option took no click; a control inside a disabled element across shadow roots reads as disabled, and a node's own parts over its control are not called a cover. Test: `test/browser.integration.test.ts`.
 - **`ui_interact` says why a control took no action.** When a click, fill, press or select is not taken within 5 seconds, the error says the control is disabled (a submit button waits for a valid form), not shown (hidden, closed, of no size, or in a folded menu), covered by another node (named by its path), or was drawn again, instead of the browser's timeout. Test: `test/browser.integration.test.ts` ("should say that a disabled button takes no click, not that it timed out").

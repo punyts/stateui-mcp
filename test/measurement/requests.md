@@ -1,6 +1,6 @@
 # Measurement requests
 
-The three builds that the search-first measurement repeats before and after each epic (`knowledge-base/design/stateui-search-first-epic-1-search-on-todays-tools.md`, story S1.2, in the AI Minion repository), and a fourth, the floor plan, a drawing built from the graphics vocabulary that the guide-tool measurement adds (`stateui-guide-tool.md`, story K1.5). Each request is the exact prompt given to the agent, then the checklist the result is judged by.
+The builds that the measurements repeat: the three that the search-first measurement repeats before and after each epic (`knowledge-base/design/stateui-search-first-epic-1-search-on-todays-tools.md`, story S1.2, in the AI Minion repository), and a fourth, the floor plan, a drawing built from the graphics vocabulary that the guide-tool measurement adds (`stateui-guide-tool.md`, story K1.5), and three that each suit a different shell (a phone app, a desk tool with many sections, a feed), which the framed-screens trials add (`docs/design/framed-screens.md` in the workspace). Each request is the exact prompt given to the agent, then the checklist the result is judged by.
 
 A build **matches the request** when every checklist item is met in the full-page screenshot and the phone-width (390 px) screenshot of the finished app. An item is met only when it is visible and works as described; a placeholder or an empty region does not count.
 
@@ -99,3 +99,56 @@ The `drawing` request of the scripts (K1.5 of the guide-tool epic): a drawing wh
 9. The gauge follows when a room is booked or freed.
 10. Selecting another room updates the panel, and only one room is highlighted at a time.
 11. At phone width the plan fits the screen with the room names readable and the rooms clickable, and the panel sits below or beside it; nothing is cut off and no horizontal scroll.
+
+## Habit tracker
+
+The `habits` request: an app used on a phone, which should take a phone shell (bottom tabs).
+
+**Prompt:**
+
+> Build a habit tracker that I will use on my phone every day. I want to tick off today's habits in one tap, see my streak for each habit, look at a calendar of the past month for one habit, and add or edit habits with a name, an icon and how many days a week I aim for. Use some realistic sample habits with a few weeks of history.
+
+**Checklist:**
+
+1. Today's habits are listed, and one tap marks a habit done for today.
+2. Each habit shows its current streak, which follows when today is ticked.
+3. A habit's past month is shown as a calendar with the done days marked.
+4. A habit can be added with a name, an icon and a weekly target.
+5. A habit can be edited.
+6. The screens are reached from a navigation that suits a phone and stays in reach of the thumb.
+7. At phone width nothing is cut off and there is no horizontal scroll.
+
+## Clinic back office
+
+The `clinic` request: a desk tool with many sections, which should take a side menu.
+
+**Prompt:**
+
+> Build the back office for a dental clinic that the front desk uses all day on a desktop computer. It needs sections for patients, appointments, dentists, treatments and prices, invoices, stock of supplies, and clinic settings. The front desk should be able to find a patient, book an appointment with a dentist, see today's appointments, create an invoice from a visit's treatments, and see which supplies are running low. Use realistic sample data.
+
+**Checklist:**
+
+1. Every section (patients, appointments, dentists, treatments, invoices, stock, settings) is reached from one navigation.
+2. A patient can be found by name.
+3. An appointment can be booked with a patient, a dentist, a date and a time.
+4. Today's appointments are listed.
+5. An invoice can be created from a visit's treatments, with a total.
+6. Supplies below their minimum are flagged.
+7. At phone width the navigation folds away and the sections stay usable.
+
+## Neighbourhood news
+
+The `news` request: entries read one after another, which should take a feed.
+
+**Prompt:**
+
+> Build a neighbourhood news app where residents read local stories one after another, newest first. Each story has a headline, a picture, a short summary, the street or area it is about and when it was posted. Readers should be able to open a story to read it in full, filter stories by area, like a story, and post a story of their own. Use realistic sample stories.
+
+**Checklist:**
+
+1. Stories are shown one after another, newest first, each with a headline, a picture, a summary, an area and a time.
+2. Opening a story shows it in full.
+3. Stories can be filtered by area.
+4. A story can be liked, and its like count follows.
+5. A reader can post a story, and it appears at the top.
+6. At phone width nothing is cut off and there is no horizontal scroll.
