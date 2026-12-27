@@ -270,6 +270,21 @@ describe.skipIf(!installed)('headless browser flow (Chromium through Playwright)
         expect(Date.now() - started).toBeLessThan(10_000);
     });
 
+    it('should say that a disabled button takes no click, not that it timed out', async () => {
+        // Arrange
+        await createApp(harness.client, 'disabled-button', rootOf({ save: { component: 'button', _title: 'Save', disabled: true } }));
+        await call(harness.client, 'ui_preview', { app: 'disabled-button' });
+
+        // Act
+        const result = await call(harness.client, 'ui_interact', { app: 'disabled-button', actions: [{ action: 'click', path: '$.screens.home.children.save' }] });
+
+        // Assert
+        expect(result.isError).toBe(true);
+        const error = (result.body['results'] as { error?: string }[])[0]?.error;
+        expect(error).toContain('is disabled');
+        expect(error).not.toContain('Timeout');
+    });
+
     describe('with an open modal', () => {
         beforeAll(async () => {
             await createApp(

@@ -408,6 +408,18 @@ describe('framed screens', () => {
         expect(validated.body['errors']).toEqual([]);
     });
 
+    it('should give an owner component by its name, with the app it belongs to', async () => {
+        // Arrange
+        await call(harness.client, 'ui_app_create', { name: 'shop', data: await bindAll({ sales: [] }), frame: { pattern: 'universal.screen.topNavigation' } });
+
+        // Act
+        const own = await call(harness.client, 'ui_component_get', { name: 'shop-frame' });
+
+        // Assert
+        expect(own.isError, JSON.stringify(own.body)).toBeFalsy();
+        expect(own.body).toMatchObject({ name: 'shop-frame', tier: 'composed', source: 'owner', app: 'shop', tree: { component: expect.any(String) } });
+    });
+
     it('should refuse a frame pattern that is not a shell, naming those that are, and create nothing', async () => {
         // Act
         const result = await call(harness.client, 'ui_app_create', { name: 'shop', frame: { pattern: 'universal.screen.dashboard' } });

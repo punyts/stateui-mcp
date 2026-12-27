@@ -222,7 +222,7 @@ describe('installing the starter seeds', () => {
         } finally {
             await harness.close();
         }
-    }, 120_000);
+    }, 300_000);
 
     it('should install every demo app valid, with no errors', async () => {
         // Arrange

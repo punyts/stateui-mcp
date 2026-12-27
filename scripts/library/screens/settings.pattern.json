@@ -249,6 +249,8 @@
             "writes": {
                 "children.body.layout": { "type": "column", "gap": "md" },
                 "children.body.children.menu.orientation": "horizontal",
+                "children.body.children.menu.collapseBelow": "none",
+                "children.body.children.menu.overflow": "scroll",
                 "children.body.children.sections.placement": {}
             }
         }

@@ -678,6 +678,21 @@ export class BrowserPreview implements PreviewBrowser {
         try {
             // A modal dialog covers the page: an action on anything outside it would do nothing, so say so
             if (await this.behindModal(page, control)) throw new InteractionError(behindModalMessage(statePath));
+            try {
+                await this.act(step, element, control, statePath, timeout);
+            } catch (error) {
+                if (error instanceof Error && error.name === 'TimeoutError') throw new InteractionError(await notActionableMessage(control, statePath, step.action));
+                throw error;
+            }
+        } finally {
+            if (control !== element) await control.dispose();
+            await element.dispose();
+        }
+    }
+
+    /** Runs one action on the control a node draws, waiting up to `timeout` for it to take it */
+    private async act(step: InteractStep, element: ElementHandle<HTMLElement>, control: ElementHandle<HTMLElement>, statePath: string, timeout: number): Promise<void> {
+        {
             switch (step.action) {
                 case 'click':
                     await control.click({ timeout });
@@ -732,9 +747,6 @@ export class BrowserPreview implements PreviewBrowser {
                     break;
                 }
             }
-        } finally {
-            if (control !== element) await control.dispose();
-            await element.dispose();
         }
     }
 
@@ -877,6 +889,42 @@ export class BrowserPreview implements PreviewBrowser {
 
 function behindModalMessage(statePath: string): string {
     return `${statePath} is behind an open modal dialog: act inside the modal, or close it first`;
+}
+
+/**
+ * Why the control a node draws did not take an action in time, read from the page: it is disabled, it is not shown
+ * (hidden, closed, of no size, or folded away on a narrow page), or another node lies over its middle
+ */
+async function notActionableMessage(control: ElementHandle<HTMLElement>, statePath: string, action: string): Promise<string> {
+    const reason = await control
+        .evaluate((node: HTMLElement) => {
+            if ((node as HTMLButtonElement).disabled === true || node.getAttribute('aria-disabled') === 'true' || node.closest('[disabled]') !== null) return 'disabled';
+            const box = node.getBoundingClientRect();
+            if (box.width === 0 || box.height === 0 || !node.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return 'hidden';
+            const x = box.left + box.width / 2;
+            const y = box.top + box.height / 2;
+            let hit: Element | null = document.elementFromPoint(x, y);
+            while (hit?.shadowRoot) {
+                const inner = hit.shadowRoot.elementFromPoint(x, y);
+                if (inner === null || inner === hit) break;
+                hit = inner;
+            }
+            if (hit === null) return 'hidden';
+            for (let current: Node | null = hit; current !== null; current = current.parentNode ?? (current as ShadowRoot).host ?? null) {
+                if (current === node) return 'slow';
+            }
+            for (let current: Node | null = hit; current !== null; current = current.parentNode ?? (current as ShadowRoot).host ?? null) {
+                const path = (current as { scope?: { basePath?: unknown } }).scope?.basePath;
+                if (typeof path === 'string') return `covered:${path}`;
+            }
+            return `covered:<${hit.localName}>`;
+        })
+        .catch(() => 'gone');
+    if (reason === 'disabled') return `${statePath} is disabled, so it takes no ${action}: a submit button stays disabled until its form is valid, so fill the required fields first`;
+    if (reason === 'hidden') return `${statePath} is not shown, so it takes no ${action}: it is hidden, closed or of no size (a menu folded into a Menu button on a narrow page hides its items until it is opened)`;
+    if (reason === 'gone') return `${statePath} was drawn again while waiting, so it took no ${action}: read the page with ui_tree and act again`;
+    if (reason.startsWith('covered:')) return `${statePath} is covered by ${reason.slice('covered:'.length)}, so it takes no ${action}: close or move what lies over it`;
+    return `${statePath} did not take the ${action} within 5 seconds`;
 }
 
 /** The `pending` field of a result: the drawings still pending, or nothing when all drew */
