@@ -202,7 +202,8 @@ function cardFrame(components) {
 
 /**
  * The presentation `<name><Look>` (classicCapped) for each card look a presentation offers: the presentation with that look's card
- * frame. Refuses a look that draws the card as the presentation already does.
+ * frame, and panels that keep the cards in them boxed (or unboxed, for bare). Refuses a look that draws the card as the
+ * presentation already does.
  * @param {{ name: string, kind: string, summary: string, components?: object }[]} bases the presentations, by part name
  */
 export function cardLookPresentations(bases) {
@@ -219,7 +220,8 @@ export function cardLookPresentations(bases) {
                 ...base,
                 name: `${base.name}${look[0].toUpperCase()}${look.slice(1)}`,
                 summary: `${title} with ${look} cards (${words}): ${base.summary.slice(title.length + 1).trim()}`,
-                components: { ...base.components, card: { ...base.components?.card, ...card } }
+                // A panel that unboxes the cards in it (sections plain or divided) would hide the look: the cards stay boxed
+                components: { ...base.components, card: { ...base.components?.card, ...card }, panel: { ...base.components?.panel, sections: look === 'bare' ? 'plain' : 'card' } }
             });
         }
     }
