@@ -162,3 +162,66 @@ export const HANDMADE_PRESENTATIONS = [
         })
     }
 ];
+
+/**
+ * Card looks a presentation offers beside its own (docs/design/component-looks.md, "Card looks"): each sets the four
+ * settings that make a card's frame, so a look draws the same over any presentation. The card's title, hover and media
+ * stay the presentation's.
+ */
+export const CARD_LOOKS = {
+    outlined: { words: 'a thin border and no shadow', card: { variant: 'outline', elevation: 'flat', accent: 'none', dividers: false } },
+    raised: { words: 'a border and a shadow', card: { variant: 'outline', elevation: 'raised', accent: 'none', dividers: false } },
+    soft: { words: 'a tinted fill with no border', card: { variant: 'soft', elevation: 'flat', accent: 'none', dividers: false } },
+    ruled: { words: 'a thick rule down the start edge', card: { variant: 'outline', elevation: 'flat', accent: 'start', dividers: false } },
+    capped: { words: 'a thick bar along the top', card: { variant: 'outline', elevation: 'raised', accent: 'top', dividers: false } },
+    sectioned: { words: 'lines under the title and above the actions', card: { variant: 'outline', elevation: 'flat', accent: 'none', dividers: true } },
+    bare: { words: 'no box, the content set on the page', card: { variant: 'ghost', elevation: 'flat', accent: 'none', dividers: false } }
+};
+
+/** The two card looks each presentation offers beside its own, by its short name; none is the presentation's own */
+export const CARD_CHOICES = {
+    material: ['outlined', 'capped'],
+    cupertino: ['outlined', 'sectioned'],
+    fluent: ['soft', 'ruled'],
+    editorial: ['sectioned', 'ruled'],
+    denseData: ['outlined', 'sectioned'],
+    playful: ['soft', 'capped'],
+    nativeForm: ['soft', 'outlined'],
+    compactForm: ['outlined', 'ruled'],
+    minimal: ['bare', 'soft'],
+    classic: ['sectioned', 'capped'],
+    roomy: ['raised', 'capped'],
+    stage: ['soft', 'bare']
+};
+
+/** The card frame a presentation draws, with the component's defaults where it leaves one unset */
+function cardFrame(components) {
+    const card = components?.card ?? {};
+    return { variant: card.variant ?? 'outline', elevation: card.elevation ?? 'raised', accent: card.accent ?? 'none', dividers: card.dividers ?? false };
+}
+
+/**
+ * The presentation `<name><Look>` (classicCapped) for each card look a presentation offers: the presentation with that look's card
+ * frame. Refuses a look that draws the card as the presentation already does.
+ * @param {{ name: string, kind: string, summary: string, components?: object }[]} bases the presentations, by part name
+ */
+export function cardLookPresentations(bases) {
+    const parts = [];
+    for (const base of bases) {
+        const short = base.name.slice('universal.presentation.'.length);
+        const choices = CARD_CHOICES[short];
+        if (choices === undefined) throw new Error(`The presentation ${short} offers no card looks`);
+        for (const look of choices) {
+            const { words, card } = CARD_LOOKS[look];
+            if (JSON.stringify(cardFrame(base.components)) === JSON.stringify(card)) throw new Error(`The card look ${look} draws ${short}'s cards as ${short} does`);
+            const title = base.summary.split(':')[0];
+            parts.push({
+                ...base,
+                name: `${base.name}${look[0].toUpperCase()}${look.slice(1)}`,
+                summary: `${title} with ${look} cards (${words}): ${base.summary.slice(title.length + 1).trim()}`,
+                components: { ...base.components, card: { ...base.components?.card, ...card } }
+            });
+        }
+    }
+    return parts;
+}
