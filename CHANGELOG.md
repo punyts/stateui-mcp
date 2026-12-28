@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The chat view tells the agent to mark the reader's own messages.** `chatView`'s records description adds `own`, true on the reader's messages, which sit at the end of the line, as bubbles where the theme draws them. Covered by the library seed check.
+
 - **Four presentations draw chat messages as bubbles.** material, cupertino, playful and roomy set `message.appearance: bubbles`. Covered by themePresets.test.ts.
 - **The showcase's conversation screen is one column.** A category file may say `"layout": "column"`; its examples stack full width with no spans. The conversation screen, with the new `message` example and `own` messages in its data, otherwise matched the feedback screen's layout. Covered by showcase.test.ts and showcase.integration.test.ts.
 
