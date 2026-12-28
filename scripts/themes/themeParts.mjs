@@ -119,10 +119,13 @@ function ensureAll(color, backgrounds, ratio) {
  * A tone's base, on, soft and text colours: the text on it is the given one, else the best of the theme's own; its own
  * text (a soft chip's, a link's) is its base moved toward the page's text until it reads on its soft fill and the page
  */
-function tone(spec, surface, text, isDark) {
+function tone(spec, surface, text, isDark, preferWhite = true) {
     const given = typeof spec === 'string' ? { base: spec } : spec;
     const candidates = isDark ? [surface.base, '#000000', text.base, '#ffffff'] : ['#ffffff', surface.base, text.base, '#000000'];
-    const on = given.on ?? candidates.find((candidate) => contrast(given.base, candidate) >= TEXT) ?? candidates.reduce((best, candidate) => (contrast(given.base, candidate) > contrast(given.base, best) ? candidate : best));
+    // A mid tone that white nearly reads on (3:1) is darkened until it does: dark text on a mid blue or red passes the
+    // ratio but reads weakly, and light themes put white on their buttons; chart colours (preferWhite false) keep theirs
+    const whiteNear = preferWhite && !isDark && contrast(given.base, '#ffffff') >= 3;
+    const on = given.on ?? (whiteNear ? '#ffffff' : undefined) ?? candidates.find((candidate) => contrast(given.base, candidate) >= TEXT) ?? candidates.reduce((best, candidate) => (contrast(given.base, candidate) > contrast(given.base, best) ? candidate : best));
     const base = ensure(given.base, on, TEXT);
     // The fill moves toward the page until the theme's text reads on it
     let soft = given.soft ?? mix(surface.base, base, isDark ? 0.24 : 0.14);
@@ -145,7 +148,7 @@ function mode(source, isDark, name) {
     const tones = Object.fromEntries(TONES.map((name) => [name, tone(source[name], surface, text, isDark)]));
     const data = (color) => ensure(color, surface.base, DATA);
     const ranked = Object.fromEntries(Object.entries(rankedOf(source)).map(([name, spec]) => [name, tone(spec, surface, text, isDark)]));
-    const categorical = Object.fromEntries(source.data.map((color, index) => [String(index + 1), tone(data(color), surface, text, isDark)]));
+    const categorical = Object.fromEntries(source.data.map((color, index) => [String(index + 1), tone(data(color), surface, text, isDark, false)]));
     const accent = data(tones.accent.base === text.base ? tones.info.base : tones.accent.base);
     const sequential = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((step) => [String(step + 1), data(mix(accent, text.base, step * 0.14))]));
     const negative = data(tones.danger.base);

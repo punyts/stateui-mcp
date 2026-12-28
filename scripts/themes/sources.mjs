@@ -81,7 +81,7 @@ function shadcn({ name, title, grey, summary, primary }) {
                 warning: { base: '#f59e0b', on: g[950] },
                 success: '#16a34a',
                 info: '#0284c7',
-                data: ['#e76e50', '#2a9d90', '#274754', '#e8c468', '#f4a462', '#6366f1', '#db2777', g[500]],
+                data: ['#e76e50', '#2a9d90', '#274754', '#e8c468', '#f4a462', '#7d6b9e', '#b5627e', g[500]],
                 elevation: SHADCN_SHADOW
             },
             dark: {
@@ -175,7 +175,7 @@ export const THEMES = [
                 warning: { base: '#f59e0b', on: '#09090b' },
                 success: '#16a34a',
                 info: '#0284c7',
-                data: ['#e76e50', '#2a9d90', '#274754', '#e8c468', '#f4a462', '#6366f1', '#db2777', '#71717a'],
+                data: ['#e76e50', '#2a9d90', '#274754', '#e8c468', '#f4a462', '#7d6b9e', '#b5627e', '#71717a'],
                 elevation: SHADCN_SHADOW
             },
             dark: {
