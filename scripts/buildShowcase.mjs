@@ -174,7 +174,7 @@ function shippedFiles(filesDir) {
 }
 
 /** The card of one component: its name, its catalog summary, a badge for a composed component or a shape, and the example */
-function cardOf(component, example, path, markers) {
+function cardOf(component, example, path, markers, spans = true) {
     const badge = NODES_3D.includes(component.name) ? '3D node' : TIER_BADGES[component.tier];
     const expanded = expand(example, { ...markers, card: path });
     const children = expanded.children ?? { example: expanded.example };
@@ -184,7 +184,7 @@ function cardOf(component, example, path, markers) {
         _title: component.name,
         _subtitle: component.summary,
         ...(badge !== undefined && { actions: { component: 'badge', size: 'sm', tone: component.tier === 'composed' ? 'accent' : 'info', _text: badge } }),
-        ...(expanded.wide === true && { placement: { span: 2 } }),
+        ...(spans && expanded.wide === true && { placement: { span: 2 } }),
         children
     };
 }
@@ -196,20 +196,23 @@ function categoryScreen(category, source, components, markers) {
     if (unknown.length > 0) throw new Error(`showcase/examples/${category}.json: ${unknown.join(', ')} are not ${category} components of the catalog`);
     const missing = names.filter((name) => !Object.hasOwn(source.components, name) && !Object.hasOwn(EXCLUDED, name));
     if (missing.length > 0) throw new Error(`showcase/examples/${category}.json has no example of ${missing.join(', ')}; add one or list it in EXCLUDED with the reason`);
+    const column = source.layout === 'column';
+    const span = column ? {} : { placement: { span: 2 } };
     const cards = {};
     for (const [name, example] of Object.entries(source.components)) {
         const component = components.find((candidate) => candidate.name === name);
-        cards[name] = cardOf(component, example, `$.screens.${category}.children.content.children.${name}`, markers);
+        cards[name] = cardOf(component, example, `$.screens.${category}.children.content.children.${name}`, markers, !column);
     }
     return {
         title: source.title,
+        // a category whose examples read best full width (`"layout": "column"`, a conversation) stacks them in one column
         root: framed({
             component: 'panel',
-            layout: { type: 'grid', cols: 2, collapseBelow: 'md' },
+            layout: column ? { type: 'column' } : { type: 'grid', cols: 2, collapseBelow: 'md' },
             // the heading and its description span the grid's columns, above the cards
             children: {
-                heading: { component: 'text', textRole: 'heading', placement: { span: 2 }, _text: source.title },
-                description: { component: 'text', textRole: 'caption', muted: true, placement: { span: 2 },
+                heading: { component: 'text', textRole: 'heading', ...span, _text: source.title },
+                description: { component: 'text', textRole: 'caption', muted: true, ...span,
                     _text: `${source.description} ${components.length} components.` },
                 ...cards
             }

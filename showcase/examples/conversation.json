@@ -2,7 +2,11 @@
     "title": "Conversation",
     "icon": "message-circle",
     "description": "Chat screens, the composer, citations, an agent's steps and actions to approve.",
+    "layout": "column",
     "components": {
+        "message": {
+            "example": { "component": "message", "own": true, "appearance": "bubbles", "avatar": { "component": "avatar", "size": "sm", "_name": "Sam Lee" }, "children": { "body": { "component": "markdown", "_text": "Can we move the call to **three**?" }, "time": { "component": "text", "textRole": "caption", "_text": "10:42" } } }
+        },
         "messageList": {
             "wide": true,
             "example": {

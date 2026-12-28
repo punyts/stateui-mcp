@@ -58,7 +58,8 @@
                 "id": { "type": "string", "required": true },
                 "author": { "type": "string", "required": true },
                 "text": { "type": "string", "required": true },
-                "time": { "type": "string" }
+                "time": { "type": "string" },
+                "own": { "type": "boolean" }
             }
         },
         "marker": {
@@ -146,9 +147,9 @@
             "model": "message",
             "records": {
                 "c1": { "id": "c1", "author": "Grace Hopper", "text": "Did the new **table** make it into the build?", "time": "09:12" },
-                "c2": { "id": "c2", "author": "Ada Lovelace", "text": "It did. Sorting and selection work, and the header stays put while you scroll.", "time": "09:14" },
+                "c2": { "id": "c2", "author": "Ada Lovelace", "text": "It did. Sorting and selection work, and the header stays put while you scroll.", "time": "09:14", "own": true },
                 "c3": { "id": "c3", "author": "Grace Hopper", "text": "Lovely. I will try it on the sales data this afternoon.", "time": "09:15" },
-                "c4": { "id": "c4", "author": "Ada Lovelace", "text": "Tell me how it goes!", "time": "09:16" }
+                "c4": { "id": "c4", "author": "Ada Lovelace", "text": "Tell me how it goes!", "time": "09:16", "own": true }
             }
         },
         "markers": {
