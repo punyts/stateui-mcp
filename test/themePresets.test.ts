@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { readSeed, SEED_OWNERS, seedDirOf } from '@punyts/statenet';
+import { THEMES_OWNER_ID } from '@punyts/statenet/stateui';
 import { call, inMemoryHarness, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
 
@@ -31,6 +33,8 @@ let harness: InMemoryHarness;
 beforeEach(async () => {
     data = await tempData();
     harness = await inMemoryHarness(data.dir);
+    // A preset that names a presentation links it from the theme org, as the server that installs the seed owners does
+    await harness.services.installSeedOwner?.(THEMES_OWNER_ID, async () => readSeed(seedDirOf(SEED_OWNERS.themes)));
 });
 
 afterEach(async () => {
