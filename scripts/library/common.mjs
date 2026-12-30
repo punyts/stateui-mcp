@@ -660,6 +660,21 @@ const citation_ = bundle('citation', {
 });
 
 // ---- communication
+// The commands that send the message whose key the expression k gives: a text through the text connection, anything
+// else as mail through the mail connection, its raw message built by mailBuild
+const sendOf = (k) => {
+    const m = `at($.data.messages, ${k})`;
+    return [{ command: 'merge', target: `$.data.messages.{{ ${k} }}`, value: { state: 'sending' } },
+        { command: 'set', target: '$.server.communication.sending', value: `{{ ${k} }}` },
+        { command: 'set', target: '$.server.communication.send', value: `{{ ${m}.channel == 'sms' ? { connection: $params.textConnection, endpoint: 'send', params: { account: $params.textAccount, service: $params.textService, to: ${m}.to, body: coalesce(${m}.body, '') } } : { connection: $params.mailConnection, endpoint: 'send', params: { raw: mailBuild({ from: ${m}.from, to: ${m}.to, subject: coalesce(${m}.subject, ''), text: coalesce(${m}.body, '') }).base64url } } }}` }];
+};
+// The commands that fetch the message of the mailbox change whose key the expression k gives
+const fetchOf = (k) => [{ command: 'merge', target: `$.data.mailChanges.{{ ${k} }}`, value: { state: 'fetching' } },
+    { command: 'set', target: '$.server.communication.fetching', value: `{{ ${k} }}` },
+    { command: 'set', target: '$.server.communication.fetch', value: `{{ { connection: $params.mailConnection, endpoint: 'message', params: { id: at($.data.mailChanges, ${k}).messages[0].message.id } } }}` }];
+// The next record of a binding in a state, written where a rule picks it up
+const nextOf = (binding, state, into) => ({ command: 'query', from: `$.data.${binding}`, into: `$.server.communication.${into}`,
+    filter: `$record.state == '${state}'`, window: { first: 0, count: 1 } });
 const communication_ = bundle('communication', {
     title: 'Communication',
     sources: ['Silverston communication event (ideas)', 'RFC 5322 header names (facts)'],
@@ -668,7 +683,10 @@ const communication_ = bundle('communication', {
             values: values({ email: 'Email', phone: 'Phone', chat: 'Chat', letter: 'Letter', meeting: 'Meeting',
                 sms: 'Text message' }) },
         { name: n('communication', 'direction'), summary: 'Whether a message came in or went out',
-            values: values({ inbound: 'Received', outbound: 'Sent' }) }
+            values: values({ inbound: 'Received', outbound: 'Sent' }) },
+        { name: n('communication', 'message-state'), summary: 'Where a message is on its way out, or that it came in',
+            values: values({ draft: 'Draft', outbox: 'To send', sending: 'Sending', sent: 'Sent', failed: 'Not sent',
+                received: 'Received' }) }
     ],
     models: [
         { name: n('communication', 'thread'), summary: 'A conversation: the messages about one subject',
@@ -683,7 +701,16 @@ const communication_ = bundle('communication', {
                 direction: F.code(n('communication', 'direction'), 'Direction', { default: 'inbound' }),
                 from: F.str('From', { required: true }), to: F.str('To'), subject: F.str('Subject'),
                 body: F.str('Body'), sentAt: F.dt('Sent', { required: true }),
-                read: F.bool('Read', { default: false }) } }
+                read: F.bool('Read', { default: false }),
+                state: F.code(n('communication', 'message-state'), 'State'),
+                providerId: F.str('Provider id') } },
+        { name: n('communication', 'mail-change'),
+            summary: 'A change a mailbox feed read: the messages added to the Inbox, fetched one at a time',
+            purposes: ['new mail in a mailbox', 'mailbox history feed'],
+            fields: { messages: F.arr('Messages added'), state: F.str('State') } },
+        { name: n('communication', 'text-in'), summary: 'A text message a phone number received, as its hook stored it',
+            purposes: ['text messages received', 'inbound sms'],
+            fields: { from: F.str('From'), to: F.str('To'), body: F.str('Body') } }
     ],
     data: [
         { binding: 'threads', dataset: n('communication', 'sample-threads'), model: n('communication', 'thread'),
@@ -703,6 +730,55 @@ const communication_ = bundle('communication', {
                 subject: 'Site visit', body: 'Does Thursday work?', sentAt: '2026-11-21T16:45:00Z' }
         } }
     ],
+    // Messages through the connection templates (docs/design/stateui-hard-ip-gaps.md, "Providers are templates"): a
+    // message set to outbox is sent through the mail connection (Gmail's send, the raw message from mailBuild) or the
+    // text connection (Twilio's Messages), one at a time through the http effect; the mailbox feed's changes are
+    // fetched one at a time (Gmail's message, format raw) and read with mailRead into inbound messages keyed by the
+    // provider's id, so reading a change again writes the same message; a text the inbound hook stored becomes a message
+    logic: [{ name: n('communication', 'logic'),
+        needs: { messages: { model: n('communication', 'message') }, mailChanges: { model: n('communication', 'mail-change') },
+            textsIn: { model: n('communication', 'text-in') } },
+        params: { mailConnection: { type: 'string', default: 'gmail' }, textConnection: { type: 'string', default: 'twilio-sms' },
+            textAccount: { type: 'string', default: '' }, textService: { type: 'string', default: '' } },
+        units: {
+            'effects.send': { request: '$.server.communication.send', run: '$.functions.host.http',
+                status: '$.server.communication.sendStatus', error: '$.server.communication.sendError',
+                value: '$.server.communication.sent' },
+            'effects.fetch': { request: '$.server.communication.fetch', run: '$.functions.host.http',
+                status: '$.server.communication.fetchStatus', error: '$.server.communication.fetchError',
+                value: '$.server.communication.fetched' },
+            ...rules({
+                sendQueued: { when: { path: '$.data.messages.{id}.state', is: 'outbox',
+                    if: "coalesce($.server.communication.sendStatus.state, 'idle') != 'loading'" }, do: sendOf('id') },
+                sendNext: { when: { path: '$.server.communication.nextSend.records.0.id', if: '$trigger != null' },
+                    do: sendOf('$trigger') },
+                sendDone: { when: { path: '$.server.communication.sendStatus.state', is: 'ready' },
+                    do: [{ command: 'merge', target: '$.data.messages.{{ $.server.communication.sending }}',
+                        value: { state: 'sent', sentAt: '{{ now() }}',
+                            providerId: "{{ string(coalesce($.server.communication.sent.id, $.server.communication.sent.sid, $.server.communication.sent.submitted, '')) }}" } },
+                    nextOf('messages', 'outbox', 'nextSend')] },
+                sendFailed: { when: { path: '$.server.communication.sendStatus.state', is: 'error' },
+                    do: [{ command: 'merge', target: '$.data.messages.{{ $.server.communication.sending }}', value: { state: 'failed' } },
+                        nextOf('messages', 'outbox', 'nextSend')] },
+                fetchQueued: { when: { path: '$.data.mailChanges.{id}.state', is: 'new',
+                    if: "coalesce($.server.communication.fetchStatus.state, 'idle') != 'loading'" }, do: fetchOf('id') },
+                fetchNext: { when: { path: '$.server.communication.nextFetch.records.0.id', if: '$trigger != null' },
+                    do: fetchOf('$trigger') },
+                fetchDone: { when: { path: '$.server.communication.fetchStatus.state', is: 'ready' },
+                    do: [{ command: 'set', target: '$.server.communication.read', value: '{{ mailRead($.server.communication.fetched.raw) }}' },
+                        { command: 'merge', target: '$.data.mailChanges.{{ $.server.communication.fetching }}', value: { state: 'read' } },
+                        nextOf('mailChanges', 'new', 'nextFetch')] },
+                fetchFailed: { when: { path: '$.server.communication.fetchStatus.state', is: 'error' },
+                    do: [{ command: 'merge', target: '$.data.mailChanges.{{ $.server.communication.fetching }}', value: { state: 'failed' } },
+                        nextOf('mailChanges', 'new', 'nextFetch')] },
+                mailIn: { when: { path: '$.server.communication.read', if: '$trigger != null && $trigger.code == null' },
+                    do: [{ command: 'merge', target: '$.data.messages.g{{ $.server.communication.fetched.id }}',
+                        value: '{{ { channel: \'email\', direction: \'inbound\', state: \'received\', read: false, providerId: $.server.communication.fetched.id, from: coalesce($trigger.from.address, \'\'), to: coalesce($trigger.to[0].address, \'\'), subject: coalesce($trigger.subject, \'\'), body: coalesce($trigger.text, \'\'), sentAt: coalesce($trigger.date, now()) } }}' }] },
+                textIn: { when: { path: '$.data.textsIn.{id}.from' },
+                    do: [{ command: 'merge', target: '$.data.messages.{id}',
+                        value: '{{ { channel: \'sms\', direction: \'inbound\', state: \'received\', read: false, providerId: id, from: $.data.textsIn.{id}.from, to: coalesce($.data.textsIn.{id}.to, \'\'), body: coalesce($.data.textsIn.{id}.body, \'\'), sentAt: now() } }}' }] }
+            })
+        } }],
     patterns: [
         { name: n('communication', 'thread-view'), summary: 'The messages of one conversation as cards, oldest first',
             purposes: ['read a conversation', 'email thread', 'history with a customer'],

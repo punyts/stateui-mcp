@@ -1,6 +1,19 @@
 # Changelog
 
 ## Unreleased
+- **Mail, texts, calls and speech as connection templates and library logic.** The library's
+  `universal.connection.templates` replaces the read-only `gmail` with one that sends (`send`, `{ raw }` from
+  `mailBuild`), reads the mailbox history as a feed (`changes`, cursor `historyId`, nudged by the Pub/Sub `pushes`
+  hook) and fetches a message with format raw (`message`), and adds `jmap` (`session`, `inbox`, `send` through
+  EmailSubmission, a token-checked `pushes` hook), `twilio-sms` (`send` as a form, `inbound` answering `<Response/>`
+  and `status` hooks, both checked by Twilio's url-form SHA-1 signature), `twilio-voice` (a `calls` hook whose TwiML
+  plays a `mediaLink` of the `call-replies` record the app prepared and records the caller; `recording` keeps the
+  audio as media), `deepgram` (`listen` sends a stored recording) and `elevenlabs` (`speak` keeps the sound as media).
+  The `communication` bundle gains the reference `messageState`, the message's `state` and `providerId`, the models
+  `mailChange` and `textIn`, and the module `common.communication.logic`: an outbox message is sent one at a time
+  through the http effect (a text through Twilio, mail as Gmail's raw), a mailbox change is fetched and read with
+  `mailRead` into an inbound message keyed `g<provider id>`, and a stored text becomes an inbound message. Tests:
+  `test/communicationLogic.test.ts`, statenet-server `src/connections/communication.test.ts`.
 - **The guide tests know the queries and schedules topics and the 8000-character cap.** The functions test lists 400 functions so the grouped line is still reached. Covered by `src/infrastructure/mcp/guide.test.ts` and `instructions.test.ts`.
 - **Stripe and the online payment's machine are library data.** `connectionTemplates.mjs` adds the record `stripe`:
   the endpoints `checkout` (a Checkout Session for one payment record, amount in the minor unit, `leave: "url"`,
