@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- **Stripe and the online payment's machine are library data.** `connectionTemplates.mjs` adds the record `stripe`:
+  the endpoints `checkout` (a Checkout Session for one payment record, amount in the minor unit, `leave: "url"`,
+  return URLs on `{app.page}`) and `payment`, `leaveHosts: ["checkout.stripe.com"]`, and the hook `payments`, checked
+  as data (hmac sha256 hex over `{timestamp}.{body}`, the `t` and `v1` pairs of `Stripe-Signature`), which writes what
+  Stripe reported (`reported`, `refunded`, provider id, amount in major units, zero-decimal currencies kept) into the
+  record `metadata.payment` names. `business.payment.onlinePayment` gains `reported` and `refunded`, and the logic
+  module `business.payment.onlinePaymentLogic` moves `state` only forward: pending, then paid or failed, then refunded
+  when `refunded` equals the amount (also when the refund is heard first), `paidAt` set once, and any other change of
+  `state` refused. Fix: the online payment's summaries had a broken apostrophe. Test: `test/onlinePaymentLogic.test.ts`.
 - **Connection templates are library records.** The library's `universal.connection` bundle holds the model
   `universal.connection.template` and the dataset `universal.connection.templates`, one record per provider
   (`scripts/library/connectionTemplates.mjs`: github, openweather, mapbox-geocoding, gmail, google-calendar, slack,

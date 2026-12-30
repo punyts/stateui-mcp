@@ -1397,6 +1397,7 @@ const procurement_ = bundle('procurement', {
 // ---- payment
 const paymentFlow = transitions(['pending', 'authorized', 'captured', 'settled'],
     { pending: ['failed'], authorized: ['failed'], captured: ['refunded'], settled: ['refunded'] });
+const onlinePaymentFlow = transitions(['pending', 'paid', 'refunded'], { pending: ['failed'] });
 const payment_ = bundle('payment', {
     title: 'Payments',
     sources: ['Silverston payment (ideas)'],
@@ -1421,14 +1422,18 @@ const payment_ = bundle('payment', {
             subtypes: { receipt: { summary: 'Money in', fields: {} }, disbursement: { summary: 'Money out', fields: {} },
                 refund: { summary: 'Money given back', fields: { reason: F.str('Reason') } } } },
         { name: n('payment', 'online-payment'),
-            summary: 'A payment taken on the provider 19s own checkout page: amount, what it is for, and its state as the provider tells it',
+            summary: 'A payment taken on the provider’s own checkout page: amount, what it is for, what the provider last said, and its state, which only moves forward',
             purposes: ['take a payment online', 'checkout with a card', 'was it paid', 'pay for a booking or an order'],
-            fields: { title: F.str('Title', { description: 'What the person sees they pay for on the provider 19s page' }),
+            fields: { title: F.str('Title', { description: 'What the person sees they pay for on the provider’s page' }),
                 amount: money('Amount', { required: true }), currency: currency(),
-                state: F.code(n('payment', 'online-payment-state'), 'State', { default: 'pending' }),
+                state: F.code(n('payment', 'online-payment-state'), 'State', { default: 'pending',
+                    description: 'Kept by the logic: pending, then paid or failed, then refunded; it never moves back' }),
+                reported: F.code(n('payment', 'online-payment-state'), 'Reported',
+                    { description: 'What the provider said last, written by its hook; events come late, twice and in any order' }),
+                refunded: money('Refunded', { description: 'The amount the provider has given back, written by its hook' }),
                 for: F.str('For', { description: 'The record it pays for, as <dataset>.<key>' }),
-                providerId: F.str('Provider id', { description: 'The provider 19s own id of the payment, such as a checkout session' }),
-                paidAt: F.dt('Paid at') } },
+                providerId: F.str('Provider id', { description: 'The provider’s own id of the payment, such as a checkout session' }),
+                paidAt: F.dt('Paid at', { description: 'Kept by the logic: when it was first paid' }) } },
         { name: n('payment', 'payment-application'), summary: 'How much of a payment settles an invoice',
             purposes: ['apply a payment to invoices', 'what a payment paid'], relates: { from: payment, to: invoice },
             fields: { amount: money('Amount', { required: true }) } },
@@ -1472,11 +1477,11 @@ const payment_ = bundle('payment', {
                 at: '2026-11-28T10:00:00Z', to: 'Nordic Timber', status: 'settled' }
         } },
         { binding: 'onlinePayments', dataset: n('payment', 'sample-online-payments'), model: n('payment', 'online-payment'), records: {
-            op1: { title: 'Order TT-1003', amount: 84, currency: 'usd', state: 'paid', for: 'orders.tt-1003',
+            op1: { title: 'Order TT-1003', amount: 84, currency: 'usd', state: 'paid', reported: 'paid', for: 'orders.tt-1003',
                 providerId: 'cs_test_sample1', paidAt: '2026-12-02T10:12:00Z' },
-            op2: { title: 'Two nights, room 4', amount: 260, currency: 'usd', state: 'pending', for: 'bookings.b12',
+            op2: { title: 'Two nights, room 4', amount: 260, currency: 'usd', state: 'pending', reported: 'pending', for: 'bookings.b12',
                 providerId: 'cs_test_sample2' },
-            op3: { title: 'Workshop ticket', amount: 45, currency: 'usd', state: 'refunded', for: 'tickets.t7',
+            op3: { title: 'Workshop ticket', amount: 45, currency: 'usd', state: 'refunded', reported: 'refunded', refunded: 45, for: 'tickets.t7',
                 providerId: 'cs_test_sample3', paidAt: '2026-11-30T16:40:00Z' }
         } },
         { binding: 'payouts', dataset: n('payment', 'sample-payouts'), model: n('payment', 'payout'), records: {
@@ -1492,7 +1497,29 @@ const payment_ = bundle('payment', {
             refundHasReason: { when: { path: '$.data.payments.{id}.status', is: 'pending',
                 if: "$.data.payments.{id}.subtype === 'refund' && !$.data.payments.{id}.reason" },
                 do: [{ command: 'reject', reason: 'payments: a refund says why' }] }
-        }) }],
+        }) },
+        // A payment taken online, as a machine of each record: the provider's hook writes what it said (reported,
+        // refunded) and these rules move the state, only forward. pending, then paid or failed, then refunded: a late or
+        // repeated event changes nothing, paidAt is the first time it was paid, and a refund counts only when all of
+        // the amount is given back (a refund heard before the payment counts once it is paid)
+        { name: n('payment', 'online-payment-logic'), needs: { onlinePayments: { model: n('payment', 'online-payment') } },
+            units: rules({
+                onlinePaymentFlow: statusFlow('onlinePayments', onlinePaymentFlow, 'state'),
+                onlinePaymentPaid: { when: { path: '$.data.onlinePayments.{id}.reported', is: 'paid',
+                    if: "$.data.onlinePayments.{id}.state == 'pending'" },
+                    do: [{ command: 'set', target: '$.data.onlinePayments.{id}.paidAt',
+                        value: '{{ coalesce($.data.onlinePayments.{id}.paidAt, now()) }}' },
+                    { command: 'set', target: '$.data.onlinePayments.{id}.state', value: 'paid' }] },
+                onlinePaymentFailed: { when: { path: '$.data.onlinePayments.{id}.reported', is: 'failed',
+                    if: "$.data.onlinePayments.{id}.state == 'pending'" },
+                    do: [{ command: 'set', target: '$.data.onlinePayments.{id}.state', value: 'failed' }] },
+                onlinePaymentRefunded: { when: { path: '$.data.onlinePayments.{id}.refunded',
+                    if: "$.data.onlinePayments.{id}.state == 'paid' && $trigger == $.data.onlinePayments.{id}.amount" },
+                    do: [{ command: 'set', target: '$.data.onlinePayments.{id}.state', value: 'refunded' }] },
+                onlinePaymentRefundedOnPaid: { when: { path: '$.data.onlinePayments.{id}.state', is: 'paid',
+                    if: '$.data.onlinePayments.{id}.refunded == $.data.onlinePayments.{id}.amount' },
+                    do: [{ command: 'set', target: '$.data.onlinePayments.{id}.state', value: 'refunded' }] }
+            }) }],
     components: [{ name: n('payment', 'payment-card'),
         summary: 'A payment on a card: its amount, who paid, the method and the status', category: 'content',
         purposes: ['payment card', 'payment at a glance', 'receipt summary card'],
