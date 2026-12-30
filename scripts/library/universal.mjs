@@ -1,6 +1,7 @@
 // The `universal` scope: what every domain uses (statenet-library.md). Template models name a {param} the taker fills.
 import { F, values, dated, fitsAll, partName, statusFlow, transitions, datesOrdered, tableScreen, path, str, columns,
     streamField, keyRules } from './lib.mjs';
+import { CONNECTION_TEMPLATE_RECORDS } from './connectionTemplates.mjs';
 
 const openKey = (label) => F.str(label,
     { description: 'Kept by the logic so a guard can find a duplicate; empty once the record ends' });
@@ -1409,5 +1410,24 @@ const provenance = bundle('provenance', {
     ]
 });
 
+// ---- connection: the templates of outside APIs, as data the edge reads (docs/design/stateui-hard-ip-gaps.md,
+// "Providers are templates")
+const connection = bundle('connection', {
+    title: 'Connection templates',
+    sources: ['Each provider\'s own API reference (facts)'],
+    models: [{ name: n('connection', 'template'),
+        summary: 'A connection ready to take for an outside API: its address, sign-in, endpoints, hooks and feeds',
+        purposes: ['connect to an outside API', 'templates of common APIs', 'webhooks of a provider'],
+        fields: { name: F.str('Name', { required: true }), title: F.str('Title', { required: true }),
+            summary: F.str('Summary'), purposes: F.arr('Purposes'), baseUrl: F.url('Base URL', { required: true }),
+            auth: F.obj('Sign-in', { description: 'none, key { in, name, prefix }, oauth-client or oauth-code' }),
+            headers: F.obj('Headers'), endpoints: F.arr('Endpoints'),
+            hooks: F.arr('Hooks', { description: 'Each { name, check, deliver, reply?, sync? }' }),
+            leaveHosts: F.arr('Leave hosts', { description: 'The only hosts an endpoint\'s leave may send a person to' }),
+            person: F.bool('A person\'s own'), secret: F.str('What the person enters') } }],
+    data: [{ binding: 'templates', dataset: n('connection', 'templates'), model: n('connection', 'template'),
+        records: CONNECTION_TEMPLATE_RECORDS }]
+});
+
 export const bundles = [collection, role, hierarchy, relationship, classification, tag, status, quantity, rule,
-    contactMechanism, timePeriod, identifier, numbering, note, provenance];
+    contactMechanism, timePeriod, identifier, numbering, note, provenance, connection];

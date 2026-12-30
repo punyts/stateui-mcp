@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Connection templates are library records.** The library's `universal.connection` bundle holds the model
+  `universal.connection.template` and the dataset `universal.connection.templates`, one record per provider
+  (`scripts/library/connectionTemplates.mjs`: github, openweather, mapbox-geocoding, gmail, google-calendar, slack,
+  postmark, typeform), which statenet's edge reads in place of templates in code. The instructions point to the
+  `communication` and `connections` topics. Covered by `npm run library:check` and `instructions.test.ts`.
 - **The scene build writes `runs: "client"`.** The motion modules' units and the tests use the client lane (stateui-app). Covered by `test/scene.test.ts` and `test/logicTools.test.ts`.
 - **A family without readers makes no member.** Covered by `datasetHub.test.ts` ("should open only a member that exists
   for a family without readers, and make none").
