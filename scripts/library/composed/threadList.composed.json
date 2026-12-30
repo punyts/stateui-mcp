@@ -1,0 +1,129 @@
+{
+    "component": "list",
+    "summary": "The threads of a room or group: subject, last message, reply count, last activity and unread count",
+    "category": "conversation",
+    "package": "extended",
+    "purposes": [
+        "list the threads of a chat room",
+        "show topics with their reply counts",
+        "pick a thread to read",
+        "show the latest activity of each thread"
+    ],
+    "selectable": "single",
+    "selectedStyle": "soft",
+    "hover": "row",
+    "divided": true,
+    "rowHeight": "xl",
+    "sortBy": "",
+    "_empty": "No threads yet",
+    "items": {
+        "release": {
+            "conversation": "general",
+            "subject": "Release on Friday",
+            "preview": "Dana: the build is green",
+            "replies": 12,
+            "lastActivity": "10:42",
+            "unread": 2
+        },
+        "hiring": {
+            "conversation": "general",
+            "subject": "Hiring a designer",
+            "preview": "Lee: two portfolios to look at",
+            "replies": 4,
+            "lastActivity": "09:15",
+            "unread": 0
+        },
+        "offsite": {
+            "conversation": "general",
+            "subject": "Offsite in March",
+            "preview": "Sam: the venue holds 30",
+            "replies": 0,
+            "lastActivity": "Mon",
+            "unread": 1
+        }
+    },
+    "selected": "release",
+    "row": {
+        "component": "panel",
+        "padding": "none",
+        "layout": {
+            "type": "column",
+            "gap": "sm"
+        },
+        "children": {
+            "top": {
+                "component": "panel",
+                "padding": "none",
+                "layout": {
+                    "type": "row",
+                    "gap": "sm",
+                    "align": "center"
+                },
+                "children": {
+                    "subject": {
+                        "component": "text",
+                        "textRole": "title",
+                        "truncate": 1,
+                        "<-_text": "$row.subject",
+                        "placement": {
+                            "grow": 1,
+                            "minWidth": "0"
+                        }
+                    },
+                    "time": {
+                        "component": "text",
+                        "textRole": "caption",
+                        "muted": true,
+                        "<-_text": "$row.lastActivity"
+                    }
+                }
+            },
+            "bottom": {
+                "component": "panel",
+                "padding": "none",
+                "layout": {
+                    "type": "row",
+                    "gap": "sm",
+                    "align": "center"
+                },
+                "children": {
+                    "preview": {
+                        "component": "text",
+                        "textRole": "caption",
+                        "muted": true,
+                        "truncate": 1,
+                        "<-_text": "$row.preview",
+                        "placement": {
+                            "grow": 1,
+                            "minWidth": "0"
+                        }
+                    },
+                    "replies": {
+                        "component": "badge",
+                        "variant": "ghost",
+                        "size": "sm",
+                        "icon": "messages",
+                        "hideZero": true,
+                        "_text": "Replies",
+                        "<-count": "$row.replies"
+                    },
+                    "unread": {
+                        "component": "badge",
+                        "tone": "neutral",
+                        "variant": "soft",
+                        "size": "sm",
+                        "hideZero": true,
+                        "_text": "Unread",
+                        "<-count": "$row.unread"
+                    }
+                }
+            }
+        }
+    },
+    "exposes": {
+        "items": "The threads: link it with <-items to the threads of the open conversation, a keyed map of { subject, preview, replies, lastActivity, unread }; preview is the last message as one line, lastActivity the time to show",
+        "selected": "Link it with <-selected to where the key of the open thread is read and written",
+        "sortBy": "The field the threads are sorted by, such as lastActivity with sortDir desc; empty keeps the records' order",
+        "on.select": "What picking a thread does besides marking it, such as turning a phone layout to its messages"
+    }
+}

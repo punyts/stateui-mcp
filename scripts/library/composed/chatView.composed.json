@@ -29,6 +29,7 @@
     },
     "exposes": {
         "children.messages.records": "The messages shown: link it with <-records to an array in $.data of records { id, author, text, time, streaming, own }, own true on the reader's own messages so they sit at the end of the line (as bubbles where the theme draws them); a reply that streams in is one record whose text is rewritten per chunk, with streaming true until it ends (the row shows a typing indicator meanwhile)",
+        "children.messages.typing": "Link it with <-typing to the names of the people typing now (a list, or a keyed map of names), usually a shared value of the open thread: a line under the messages says who is typing, with pulsing dots",
         "children.composer.streaming": "Link it with <-streaming to a boolean that is true while a reply streams: the send button becomes a stop button that raises stop",
         "children.composer.suggestions": "Prompts offered while the composer is empty: a map of { _label, _prompt }; a press sends the prompt",
         "children.composer.attach": "Whether files can be attached (default true); accept and maxFiles narrow them",

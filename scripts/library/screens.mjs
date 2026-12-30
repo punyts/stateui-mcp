@@ -53,7 +53,23 @@ const screenModels = [
         fields: { email: F.str('Email address') } },
     { name: m('sale'), summary: 'The sales of one month, as a dashboard chart draws them',
         purposes: ['chart sales by month on a dashboard', 'sample figures over time'],
-        fields: { month: F.str('Month', { required: true }), amount: F.num('Amount') } }
+        fields: { month: F.str('Month', { required: true }), amount: F.num('Amount') } },
+    { name: m('conversation'), summary: 'A conversation as a chat rail lists it: a room, group or direct with its unread and mention counts',
+        purposes: ['list the conversations of a chat inbox', 'sample rooms and directs for a chat screen'],
+        fields: { kind: F.str('Kind', { required: true, description: 'room, group or direct' }), name: F.str('Name', { required: true }),
+            unread: F.int('Unread', { default: 0 }), mentions: F.int('Mentions', { default: 0 }),
+            presence: F.str('Presence', { description: 'online, away or offline, for a direct' }),
+            picture: F.url('Picture', { description: 'An https: or data: picture URL of the other person of a direct' }) } },
+    { name: m('chat-thread'), summary: 'A thread as a chat inbox lists it: its subject, last message, replies and unread count',
+        purposes: ['hold the threads a chat inbox lists', 'sample threads for a chat screen'],
+        fields: { conversation: F.str('Conversation'), subject: F.str('Subject', { required: true }), preview: F.str('Last message'),
+            replies: F.int('Replies', { default: 0 }), lastActivity: F.str('Last activity'), unread: F.int('Unread', { default: 0 }) } },
+    { name: m('chat-message'), summary: 'A message as a chat stream shows it: who wrote it, the text, the time and whether it is the reader\'s own',
+        purposes: ['show the messages of a chat thread', 'sample messages for a chat screen'],
+        fields: { author: F.str('Author', { required: true }), text: F.str('Text'), time: F.str('Time'), own: F.bool('Own', { default: false }) } },
+    { name: m('inbox'), summary: 'What a chat inbox has open: the conversation, the thread and who is typing in it',
+        purposes: ['hold the open conversation and thread of a chat inbox'],
+        fields: { conversation: F.str('Conversation'), thread: F.str('Thread'), typing: F.arr('Typing', { description: 'The names of the people typing in the open thread' }) } }
 ];
 
 /** The sample datasets, under the bindings the patterns' default paths name */
@@ -69,7 +85,23 @@ const screenData = [
     { binding: 'signIn', dataset: m('sample-sign-in'), model: m('sign-in'), records: { current: { email: '' } } },
     { binding: 'sales', dataset: m('sample-sales'), model: m('sale'), records: {
         jul: { month: 'Jul', amount: 18200 }, aug: { month: 'Aug', amount: 19650 }, sep: { month: 'Sep', amount: 17900 },
-        oct: { month: 'Oct', amount: 21400 }, nov: { month: 'Nov', amount: 23800 }, dec: { month: 'Dec', amount: 26100 } } }
+        oct: { month: 'Oct', amount: 21400 }, nov: { month: 'Nov', amount: 23800 }, dec: { month: 'Dec', amount: 26100 } } },
+    { binding: 'conversations', dataset: m('sample-conversations'), model: m('conversation'), records: {
+        general: { kind: 'room', name: 'general', unread: 3, mentions: 1 }, design: { kind: 'room', name: 'design', unread: 0, mentions: 0 },
+        launch: { kind: 'group', name: 'Launch crew', unread: 2, mentions: 0 },
+        dana: { kind: 'direct', name: 'Dana Reyes', presence: 'online', unread: 1, mentions: 0 },
+        lee: { kind: 'direct', name: 'Lee Okafor', presence: 'away', unread: 0, mentions: 0 },
+        sam: { kind: 'direct', name: 'Sam Ito', presence: 'offline', unread: 0, mentions: 0 } } },
+    { binding: 'threads', dataset: m('sample-threads'), model: m('chat-thread'), records: {
+        release: { conversation: 'general', subject: 'Release on Friday', preview: 'Dana: the build is green', replies: 12, lastActivity: '10:42', unread: 2 },
+        hiring: { conversation: 'general', subject: 'Hiring a designer', preview: 'Lee: two portfolios to look at', replies: 4, lastActivity: '09:15', unread: 0 },
+        offsite: { conversation: 'general', subject: 'Offsite in March', preview: 'Sam: the venue holds 30', replies: 0, lastActivity: 'Mon', unread: 1 } } },
+    { binding: 'messages', dataset: m('sample-messages'), model: m('chat-message'), records: {
+        m1: { author: 'Lee Okafor', text: 'Is the release still on for Friday?', time: '10:30', own: false },
+        m2: { author: 'Dana Reyes', text: 'Yes. The build is green and the notes are drafted.', time: '10:38', own: false },
+        m3: { author: 'You', text: 'Great, I will tell support.', time: '10:42', own: true } } },
+    { binding: 'inbox', dataset: m('sample-inbox'), model: m('inbox'), records: {
+        current: { conversation: 'general', thread: 'release', typing: ['Dana Reyes'] } } }
 ];
 
 const screen = {
