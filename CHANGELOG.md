@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Pattern tests bind the record field a pick path reaches into.** `test/patternCreate.test.ts` gives `chatInbox`'s `$.data.inbox.current.conversation` its record and field, typed as the test model types it.
 - **Mail, texts, calls and speech as connection templates and library logic.** The library's
   `universal.connection.templates` replaces the read-only `gmail` with one that sends (`send`, `{ raw }` from
   `mailBuild`), reads the mailbox history as a feed (`changes`, cursor `historyId`, nudged by the Pub/Sub `pushes`

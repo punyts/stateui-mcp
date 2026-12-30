@@ -8,7 +8,10 @@ import { loadStateUiLibrary } from '../src/infrastructure/componentLibrary.js';
 import { installLibraryScreens, SCREENS } from './libraryScreens.js';
 
 /** A model loose enough for the records every pattern's fixture datasets hold */
-const ITEM = { fields: { title: { type: 'string' }, price: { type: 'number' }, description: { type: 'string' }, image: { type: 'string' }, email: { type: 'string' }, dates: { type: 'object' }, guests: { type: 'integer' } } } as unknown as UiPartBodies['models'];
+const ITEM = { fields: { title: { type: 'string' }, price: { type: 'number' }, description: { type: 'string' }, image: { type: 'string' }, email: { type: 'string' }, dates: { type: 'object' }, guests: { type: 'integer' }, conversation: { type: 'string' }, thread: { type: 'string' }, typing: { type: 'string' } } } as unknown as UiPartBodies['models'];
+
+/** What a field of each type starts as, for a record a pattern's pick path reaches into */
+const EMPTY: Readonly<Record<string, unknown>> = { string: '', number: 0, integer: 0, object: {} };
 
 let data: TempData;
 let harness: InMemoryHarness;
@@ -28,10 +31,12 @@ function dataNames(patterns: readonly PatternEntry[], values: Readonly<Record<st
         for (const [paramName, param] of Object.entries(pattern.params)) {
             const path = values[paramName] ?? param.default;
             if (param.type !== 'path' || typeof path !== 'string') continue;
-            const match = /^\$\.data\.([^.]+)(?:\.([^.]+))?/.exec(path);
+            const match = /^\$\.data\.([^.]+)(?:\.([^.]+))?(?:\.([^.]+))?/.exec(path);
             if (match === null) continue;
             const keys = (names[match[1] as string] ??= []);
-            if (match[2] !== undefined && !keys.includes(match[2])) keys.push(match[2]);
+            // a path into a record's field (where a pick is kept) asks for that record with the field
+            const key = match[3] === undefined ? match[2] : `${match[2]}.${match[3]}`;
+            if (key !== undefined && !keys.includes(key)) keys.push(key);
         }
     }
     return names;
@@ -57,7 +62,12 @@ async function bindAll(names: Readonly<Record<string, readonly string[]>>): Prom
     const bindings: Record<string, { dataset: string }> = {};
     for (const [name, keys] of Object.entries(names)) {
         const dataset = `${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}-set`;
-        const records = Object.fromEntries(['r1', ...keys].map((key) => [key, { title: 'One', price: 1, description: 'The first', image: '' }]));
+        const records: Record<string, Record<string, unknown>> = {};
+        for (const entry of ['r1', ...keys]) {
+            const [key, field] = entry.split('.') as [string, string | undefined];
+            records[key] ??= { title: 'One', price: 1, description: 'The first', image: '' };
+            if (field !== undefined) records[key][field] = EMPTY[(ITEM as unknown as { fields: Record<string, { type: string }> }).fields[field]?.type ?? 'string'];
+        }
         await write('data', dataset, { model: 'item', records } as unknown as UiPartBodies['data']);
         bindings[name] = { dataset };
     }
