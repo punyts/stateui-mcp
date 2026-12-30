@@ -283,7 +283,7 @@ export function storeApp(brand) {
 
     const checkout = page({
         title: { component: 'text', element: 'h1', textRole: 'title', _text: 'Checkout' },
-        problem: { component: 'alert', tone: 'danger', variant: 'soft', _title: 'The payment did not go through', '<-_text': `${CHECKOUT}.error`, '<-open': `${CHECKOUT}.failed` },
+        problem: { component: 'alert', tone: 'danger', variant: 'soft', _title: 'The order was not placed', '<-_text': `${CHECKOUT}.error`, '<-open': `${CHECKOUT}.failed` },
         form: {
             component: 'form',
             validateOn: 'submit',
@@ -295,10 +295,7 @@ export function storeApp(brand) {
                     placement: { span: 2 },
                     children: { heading: { component: 'text', textRole: 'heading', _text: 'Where should it go?' },
                         ...addressFields(CHECKOUT),
-                        payment: { component: 'divider', _label: 'Payment' },
-                        cardName: field('Name on card', `${CHECKOUT}.cardName`, {
-                            _help: 'This demo checkout asks for no card number: the payment goes to a mock that charges nothing.'
-                        })
+                        payment: { component: 'text', element: 'p', textRole: 'caption', _text: 'You pay when it arrives: this demo store takes no payment online.' }
                     }
                 },
                 summary: {
@@ -325,7 +322,7 @@ export function storeApp(brand) {
                 facts: {
                     component: 'descriptionList',
                     '<-record': CHECKOUT,
-                    items: { orderNumber: { _term: 'Order', field: 'orderNumber' }, orderTotal: money('Paid', 'orderTotal'), paymentRef: { _term: 'Payment reference', field: 'paymentRef' }, paymentMode: { _term: 'Paid through', field: 'paymentMode' } }
+                    items: { orderNumber: { _term: 'Order', field: 'orderNumber' }, orderTotal: money('To pay on delivery', 'orderTotal') }
                 },
                 next: {
                     component: 'toolbar',

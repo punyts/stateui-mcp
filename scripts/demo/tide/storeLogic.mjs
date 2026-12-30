@@ -1,6 +1,5 @@
-// The storefront's logic: it runs on the server, on the state the pages sync through the statenet. The checkout pays
-// through the server procedure `payment.charge` (stateui-mcp's DEMO_PROCEDURES, a mock), sending the amount, the
-// currency and the order number only.
+// The storefront's logic: it runs on the server, on the state the pages sync through the statenet. The checkout places
+// the order, paid on delivery: the demo takes no payment (a store that does takes the Stripe connection template).
 // A press or a submitted form reaches it as a change under $.raised (events are state).
 
 export const SESSION = '$.data.session';
@@ -14,9 +13,6 @@ export const EVENTS = {
     place: '$.raised.screens.checkout.children.content.children.form.submitted',
     saveProfile: '$.raised.screens.account.children.content.children.profile.submitted'
 };
-
-/** How long the checkout waits for the payment procedure (`payment.charge`) to answer */
-const PAYMENT_WAIT_MS = 20000;
 
 const DETAILS = ['name', 'email', 'address', 'city', 'postcode', 'country'];
 
@@ -110,7 +106,7 @@ export function storeLogic(brand) {
             ]
         },
 
-        // Checkout: fill the form from the saved details, then pay, then save the order
+        // Checkout: fill the form from the saved details, then save the order
         'rules.prefill': {
             when: { path: '$.route.screen', is: 'checkout', if: `$.data.account.saved == true && empty(${CHECKOUT}.name)` },
             onLoad: true,
@@ -123,26 +119,11 @@ export function storeLogic(brand) {
                 {
                     from: 'idle',
                     when: { path: EVENTS.place, if: '$.data.totals.items > 0' },
-                    to: 'paying',
+                    to: 'saving',
                     do: [
                         { command: 'set', target: `${CHECKOUT}.failed`, value: false },
                         { command: 'set', target: `${CHECKOUT}.busy`, value: true },
                         { command: 'set', target: `${CHECKOUT}.orderNumber`, value: orderNumber },
-                        {
-                            command: 'call',
-                            target: 'payment.charge',
-                            as: 'pay',
-                            value: { amount: '{{ $.data.totals.total }}', currency: brand.currency, orderNumber }
-                        }
-                    ]
-                },
-                {
-                    from: 'paying',
-                    when: { result: 'pay', is: 'accepted' },
-                    to: 'saving',
-                    do: [
-                        { command: 'set', target: `${CHECKOUT}.paymentRef`, value: '{{ $result.value.ref }}' },
-                        { command: 'set', target: `${CHECKOUT}.paymentMode`, value: '{{ $result.value.mode }}' },
                         { command: 'set', target: `${CHECKOUT}.orderTotal`, value: '{{ $.data.totals.total }}' },
                         {
                             command: 'save-data',
@@ -153,7 +134,7 @@ export function storeLogic(brand) {
                                 number: `{{ ${CHECKOUT}.orderNumber }}`,
                                 placedAt: '{{ now() }}',
                                 placedOn: '{{ today() }}',
-                                status: 'paid',
+                                status: 'placed',
                                 ...Object.fromEntries(DETAILS.map((name) => [name, `{{ ${CHECKOUT}.${name} }}`])),
                                 lines: `{{ ${BAG} }}`,
                                 summary: pieces('$.data.totals.items'),
@@ -161,32 +142,9 @@ export function storeLogic(brand) {
                                 subtotal: '{{ $.data.totals.subtotal }}',
                                 shipping: '{{ $.data.totals.shipping }}',
                                 tax: '{{ $.data.totals.tax }}',
-                                total: '{{ $.data.totals.total }}',
-                                paymentRef: '{{ $result.value.ref }}',
-                                paymentMode: '{{ $result.value.mode }}'
+                                total: '{{ $.data.totals.total }}'
                             }
                         }
-                    ]
-                },
-                {
-                    from: 'paying',
-                    when: { result: 'pay', is: 'rejected' },
-                    to: 'idle',
-                    do: [
-                        { command: 'set', target: `${CHECKOUT}.error`, value: '{{ $result.reason }}' },
-                        { command: 'set', target: `${CHECKOUT}.failed`, value: true },
-                        { command: 'set', target: `${CHECKOUT}.busy`, value: false }
-                    ]
-                },
-                {
-                    // a payment that never answers: the shopper may try again
-                    from: 'paying',
-                    when: { after: PAYMENT_WAIT_MS },
-                    to: 'idle',
-                    do: [
-                        { command: 'set', target: `${CHECKOUT}.error`, value: 'The payment did not answer in time. Nothing was charged; please try again.' },
-                        { command: 'set', target: `${CHECKOUT}.failed`, value: true },
-                        { command: 'set', target: `${CHECKOUT}.busy`, value: false }
                     ]
                 },
                 {
@@ -196,7 +154,6 @@ export function storeLogic(brand) {
                     do: [
                         { command: 'set', target: BAG, value: {} },
                         { command: 'set', target: `${CHECKOUT}.busy`, value: false },
-                        { command: 'set', target: `${CHECKOUT}.cardName`, value: '' },
                         ...DETAILS.map((name) => ({ command: 'copy', from: `${CHECKOUT}.${name}`, target: `$.data.account.${name}` })),
                         { command: 'set', target: '$.data.account.saved', value: true },
                         { command: 'set', target: '$.data.account.unsaved', value: false },
@@ -208,7 +165,7 @@ export function storeLogic(brand) {
                     when: { result: 'saved', is: 'rejected' },
                     to: 'idle',
                     do: [
-                        { command: 'set', target: `${CHECKOUT}.error`, value: 'Your payment went through but the order could not be saved. Write to us and we will put it right.' },
+                        { command: 'set', target: `${CHECKOUT}.error`, value: 'The order could not be saved. Nothing was taken; please try again.' },
                         { command: 'set', target: `${CHECKOUT}.failed`, value: true },
                         { command: 'set', target: `${CHECKOUT}.busy`, value: false }
                     ]

@@ -5,7 +5,7 @@
 const DESK = '$.data.desk';
 const usd = { format: 'currency', currency: 'USD' };
 
-const STATUSES = { paid: { _label: 'Paid, to ship' }, packed: { _label: 'Packed' }, shipped: { _label: 'Shipped' }, delivered: { _label: 'Delivered' }, cancelled: { _label: 'Cancelled' } };
+const STATUSES = { placed: { _label: 'Placed, to ship' }, packed: { _label: 'Packed' }, shipped: { _label: 'Shipped' }, delivered: { _label: 'Delivered' }, cancelled: { _label: 'Cancelled' } };
 const ROOMS = { lighting: { _label: 'Lighting' }, ceramics: { _label: 'Ceramics' }, textiles: { _label: 'Textiles' }, kitchen: { _label: 'Kitchen' } };
 
 /** A screen's root: the side menu and the content */
@@ -118,8 +118,7 @@ export function adminApp(brand) {
                                 subtotal: { _term: 'Subtotal', field: 'subtotal', ...usd },
                                 shipping: { _term: 'Delivery', field: 'shipping', ...usd },
                                 tax: { _term: 'Tax', field: 'tax', ...usd },
-                                total: { _term: 'Total', field: 'total', ...usd },
-                                paymentRef: { _term: 'Payment', field: 'paymentRef' }
+                                total: { _term: 'Total', field: 'total', ...usd }
                             }
                         },
                         lines: {
@@ -188,7 +187,7 @@ export function adminApp(brand) {
             do: [
                 { command: 'set', target: `${DESK}.orders`, value: '{{ size($.data.orders) }}' },
                 { command: 'set', target: `${DESK}.revenue`, value: "{{ round(sum($.data.orders, 'total'), 2) }}" },
-                { command: 'set', target: `${DESK}.open`, value: "{{ count($.data.orders, 'status', 'paid') }}" },
+                { command: 'set', target: `${DESK}.open`, value: "{{ count($.data.orders, 'status', 'placed') }}" },
                 { command: 'query', from: '$.data.orders', sort: '-placedAt', window: { first: 0, count: 5 }, into: `${DESK}.latest` }
             ]
         },

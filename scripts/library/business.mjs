@@ -1406,7 +1406,9 @@ const payment_ = bundle('payment', {
                 wallet: 'Wallet' }) },
         { name: n('payment', 'payment-status'), summary: 'Where a payment is in its life',
             values: values({ pending: 'Pending', authorized: 'Authorized', captured: 'Captured', settled: 'Settled',
-                failed: 'Failed', refunded: 'Refunded' }) }
+                failed: 'Failed', refunded: 'Refunded' }) },
+        { name: n('payment', 'online-payment-state'), summary: 'Where a payment taken online is: waiting, paid, failed or refunded',
+            values: values({ pending: 'Pending', paid: 'Paid', failed: 'Failed', refunded: 'Refunded' }) }
     ],
     models: [
         { name: payment, summary: 'Money received, paid out or refunded: its amount, method and status',
@@ -1418,6 +1420,15 @@ const payment_ = bundle('payment', {
                 order: F.ref(order, 'Order') },
             subtypes: { receipt: { summary: 'Money in', fields: {} }, disbursement: { summary: 'Money out', fields: {} },
                 refund: { summary: 'Money given back', fields: { reason: F.str('Reason') } } } },
+        { name: n('payment', 'online-payment'),
+            summary: 'A payment taken on the provider 19s own checkout page: amount, what it is for, and its state as the provider tells it',
+            purposes: ['take a payment online', 'checkout with a card', 'was it paid', 'pay for a booking or an order'],
+            fields: { title: F.str('Title', { description: 'What the person sees they pay for on the provider 19s page' }),
+                amount: money('Amount', { required: true }), currency: currency(),
+                state: F.code(n('payment', 'online-payment-state'), 'State', { default: 'pending' }),
+                for: F.str('For', { description: 'The record it pays for, as <dataset>.<key>' }),
+                providerId: F.str('Provider id', { description: 'The provider 19s own id of the payment, such as a checkout session' }),
+                paidAt: F.dt('Paid at') } },
         { name: n('payment', 'payment-application'), summary: 'How much of a payment settles an invoice',
             purposes: ['apply a payment to invoices', 'what a payment paid'], relates: { from: payment, to: invoice },
             fields: { amount: money('Amount', { required: true }) } },
@@ -1459,6 +1470,14 @@ const payment_ = bundle('payment', {
                 at: '2026-11-29T12:00:00Z', to: 'Acme Corporation', status: 'pending', reason: 'Two damaged chairs' },
             pm5: { subtype: 'disbursement', number: 'PAY-5505', amount: 5200, currency: 'eur', method: 'bankTransfer',
                 at: '2026-11-28T10:00:00Z', to: 'Nordic Timber', status: 'settled' }
+        } },
+        { binding: 'onlinePayments', dataset: n('payment', 'sample-online-payments'), model: n('payment', 'online-payment'), records: {
+            op1: { title: 'Order TT-1003', amount: 84, currency: 'usd', state: 'paid', for: 'orders.tt-1003',
+                providerId: 'cs_test_sample1', paidAt: '2026-12-02T10:12:00Z' },
+            op2: { title: 'Two nights, room 4', amount: 260, currency: 'usd', state: 'pending', for: 'bookings.b12',
+                providerId: 'cs_test_sample2' },
+            op3: { title: 'Workshop ticket', amount: 45, currency: 'usd', state: 'refunded', for: 'tickets.t7',
+                providerId: 'cs_test_sample3', paidAt: '2026-11-30T16:40:00Z' }
         } },
         { binding: 'payouts', dataset: n('payment', 'sample-payouts'), model: n('payment', 'payout'), records: {
             w1: { date: '2026-11-25', amount: 4210.5, currency: 'usd', status: 'settled' },

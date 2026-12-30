@@ -6,7 +6,7 @@ import type { Seed } from '@punyts/statenet';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildShowcase, BUILT_AT, CATEGORY_ORDER, EXCLUDED, FILES_DIR, landscapePng, SHOWCASE_APP as BUILT_APP, loadCatalog, showcaseInputs, showcaseMedia } from '../scripts/buildShowcase.mjs';
 import { isTide, tideSeed } from '../scripts/buildDemoSeed.mjs';
-import { DEMO_PROCEDURES, installSeedOwners, installStarters, partsSeed, PAYMENT_PROCEDURE, SHAPE_SHOWCASE_PREFIX, SHAPES_INSTALLED, SHOWCASE_APP, starterId } from '@punyts/statenet/stateui';
+import { installSeedOwners, installStarters, partsSeed, SHAPE_SHOWCASE_PREFIX, SHAPES_INSTALLED, SHOWCASE_APP, starterId } from '@punyts/statenet/stateui';
 
 const SHAPE_APPS = [`${SHAPE_SHOWCASE_PREFIX}board`];
 import type { UseCaseReport } from '@punyts/statenet/stateui';
@@ -464,19 +464,5 @@ describe('the demo seed', () => {
             const header = namespace.state['@part'] as { id: string; kind: string };
             expect(header.id, namespace.path).toBe(starterId(`${header.kind}/${namespace.path.split('/')[1]}`));
         }
-    });
-
-    it('should answer the payment the store calls with a mock that keeps nothing of the person, and refuse nothing to pay', async () => {
-        // Arrange
-        const charge = DEMO_PROCEDURES[PAYMENT_PROCEDURE];
-        if (charge === undefined) throw new Error('No payment procedure');
-
-        // Act
-        const paid = await charge({ amount: 42.5, currency: 'USD', orderNumber: 'T-1001' }, { appId: starterId('apps/tide-store') });
-        const nothing = await charge({ amount: 0 }, { appId: starterId('apps/tide-store') });
-
-        // Assert
-        expect(paid).toMatchObject({ status: 'accepted', value: { mode: 'mock', ref: expect.stringMatching(/^demo-/) } });
-        expect(nothing.status).toBe('rejected');
     });
 });

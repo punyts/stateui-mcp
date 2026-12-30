@@ -49,28 +49,24 @@ export const MODELS = {
     },
     'tide-checkout': {
         name: blank, email: blank, address: blank, city: blank, postcode: blank, country: { type: 'string', default: 'US' },
-        cardName: blank,
         phase: { type: 'string', default: 'idle' },
         busy: { type: 'boolean', default: false },
         failed: { type: 'boolean', default: false },
         error: blank,
         orderNumber: blank,
-        orderTotal: zero,
-        paymentRef: blank,
-        paymentMode: blank
+        orderTotal: zero
     },
     'tide-account': { name: blank, email: blank, address: blank, city: blank, postcode: blank, country: { type: 'string', default: 'US' }, saved: { type: 'boolean', default: false }, unsaved: { type: 'boolean', default: true } },
     'tide-order': {
         number: text({ required: true }),
         placedAt: text({ required: true }),
         placedOn: blank,
-        status: { type: 'string', default: 'paid' },
+        status: { type: 'string', default: 'placed' },
         email: blank, name: blank, address: blank, city: blank, postcode: blank, country: blank,
         lines: { type: 'object', default: {} },
         summary: blank,
         items: { type: 'integer', default: 0 },
         subtotal: zero, shipping: zero, tax: zero, total: zero,
-        paymentRef: blank, paymentMode: blank,
         // True once the order's quantities were taken off the stock (the seeded orders are)
         stockApplied: { type: 'boolean', default: false }
     },

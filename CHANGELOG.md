@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **Tide & Timber is paid on delivery.** Breaking. The demo checkout no longer calls `payment.charge` (removed from
+  statenet): the order is saved as `placed` with no card name or payment reference, and the admin counts placed orders.
+  The library build adds `business.payment.onlinePayment`, its state set and sample records (`scripts/library/business.mjs`).
+  Test: `test/showcase.test.ts` (the committed seeds are the build).
 - **The preview and view host set `$.runtime.me`** for the local owner with the test party `TEST_PARTY`. Tests:
   `src/infrastructure/sync/AppLogic.test.ts` ("should let server-lane logic read who the instance acts for"),
   `src/config/datasetHub.test.ts` ("should open the member of a dataset family").
