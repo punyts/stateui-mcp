@@ -179,7 +179,20 @@ beforeEach(async () => {
                 },
                 ...handlers
             }),
-        { info: report }
+        { info: report },
+        {
+            // a person reads a member when the readers field of its record lists them
+            admits: async (person, readers) => {
+                const listed = (await files.findByName('data', readers.dataset))?.body.records[readers.key]?.[readers.field];
+                return Array.isArray(listed) && listed.includes(person);
+            },
+            ensure: async (member, family) => {
+                if ((await parts.findByName('data', member)) !== undefined) return true;
+                const model = (await parts.findByName('data', family))?.body.model;
+                if (typeof model !== 'string') return false;
+                return (await parts.create({ kind: 'data', name: member, body: { model, records: {} } })).kind === 'created';
+            }
+        }
     );
     authorities = new AppAuthorities(() => undefined, undefined, { library, report: QUIET }, hub);
     states = new AuthorityInstanceStates(parts, new FileUiInstanceRepository(folders, lock, OWNER), authorities, OWNER, QUIET.info, hub, (person) => new FileUiInstanceRepository(folders, lock, OWNER, person));
@@ -193,6 +206,58 @@ afterEach(async () => {
 });
 
 describe('DatasetHub', () => {
+    it('should open the member of a dataset family the app points at, made the first time, and none whose readers leave the person out', async () => {
+        // Arrange
+        const writePart = new WritePart(parts, parts, validator, QUIET);
+        const chatParts = [
+            ['models', 'message', { fields: { text: { type: 'string', required: true } } }],
+            ['models', 'room', { fields: { name: { type: 'string', required: true }, members: { type: 'array' } } }],
+            ['data', 'rooms', { model: 'room', records: { ra: { name: 'Ours', members: [OWNER] }, rb: { name: 'Theirs', members: ['someone'] } } }],
+            ['data', 'chat', { model: 'message', records: {} }],
+            [
+                'apps',
+                'chat-app',
+                {
+                    uses: { data: { rooms: { dataset: 'rooms' }, messages: { dataset: 'chat', each: '$.app.room', readers: 'rooms.members' } } },
+                    start: 'home',
+                    app: { component: 'app' },
+                    screens: { home: { root: { component: 'text', _text: 'Chat' } } }
+                }
+            ]
+        ] as const;
+        for (const [kind, name, body] of chatParts) {
+            const written = await writePart.execute({ kind, name, body } as never);
+            if (written.kind !== 'written') throw new Error(`${name}: ${JSON.stringify(written)}`);
+        }
+        const chat = await states.authority(await part('chat-app'), OWNER);
+        const screen = view(chat);
+
+        // Act
+        screen.change('$.app.room', 'ra');
+        await hub.settled();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        screen.change('$.data.messages.m1', { text: 'Hello' });
+        await hub.settled();
+        const ours = chat.get('$.data.messages');
+        screen.change('$.app.room', 'rb');
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        await hub.settled();
+        const theirs = chat.get('$.data.messages');
+        screen.change('$.data.messages.m2', { text: 'Let me in' });
+        await hub.settled();
+        screen.change('$.app.room', 'ra');
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        await hub.settled();
+
+        // Assert
+        expect(ours).toEqual({ m1: { text: 'Hello' } });
+        expect(theirs).toEqual({});
+        expect(chat.get('$.data.messages')).toEqual({ m1: { text: 'Hello' } });
+        expect((await parts.findByName('data', 'chat--ra'))?.body.records).toEqual({ m1: { text: 'Hello' } });
+        expect(await parts.findByName('data', 'chat--rb')).toBeUndefined();
+        expect((await parts.findByName('data', 'chat'))?.body.records).toEqual({});
+    });
+
     it('should write a client change through to the dataset and apply it to the other instance', async () => {
         // Arrange
         const a = await states.authority(shopA, OWNER);

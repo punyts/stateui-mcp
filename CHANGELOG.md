@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **The preview and view host set `$.runtime.me`** for the local owner with the test party `TEST_PARTY`. Tests:
+  `src/infrastructure/sync/AppLogic.test.ts` ("should let server-lane logic read who the instance acts for"),
+  `src/config/datasetHub.test.ts` ("should open the member of a dataset family").
 - **Tests for AppWake and the job runner.** `src/config/appWake.test.ts` and `src/config/jobRunner.test.ts` cover raising an event, firing a pending job after a restart, retries with backoff and the `job.failed` event.
 
 - **The tool list pins `ui_prompt_write`.** 45 tools. Tests: `test/toolSet.test.ts`, `test/libraryTools.test.ts` ("ui_prompt_write").

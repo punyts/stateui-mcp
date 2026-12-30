@@ -174,6 +174,24 @@ describe('AppLogic', () => {
         expect(authority.get('$.data.stats.contacts')).toBe(1);
     });
 
+    it('should let server-lane logic read who the instance acts for at $.runtime.me, set by the host', async () => {
+        // Arrange
+        const document = {
+            data: { notes: {}, last: {} },
+            app: { component: 'page' },
+            logic: { rules: { lastBy: { when: { path: '$.data.notes.{id}' }, do: [{ command: 'set', target: '$.data.last.by', value: '{{ $.runtime.me.party }}' }] } } }
+        } as unknown as UiDocument;
+        const { authority, logic } = await setup(document);
+        logic.setMe({ owner: '7', party: 'p-ana', workspace: '7', role: 'owner' });
+
+        // Act
+        logic.write('$.data.notes.n1', { text: 'Hi' });
+
+        // Assert
+        expect(authority.get('$.data.last.by')).toBe('p-ana');
+        expect(authority.get('$.runtime')).toBeUndefined();
+    });
+
     it('should report a rejected save through its machine', async () => {
         const { authority, send } = await setup();
         send(change('$.app.children.addContact.body.children.name.value', 'draft'));
