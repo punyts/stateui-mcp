@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **A family without readers makes no member.** Covered by `datasetHub.test.ts` ("should open only a member that exists
+  for a family without readers, and make none").
 - **Tide & Timber is paid on delivery.** Breaking. The demo checkout no longer calls `payment.charge` (removed from
   statenet): the order is saved as `placed` with no card name or payment reference, and the admin counts placed orders.
   The library build adds `business.payment.onlinePayment`, its state set and sample records (`scripts/library/business.mjs`).

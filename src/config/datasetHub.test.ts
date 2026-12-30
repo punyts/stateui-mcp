@@ -258,6 +258,46 @@ describe('DatasetHub', () => {
         expect((await parts.findByName('data', 'chat'))?.body.records).toEqual({});
     });
 
+    it('should open only a member that exists for a family without readers, and make none', async () => {
+        // Arrange
+        const writePart = new WritePart(parts, parts, validator, QUIET);
+        const chatParts = [
+            ['models', 'message', { fields: { text: { type: 'string', required: true } } }],
+            ['data', 'chat', { model: 'message', records: {} }],
+            [
+                'apps',
+                'open-chat',
+                {
+                    uses: { data: { messages: { dataset: 'chat', each: '$.app.room' } } },
+                    start: 'home',
+                    app: { component: 'app' },
+                    screens: { home: { root: { component: 'text', _text: 'Chat' } } }
+                }
+            ]
+        ] as const;
+        for (const [kind, name, body] of chatParts) {
+            const written = await writePart.execute({ kind, name, body } as never);
+            if (written.kind !== 'written') throw new Error(`${name}: ${JSON.stringify(written)}`);
+        }
+        await parts.create({ kind: 'data', name: 'chat--ra', body: { model: 'message', records: { m1: { text: 'Hello' } } } });
+        const chat = await states.authority(await part('open-chat'), OWNER);
+        const screen = view(chat);
+
+        // Act
+        screen.change('$.app.room', 'rb');
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        await hub.settled();
+        const missing = chat.get('$.data.messages');
+        screen.change('$.app.room', 'ra');
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        await hub.settled();
+
+        // Assert
+        expect(missing).toEqual({});
+        expect(await parts.findByName('data', 'chat--rb')).toBeUndefined();
+        expect(chat.get('$.data.messages')).toEqual({ m1: { text: 'Hello' } });
+    });
+
     it('should write a client change through to the dataset and apply it to the other instance', async () => {
         // Arrange
         const a = await states.authority(shopA, OWNER);
