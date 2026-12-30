@@ -10,7 +10,7 @@ import { installSeedOwners, installStarters, partsSeed, SHAPE_SHOWCASE_PREFIX, S
 
 const SHAPE_APPS = [`${SHAPE_SHOWCASE_PREFIX}board`];
 import type { UseCaseReport } from '@punyts/statenet/stateui';
-import { call, createApp, httpHarness, inMemoryHarness, noBrowser, silentReport, tempData } from './helpers.js';
+import { call, createApp, httpHarness, inMemoryHarness, noClient, silentReport, tempData } from './helpers.js';
 import type { TempData } from './helpers.js';
 
 /** Installs the starter seeds into the workspace of a data directory, as the server does when it starts */
@@ -303,8 +303,8 @@ describe('installing the starter seeds', () => {
         const other = await tempData();
 
         // Act
-        const on = await httpHarness(data.dir, noBrowser, { showcase: true });
-        const off = await httpHarness(other.dir, noBrowser, { showcase: false });
+        const on = await httpHarness(data.dir, noClient, { showcase: true });
+        const off = await httpHarness(other.dir, noClient, { showcase: false });
         const listedOn = await call(on.client, 'ui_list', { kind: 'apps' });
         const listedOff = await call(off.client, 'ui_list', { kind: 'apps' });
         await on.close();

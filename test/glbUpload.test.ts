@@ -1,6 +1,6 @@
 import { GLB_TYPE } from '@punyts/statenet';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { FORM_ROOT, call, createApp, httpHarness, noBrowser, pathUrlOf, tempData } from './helpers.js';
+import { FORM_ROOT, call, createApp, httpHarness, noClient, pathUrlOf, tempData } from './helpers.js';
 import type { HttpHarness, TempData } from './helpers.js';
 
 let data: TempData;
@@ -9,7 +9,7 @@ let appId = '';
 
 beforeAll(async () => {
     data = await tempData();
-    harness = await httpHarness(data.dir, noBrowser);
+    harness = await httpHarness(data.dir, noClient);
     appId = (await createApp(harness.client, 'models', FORM_ROOT)).id;
 });
 

@@ -437,7 +437,7 @@ describe('AppLogic', () => {
             logic: {
                 rules: {
                     count: { runs: 'server', when: { path: '$.data.contacts' }, do: [{ command: 'set', target: '$.data.stats.contacts', value: '{{ size($.data.contacts) }}' }] },
-                    local: { runs: 'browser', when: { path: '$.data.contacts' }, do: [{ command: 'set', target: '$.data.local', value: true }] },
+                    local: { runs: 'client', when: { path: '$.data.contacts' }, do: [{ command: 'set', target: '$.data.local', value: true }] },
                     plain: { when: { path: '$.data.contacts' }, do: [{ command: 'set', target: '$.data.plain', value: true }] }
                 }
             }

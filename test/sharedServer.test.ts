@@ -9,7 +9,7 @@ import type { RunningStatenet } from '@punyts/statenet';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { readHealth, runBridge, startSharedServer } from '../src/config/sharedServer.js';
 import type { RunningBridge, RunningSharedServer } from '../src/config/sharedServer.js';
-import { call, createApp, noBrowser, silentReport, tempData } from './helpers.js';
+import { call, createApp, noClient, silentReport, tempData } from './helpers.js';
 import type { TempData } from './helpers.js';
 
 const VIEW_URL = 'http://127.0.0.1:5998/';
@@ -51,7 +51,7 @@ describe('the shared server', () => {
         dataDir = join(data.dir, 'mcp');
         statenet = await startStatenet({ dataDir: join(data.dir, 'statenet'), port: 0, allowedOrigins: [new URL(VIEW_URL).origin] });
         port = await freePort();
-        shared = await startSharedServer({ port, dataDir, report: silentReport, statenetUrl: statenet.url, viewUrl: VIEW_URL, browser: noBrowser });
+        shared = await startSharedServer({ port, dataDir, report: silentReport, statenetUrl: statenet.url, viewUrl: VIEW_URL, browser: noClient });
     });
 
     afterAll(async () => {
@@ -117,7 +117,7 @@ describe('the shared server', () => {
         const { client, bridge } = await connectThroughBridge(port, dataDir);
         await call(client, 'ui_list', { kind: 'apps' });
         await shared.stop();
-        shared = await startSharedServer({ port, dataDir, report: silentReport, statenetUrl: statenet.url, viewUrl: VIEW_URL, browser: noBrowser });
+        shared = await startSharedServer({ port, dataDir, report: silentReport, statenetUrl: statenet.url, viewUrl: VIEW_URL, browser: noClient });
 
         // Act
         const listed = await call(client, 'ui_list', { kind: 'apps' });
@@ -147,7 +147,7 @@ describe('the shared server', () => {
         // Arrange
         const token = 'a'.repeat(64);
         await shared.stop();
-        shared = await startSharedServer({ port, host: '0.0.0.0', token, dataDir, report: silentReport, statenetUrl: statenet.url, viewUrl: VIEW_URL, browser: noBrowser });
+        shared = await startSharedServer({ port, host: '0.0.0.0', token, dataDir, report: silentReport, statenetUrl: statenet.url, viewUrl: VIEW_URL, browser: noClient });
         const remote = `http://${networkAddress()}:${port}`;
         const client = new Client({ name: 'remote', version: '1.0.0' });
 

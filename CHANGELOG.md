@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **The scene build writes `runs: "client"`.** The motion modules' units and the tests use the client lane (stateui-app). Covered by `test/scene.test.ts` and `test/logicTools.test.ts`.
 - **A family without readers makes no member.** Covered by `datasetHub.test.ts` ("should open only a member that exists
   for a family without readers, and make none").
 - **Tide & Timber is paid on delivery.** Breaking. The demo checkout no longer calls `payment.charge` (removed from

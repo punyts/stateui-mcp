@@ -62,12 +62,12 @@ function controller({ name, binding, family, summary, inputs, rows, modes }) {
     const clipSet = n(family, 'clips');
     const record = `$.data.${binding}.{id}`;
     const units = {
-        'tables.mode': { inputs: Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, { path: `${record}.${input.field}`, ...input.split }])), outputs: { mode: `${record}.mode` }, rows, runs: 'browser' }
+        'tables.mode': { inputs: Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, { path: `${record}.${input.field}`, ...input.split }])), outputs: { mode: `${record}.mode` }, rows, runs: 'client' }
     };
     for (const [mode, clipName] of Object.entries(modes)) {
-        units[`rules.play${mode[0].toUpperCase()}${mode.slice(1)}`] = { when: { path: `${record}.mode`, is: mode }, do: [{ command: 'set', target: `${record}.animate`, value: play(clipSet, clipName) }], runs: 'browser' };
+        units[`rules.play${mode[0].toUpperCase()}${mode.slice(1)}`] = { when: { path: `${record}.mode`, is: mode }, do: [{ command: 'set', target: `${record}.animate`, value: play(clipSet, clipName) }], runs: 'client' };
     }
-    units['rules.face'] = { when: { path: `${record}.target`, if: `!!${record}.at` }, do: [{ command: 'set', target: `${record}.heading`, value: `{{ heading(${record}.at, $trigger) }}` }], runs: 'browser' };
+    units['rules.face'] = { when: { path: `${record}.target`, if: `!!${record}.at` }, do: [{ command: 'set', target: `${record}.heading`, value: `{{ heading(${record}.at, $trigger) }}` }], runs: 'client' };
     return { name: n('motion', name), summary, needs: { [binding]: { model: MOVER_MODEL } }, params: {}, units };
 }
 

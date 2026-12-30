@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PartKind, PreviewBrowser, UiPartBodies } from '@punyts/statenet/stateui';
-import { call, inMemoryHarness, noBrowser, tempData } from './helpers.js';
+import { call, inMemoryHarness, noClient, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
 
 function deepFreeze<T>(value: T): T {
@@ -58,7 +58,7 @@ async function partRevision(): Promise<unknown> {
 beforeEach(async () => {
     data = await tempData();
     open = vi.fn<PreviewBrowser['open']>(async () => ({ rendered: true }));
-    const browser: PreviewBrowser = { ...noBrowser, open };
+    const browser: PreviewBrowser = { ...noClient, open };
     harness = await inMemoryHarness(data.dir, browser);
     await write('models', 'product', PRODUCT);
     await write('data', 'catalog', CATALOG);

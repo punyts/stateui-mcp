@@ -6,7 +6,7 @@ import { request as httpRequest } from 'node:http';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
-import { FORM_ROOT, call, createApp, httpHarness, noBrowser, rootOf, tempData } from './helpers.js';
+import { FORM_ROOT, call, createApp, httpHarness, noClient, rootOf, tempData } from './helpers.js';
 import type { HttpHarness, TempData } from './helpers.js';
 
 const PNG_BYTES = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.alloc(32)]);
@@ -30,7 +30,7 @@ function storeOwnerName(): string {
 
 beforeAll(async () => {
     data = await tempData();
-    harness = await httpHarness(data.dir, noBrowser);
+    harness = await httpHarness(data.dir, noClient);
     origin = harness.server.origin;
     appId = (await createApp(harness.client, 'form', FORM_ROOT)).id;
     const found = await harness.server.services.useCases.findPartApp.execute('form');
@@ -227,11 +227,11 @@ describe('the 3D chunk on the runtime origin', () => {
         await mkdir(chunkDir);
         await writeFile(join(chunkDir, 'manifest.json'), JSON.stringify({ hash: CHUNK_HASH, script: `${CHUNK_HASH}.js` }));
         await writeFile(join(chunkDir, `${CHUNK_HASH}.js`), CHUNK_SCRIPT);
-        chunkHarness = await httpHarness(join(chunkData.dir, 'data'), noBrowser, { chunk3dDir: chunkDir });
+        chunkHarness = await httpHarness(join(chunkData.dir, 'data'), noClient, { chunk3dDir: chunkDir });
         chunkAppId = (await createApp(chunkHarness.client, 'scene', FORM_ROOT)).id;
         // A folder with no manifest stands for a server without @punyts/stateui-3d
         bareData = await tempData();
-        bareHarness = await httpHarness(join(bareData.dir, 'data'), noBrowser, { chunk3dDir: bareData.dir });
+        bareHarness = await httpHarness(join(bareData.dir, 'data'), noClient, { chunk3dDir: bareData.dir });
         bareAppId = (await createApp(bareHarness.client, 'flat', FORM_ROOT)).id;
     });
 
@@ -312,7 +312,7 @@ describe('request checks', () => {
     it('should give a request to a loopback name loopback origins behind public ones, so a page on this machine loads', async () => {
         // Arrange
         const behindData = await tempData();
-        const behind = await httpHarness(behindData.dir, noBrowser, { publicOrigins: { main: 'https://ui.example', runtime: 'https://run.ui.example' } });
+        const behind = await httpHarness(behindData.dir, noClient, { publicOrigins: { main: 'https://ui.example', runtime: 'https://run.ui.example' } });
         const behindId = (await createApp(behind.client, 'form', FORM_ROOT)).id;
 
         try {
@@ -339,7 +339,7 @@ describe('request checks', () => {
     it('should take a POST from another origin only on a path the embedding server names', async () => {
         // Arrange
         const crossData = await tempData();
-        const crossHarness = await httpHarness(crossData.dir, noBrowser, {
+        const crossHarness = await httpHarness(crossData.dir, noClient, {
             routes: async (request, response) => {
                 if (!(request.url ?? '').startsWith('/answer')) return false;
                 response.writeHead(204).end();
@@ -795,7 +795,7 @@ describe('GET /apps/:appId/sync for a tenant that may only look', () => {
     it('should reject every change of the view with access, the path sent first by number after, and drop its emits', async () => {
         // Arrange
         const viewData = await tempData();
-        const viewHarness = await httpHarness(viewData.dir, noBrowser, { access: 'view' });
+        const viewHarness = await httpHarness(viewData.dir, noClient, { access: 'view' });
         try {
             const viewOrigin = viewHarness.server.origin;
             const id = (await createApp(viewHarness.client, 'form', FORM_ROOT)).id;
@@ -859,7 +859,7 @@ describe('upgrades of the embedding server', () => {
         // Arrange
         const other = await tempData();
         const taken: string[] = [];
-        const embedded = await httpHarness(other.dir, noBrowser, {
+        const embedded = await httpHarness(other.dir, noClient, {
             upgrades: (request, socket) => {
                 if (request.url !== '/tokens') return false;
                 taken.push(request.url);

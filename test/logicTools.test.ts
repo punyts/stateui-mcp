@@ -75,8 +75,8 @@ describe('ui_logic_write', () => {
 
     it('should answer with where each unit runs, and refuse a guard that runs in the browser with SUI-LOGIC-RUNS', async () => {
         // Arrange
-        const browserRule = { ...TOTALS_RULE, runs: 'browser' };
-        const browserGuard = { runs: 'browser', when: { path: '$.data.bag.{id}' }, do: [{ command: 'reject', reason: 'No' }] };
+        const browserRule = { ...TOTALS_RULE, runs: 'client' };
+        const browserGuard = { runs: 'client', when: { path: '$.data.bag.{id}' }, do: [{ command: 'reject', reason: 'No' }] };
 
         // Act
         const written = await call(harness.client, 'ui_logic_write', {
@@ -92,7 +92,7 @@ describe('ui_logic_write', () => {
         // Assert
         expect(written.isError).toBe(false);
         expect((written.body['units'] as { name: string; runs: string }[]).map((unit) => [unit.name, unit.runs])).toEqual([
-            ['totals', 'browser'],
+            ['totals', 'client'],
             ['lines', 'server']
         ]);
         expect(guard.body['error']).toBe('invalid-app');

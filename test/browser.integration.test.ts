@@ -1928,7 +1928,7 @@ describe.skipIf(!installed)("the live app shown in another language by an app wi
     const ASKER = {
         app: { component: 'panel', children: {} },
         data: { ask: {} },
-        logic: { effects: { liveLocale: { request: '$.data.ask.request', browser: 'live', status: '$.data.ask.status', value: '$.data.ask.value', runs: 'browser' } } }
+        logic: { effects: { liveLocale: { request: '$.data.ask.request', browser: 'live', status: '$.data.ask.status', value: '$.data.ask.value', runs: 'client' } } }
     };
 
     beforeAll(async () => {

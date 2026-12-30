@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ViewMessage } from '@punyts/statenet/stateui';
-import { call, createApp, inMemoryHarness, noBrowser, rootOf, tempData } from './helpers.js';
+import { call, createApp, inMemoryHarness, noClient, rootOf, tempData } from './helpers.js';
 import type { CreatedApp, InMemoryHarness, TempData } from './helpers.js';
 import { installLibraryScreens } from './libraryScreens.js';
 import { type PreviewBrowser, BrowserUnavailableError } from '@punyts/statenet/stateui';
@@ -505,7 +505,7 @@ describe('tool-call log', () => {
     it('should log a failed call with its error code and a successful call as ok, with no argument text', async () => {
         // Arrange
         const file = join(data.dir, 'calls.jsonl');
-        const logged = await inMemoryHarness(data.dir, noBrowser, file);
+        const logged = await inMemoryHarness(data.dir, noClient, file);
         const read = async (): Promise<Record<string, unknown>[]> =>
             (await readFile(file, 'utf8').catch(() => ''))
                 .split('\n')
@@ -536,7 +536,7 @@ describe('tool-call log', () => {
     it('should log the app as the target and count the errors and warnings of a validation', async () => {
         // Arrange
         const file = join(data.dir, 'calls.jsonl');
-        const logged = await inMemoryHarness(data.dir, noBrowser, file);
+        const logged = await inMemoryHarness(data.dir, noClient, file);
         try {
             const created = await createApp(logged.client, 'logged');
 
@@ -566,7 +566,7 @@ describe('tool-call log', () => {
     it('should log the size of the served instructions once, and ui_guide calls like any other (K1.5 of the guide-tool epic)', async () => {
         // Arrange
         const file = join(data.dir, 'calls.jsonl');
-        const logged = await inMemoryHarness(data.dir, noBrowser, file);
+        const logged = await inMemoryHarness(data.dir, noClient, file);
         const read = async (): Promise<Record<string, unknown>[]> =>
             (await readFile(file, 'utf8').catch(() => ''))
                 .split('\n')

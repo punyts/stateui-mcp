@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UiPartBodies } from '@punyts/statenet/stateui';
 import { SAMPLE_FORM_AND_LIST_APP, SAMPLE_FORM_AND_LIST_OUTLINE } from '@punyts/statenet/stateui/testing';
-import { call, inMemoryHarness, noBrowser, tempData } from './helpers.js';
+import { call, inMemoryHarness, noClient, tempData } from './helpers.js';
 import type { InMemoryHarness, TempData } from './helpers.js';
 
 function deepFreeze<T>(value: T): T {
@@ -146,7 +146,7 @@ describe('ui_tree with app', () => {
                 { path: '$.app', component: 'app', visible: true },
                 { path: '$.screens.detail', component: 'panel', visible: true }
             ]);
-            harness = await inMemoryHarness(data.dir, { ...noBrowser, open, rendered });
+            harness = await inMemoryHarness(data.dir, { ...noClient, open, rendered });
             const id = (await call(harness.client, 'ui_get', { kind: 'apps', name: 'shop' })).body['id'];
 
             // Act

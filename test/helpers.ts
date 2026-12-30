@@ -47,7 +47,7 @@ export async function tempData(): Promise<TempData> {
 }
 
 /** A browser that is never started: the tools that need one fail in a way the test can read */
-export const noBrowser: PreviewBrowser = {
+export const noClient: PreviewBrowser = {
     open: async () => ({ rendered: false }),
     screenshot: async () => {
         throw new Error('no browser in this test');
@@ -70,7 +70,7 @@ export interface InMemoryHarness {
 
 /** The real tools, use cases and file storage, with an in-memory MCP client and a stand-in browser */
 /** `toolLog` turns the tool-call log on, writing to that file */
-export async function inMemoryHarness(dataDir: string, browser: PreviewBrowser = noBrowser, toolLog?: string, extra: Partial<Pick<ServicesOptions, 'packLicences' | 'catalogMeanings'>> = {}): Promise<InMemoryHarness> {
+export async function inMemoryHarness(dataDir: string, browser: PreviewBrowser = noClient, toolLog?: string, extra: Partial<Pick<ServicesOptions, 'packLicences' | 'catalogMeanings'>> = {}): Promise<InMemoryHarness> {
     const services = createServices({ dataDir, report: silentReport, origin: () => 'http://127.0.0.1:4100', browser, ...(toolLog !== undefined && { toolLog }), ...extra });
     const server = createStateUiMcpServer(services);
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();

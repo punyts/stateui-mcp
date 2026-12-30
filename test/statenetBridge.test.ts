@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import { startServer } from '../src/config/startServer.js';
 import type { RunningServer } from '../src/config/startServer.js';
-import { call, createApp, noBrowser, silentReport, tempData } from './helpers.js';
+import { call, createApp, noClient, silentReport, tempData } from './helpers.js';
 import type { TempData } from './helpers.js';
 
 /** The origin of the view page the statenet lets in; no page is served in this test */
@@ -117,7 +117,7 @@ describe('the server and its views through a statenet', () => {
         data = await tempData();
         statenet = await startStatenet({ dataDir: join(data.dir, 'statenet'), port: 0, allowedOrigins: [PAGE_ORIGIN] });
         const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
-        server = await startServer({ dataDir: join(data.dir, 'mcp'), report: silentReport, statenetUrl: statenet.url, viewUrl: `${PAGE_ORIGIN}/`, transport: serverTransport, browser: noBrowser });
+        server = await startServer({ dataDir: join(data.dir, 'mcp'), report: silentReport, statenetUrl: statenet.url, viewUrl: `${PAGE_ORIGIN}/`, transport: serverTransport, browser: noClient });
         client = new Client({ name: 'test', version: '1.0.0' });
         await client.connect(clientTransport);
         appId = (await createApp(client, 'shop')).id;

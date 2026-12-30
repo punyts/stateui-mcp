@@ -12,7 +12,7 @@ function functionEntry(path: string): FunctionEntry {
         id: crypto.randomUUID(),
         path,
         kind: 'compute',
-        runs: ['server', 'browser'],
+        runs: ['server', 'client'],
         summary: 'Works out the tax of an order total',
         inputs: { type: 'object', properties: { total: { type: 'number' }, region: { type: 'string' } } },
         outputs: { type: 'object', properties: { tax: { type: 'number' } } }
