@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Tests for AppWake and the job runner.** `src/config/appWake.test.ts` and `src/config/jobRunner.test.ts` cover raising an event, firing a pending job after a restart, retries with backoff and the `job.failed` event.
 
 - **The tool list pins `ui_prompt_write`.** 45 tools. Tests: `test/toolSet.test.ts`, `test/libraryTools.test.ts` ("ui_prompt_write").
 

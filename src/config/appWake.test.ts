@@ -40,7 +40,7 @@ function server(): { states: AuthorityInstanceStates; authorities: AppAuthoritie
     const authorities = new AppAuthorities(() => undefined, undefined, { library, report: QUIET });
     const states = new AuthorityInstanceStates(parts, new FileUiInstanceRepository(folders, lock, OWNER), authorities, OWNER, () => undefined, undefined, (person) => new FileUiInstanceRepository(folders, lock, OWNER, person));
     const retained = vi.fn(() => () => undefined);
-    const wake = new AppWake({ get: async () => ({ parts, instanceStates: states }), retain: retained });
+    const wake = new AppWake({ get: async () => ({ parts, instanceStates: states, authorities }), retain: retained });
     return { states, authorities, wake, retained };
 }
 
