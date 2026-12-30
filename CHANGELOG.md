@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **The guide tests know the queries and schedules topics and the 8000-character cap.** The functions test lists 400 functions so the grouped line is still reached. Covered by `src/infrastructure/mcp/guide.test.ts` and `instructions.test.ts`.
 - **Stripe and the online payment's machine are library data.** `connectionTemplates.mjs` adds the record `stripe`:
   the endpoints `checkout` (a Checkout Session for one payment record, amount in the minor unit, `leave: "url"`,
   return URLs on `{app.page}`) and `payment`, `leaveHosts: ["checkout.stripe.com"]`, and the hook `payments`, checked

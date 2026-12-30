@@ -27,7 +27,7 @@ const CATALOG: GuideContext = Object.freeze({
         )
     ),
     presets: Object.freeze(['calm', 'bold', 'warm', 'crisp']),
-    functions: Object.freeze(Array.from({ length: 200 }, (_unused, n): FunctionEntry => functionEntry(`$.functions.host.taxOfRegion${n}`)))
+    functions: Object.freeze(Array.from({ length: 400 }, (_unused, n): FunctionEntry => functionEntry(`$.functions.host.taxOfRegion${n}`)))
 });
 
 const NO_CATALOG: GuideContext = Object.freeze({ index: [], presets: [] });
@@ -103,7 +103,7 @@ describe('the guide topics', () => {
         const none = guideText('functions', NO_CATALOG);
 
         // Assert
-        expect(listed).toContain('- $.functions.host.tax (compute, server and browser): Works out the tax of an order total (inputs total, region; outputs tax)');
+        expect(listed).toContain('- $.functions.host.tax (compute, server and client): Works out the tax of an order total (inputs total, region; outputs tax)');
         expect(many.length).toBeLessThan(MAX_TOPIC_CHARS);
         expect(many).toMatch(/and \d+ more: \$\.functions\.host\.\* \(\d+\)$/);
         expect(none).toContain('This server runs no functions.');
