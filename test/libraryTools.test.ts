@@ -193,6 +193,38 @@ describe('ui_bundle_write', () => {
     });
 });
 
+describe('ui_prompt_write', () => {
+    it('should write a prompt naming its answer model, keep it whole, and make the model in use by it', async () => {
+        // Arrange
+        await ok('ui_model_write', { model: 'parcel', operations: [{ op: 'set', field: 'title', type: 'string', required: true }] });
+        const prompt = { summary: 'Titles a parcel', instructions: 'Give the parcel a short title.', answer: 'parcel', model: 'fast' };
+
+        // Act
+        const written = await ok('ui_prompt_write', { name: 'title-parcel', prompt });
+        const deleted = await call(harness.client, 'ui_delete', { kind: 'models', name: 'parcel', expectedRevision: 1 });
+
+        // Assert
+        expect([written['created'], written['revision']]).toEqual([true, 1]);
+        expect(await value('prompts', 'title-parcel')).toEqual(prompt);
+        expect(deleted.body).toMatchObject({ error: 'in-use', users: [{ kind: 'prompts', name: 'title-parcel' }] });
+    });
+
+    it('should refuse a prompt without instructions and one whose answer model has a field a model cannot answer, and warn of an unknown model', async () => {
+        // Arrange
+        await ok('ui_model_write', { model: 'place', operations: [{ op: 'set', field: 'where', type: 'object' }] });
+
+        // Act
+        const empty = await call(harness.client, 'ui_prompt_write', { name: 'empty', prompt: { instructions: '' } });
+        const nested = await call(harness.client, 'ui_prompt_write', { name: 'nested', prompt: { instructions: 'Where is it?', answer: 'place' } });
+        const unknown = await ok('ui_prompt_write', { name: 'unknown', prompt: { instructions: 'What is it?', answer: 'thing' } });
+
+        // Assert
+        expect([empty.body['error'], nested.body['error']]).toEqual(['invalid-prompt', 'invalid-prompt']);
+        expect((nested.body['errors'] as Array<{ code: string; message: string }>).map((error) => error.code)).toEqual(['SUI-PROMPT-SHAPE']);
+        expect(JSON.stringify(unknown)).toContain('SUI-PROMPT-REFERENCE');
+    });
+});
+
 describe('ui_version', () => {
     it('should plan and publish 1.0.0, then a minor release for an optional field and a major one for a removed field', async () => {
         // Arrange

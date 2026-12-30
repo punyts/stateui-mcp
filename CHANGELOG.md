@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The tool list pins `ui_prompt_write`.** 45 tools. Tests: `test/toolSet.test.ts`, `test/libraryTools.test.ts` ("ui_prompt_write").
+
 - **The library has a chat inbox.** The composed parts `conversationRail` (rooms, groups and directs in sections, each list over the same conversations by `kind`, with mention and unread counts as `hideZero` badges and presence on the directs' avatars) and `threadList` (subject, last message, reply count, last activity and unread count per thread), and the screen pattern `chatInbox`: the rail, the threads of the open room and the messages with their typing line and a composer. On a phone the three panes are the tabs Chats, Threads and Messages, one at a time: a pick in the rail turns to Threads, a pick of a thread to Messages. The params link every copy at once. The sample datasets `universal.screen.sample-conversations`, `-threads`, `-messages` and `-inbox` fill its preview. `chatView` exposes `children.messages.typing`. Covered by the library seed check.
 
 - **The chat view tells the agent to mark the reader's own messages.** `chatView`'s records description adds `own`, true on the reader's messages, which sit at the end of the line, as bubbles where the theme draws them. Covered by the library seed check.
