@@ -109,6 +109,28 @@ describe('ui_state_set, ui_state_get and ui_state_reset on an instance', () => {
         expect(await partRevision()).toBe(1);
     });
 
+    it('should wait for a value to change, or to equal the value asked for, and say when the time ran out', async () => {
+        // Arrange
+        await call(harness.client, 'ui_state_set', { app: 'shop', path: SEARCH, value: 'la' });
+        const changing = call(harness.client, 'ui_state_get', { app: 'shop', path: SEARCH, waitMs: 5000 });
+        const reaching = call(harness.client, 'ui_state_get', { app: 'shop', path: SEARCH, waitMs: 5000, is: 'lamp' });
+        await new Promise((resolve) => setTimeout(resolve, 50));
+
+        // Act
+        await call(harness.client, 'ui_state_set', { app: 'shop', path: SEARCH, value: 'lam' });
+        const changed = await changing;
+        await call(harness.client, 'ui_state_set', { app: 'shop', path: SEARCH, value: 'lamp' });
+        const reached = await reaching;
+        const timedOut = await call(harness.client, 'ui_state_get', { app: 'shop', path: SEARCH, waitMs: 30, is: 'desk' });
+        const noPath = await call(harness.client, 'ui_state_get', { app: 'shop', waitMs: 30 });
+
+        // Assert
+        expect(changed.body).toMatchObject({ value: 'lam', waited: true });
+        expect(reached.body).toMatchObject({ value: 'lamp', waited: true });
+        expect(timedOut.body).toMatchObject({ value: 'lamp', waited: false });
+        expect(noPath.isError).toBe(true);
+    });
+
     it('should read a node property the instance has not changed from the definition, and name the closest node and what it holds for one that is nowhere', async () => {
         // Arrange
         const welcome = '$.screens.home.children.welcome';
