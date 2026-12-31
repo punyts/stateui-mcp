@@ -4,7 +4,7 @@ import { createSyncWire, type JsonValue, type SyncMessage, type SyncState, type 
 import type { Authority, AuthoritySession } from '@punyts/state-sync/authority';
 import { buildRecordsCsv, csvHeaders, DECIDE_EMIT, DIRECTORY_NAMESPACE, fromBase64, isAppId, isJsonObject, isRelayEnvelope, OPEN_EMIT, RelayAssembler, REQUESTS_EMIT, SERVER_EMIT, takeViewReport, toBase64, toEnvelopes, VIEW_EMIT } from '@punyts/statenet/stateui';
 import type { DirectoryEntry, UseCaseReport, ViewConnection, ViewMessage } from '@punyts/statenet/stateui';
-import { TEST_PARTY } from '../../config/createServices.js';
+import { TEST_NAME, TEST_PARTY } from '../../config/createServices.js';
 import type { Services } from '../../config/createServices.js';
 import { MAX_MEDIA_BYTES } from '@punyts/stateui-app/core';
 import { diffState, diffWrites, StatenetLink } from './StatenetLink.js';
@@ -112,7 +112,7 @@ export class StatenetViews {
                 const part = await this.services.instanceViews.find(app.id);
                 if (part === undefined) continue;
                 const owner = this.services.instanceViews.owner;
-                const entry: DirectoryEntry = { name: app.name, namespace: this.services.instanceViews.namespace(part), revision: app.revision, updatedAt: app.updatedAt.toISOString(), me: { owner, party: TEST_PARTY, workspace: owner, role: 'owner' } };
+                const entry: DirectoryEntry = { name: app.name, namespace: this.services.instanceViews.namespace(part), revision: app.revision, updatedAt: app.updatedAt.toISOString(), me: { owner, party: TEST_PARTY, name: TEST_NAME, workspace: owner, role: 'owner' } };
                 entries[app.id] = entry as unknown as JsonValue;
             }
             if (this.closed) return;
