@@ -588,7 +588,8 @@ export class BrowserPreview implements PreviewBrowser {
         };
         switch (step.action) {
             case 'click':
-                if (shape.via === 'svg') await element.click({ timeout });
+                // Playwright waits for a box to hold still; a shape that pulses or spins never does, so it is clicked at once
+                if (shape.via === 'svg') await element.click({ timeout, force: await isAnimating(element) });
                 else await element.evaluate((node: HTMLElement) => node.click());
                 return;
             case 'hover': {
@@ -892,6 +893,18 @@ export class BrowserPreview implements PreviewBrowser {
     private async settle(page: Page): Promise<void> {
         await page.waitForTimeout(SETTLE_MS);
     }
+}
+
+/** Whether the element, a shape inside it, or a group around it in its drawing runs an animation (`animate: pulse`, a spin) */
+function isAnimating(element: ElementHandle<HTMLElement>): Promise<boolean> {
+    return element.evaluate((node: Element) => {
+        const running = (target: Element, subtree: boolean): boolean => target.getAnimations({ subtree }).some((animation) => animation.playState === 'running');
+        if (running(node, true)) return true;
+        for (let around = node.parentElement; around instanceof SVGElement; around = around.parentElement) {
+            if (running(around, false)) return true;
+        }
+        return false;
+    });
 }
 
 function behindModalMessage(statePath: string): string {
