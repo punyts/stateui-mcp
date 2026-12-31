@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **The job runner test runs the timer core's runner.** `src/config/jobRunner.test.ts` fires a stored `after` through stateui-app's `JobRunner` with `AppWake` as its firer and a test `Clock`; the runner's own retry and `every` tests moved to stateui-app's `jobRunner.test.ts`.
 - **Pattern tests bind the record field a pick path reaches into.** `test/patternCreate.test.ts` gives `chatInbox`'s `$.data.inbox.current.conversation` its record and field, typed as the test model types it.
 - **Mail, texts, calls and speech as connection templates and library logic.** The library's
   `universal.connection.templates` replaces the read-only `gmail` with one that sends (`send`, `{ raw }` from
