@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Communication models and the stream module.** The library's `common.communication` gains `conversation` (direct, group or room), `member` (with the name the person's account shows), `delivery` and `readPosition`; `thread` gains its conversation, kind, start, end, last message and count, and `message` its conversation, a sender stamped `actor`, `contentKind`, `editedAt` and `deleted`, losing `read`. The module `common.communication.stream` keeps each conversation's main thread and each thread's last message and count on the authority, marks edits, empties deleted messages, and keeps each person's open conversation and thread, topics, messages, read positions and unread counts under `$.work.inbox` on their device; opening a conversation joins it. The local server's person has a name (`TEST_NAME`). Breaking. Covered by `test/communicationStream.test.ts`.
 - **The job runner test runs the timer core's runner.** `src/config/jobRunner.test.ts` fires a stored `after` through stateui-app's `JobRunner` with `AppWake` as its firer and a test `Clock`; the runner's own retry and `every` tests moved to stateui-app's `jobRunner.test.ts`.
 - **Pattern tests bind the record field a pick path reaches into.** `test/patternCreate.test.ts` gives `chatInbox`'s `$.data.inbox.current.conversation` its record and field, typed as the test model types it.
 - **Mail, texts, calls and speech as connection templates and library logic.** The library's

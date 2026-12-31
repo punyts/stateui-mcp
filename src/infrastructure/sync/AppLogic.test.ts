@@ -182,7 +182,7 @@ describe('AppLogic', () => {
             logic: { rules: { lastBy: { when: { path: '$.data.notes.{id}' }, do: [{ command: 'set', target: '$.data.last.by', value: '{{ $.runtime.me.party }}' }] } } }
         } as unknown as UiDocument;
         const { authority, logic } = await setup(document);
-        logic.setMe({ owner: '7', party: 'p-ana', workspace: '7', role: 'owner' });
+        logic.setMe({ owner: '7', party: 'p-ana', name: 'Ana', workspace: '7', role: 'owner' });
 
         // Act
         logic.write('$.data.notes.n1', { text: 'Hi' });

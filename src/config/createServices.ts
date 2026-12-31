@@ -6,6 +6,8 @@ import type { PageSource } from '../infrastructure/preview/SharedChromium.js';
 
 /** The test person's party: a local server has one person, its owner, who uses every app (`$.runtime.me`) */
 export const TEST_PARTY = '00000000-0000-4000-8000-0000000000aa';
+/** The test person's name, as `$.runtime.me.name` shows it */
+export const TEST_NAME = 'Test person';
 
 export interface ServicesOptions extends Omit<StateUiServicesOptions, 'components' | 'browser'> {
     /**
@@ -39,7 +41,7 @@ export function createServices(options: ServicesOptions): Services {
     const owner = rest.ownerId ?? LOCAL_OWNER_ID;
     const services = createStateUiServices({
         // the one person of a local server, its owner, as server-lane logic reads `$.runtime.me`
-        me: async () => ({ owner, party: TEST_PARTY, workspace: owner, role: 'owner' }),
+        me: async () => ({ owner, party: TEST_PARTY, name: TEST_NAME, workspace: owner, role: 'owner' }),
         ...rest,
         components: loadStateUiLibrary(),
         browser: (hub) => browser ?? new BrowserPreview(hub, viewPage, { ...(browserArgs !== undefined && { launchArgs: browserArgs }), ...(pages !== undefined && { pages }) })

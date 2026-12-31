@@ -1,6 +1,6 @@
 import { loadHostScript, loadRuntimeBundle, startHttpServer } from '@punyts/statenet/stateui';
 import type { RunningHttpServer, UseCaseReport } from '@punyts/statenet/stateui';
-import { TEST_PARTY } from './createServices.js';
+import { TEST_NAME, TEST_PARTY } from './createServices.js';
 import type { Services } from './createServices.js';
 import { loadCatalogFile } from '../infrastructure/componentLibrary.js';
 
@@ -22,7 +22,7 @@ export async function startViewServer(services: Services, report: UseCaseReport)
             instances: services.instanceViews,
             streams: services.mediaEdge,
             // the one person of a local server, its owner, as the apps read `$.runtime.me`
-            me: { owner: services.instanceViews.owner, party: TEST_PARTY, workspace: services.instanceViews.owner, role: 'owner' }
+            me: { owner: services.instanceViews.owner, party: TEST_PARTY, name: TEST_NAME, workspace: services.instanceViews.owner, role: 'owner' }
         },
         runtime: loadRuntimeBundle(undefined, loadCatalogFile().components.map((component) => component.name)),
         hostScript: loadHostScript(),
